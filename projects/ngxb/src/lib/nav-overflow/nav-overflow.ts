@@ -1,0 +1,158 @@
+import {
+  afterNextRender,
+  ApplicationRef,
+  ComponentRef,
+  createComponent,
+  DestroyRef,
+  Directive,
+  DOCUMENT,
+  ElementRef,
+  EnvironmentInjector,
+  inject,
+  Injector,
+  input,
+  inputBinding,
+  signal,
+} from '@angular/core';
+import { BsPlacement, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { HiddenLink, OverflowItem } from './overflow-item';
+
+export interface BsNavOverflowConfig {
+  /** The text of the button. Default `'More'`. */
+  moreText?: string;
+}
+
+declare module '@whiteink/ngxb' {
+  interface BsConfig {
+    navOverflow?: BsNavOverflowConfig;
+  }
+}
+
+/** Bootstrap's CSS hides what has it. */
+const HIDDEN = 'data-bs-nav-overflow';
+
+/**
+ * Moves the links that do not fit in one line into a menu at the end. Goes on the element around a
+ * `.nav`. The links stay where they are, only hidden, and a click in the menu presses them.
+ */
+@Directive({ selector: '[bsNavOverflow]' })
+export class BsNavOverflow {
+  /** The text of the button. */
+  readonly moreText = input<string>();
+  readonly menuPlacement = input<BsPlacement>('bottom-end');
+
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly app = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly elementInjector = inject(Injector);
+  private readonly config = ɵinjectBsConfig().navOverflow ?? {};
+  private readonly links = signal<readonly HiddenLink[]>([]);
+  private more: ComponentRef<OverflowItem> | null = null;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      // Simulated browsers, which many apps test with, cannot measure.
+      if (typeof ResizeObserver === 'undefined') return;
+      const { fonts } = this.document;
+      const measure = () => this.measure();
+      const resizes = new ResizeObserver(measure);
+      const changes = new MutationObserver(measure);
+      resizes.observe(this.element);
+      changes.observe(this.element, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributeFilter: ['class', 'href', 'disabled', 'aria-current'],
+      });
+      fonts.addEventListener('loadingdone', measure);
+      // Both at once: with only the first, as from a server, Bootstrap hides the nav.
+      this.element.classList.add('nav-overflow', 'nav-overflow-initialized');
+      measure();
+
+      destroyRef.onDestroy(() => {
+        resizes.disconnect();
+        changes.disconnect();
+        fonts.removeEventListener('loadingdone', measure);
+        this.more?.destroy();
+      });
+    });
+  }
+
+  private measure(): void {
+    const nav = this.element.querySelector<HTMLElement>(':scope > .nav');
+    if (!nav || !this.element.clientWidth) return;
+    this.more ??= this.createMore(nav.matches('ul, ol'));
+    const more = this.more.location.nativeElement as HTMLElement;
+    if (nav.lastElementChild !== more) nav.append(more);
+
+    // With everything shown, so that the result does not depend on the last one.
+    const items = [...nav.children].filter(
+      (item): item is HTMLElement => item !== more && item.classList.contains('nav-item'),
+    );
+    for (const item of [...items, more]) item.removeAttribute(HIDDEN);
+
+    const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(this.element);
+    const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+    // The last item has no gap after it. A pixel more, for what rounding adds up to.
+    let room =
+      this.element.clientWidth -
+      parseFloat(paddingInlineStart) -
+      parseFloat(paddingInlineEnd) +
+      gap +
+      1;
+    const widthOf = (item: HTMLElement) => parseFloat(getComputedStyle(item).width) + gap;
+    const sum = (all: HTMLElement[]) => all.reduce((width, item) => width + widthOf(item), 0);
+
+    const movable = items.filter((item) => !isKept(item));
+    room -= sum(items.filter(isKept));
+    const isOver = sum(movable) > room;
+    if (isOver) room -= widthOf(more);
+    const hidden = isOver ? movable.filter((item) => (room -= widthOf(item)) < 0) : [];
+
+    if (!hidden.length) {
+      more.setAttribute(HIDDEN, 'true');
+      this.more.instance.menu().open.set(false);
+    }
+    const { activeElement } = this.document;
+    if (hidden.some((item) => item.contains(activeElement))) {
+      more.querySelector<HTMLElement>('.nav-overflow-toggle')!.focus({ preventScroll: true });
+    }
+    for (const item of hidden) item.setAttribute(HIDDEN, 'true');
+    this.links.set(hidden.map((item) => read(findLink(item)!)));
+  }
+
+  private createMore(isList: boolean): ComponentRef<OverflowItem> {
+    const more = createComponent(OverflowItem, {
+      environmentInjector: this.environmentInjector,
+      elementInjector: this.elementInjector,
+      hostElement: this.document.createElement(isList ? 'li' : 'div'),
+      bindings: [
+        inputBinding('links', this.links),
+        inputBinding('moreText', () => this.moreText() ?? this.config.moreText ?? 'More'),
+        inputBinding('placement', this.menuPlacement),
+      ],
+    });
+    this.app.attachView(more.hostView);
+    // Its width is needed at once.
+    more.changeDetectorRef.detectChanges();
+    return more;
+  }
+}
+
+/** Marked by the author, or nothing that a menu item can stand for. */
+const isKept = (item: HTMLElement) =>
+  item.classList.contains('nav-overflow-keep') || !!item.querySelector('.menu') || !findLink(item);
+
+const findLink = (item: HTMLElement) =>
+  item.matches('.nav-link') ? item : item.querySelector<HTMLElement>('.nav-link');
+
+const read = (element: HTMLElement): HiddenLink => ({
+  element,
+  text: element.textContent!.trim(),
+  href: element.getAttribute('href'),
+  isActive: element.classList.contains('active'),
+  current: element.getAttribute('aria-current'),
+  isDisabled: element.matches('.disabled, :disabled'),
+});

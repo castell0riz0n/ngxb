@@ -2,21 +2,22 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-| Import from                 | What it has                                                                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `@whiteink/ngxb/accordion`  | Titles that open what is below them, on `<details>`                                                                         |
-| `@whiteink/ngxb/alert`      | A message in the page, which may be dismissed                                                                               |
-| `@whiteink/ngxb/button`     | A button that stays pressed                                                                                                 |
-| `@whiteink/ngxb/collapse`   | A part of the page that slides open and closed                                                                              |
-| `@whiteink/ngxb/combobox`   | A choice from a list, with search, chips and values of your own                                                             |
-| `@whiteink/ngxb/datepicker` | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
-| `@whiteink/ngxb/dialog`     | Dialogs in a template, or opened from code with a typed result                                                              |
-| `@whiteink/ngxb/drawer`     | Panels from a side of the window, also for a navbar that collapses                                                          |
-| `@whiteink/ngxb/menu`       | Menus and submenus beside a button                                                                                          |
-| `@whiteink/ngxb/popover`    | More about an element, beside it, after a click                                                                             |
-| `@whiteink/ngxb/tab`        | Several contents in one place, with a tab for each                                                                          |
-| `@whiteink/ngxb/toast`      | Short messages in a corner of the window, also over dialogs                                                                 |
-| `@whiteink/ngxb/tooltip`    | A short text beside an element while the mouse or focus is on it                                                            |
+| Import from                   | What it has                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@whiteink/ngxb/accordion`    | Titles that open what is below them, on `<details>`                                                                         |
+| `@whiteink/ngxb/alert`        | A message in the page, which may be dismissed                                                                               |
+| `@whiteink/ngxb/button`       | A button that stays pressed                                                                                                 |
+| `@whiteink/ngxb/collapse`     | A part of the page that slides open and closed                                                                              |
+| `@whiteink/ngxb/combobox`     | A choice from a list, with search, chips and values of your own                                                             |
+| `@whiteink/ngxb/datepicker`   | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
+| `@whiteink/ngxb/dialog`       | Dialogs in a template, or opened from code with a typed result                                                              |
+| `@whiteink/ngxb/drawer`       | Panels from a side of the window, also for a navbar that collapses                                                          |
+| `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
+| `@whiteink/ngxb/nav-overflow` | A nav that moves what does not fit into a menu                                                                              |
+| `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
+| `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |
+| `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
+| `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |
 
 ## Install
 

@@ -74,4 +74,9 @@ export const PAGES: PageLink[] = [
     title: 'Combobox',
     load: () => import('./pages/combobox/page').then((module) => module.PAGE),
   },
+  {
+    id: 'nav-overflow',
+    title: 'Nav overflow',
+    load: () => import('./pages/nav-overflow/page').then((module) => module.PAGE),
+  },
 ];
