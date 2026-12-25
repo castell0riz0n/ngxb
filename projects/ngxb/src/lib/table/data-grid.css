@@ -23,7 +23,7 @@ td {
   vertical-align: middle;
 }
 /* Room for the ring around what has focus, which the box that scrolls would cut off. */
-:is(td, th, [role='group'], .sort):focus-visible {
+:is(td, th, [role='group'], .sort, .toggle):focus-visible {
   outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
   outline-offset: calc(-1 * var(--bs-focus-ring-width));
 }
@@ -31,9 +31,62 @@ td {
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
-.empty {
-  padding-block: 2rem;
+.state {
+  padding: 2rem 1rem;
   text-align: center;
+}
+/* Together as high as a line of text, so that nothing moves when the rows come. */
+.placeholder {
+  display: block;
+  min-block-size: 0;
+  block-size: 0.7lh;
+  margin-block: 0.15lh;
+}
+.old {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .old,
+  .toggle svg {
+    transition: none;
+  }
+}
+/* As wide as the box or the button in it, also while there is none. */
+.tool {
+  inline-size: 1px;
+  min-inline-size: 2.25rem;
+}
+.check {
+  display: block;
+  margin: 0;
+}
+.toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--bs-radius-3);
+}
+.toggle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toggle svg {
+  transition: rotate 0.15s;
+}
+.toggle:dir(rtl) svg {
+  rotate: 180deg;
+}
+.toggle[aria-expanded='true'] svg {
+  rotate: 90deg;
 }
 .sort {
   display: inline-flex;

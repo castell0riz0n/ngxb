@@ -62,6 +62,49 @@ export class BsGridToolbar {
   readonly template = inject<TemplateRef<void>>(TemplateRef);
 }
 
+/** In place of the text when there are no rows. */
+@Directive({ selector: 'ng-template[bsGridEmpty]' })
+export class BsGridEmpty {
+  readonly template = inject<TemplateRef<void>>(TemplateRef);
+}
+
+/** In place of the grey rows while there are none yet. */
+@Directive({ selector: 'ng-template[bsGridLoading]' })
+export class BsGridLoading {
+  readonly template = inject<TemplateRef<void>>(TemplateRef);
+}
+
+export interface BsGridErrorContext {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  $implicit: any;
+  /** Tells the app to load again, as the button of the grid does. */
+  retry: () => void;
+}
+
+/** In place of the text and the button when the rows could not be loaded. */
+@Directive({ selector: 'ng-template[bsGridError]' })
+export class BsGridError {
+  readonly template = inject<TemplateRef<BsGridErrorContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(_: BsGridError, context: unknown): context is BsGridErrorContext {
+    return true;
+  }
+}
+
+/** More about a row, under it. Pass the rows to it for the type of `$implicit`. */
+@Directive({ selector: 'ng-template[bsRowDetail]' })
+export class BsRowDetail<T = unknown> {
+  readonly bsRowDetail = input<readonly T[] | ''>('');
+  readonly template = inject<TemplateRef<{ $implicit: T }>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(
+    _: BsRowDetail<T>,
+    context: unknown,
+  ): context is { $implicit: T } {
+    return true;
+  }
+}
+
 /** A column of `bs-data-grid`. Put it on an `ng-container`. */
 @Directive({ selector: '[bsColumn]', exportAs: 'bsColumn' })
 export class BsColumn<T = unknown> {

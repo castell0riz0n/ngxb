@@ -16,6 +16,14 @@ export interface BsGridLabels {
   no: string;
   /** There are no rows, or none that pass the filters. */
   empty: string;
+  loading: string;
+  error: string;
+  retry: string;
+  /** The box in the head. */
+  selectPage: string;
+  /** The box and the button of a row, whose number is written as in the grid. */
+  selectRow: (row: string) => string;
+  details: (row: string) => string;
 }
 
 export interface BsGridConfig {
@@ -49,4 +57,10 @@ export const DEFAULT_LABELS: BsGridLabels = {
   yes: 'Yes',
   no: 'No',
   empty: 'No items',
+  loading: 'Loading',
+  error: 'The rows could not be loaded.',
+  retry: 'Try again',
+  selectPage: 'Select all rows of this page',
+  selectRow: (row) => `Select row ${row}`,
+  details: (row) => `Details of row ${row}`,
 };

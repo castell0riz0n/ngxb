@@ -18,8 +18,10 @@
 }
 <div class="scroll">
   <table
+    #table
     bsGrid
     class="mb-0"
+    [attr.aria-busy]="loading() || null"
     rowWrap="nowrap"
     colWrap="nowrap"
     [attr.aria-label]="ariaLabel()"
@@ -29,6 +31,24 @@
   >
     <thead>
       <tr bsGridRow>
+        @if (selectable()) {
+          <td bsGridCell class="tool">
+            @if (selectable() === 'multiple' && rows().length) {
+              <input
+                type="checkbox"
+                class="check"
+                bsGridCellWidget
+                [attr.aria-label]="labels.selectPage"
+                [checked]="chosenHere() === rows().length"
+                [indeterminate]="chosenHere() > 0 && chosenHere() < rows().length"
+                (change)="togglePage()"
+              />
+            }
+          </td>
+        }
+        @if (detail()) {
+          <td bsGridCell class="tool"></td>
+        }
         @for (column of shown(); track column) {
           <th
             bsGridCell
@@ -68,7 +88,13 @@
         }
       </tr>
       @if (hasFilters()) {
-        <tr bsGridRow class="filters">
+        <tr bsGridRow>
+          @if (selectable()) {
+            <td bsGridCell></td>
+          }
+          @if (detail()) {
+            <td bsGridCell></td>
+          }
           @for (column of shown(); track column) {
             <td bsGridCell>
               @if (column.filterable()) {
@@ -103,9 +129,41 @@
         </tr>
       }
     </thead>
-    <tbody>
-      @for (row of rows(); track rowId()(row)) {
-        <tr bsGridRow>
+    <tbody [class.old]="loading() && rows().length">
+      @for (row of state() === 'error' ? [] : rows(); track rowId()(row); let index = $index) {
+        @let id = rowId()(row);
+        @let isOpen = !!detail() && open().has(id);
+        @let isChosen = selectable() ? chosen().has(id) : null;
+        <tr bsGridRow data-row [class.table-active]="isChosen" [attr.aria-selected]="isChosen">
+          @if (selectable()) {
+            <td bsGridCell class="tool">
+              <input
+                type="checkbox"
+                class="check"
+                bsGridCellWidget
+                [attr.aria-label]="labels.selectRow(numberOf(index))"
+                [checked]="isChosen"
+                (change)="toggleRow(row)"
+              />
+            </td>
+          }
+          @if (detail()) {
+            <td bsGridCell class="tool">
+              <button
+                type="button"
+                bsGridCellWidget
+                class="toggle"
+                [attr.aria-label]="labels.details(numberOf(index))"
+                [attr.aria-expanded]="isOpen"
+                [attr.aria-controls]="isOpen ? uid + index : null"
+                (click)="toggleDetail(row)"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" />
+                </svg>
+              </button>
+            </td>
+          }
           @for (column of shown(); track column) {
             <td bsGridCell [class.number]="column.type() === 'number'">
               @if (column.interactive()) {
@@ -130,19 +188,77 @@
             </td>
           }
         </tr>
-      } @empty {
-        @if (shown().length) {
+        @if (isOpen) {
           <tr bsGridRow>
-            <td bsGridCell class="empty" [colSpan]="shown().length">{{ labels.empty }}</td>
+            <td bsGridCell [colSpan]="width()">
+              <div
+                bsGridCellWidget
+                bsGridField
+                widgetType="complex"
+                role="group"
+                [id]="uid + index"
+                [attr.aria-label]="labels.details(numberOf(index))"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="detail()!.template"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+              </div>
+            </td>
           </tr>
         }
+      }
+      @for (_ of skeletons(); track $index) {
+        <tr aria-hidden="true">
+          @if (selectable()) {
+            <td></td>
+          }
+          @if (detail()) {
+            <td></td>
+          }
+          @for (column of shown(); track column) {
+            <td class="placeholder-glow"><span class="placeholder w-75"></span></td>
+          }
+        </tr>
       }
     </tbody>
   </table>
 </div>
+<div class="visually-hidden" role="status">{{ loading() ? labels.loading : '' }}</div>
+@switch (state()) {
+  @case ('empty') {
+    <div class="state">
+      @if (emptySlot(); as slot) {
+        <ng-container [ngTemplateOutlet]="slot.template" />
+      } @else {
+        {{ labels.empty }}
+      }
+    </div>
+  }
+  @case ('loading') {
+    @if (loadingSlot(); as slot) {
+      <div class="state"><ng-container [ngTemplateOutlet]="slot.template" /></div>
+    }
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      @if (errorSlot(); as slot) {
+        <ng-container
+          [ngTemplateOutlet]="slot.template"
+          [ngTemplateOutletContext]="{ $implicit: error(), retry: retryNow }"
+        />
+      } @else {
+        <p>{{ labels.error }}</p>
+        <button type="button" class="btn-outline theme-secondary btn-sm" (click)="retryNow()">
+          {{ labels.retry }}
+        </button>
+      }
+    </div>
+  }
+}
 @if (paginate()) {
   <bs-pagination
-    summary
+    [summary]="state() === null || state() === 'empty'"
     [page]="currentPage()"
     [pageSize]="pageSize()"
     [total]="count()"

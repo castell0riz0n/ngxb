@@ -432,7 +432,7 @@ describe('bs-data-grid', () => {
       }
       // A column that is not there would puzzle.
       await type(page, field, 'Y.');
-      expect(bodyRows()[0].textContent!.trim()).toBe('No items');
+      expect(bodyRows()).toHaveLength(0);
       page.host.letters.set(true);
       await page.settle();
       expect(ids()).toEqual([3, 8, 13, 18, 23]);
@@ -440,7 +440,7 @@ describe('bs-data-grid', () => {
       await type(page, field, 'X');
       expect(ids()).toEqual([99]);
       await type(page, field, 'true');
-      expect(bodyRows()[0].textContent!.trim()).toBe('No items');
+      expect(bodyRows()).toHaveLength(0);
     });
 
     it('searches in all columns', async () => {
@@ -449,9 +449,7 @@ describe('bs-data-grid', () => {
       expect(page.host.search()).toBe('by train');
       expect(total()).toBe('Showing 1–5 of 13 items');
       await type(page, el<HTMLInputElement>('input[aria-label=Search]'), 'nothing');
-      expect(bodyRows()).toHaveLength(1);
-      expect(bodyRows()[0].cells[0].colSpan).toBe(6);
-      expect(bodyRows()[0].textContent!.trim()).toBe('No items');
+      expect(bodyRows()).toHaveLength(0);
     });
   });
 

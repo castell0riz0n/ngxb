@@ -2679,6 +2679,39 @@ export declare class BsGridToolbar {
     readonly template: TemplateRef<void>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridToolbar, "ng-template[bsGridToolbar]", never, {}, {}, never, never, true, never>;
 }
+export declare class BsGridEmpty {
+    readonly template: TemplateRef<void>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridEmpty, "ng-template[bsGridEmpty]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsGridLoading {
+    readonly template: TemplateRef<void>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridLoading, "ng-template[bsGridLoading]", never, {}, {}, never, never, true, never>;
+}
+interface BsGridErrorContext {
+    $implicit: any;
+    retry: () => void;
+}
+export declare class BsGridError {
+    readonly template: TemplateRef<BsGridErrorContext>;
+    static ngTemplateContextGuard(_: BsGridError, context: unknown): context is BsGridErrorContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridError, "ng-template[bsGridError]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsRowDetail<T = unknown> {
+    readonly bsRowDetail: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<{
+        $implicit: T;
+    }>;
+    static ngTemplateContextGuard<T>(_: BsRowDetail<T>, context: unknown): context is {
+        $implicit: T;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsRowDetail<any>, "ng-template[bsRowDetail]", never, {
+        "bsRowDetail": {
+            "alias": "bsRowDetail";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
 export declare class BsColumn<T = unknown> {
     readonly field: import("@angular/core").InputSignal<string>;
     readonly header: import("@angular/core").InputSignal<string>;
@@ -2764,6 +2797,11 @@ export declare class BsColumn<T = unknown> {
 export declare class BsDataGrid<T = unknown> {
     readonly data: import("@angular/core").InputSignal<readonly T[]>;
     readonly rowId: import("@angular/core").InputSignal<(row: T) => unknown>;
+    readonly mode: import("@angular/core").InputSignal<"client" | "server">;
+    readonly total: import("@angular/core").InputSignal<number | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly error: import("@angular/core").InputSignal<unknown>;
+    readonly selectable: import("@angular/core").InputSignal<"multiple" | "single" | false>;
     readonly enableSorting: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly enableHeaderFilters: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly multiSort: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -2780,7 +2818,10 @@ export declare class BsDataGrid<T = unknown> {
     readonly sort: import("@angular/core").ModelSignal<readonly BsGridSort[]>;
     readonly filters: import("@angular/core").ModelSignal<Readonly<Record<string, unknown>>>;
     readonly globalSearch: import("@angular/core").ModelSignal<string>;
+    readonly selection: import("@angular/core").ModelSignal<readonly unknown[]>;
+    readonly expanded: import("@angular/core").ModelSignal<readonly unknown[]>;
     readonly queryChange: import("@angular/core").OutputEmitterRef<BsGridQueryState>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
     constructor();
     static ɵcmp: i0.ɵɵComponentDeclaration<BsDataGrid<any>, "bs-data-grid", [
         "bsDataGrid"
@@ -2792,6 +2833,31 @@ export declare class BsDataGrid<T = unknown> {
         };
         "rowId": {
             "alias": "rowId";
+            "required": false;
+            "isSignal": true;
+        };
+        "mode": {
+            "alias": "mode";
+            "required": false;
+            "isSignal": true;
+        };
+        "total": {
+            "alias": "total";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+        "error": {
+            "alias": "error";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectable": {
+            "alias": "selectable";
             "required": false;
             "isSignal": true;
         };
@@ -2875,16 +2941,33 @@ export declare class BsDataGrid<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "selection": {
+            "alias": "selection";
+            "required": false;
+            "isSignal": true;
+        };
+        "expanded": {
+            "alias": "expanded";
+            "required": false;
+            "isSignal": true;
+        };
     }, {
         "page": "pageChange";
         "pageSize": "pageSizeChange";
         "sort": "sortChange";
         "filters": "filtersChange";
         "globalSearch": "globalSearchChange";
+        "selection": "selectionChange";
+        "expanded": "expandedChange";
         "queryChange": "queryChange";
+        "retry": "retry";
     }, [
         "columns",
-        "toolbar"
+        "toolbar",
+        "emptySlot",
+        "loadingSlot",
+        "errorSlot",
+        "detail"
     ], never, true, never>;
 }
 interface SortOrder {
@@ -2902,6 +2985,12 @@ interface BsGridLabels {
     yes: string;
     no: string;
     empty: string;
+    loading: string;
+    error: string;
+    retry: string;
+    selectPage: string;
+    selectRow: (row: string) => string;
+    details: (row: string) => string;
 }
 interface BsGridConfig {
     locale?: string;
@@ -2912,7 +3001,7 @@ declare module '@whiteink/ngxb' {
         grid?: BsGridConfig;
     }
 }
-export type { BsCellContext, BsGridColumnType, BsGridConfig, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort };
+export type { BsCellContext, BsGridColumnType, BsGridConfig, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort };
 
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
