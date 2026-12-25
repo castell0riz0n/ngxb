@@ -109,6 +109,20 @@ describe('[bsPopover]', () => {
     expect(el('#host').hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('follows a title that comes and goes while it is open', async () => {
+    const page = await start();
+    page.host.title.set(undefined);
+    await page.settle();
+    expect(tip()!.hasAttribute('role')).toBe(false);
+    expect(tip()!.hasAttribute('aria-labelledby')).toBe(false);
+    expect(el('#host').getAttribute('aria-describedby')).toBe(tip()!.id);
+    page.host.title.set('Places');
+    await page.settle();
+    expect(tip()!.getAttribute('role')).toBe('dialog');
+    expect(el(`#${tip()!.getAttribute('aria-labelledby')}`).textContent!.trim()).toBe('Places');
+    expect(el('#host').hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('describes its element when there is no title', async () => {
     const page = await start((host) => host.title.set(undefined));
     expect(tip()!.hasAttribute('role')).toBe(false);

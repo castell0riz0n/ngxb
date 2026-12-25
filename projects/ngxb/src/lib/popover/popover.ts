@@ -4,6 +4,10 @@ import {
   Component,
   computed,
   Directive,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
   input,
   inputBinding,
   Signal,
@@ -37,7 +41,7 @@ declare module '@whiteink/ngxb' {
     <!-- Bootstrap colours its start edge but shapes its left one, which only fit in LTR. -->
     <div class="popover-arrow" style="position: absolute; direction: ltr"></div>
     @if (title()) {
-      <h3 class="popover-header" role="presentation">
+      <h3 class="popover-header" role="presentation" [id]="host.id + '-title'">
         <ng-container [ngTemplateOutlet]="titleTemplate()" />{{ titleText() }}
       </h3>
     }
@@ -49,6 +53,7 @@ declare module '@whiteink/ngxb' {
   host: { style: 'width: max-content; margin: 0; padding: 0; overflow: visible' },
 })
 class Popover {
+  protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly content = input.required<BsTipContent>();
   readonly title = input.required<BsTipContent>();
   protected readonly template = templateOf(this.content);
@@ -64,6 +69,8 @@ class Popover {
   host: { '[attr.aria-expanded]': 'has("click") ? isOpen() : null' },
 })
 export class BsPopover extends ɵTipBase {
+  private readonly injector = inject(Injector);
+
   readonly bsPopover = input<BsTipContent>();
   readonly popoverTitle = input<BsTipContent>();
   readonly popoverClass = input('');
@@ -99,16 +106,21 @@ export class BsPopover extends ɵTipBase {
       return super.connect(tip);
     }
     const { element } = this;
-    const header = tip.querySelector('.popover-header');
-    let disconnect = () => {};
-    if (header) {
-      header.id = `${tip.id}-title`;
-      tip.role = 'dialog';
-      tip.setAttribute('aria-labelledby', header.id);
-    } else disconnect = super.connect(tip);
+    const naming = effect(
+      (onCleanup) => {
+        if (!this.popoverTitle()) return onCleanup(super.connect(tip));
+        tip.role = 'dialog';
+        tip.setAttribute('aria-labelledby', `${tip.id}-title`);
+        onCleanup(() => {
+          tip.removeAttribute('role');
+          tip.removeAttribute('aria-labelledby');
+        });
+      },
+      { injector: this.injector },
+    );
     element.setAttribute('aria-controls', tip.id);
     return () => {
-      disconnect();
+      naming.destroy();
       element.removeAttribute('aria-controls');
     };
   }

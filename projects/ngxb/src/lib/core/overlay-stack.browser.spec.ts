@@ -68,13 +68,17 @@ describe('BsOverlayStackService', () => {
     element.remove();
   });
 
-  it('ignores Escape while text is being composed', () => {
-    const stack = TestBed.inject(BsOverlayStackService);
-    const dismiss = vi.fn();
-    const remove = stack.add(layer(dismiss));
-    const event = { key: 'Escape', bubbles: true, cancelable: true, isComposing: true };
-    document.body.dispatchEvent(new KeyboardEvent('keydown', event));
-    expect(dismiss).not.toHaveBeenCalled();
-    remove();
-  });
+  // Safari ends the composing first, and then only the old key code tells.
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    'ignores Escape while composing: %o',
+    (how) => {
+      const stack = TestBed.inject(BsOverlayStackService);
+      const dismiss = vi.fn();
+      const remove = stack.add(layer(dismiss));
+      const event = { key: 'Escape', bubbles: true, cancelable: true, ...how };
+      document.body.dispatchEvent(new KeyboardEvent('keydown', event));
+      expect(dismiss).not.toHaveBeenCalled();
+      remove();
+    },
+  );
 });

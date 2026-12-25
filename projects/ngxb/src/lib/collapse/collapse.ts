@@ -3,7 +3,6 @@ import {
   booleanAttribute,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -19,7 +18,7 @@ let lastId = 0;
   exportAs: 'bsCollapse',
   host: {
     class: 'collapse',
-    '[id]': 'id',
+    '[id]': 'id()',
     '[class.show]': 'open()',
     '[class.collapse-horizontal]': 'horizontal()',
   },
@@ -34,8 +33,7 @@ export class BsCollapse {
   /** Fully closed. */
   readonly hidden = output();
 
-  readonly id =
-    inject(new HostAttributeToken('id'), { optional: true }) ?? `bs-collapse-${++lastId}`;
+  readonly id = input(`bs-collapse-${++lastId}`);
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -65,7 +63,7 @@ export class BsCollapse {
   selector: '[bsCollapseToggle]',
   host: {
     '[attr.aria-expanded]': 'collapse().open()',
-    '[attr.aria-controls]': 'collapse().id',
+    '[attr.aria-controls]': 'collapse().id()',
     '(click)': 'onClick($event)',
   },
 })
@@ -73,8 +71,8 @@ export class BsCollapseToggle {
   readonly collapse = input.required<BsCollapse>({ alias: 'bsCollapseToggle' });
 
   protected onClick(event: Event): void {
-    // It may be a link.
-    event.preventDefault();
+    // It may be a link, but a checkbox has to change.
+    if ((event.currentTarget as Element).tagName !== 'INPUT') event.preventDefault();
     this.collapse().toggle();
   }
 }

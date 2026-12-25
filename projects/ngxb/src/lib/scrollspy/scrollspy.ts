@@ -53,7 +53,7 @@ export class BsScrollSpy {
       destroyRef.onDestroy(() => stop.abort());
       // Scrolling does not bubble, but it can be captured, wherever it happens.
       const options = { capture: true, passive: true, signal: stop.signal };
-      this.document.addEventListener('scroll', () => this.onScroll(), options);
+      this.document.addEventListener('scroll', (event) => this.onScroll(event), options);
       this.document.defaultView?.addEventListener('resize', () => this.refresh(), options);
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => this.refresh());
@@ -91,7 +91,11 @@ export class BsScrollSpy {
     return true;
   }
 
-  private onScroll(): void {
+  private onScroll({ target }: Event): void {
+    const isOfSections = this.links().some((link) =>
+      (target as Node).contains(this.document.getElementById(link.bsScrollSpyLink())),
+    );
+    if (!isOfSections) return;
     // The section of a clicked link may be too short to come to the top.
     if (this.jumpTimer === undefined) this.refresh();
     else this.waitForEnd();
@@ -138,7 +142,9 @@ export class BsScrollSpy {
     const root = this.document.scrollingElement ?? this.document.documentElement;
     for (let element = section.parentElement; element; element = element.parentElement) {
       if (element === root || element === this.document.body) break;
-      if (/auto|scroll/.test(getComputedStyle(element).overflowY)) return element;
+      // What only scrolls sideways also says `auto` here.
+      const isFull = element.scrollHeight > element.clientHeight;
+      if (isFull && /auto|scroll/.test(getComputedStyle(element).overflowY)) return element;
     }
     return root;
   }

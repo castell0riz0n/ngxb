@@ -1,4 +1,4 @@
-import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { computed, DOCUMENT, inject, Service, signal, untracked } from '@angular/core';
 
 /** Something that lies over the page. */
 export interface BsOverlayLayer {
@@ -23,16 +23,19 @@ export class BsOverlayStackService {
   /** Puts a layer on top. Returns a function that takes it away. */
   add(layer: BsOverlayLayer): () => void {
     // The end of the event's path, so a control inside a layer can keep Escape for itself.
-    if (!this.layers().length) this.document.addEventListener('keydown', this.onKeydown);
+    if (!untracked(this.layers).length) this.document.addEventListener('keydown', this.onKeydown);
     this.layers.update((layers) => [...layers, layer]);
     return () => {
       this.layers.update((layers) => layers.filter((other) => other !== layer));
-      if (!this.layers().length) this.document.removeEventListener('keydown', this.onKeydown);
+      if (!untracked(this.layers).length)
+        this.document.removeEventListener('keydown', this.onKeydown);
     };
   }
 
   private readonly onKeydown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    // Safari ends the composing before this event, and then only the old key code tells.
+    if (event.isComposing || event.keyCode === 229) return;
     const target = event.target as Element;
     const layer = [...this.layers()]
       .reverse()

@@ -35,6 +35,16 @@ import { BsNavOverflow } from './public-api';
               <button class="nav-link" disabled>Closed</button>
             </li>
           }
+          @if (absent()) {
+            <li class="nav-item" style="display: none">
+              <a class="nav-link" href="#no">Absent</a>
+            </li>
+          }
+          @if (icon()) {
+            <li class="nav-item" style="width: 100px">
+              <a class="nav-link" href="#code" aria-label="Code"><svg width="9" height="9" /></a>
+            </li>
+          }
           @if (fixed()) {
             <li class="nav-item nav-overflow-keep" style="width: 100px">
               <a class="nav-link" style="color: inherit" href="#in">Sign in</a>
@@ -54,6 +64,8 @@ class Host {
   readonly width = signal(1000);
   readonly extra = signal(false);
   readonly fixed = signal(false);
+  readonly absent = signal(false);
+  readonly icon = signal(false);
   clicks = 0;
 }
 
@@ -203,6 +215,38 @@ describe('bsNavOverflow', () => {
     items('.nav-link')[4].focus();
     await resize(page, 320);
     expect(document.activeElement).toBe(more());
+  });
+
+  it('passes over items that are not displayed', async () => {
+    await open(330, (host) => host.absent.set(true));
+    expect(inBar()).toEqual(['Home', 'Cities', 'More']);
+    expect(texts('.nav-overflow-menu .menu-item')).toEqual([]);
+    expect(document.querySelectorAll('.nav-overflow-menu .menu-item')).toHaveLength(3);
+  });
+
+  it('names a link that has only an icon', async () => {
+    const page = await open(200, (host) => host.icon.set(true));
+    await page.click(more());
+    expect(inMenu().at(-1)).toBe('Code');
+  });
+
+  it.each([1000, 430])('does not lose focus when there is more room, %i pixels', async (width) => {
+    const page = await open(250);
+    await page.click(more());
+    items('.nav-overflow-menu .menu-item')
+      .find((item) => item.textContent!.trim() === 'Hotels')!
+      .focus();
+    await resize(page, width);
+    expect(inBar()).toContain('Hotels');
+    expect(document.activeElement!.matches('.nav > .nav-item > .nav-link')).toBe(true);
+    expect(document.activeElement!.textContent).toBe('Hotels');
+  });
+
+  it('gives the focus of its button to the last link', async () => {
+    const page = await open(250);
+    more().focus();
+    await resize(page, 1000);
+    expect(document.activeElement!.textContent).toBe('Help');
   });
 
   it('is used with the keyboard', async () => {

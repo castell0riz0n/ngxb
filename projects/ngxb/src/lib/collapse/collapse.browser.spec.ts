@@ -70,6 +70,27 @@ describe('[bsCollapse]', () => {
     expect(location.hash).not.toBe('#elsewhere');
   });
 
+  it('keeps an id that is bound, and works with a checkbox', async () => {
+    @Component({
+      imports: [BsCollapse, BsCollapseToggle],
+      template: `<input type="checkbox" aria-label="More" [bsCollapseToggle]="details" />
+        <div bsCollapse #details="bsCollapse" class="mine" [id]="id()">Contents</div>`,
+    })
+    class Bound {
+      readonly id = signal('one');
+    }
+    const page = await Page.open(Bound);
+    const box = el<HTMLInputElement>('input');
+    expect(contents().id).toBe('one');
+    page.host.id.set('two');
+    await page.settle();
+    expect(contents().id).toBe('two');
+    expect(box.getAttribute('aria-controls')).toBe('two');
+    await page.click(box);
+    expect(box.checked).toBe(true);
+    expect(isDrawn()).toBe(true);
+  });
+
   it('says nothing about how it starts', async () => {
     const page = await Page.open(Host, (host) => host.open.set(true));
     // Bootstrap also slides what is open from the start.

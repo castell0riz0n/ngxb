@@ -113,9 +113,11 @@ describe('bsStrength', () => {
   it('keeps a name of your own', async () => {
     @Component({
       imports: [BsStrength],
-      template: `<div class="strength-bar" bsStrength="abc" aria-label="How strong it is"></div>`,
+      template: `<div class="strength-bar" bsStrength="abc" [attr.aria-label]="name"></div>`,
     })
-    class Named {}
+    class Named {
+      readonly name = 'How strong it is';
+    }
     await Page.open(Named);
     expect(el('.strength-bar').ariaLabel).toBe('How strong it is');
   });

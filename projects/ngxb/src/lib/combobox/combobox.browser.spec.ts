@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
 import { provideBsConfig } from '@whiteink/ngxb';
@@ -188,6 +188,38 @@ describe('bs-combobox as a button', () => {
     expect(page.host.city()).toBeNull();
   });
 
+  it('leaves with Tab from a list that is long enough to scroll', async () => {
+    const page = await Page.open(One, (host) =>
+      host.cities.set(Array.from({ length: 40 }, (_, id) => ({ id, name: `City ${id}` }))),
+    );
+    await page.click(control());
+    expect(menu().scrollHeight).toBeGreaterThan(menu().clientHeight);
+    await page.press('{Tab}');
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(el('#after'));
+  });
+
+  it('closes, although an effect has opened it', async () => {
+    @Component({
+      imports: [BsCombobox],
+      template: `<bs-combobox aria-label="City" [options]="['Yazd']" />`,
+    })
+    class Opening {
+      readonly isNew = signal(true);
+      private readonly combobox = viewChild.required(BsCombobox);
+      constructor() {
+        effect(() => {
+          if (this.isNew()) this.combobox().open();
+        });
+      }
+    }
+    const page = await Page.open(Opening);
+    expect(isOpen()).toBe(true);
+    control().focus();
+    await page.press('{Escape}');
+    expect(isOpen()).toBe(false);
+  });
+
   it('closes with a press elsewhere', async () => {
     const page = await Page.open(One);
     await page.click(control());
@@ -323,11 +355,14 @@ describe('bs-combobox with a search', () => {
     await page.settle();
     expect(options()).toEqual(['Yazd']);
     await page.press('{ArrowDown}');
-    control().dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }),
-    );
-    await page.settle();
-    expect(page.host.city()).toBeNull();
+    // Safari ends the composing first, and then only the old key code tells.
+    for (const how of [{ isComposing: true }, { keyCode: 229 }]) {
+      control().dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...how }),
+      );
+      await page.settle();
+      expect(page.host.city()).toBeNull();
+    }
   });
 });
 
@@ -455,6 +490,54 @@ describe('bs-combobox with values of your own', () => {
     expect(page.host.city()).toBe('Qom');
     expect(control().value).toBe('Qom');
   });
+
+  it('closes when the text is what is already chosen', async () => {
+    @Component({
+      imports: [BsCombobox],
+      template: `<bs-combobox
+        aria-label="City"
+        allowCustom
+        [options]="['Qom', 'Yazd']"
+        value="Qom"
+      />`,
+    })
+    class Chosen {}
+    const page = await Page.open(Chosen);
+    await page.click(control());
+    await userEvent.fill(control(), 'Qom');
+    await page.settle();
+    expect(isOpen()).toBe(true);
+    await page.press('{Enter}');
+    expect(isOpen()).toBe(false);
+    expect(control().value).toBe('Qom');
+  });
+
+  it('does not open by itself after it was disabled', async () => {
+    @Component({
+      imports: [BsCombobox],
+      template: `<bs-combobox
+        aria-label="City"
+        allowCustom
+        [options]="options()"
+        [disabled]="isOff()"
+      />`,
+    })
+    class Switching {
+      readonly isOff = signal(false);
+      readonly options = signal(['Yazd']);
+    }
+    const page = await Page.open(Switching);
+    await page.click(control());
+    await userEvent.fill(control(), 'Qom');
+    await page.settle();
+    expect(isOpen()).toBe(false);
+    page.host.isOff.set(true);
+    await page.settle();
+    page.host.options.set(['Qom']);
+    page.host.isOff.set(false);
+    await page.settle();
+    expect(isOpen()).toBe(false);
+  });
 });
 
 describe('bs-combobox in', () => {
@@ -483,6 +566,21 @@ describe('bs-combobox in', () => {
     page.host.city.disable();
     await page.settle();
     expect(control().disabled).toBe(true);
+  });
+
+  it('a form that has not changed', async () => {
+    @Component({
+      imports: [BsCombobox, ReactiveFormsModule],
+      template: `<bs-combobox aria-label="City" [options]="['Qom']" [formControl]="city" />`,
+    })
+    class Unchanged {
+      readonly city = new FormControl('Qom');
+    }
+    const page = await Page.open(Unchanged);
+    await page.click(control());
+    await page.click(option('Qom'));
+    expect(isOpen()).toBe(false);
+    expect(page.host.city.dirty).toBe(false);
   });
 
   it('a template-driven form', async () => {

@@ -1,6 +1,8 @@
 import {
+  afterNextRender,
   computed,
   contentChildren,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
@@ -13,10 +15,9 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import { BsDirectionality } from '@whiteink/ngxb';
+import { BsDirectionality, ɵbuttonType } from '@whiteink/ngxb';
 
 let lastId = 0;
-const ownId = () => inject(new HostAttributeToken('id'), { optional: true });
 
 /** A row or column of tabs. Goes on Bootstrap's `.nav`. */
 @Directive({
@@ -44,29 +45,61 @@ export class BsTabList {
     return tabs.find((tab) => !tab.isDisabled())?.name();
   });
 
+  /** The one that Tab reaches: a disabled one would keep people from the others. */
+  protected readonly enabled = computed(() => this.tabs().filter((tab) => !tab.isDisabled()));
+  /** @internal */
+  readonly tabStop = computed(
+    () => this.enabled().find((tab) => tab.name() === this.current()) ?? this.enabled()[0],
+  );
+  /** Counts what may have disabled a tab, which nothing else tells. @internal */
+  readonly changes = signal(0);
+
   /** @internal */
   readonly panels = signal<readonly BsTabPanel[]>([]);
 
+  constructor() {
+    const { nativeElement } = inject<ElementRef<HTMLElement>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const look = () => this.changes.update((count) => count + 1);
+      const observer = new MutationObserver(look);
+      observer.observe(nativeElement, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ['aria-disabled', 'class', 'disabled'],
+      });
+      destroyRef.onDestroy(() => observer.disconnect());
+      // Angular may disable a tab after another one has looked.
+      look();
+    });
+  }
+
   /** @internal */
   idOf(parts: readonly (BsTab | BsTabPanel)[], name?: string): string | undefined {
-    return parts.find((part) => part.name() === name)?.id;
+    return parts.find((part) => part.name() === name)?.id();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const tabs = this.tabs().filter((tab) => !tab.isDisabled());
+    const tabs = this.tabs();
     const index = tabs.findIndex((tab) => tab.element === event.target);
-    if (index < 0) return;
+    const enabled = this.enabled();
+    if (index < 0 || !enabled.length) return;
     const isRtl = this.directionality.dir() === 'rtl';
     const [next, previous] = this.isVertical
       ? ['ArrowDown', 'ArrowUp']
       : isRtl
         ? ['ArrowLeft', 'ArrowRight']
         : ['ArrowRight', 'ArrowLeft'];
-    const target = { [next]: index + 1, [previous]: index - 1, Home: 0, End: -1 }[event.key];
-    if (target === undefined) return;
+    const isUsable = (tab: BsTab) => enabled.includes(tab);
+    const tab = {
+      [next]: tabs.slice(index + 1).find(isUsable) ?? enabled[0],
+      [previous]: tabs.slice(0, index).filter(isUsable).at(-1) ?? enabled.at(-1)!,
+      Home: enabled[0],
+      End: enabled.at(-1)!,
+    }[event.key];
+    if (!tab) return;
     event.preventDefault();
-    const tab = tabs.at(target % tabs.length)!;
     tab.element.focus();
     this.active.set(tab.name());
   }
@@ -77,25 +110,24 @@ export class BsTabList {
   selector: '[bsTab]',
   host: {
     role: 'tab',
-    '[id]': 'id',
+    '[id]': 'id()',
     '[class.active]': 'isActive()',
     '[attr.type]': 'type',
     '[attr.aria-selected]': 'isActive()',
     '[attr.aria-controls]': 'list.idOf(list.panels(), name())',
-    '[attr.tabindex]': 'isActive() ? 0 : -1',
+    '[attr.tabindex]': 'list.tabStop() === this ? 0 : -1',
     '(click)': 'onClick($event)',
   },
 })
 export class BsTab {
   readonly name = input<string>(undefined, { alias: 'bsTab' });
-  readonly id = ownId() ?? `bs-tab-${++lastId}`;
+  readonly id = input(`bs-tab-${++lastId}`);
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly list = inject(BsTabList);
   protected readonly isActive: Signal<boolean> = computed(
     () => this.list.current() === this.name(),
   );
-  /** Or it would submit a form around it. */
-  protected readonly type = this.element.tagName === 'BUTTON' ? 'button' : null;
+  protected readonly type = ɵbuttonType();
 
   constructor() {
     // Between a tab list and its tabs, nothing may have a role of its own.
@@ -104,6 +136,7 @@ export class BsTab {
   }
 
   isDisabled(): boolean {
+    this.list.changes();
     return this.element.matches(':disabled, .disabled, [aria-disabled="true"]');
   }
 
@@ -120,7 +153,7 @@ export class BsTab {
   host: {
     role: 'tabpanel',
     class: 'tab-pane',
-    '[id]': 'id',
+    '[id]': 'id()',
     '[class.active]': 'isActive()',
     '[hidden]': '!isActive()',
     '[attr.aria-labelledby]': 'tabList().idOf(tabList().tabs(), name())',
@@ -130,7 +163,7 @@ export class BsTabPanel {
   /** The name of its tab. */
   readonly name = input.required<string>({ alias: 'bsTabPanel' });
   readonly tabList = input.required<BsTabList>();
-  readonly id = ownId() ?? `bs-tab-panel-${++lastId}`;
+  readonly id = input(`bs-tab-panel-${++lastId}`);
   readonly isActive = computed(() => this.tabList().current() === this.name());
 
   constructor() {

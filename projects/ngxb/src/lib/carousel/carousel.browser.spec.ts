@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
@@ -234,6 +234,20 @@ describe('bsCarousel', () => {
     expect(page.host.active()).toBe(2);
   });
 
+  it('counts every step, also two at once', async () => {
+    const page = await Page.open(Host);
+    el('#next').click();
+    el('#next').click();
+    await page.settle();
+    expect(page.host.active()).toBe(2);
+    await until(() => expect(seen()).toEqual(['Yazd']));
+  });
+
+  it('keeps a slide usable that is far wider than what can be seen', async () => {
+    await Page.open(Host, (host) => host.perView.set(0.4));
+    await until(() => expect(usable()).toEqual(['Isfahan']));
+  });
+
   it('fades instead of sliding', async () => {
     const page = await Page.open(Host, (host) => host.fade.set(true));
     const shown = () =>
@@ -330,6 +344,43 @@ describe('bsCarousel by itself', () => {
     await new Promise((resolve) => setTimeout(resolve, 700));
     expect(page.host.slid.length).toBeLessThanOrEqual(length + 1);
     expect(isPlaying()).toBe(false);
+  });
+
+  it('waits while it is not displayed', async () => {
+    const page = await start((host) => host.ends.set('stop'));
+    root().hidden = true;
+    root().style.display = 'none';
+    const before = page.host.active();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(page.host.active()).toBe(before);
+    expect(isPlaying()).toBe(true);
+  });
+
+  it('takes one step when an effect asks for one', async () => {
+    @Component({
+      imports: [BsCarousel, BsCarouselItem],
+      template: `<div class="carousel" bsCarousel aria-label="Cities">
+        <div class="carousel-inner">
+          @for (city of ['A', 'B', 'C', 'D']; track city) {
+            <div class="carousel-item" bsCarouselItem [attr.aria-label]="city">{{ city }}</div>
+          }
+        </div>
+      </div>`,
+    })
+    class Stepping {
+      readonly clicks = signal(0);
+      readonly carousel = viewChild.required(BsCarousel);
+      constructor() {
+        effect(() => {
+          if (this.clicks()) this.carousel().next();
+        });
+      }
+    }
+    const page = await Page.open(Stepping);
+    expect(slides().map((slide) => slide.ariaLabel)).toEqual(['A', 'B', 'C', 'D']);
+    page.host.clicks.set(1);
+    await page.settle();
+    expect(page.host.carousel().active()).toBe(1);
   });
 
   it('waits as long as each slide wants', async () => {

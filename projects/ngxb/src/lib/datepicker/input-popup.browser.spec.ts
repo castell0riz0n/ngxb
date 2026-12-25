@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { page, userEvent } from 'vitest/browser';
@@ -431,6 +431,28 @@ describe('input[bsDatepicker] popup', () => {
     await userEvent.dblClick(cal.day('2026-12-10'));
     await gone();
     expect(host.control.value).toBe('2026-12-10');
+  });
+
+  it('closes, although an effect has opened it', async () => {
+    @Component({
+      imports: [BsInputDatepicker],
+      template: `<input bsDatepicker aria-label="Date" locale="en" />`,
+    })
+    class Opening {
+      readonly isNew = signal(true);
+      private readonly picker = viewChild.required(BsInputDatepicker);
+      constructor() {
+        effect(() => {
+          if (this.isNew()) this.picker().open();
+        });
+      }
+    }
+    const opening = TestBed.createComponent(Opening);
+    await opening.whenStable();
+    expect(popup()).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await opening.whenStable();
+    expect(popup()).toBeNull();
   });
 
   it('is not a part of a label around the input', async () => {

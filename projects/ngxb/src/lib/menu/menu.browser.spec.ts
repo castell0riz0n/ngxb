@@ -85,6 +85,22 @@ describe('[bsMenu]', () => {
     return page;
   };
 
+  it('keeps an id that is bound', async () => {
+    @Component({
+      imports: [BsMenu, BsMenuToggle],
+      template: `<button [bsMenuToggle]="menu">File</button>
+        <div bsMenu #menu="bsMenu" [id]="id()"></div>`,
+    })
+    class Bound {
+      readonly id = signal('one');
+    }
+    const page = await Page.open(Bound);
+    page.host.id.set('two');
+    await page.settle();
+    expect(el('.menu').id).toBe('two');
+    expect(el('button').getAttribute('aria-controls')).toBe('two');
+  });
+
   it('opens and closes with its button', async () => {
     const page = await Page.open(Host);
     const toggle = el('#toggle');

@@ -64,7 +64,15 @@ export class BsNavOverflow {
         subtree: true,
         childList: true,
         characterData: true,
-        attributeFilter: ['class', 'href', 'disabled', 'aria-current'],
+        attributeFilter: [
+          'aria-current',
+          'aria-label',
+          'class',
+          'disabled',
+          'hidden',
+          'href',
+          'title',
+        ],
       });
       fonts.addEventListener('loadingdone', measure);
       // Both at once: with only the first, as from a server, Bootstrap hides the nav.
@@ -88,10 +96,12 @@ export class BsNavOverflow {
     if (nav.lastElementChild !== more) nav.append(more);
 
     // With everything shown, so that the result does not depend on the last one.
-    const items = [...nav.children].filter(
+    const all = [...nav.children].filter(
       (item): item is HTMLElement => item !== more && item.classList.contains('nav-item'),
     );
-    for (const item of [...items, more]) item.removeAttribute(HIDDEN);
+    for (const item of [...all, more]) item.removeAttribute(HIDDEN);
+    // The app may hide some itself.
+    const items = all.filter((item) => item.getClientRects().length > 0);
 
     const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(this.element);
     const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
@@ -111,11 +121,18 @@ export class BsNavOverflow {
     if (isOver) room -= widthOf(more);
     const hidden = isOver ? movable.filter((item) => (room -= widthOf(item)) < 0) : [];
 
+    const { activeElement } = this.document;
+    if (more.contains(activeElement)) {
+      // What has the focus may go: the link that it stands for is back, or the button is not needed.
+      const index = [...more.querySelectorAll('.menu-item')].indexOf(activeElement!);
+      const last = hidden.length ? undefined : movable.at(-1);
+      const link = this.links()[index]?.element ?? (last && findLink(last));
+      if (link && !hidden.some((item) => item.contains(link))) link.focus({ preventScroll: true });
+    }
     if (!hidden.length) {
       more.setAttribute(HIDDEN, 'true');
       this.more.instance.menu().open.set(false);
     }
-    const { activeElement } = this.document;
     if (hidden.some((item) => item.contains(activeElement))) {
       more.querySelector<HTMLElement>('.nav-overflow-toggle')!.focus({ preventScroll: true });
     }
@@ -150,7 +167,7 @@ const findLink = (item: HTMLElement) =>
 
 const read = (element: HTMLElement): HiddenLink => ({
   element,
-  text: element.textContent!.trim(),
+  text: element.textContent!.trim() || element.ariaLabel || element.title,
   href: element.getAttribute('href'),
   isActive: element.classList.contains('active'),
   current: element.getAttribute('aria-current'),

@@ -258,11 +258,12 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   constructor() {
     afterRenderEffect(() => {
       const isOpen = this.isOpen();
+      const isDisabled = this.isDisabled();
       untracked(() => {
         if (isOpen && !this.stop) this.show();
         else if (!isOpen && this.stop) this.hide();
         // Or it would open by itself once it is enabled again.
-        if (this.isDisabled()) this.close();
+        if (isDisabled) this.close();
       });
     });
     afterRenderEffect(() => {
@@ -276,12 +277,13 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   }
 
   open(): void {
-    if (this.isOpen() || this.isDisabled()) return;
-    const labels = (this.control()!.nativeElement as HTMLInputElement).labels;
-    this.labelText.set(labels?.[0]?.textContent?.trim() || null);
-    this.message.set('');
-    this.active.set(this.multiple() ? null : (this.chosen()[0] ?? null));
-    this.isWanted.set(true);
+    // Or an effect that opens it would do so again when someone closes it.
+    untracked(() => {
+      if (this.isOpen() || this.isDisabled()) return;
+      this.message.set('');
+      this.active.set(this.multiple() ? null : (this.chosen()[0] ?? null));
+      this.isWanted.set(true);
+    });
   }
 
   close(): void {
@@ -322,7 +324,7 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
     const { value } = choice;
     if (this.isDisabled() || this.isBlocked(choice)) return;
     if (!this.multiple()) {
-      this.write([value]);
+      if (!this.isChosen(value)) this.write([value]);
       this.close();
     } else if (this.isChosen(value)) {
       this.write(this.values().filter((other) => !Object.is(other, value)));
@@ -379,7 +381,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
-    if (event.isComposing || this.moveActive(event)) return;
+    // Safari ends the composing before this event, and then only the old key code tells.
+    if (event.isComposing || event.keyCode === 229 || this.moveActive(event)) return;
     const input = event.target as HTMLInputElement;
     if (event.key === 'Enter') {
       const active = this.matches()[this.activeIndex()];
@@ -431,8 +434,9 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
       label: text,
       isDisabled: false,
     };
-    if (this.isChosen(choice.value)) this.setQuery(null);
-    else this.choose(choice);
+    if (!this.isChosen(choice.value)) return this.choose(choice);
+    this.setQuery(null);
+    if (!this.multiple()) this.close();
   }
 
   private write(values: readonly unknown[]): void {
@@ -481,6 +485,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
 
   private show(): void {
     this.run++;
+    const { labels } = this.control()!.nativeElement as HTMLInputElement;
+    this.labelText.set(labels?.[0]?.textContent?.trim() || null);
     const element = this.menu().nativeElement;
     const anchor = this.anchor().nativeElement;
     const fit = () => (element.style.minWidth = `${anchor.offsetWidth}px`);

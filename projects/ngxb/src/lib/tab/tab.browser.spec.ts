@@ -93,6 +93,77 @@ describe('[bsTabList]', () => {
     expect(drawn()).toEqual(['The map']);
   });
 
+  it('shows a tab once there is one that is not disabled', async () => {
+    @Component({
+      imports: [BsTab, BsTabList],
+      template: `<div class="nav" bsTabList aria-label="Trip">
+        <button bsTab="a" [disabled]="off()">A</button>
+        <button bsTab="b" [disabled]="off()">B</button>
+      </div>`,
+    })
+    class Loading {
+      readonly off = signal(true);
+    }
+    const page = await Page.open(Loading);
+    page.host.off.set(false);
+    await page.settle();
+    await page.settle();
+    const states = [...document.querySelectorAll('[bsTab]')].map((tab) => [
+      tab.ariaSelected,
+      tab.getAttribute('tabindex'),
+    ]);
+    expect(states).toEqual([
+      ['true', '0'],
+      ['false', '-1'],
+    ]);
+  });
+
+  it('can be reached with the keyboard when the active tab is disabled', async () => {
+    const page = await Page.open(Host, (host) => {
+      host.active.set('The map');
+      host.off.set('The map');
+    });
+    expect(drawn()).toEqual(['The map']);
+    expect(tab('Plan').tabIndex).toBe(0);
+    page.host.off.set('');
+    await page.settle();
+    await page.settle();
+    expect(tab('Plan').tabIndex).toBe(-1);
+    expect(tab('The map').tabIndex).toBe(0);
+  });
+
+  it('goes on from a disabled link that has focus', async () => {
+    const page = await Page.open(Vertical);
+    for (const [key, id] of [
+      ['{ArrowDown}', 'down'],
+      ['{ArrowUp}', 'up'],
+    ]) {
+      el('#off').focus();
+      await page.press(key);
+      expect(document.activeElement!.id).toBe(id);
+    }
+  });
+
+  it('keeps ids that are bound', async () => {
+    @Component({
+      imports: [BsTab, BsTabList, BsTabPanel],
+      template: `<div class="nav" bsTabList #tabs="bsTabList" aria-label="Trip">
+          <button bsTab="a" [id]="id() + '-tab'">A</button>
+        </div>
+        <div bsTabPanel="a" [tabList]="tabs" [id]="id()">Text</div>`,
+    })
+    class Bound {
+      readonly id = signal('one');
+    }
+    const page = await Page.open(Bound);
+    page.host.id.set('two');
+    await page.settle();
+    expect(el('[bsTab]').id).toBe('two-tab');
+    expect(el('[bsTab]').getAttribute('aria-controls')).toBe('two');
+    expect(el('[bsTabPanel]').id).toBe('two');
+    expect(el('[bsTabPanel]').getAttribute('aria-labelledby')).toBe('two-tab');
+  });
+
   it('changes with a click', async () => {
     const page = await Page.open(Host);
     await page.click(tab('Cost'));

@@ -8,7 +8,6 @@ import {
   Directive,
   DOCUMENT,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   linkedSignal,
@@ -19,7 +18,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ɵinjectBsConfig, ɵtransitionsEnd } from '@whiteink/ngxb';
+import { ɵdefaultLabel, ɵinjectBsConfig, ɵtransitionsEnd } from '@whiteink/ngxb';
 
 export interface BsCarouselLabels {
   /** Names a slide, and the button that leads to it. `n` starts at 1. */
@@ -167,12 +166,13 @@ export class BsCarousel {
     });
   }
 
+  // Untracked, or an effect that calls them would go on by itself.
   next(): void {
-    this.step(1);
+    untracked(() => this.step(1));
   }
 
   prev(): void {
-    this.step(-1);
+    untracked(() => this.step(-1));
   }
 
   play(): void {
@@ -212,7 +212,8 @@ export class BsCarousel {
   private step(by: 1 | -1): void {
     const last = this.items().length - 1;
     // With several slides in view, the ones after the first cannot all come first.
-    const index = this.isMoving || this.shown < 0 ? this.current() : this.nearest();
+    const isOnItsWay = this.isMoving || this.current() !== this.shown;
+    const index = isOnItsWay ? this.current() : this.nearest();
     const isOver = by > 0 ? this.isEnd(index) : this.isStart(index);
     if (isOver && this.ends() === 'stop') return;
     this.active.set(isOver ? (by > 0 ? 0 : last) : index + by);
@@ -220,7 +221,7 @@ export class BsCarousel {
 
   private playNext(): void {
     // Nobody would see it, and browsers do not scroll smoothly then.
-    if (this.document.hidden) return;
+    if (this.document.hidden || this.element.checkVisibility?.() === false) return;
     if (this.ends() === 'stop' && this.isEnd(this.current())) this.pause();
     else this.step(1);
   }
@@ -314,7 +315,9 @@ export class BsCarousel {
     if (this.isFade() || !viewport) return index === this.shown;
     const view = viewport.getBoundingClientRect();
     const { left, right, width } = this.items()[index].element.getBoundingClientRect();
-    return Math.min(right, view.right) - Math.max(left, view.left) >= width / 2;
+    return (
+      Math.min(right, view.right) - Math.max(left, view.left) >= Math.min(width, view.width) / 2
+    );
   }
 
   private update(): void {
@@ -398,7 +401,6 @@ export class BsCarousel {
   host: {
     role: 'group',
     '[class.active]': 'index() === carousel.current()',
-    '[attr.aria-label]': 'label()',
   },
 })
 export class BsCarouselItem {
@@ -409,11 +411,11 @@ export class BsCarouselItem {
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly carousel = inject(BsCarousel);
   protected readonly index = computed(() => this.carousel.items().indexOf(this));
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(
-    () =>
-      this.ownLabel ?? this.carousel.labels.slide(this.index() + 1, this.carousel.items().length),
-  );
+
+  constructor() {
+    const { items, labels } = this.carousel;
+    ɵdefaultLabel(() => labels.slide(this.index() + 1, items().length));
+  }
 }
 
 @Directive({
@@ -467,7 +469,6 @@ export class BsCarouselPlayPause {
     'data-bs-target': '',
     '[class.active]': 'isActive()',
     '[attr.aria-current]': 'isActive() || null',
-    '[attr.aria-label]': 'label()',
     '(click)': 'carousel.pause(); carousel.active.set(bsCarouselTo())',
   },
 })
@@ -477,10 +478,9 @@ export class BsCarouselTo {
 
   protected readonly carousel = inject(BsCarousel);
   protected readonly isActive = computed(() => this.carousel.current() === this.bsCarouselTo());
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(
-    () =>
-      this.ownLabel ??
-      this.carousel.labels.slide(this.bsCarouselTo() + 1, this.carousel.items().length),
-  );
+
+  constructor() {
+    const { items, labels } = this.carousel;
+    ɵdefaultLabel(() => labels.slide(this.bsCarouselTo() + 1, items().length));
+  }
 }

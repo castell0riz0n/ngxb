@@ -3,12 +3,11 @@ import {
   computed,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵdefaultLabel, ɵinjectBsConfig } from '@whiteink/ngxb';
 
 const LEVELS = ['weak', 'fair', 'good', 'strong'] as const;
 export type BsStrengthLevel = (typeof LEVELS)[number];
@@ -60,7 +59,6 @@ function rate(password: string, minLength: number): BsStrengthLevel {
   exportAs: 'bsStrength',
   host: {
     role: 'meter',
-    '[attr.aria-label]': 'label',
     'aria-valuemin': '0',
     'aria-valuemax': '4',
     '[attr.aria-valuenow]': 'rank()',
@@ -97,10 +95,9 @@ export class BsStrength {
     ...DEFAULT_LABELS,
     ...ɵinjectBsConfig().strength?.labels,
   };
-  protected readonly label =
-    inject(new HostAttributeToken('aria-label'), { optional: true }) ?? this.labels.name;
 
   constructor() {
+    ɵdefaultLabel(() => this.labels.name);
     const { nativeElement } = inject<ElementRef<HTMLElement>>(ElementRef);
     afterRenderEffect(() => {
       const rank = this.rank();

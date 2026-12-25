@@ -6,7 +6,6 @@ import {
   DOCUMENT,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -63,7 +62,7 @@ let lastId = 0;
   host: {
     class: 'menu',
     popover: 'manual',
-    '[id]': 'id',
+    '[id]': 'id()',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeydown($event)',
     '(focusout)': 'onFocusOut($event)',
@@ -85,7 +84,7 @@ export class BsMenu {
 
   /** The button that opens it. */
   readonly toggleElement = signal<HTMLElement | null>(null);
-  readonly id = inject(new HostAttributeToken('id'), { optional: true }) ?? `bs-menu-${++lastId}`;
+  readonly id = input(`bs-menu-${++lastId}`);
   readonly isSubmenu: boolean;
   /** Whether the mouse is over it or its button, and has opened it. */
   isHovered = false;
@@ -123,6 +122,7 @@ export class BsMenu {
     });
     inject(DestroyRef).onDestroy(() => {
       this.run++;
+      if (parent?.child === this) parent.child = null;
       clearTimeout(this.hoverTimer);
       this.stop();
     });
@@ -318,7 +318,7 @@ export class BsMenu {
   host: {
     '[class.show]': 'menu().open()',
     '[attr.aria-expanded]': 'menu().open()',
-    '[attr.aria-controls]': 'menu().id',
+    '[attr.aria-controls]': 'menu().id()',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeydown($event)',
   },

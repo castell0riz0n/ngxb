@@ -41,6 +41,9 @@ class Contents {
         <section id="spa" style="height: 40px">Spa</section>
         <section id="contact" style="height: 40px">Contact</section>
       </div>
+      <div id="other" tabindex="0" style="height: 20px; overflow: auto">
+        <p style="height: 90px">Other</p>
+      </div>
       <output>{{ spy.active() }}</output>
       <button class="btn-outline" (click)="spy.refresh()">Refresh</button>
     </div>
@@ -140,16 +143,27 @@ describe('bsScrollSpy', () => {
     await until(() => expect(active()).toEqual(['food']));
   });
 
+  it('does not mind what scrolls elsewhere', async () => {
+    const page = await Page.open(Host);
+    await page.click(link('spa'));
+    await until(() => expect(el('#pane').scrollTop).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    el('#other').scrollTop = 30;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(active()).toEqual(['spa']);
+  });
+
   it('stays with the clicked link when there is nothing to scroll', async () => {
     const page = await Page.open(Host, (host) => host.paneHeight.set(2000));
     await page.click(link('food'));
     expect(active()).toEqual(['food']);
   });
 
-  it('works with the page itself', async () => {
+  // The second scrolls sideways only, but then its `overflow-y` says `auto` too.
+  it.each(['', 'overflow-x-hidden'])('works with the page itself, class "%s"', async (name) => {
     document.documentElement.style.height = 'auto';
     const page = await Page.open(Host, (host) => {
-      host.paneClass.set('');
+      host.paneClass.set(name);
       host.paneHeight.set(null);
       host.foodHeight.set(3000);
     });

@@ -106,13 +106,29 @@ export abstract class ɵTipBase {
     });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.timer);
+      const tip = this.tip();
+      tip?.stop();
+      // Beside a group, they are not in what Angular removes.
+      for (const ref of [tip?.ref, this.closing]) ref?.location.nativeElement.remove();
       this.closing = null;
-      this.tip()?.stop();
       this.tip.set(null);
     });
   }
 
+  // Untracked, or an effect that opens it would do so again when someone closes it.
   open(): void {
+    untracked(() => this.show());
+  }
+
+  close(): void {
+    untracked(() => this.hide());
+  }
+
+  toggle(): void {
+    untracked(() => (this.isOpen() ? this.hide() : this.show()));
+  }
+
+  private show(): void {
     clearTimeout(this.timer);
     if (this.isOpen() || !this.canOpen()) return;
     this.closing?.destroy();
@@ -162,7 +178,7 @@ export abstract class ɵTipBase {
     });
   }
 
-  close(): void {
+  private hide(): void {
     clearTimeout(this.timer);
     this.reasons.clear();
     const tip = this.tip();
@@ -186,11 +202,6 @@ export abstract class ɵTipBase {
       ref.destroy();
       this.hidden.emit();
     });
-  }
-
-  toggle(): void {
-    if (this.isOpen()) this.close();
-    else this.open();
   }
 
   /** The inputs of the component. */
@@ -256,11 +267,11 @@ export abstract class ɵTipBase {
     else run();
   }
 
-  /** What the tip comes after: still inside a surrounding dialog, but outside of a group. */
+  /** What the tip comes after: still inside a dialog or popup around it, but outside of a group. */
   private spot(): Element {
     let spot: Element = (this.element as unknown as SVGElement).ownerSVGElement ?? this.element;
     let parent = spot.parentElement;
-    for (; parent && parent.tagName !== 'DIALOG'; parent = parent.parentElement) {
+    for (; parent && !parent.matches('dialog, [popover]'); parent = parent.parentElement) {
       if (parent.matches(GROUPS)) spot = parent;
     }
     return spot;

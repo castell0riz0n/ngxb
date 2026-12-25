@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ɵtransitionsEnd } from '@whiteink/ngxb';
+import { ɵbuttonType, ɵtransitionsEnd } from '@whiteink/ngxb';
 
 /** A message in the page that may be dismissed. */
 @Directive({
@@ -44,8 +44,9 @@ export class BsAlert {
 /** Dismisses the alert around it. */
 @Directive({
   selector: '[bsAlertDismiss]',
-  host: { '(click)': 'alert.dismiss()' },
+  host: { '[attr.type]': 'type', '(click)': 'alert.dismiss()' },
 })
 export class BsAlertDismiss {
   protected readonly alert = inject(BsAlert);
+  protected readonly type = ɵbuttonType();
 }

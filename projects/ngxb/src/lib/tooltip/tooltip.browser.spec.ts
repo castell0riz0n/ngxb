@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BsDelay, BsPlacement, BsTriggers, provideBsConfig } from '@whiteink/ngxb';
 import { BsDialog } from '@whiteink/ngxb/dialog';
@@ -413,10 +413,17 @@ describe('[bsTooltip]', () => {
 @Component({
   imports: [BsTooltip, BsDialog],
   template: `
-    <div class="btn-toolbar" id="toolbar">
-      <div class="btn-group" id="group">
-        <button class="btn-solid">One</button>
-        <button class="btn-solid" id="grouped" tabindex="0" bsTooltip="Two of two">Two</button>
+    @if (exists()) {
+      <div class="btn-toolbar" id="toolbar">
+        <div class="btn-group" id="group">
+          <button class="btn-solid">One</button>
+          <button class="btn-solid" id="grouped" tabindex="0" bsTooltip="Two of two">Two</button>
+        </div>
+      </div>
+    }
+    <div class="btn-group">
+      <div id="popup" popover="manual" style="display: block">
+        <button class="btn-solid" id="in-popup" tabindex="0" bsTooltip="In a popup">Popup</button>
       </div>
     </div>
     <div class="input-group" id="input-group">
@@ -434,6 +441,7 @@ describe('[bsTooltip]', () => {
   `,
 })
 class Places {
+  readonly exists = signal(true);
   readonly open = signal(false);
 }
 
@@ -468,6 +476,46 @@ describe('[bsTooltip] in', () => {
     await page.settle();
     expect(tip()!.offsetWidth).toBeGreaterThan(20);
     expect(tip()!.getAttribute('data-bs-placement')).toMatch(/top|bottom/);
+  });
+
+  it('a popup stays inside it', async () => {
+    await start('#in-popup', () => {});
+    expect(el('#popup').contains(tip())).toBe(true);
+  });
+
+  it.each(['open', 'closing'])('a group that is removed goes too, when %s', async (state) => {
+    const page = await Page.open(Places);
+    // Not with focus, which is lost and closes it when the button goes.
+    mouse(el('#grouped'), 'mouseenter');
+    await page.settle();
+    if (state === 'closing') {
+      await vi.waitFor(() => expect(Number(getComputedStyle(tip()!).opacity)).toBeGreaterThan(0.9));
+      await page.press('{Escape}');
+    }
+    expect(document.querySelector('.tooltip')).not.toBeNull();
+    page.host.exists.set(false);
+    await page.settle();
+    expect(document.querySelector('.tooltip')).toBeNull();
+  });
+
+  it('an effect that opens it can still be closed', async () => {
+    @Component({
+      imports: [BsTooltip],
+      template: `<button bsTooltip="Wrong" triggers="manual">Save</button>`,
+    })
+    class Failing {
+      readonly hasError = signal(true);
+      private readonly tip = viewChild.required(BsTooltip);
+      constructor() {
+        effect(() => {
+          if (this.hasError()) this.tip().open();
+        });
+      }
+    }
+    const page = await Page.open(Failing);
+    expect(tip()).not.toBeNull();
+    await page.press('{Escape}');
+    expect(tip()).toBeNull();
   });
 
   it('a dialog stays inside it, and closes first', async () => {

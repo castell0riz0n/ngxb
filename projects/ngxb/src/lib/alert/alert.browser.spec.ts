@@ -90,6 +90,26 @@ describe('[bsAlert]', () => {
     expect(page.host.closed).toBe(0);
   });
 
+  it('leaves the form around it alone', async () => {
+    @Component({
+      imports: [BsAlert, BsAlertDismiss],
+      template: `<form (submit)="submits = submits + 1; $event.preventDefault()">
+        <div bsAlert>
+          <button id="x" class="btn-close" bsAlertDismiss aria-label="Close"></button>
+          <button id="send" type="submit" bsAlertDismiss>Send</button>
+        </div>
+      </form>`,
+    })
+    class InForm {
+      submits = 0;
+    }
+    const page = await Page.open(InForm);
+    el('#x').click();
+    expect(page.host.submits).toBe(0);
+    el('#send').click();
+    expect(page.host.submits).toBe(1);
+  });
+
   it.each(['light', 'dark'])('is accessible in %s', async (theme) => {
     document.documentElement.setAttribute('data-bs-theme', theme);
     await Page.open(Host);

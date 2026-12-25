@@ -129,24 +129,25 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   }
 
   /** Opens the popup and moves focus into it. */
+  // Untracked, or an effect that opens it would do so again when someone closes it.
   open(): void {
-    this.show({ returnFocusTo: this.input, moveFocus: true });
+    untracked(() => this.show({ returnFocusTo: this.input, moveFocus: true }));
   }
 
   /** Closes the popup and returns focus to where it was opened from. */
   close(): void {
-    this.hide(true);
+    untracked(() => this.hide(true));
   }
 
   /** For code. A button needs `toggleElement`: pressing any other one closes the popup first. */
   toggle(): void {
-    if (this.isOpen()) this.close();
+    if (untracked(this.isOpen)) this.close();
     else this.open();
   }
 
   override navigateTo(value: D): void {
     super.navigateTo(value);
-    this.keepsView = !this.isOpen();
+    this.keepsView = !untracked(this.isOpen);
   }
 
   override writeValue(value: V): void {

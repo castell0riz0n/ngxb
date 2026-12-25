@@ -115,12 +115,16 @@
   </button>
 }
 
-<!-- Bootstrap's styles need it right after the control. A press in it must not take focus. -->
+<!--
+  Bootstrap's styles need it right after the control. A press in it must not take focus, nor Tab,
+  which browsers let stop at what scrolls.
+-->
 <div
   #menu
   class="menu"
   popover="manual"
   role="listbox"
+  tabindex="-1"
   [id]="menuId()"
   [attr.aria-label]="ariaLabel() ?? labelText()"
   [attr.aria-labelledby]="ariaLabelledby()"
