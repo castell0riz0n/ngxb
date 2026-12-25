@@ -1,9 +1,10 @@
+import type { BsDirection } from '@whiteink/ngxb';
 import { BsCalendar, BsDateStruct, gregorianToJulianDay, julianDayToGregorian } from './calendar';
 
 export class BsCalendarGregorian extends BsCalendar {
-  readonly id = 'gregorian';
-  readonly defaultDir = 'ltr';
-  override readonly intlId = 'gregory';
+  readonly id: string = 'gregorian';
+  readonly defaultDir: BsDirection = 'ltr';
+  override readonly intlId: string | null = 'gregory';
 
   getMonths(): number {
     return 12;

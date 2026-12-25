@@ -1,10 +1,5 @@
 export type BsPlacement =
-  | 'bottom-start'
-  | 'bottom'
-  | 'bottom-end'
-  | 'top-start'
-  | 'top'
-  | 'top-end';
+  'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
 export interface ɵPositionInput {
   anchor: { x: number; y: number; width: number; height: number };

@@ -1,3 +1,4 @@
+import type { BsDirection } from '@whiteink/ngxb';
 import { BsCalendar, BsDateStruct, div, findYear, mod } from './calendar';
 
 /** Years of the 33-year cycle that have 366 days. */
@@ -11,9 +12,9 @@ const startOfYear = (year: number) =>
 
 /** The Persian solar calendar, by the 33-year rule. Verified for the years 1200–1501. */
 export class BsCalendarJalali extends BsCalendar {
-  readonly id = 'jalali';
-  readonly defaultDir = 'rtl';
-  override readonly intlId = 'persian';
+  readonly id: string = 'jalali';
+  readonly defaultDir: BsDirection = 'rtl';
+  override readonly intlId: string | null = 'persian';
 
   override getFirstDayOfWeek(): number {
     return 6;

@@ -1,3 +1,4 @@
+import type { BsDirection } from '@whiteink/ngxb';
 import { BsCalendar, BsDateStruct, div, findYear, mod } from './calendar';
 
 const isLeap = (year: number) => mod(7 * year + 1, 19) < 7;
@@ -27,9 +28,9 @@ const monthLengths = (year: number) => {
 
 /** Month 1 is Tishri. In leap years month 6 is Adar I and month 7 is Adar II. */
 export class BsCalendarHebrew extends BsCalendar {
-  readonly id = 'hebrew';
-  readonly defaultDir = 'rtl';
-  override readonly intlId = 'hebrew';
+  readonly id: string = 'hebrew';
+  readonly defaultDir: BsDirection = 'rtl';
+  override readonly intlId: string | null = 'hebrew';
 
   override getFirstDayOfWeek(): number {
     return 7;

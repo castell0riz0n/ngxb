@@ -1,3 +1,4 @@
+import type { BsDirection } from '@whiteink/ngxb';
 import { BsCalendar, BsDateStruct, div, findYear } from './calendar';
 
 const startOfYear = (year: number) => 1948440 + 354 * (year - 1) + div(3 + 11 * year, 30);
@@ -9,9 +10,9 @@ const daysBeforeMonth = (month: number) => Math.ceil(29.5 * (month - 1));
  * day later for the same real day.
  */
 export class BsCalendarHijri extends BsCalendar {
-  readonly id = 'hijri';
-  readonly defaultDir = 'rtl';
-  override readonly intlId = 'islamic-civil';
+  readonly id: string = 'hijri';
+  readonly defaultDir: BsDirection = 'rtl';
+  override readonly intlId: string | null = 'islamic-civil';
 
   constructor(private readonly offset: -2 | -1 | 0 | 1 | 2 = 0) {
     super();

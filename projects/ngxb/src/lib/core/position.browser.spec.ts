@@ -17,7 +17,8 @@ describe('ɵtrackPosition', () => {
         <button style="margin-top: 200px; width: 200px; height: 40px">Anchor</button>
         <div popover="manual" style="margin: 0; border: 0; padding: 0; width: 300px; height: 100px"></div>
       </div>`;
-    box.style.cssText = 'position: fixed; inset: 50px auto auto 100px; width: 400px; height: 400px; overflow: auto';
+    box.style.cssText =
+      'position: fixed; inset: 50px auto auto 100px; width: 400px; height: 400px; overflow: auto';
     document.body.append(box);
     anchor = box.querySelector('button')!;
     popup = box.querySelector('[popover]')!;
@@ -49,7 +50,12 @@ describe('ɵtrackPosition', () => {
   });
 
   it('places again when the popup grows', async () => {
-    stop = ɵtrackPosition(anchor, popup, () => 'top-start', () => {});
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'top-start',
+      () => {},
+    );
     const bottom = popup.getBoundingClientRect().bottom;
     popup.style.height = '150px';
     await frames(3);
@@ -60,7 +66,12 @@ describe('ɵtrackPosition', () => {
   it('keeps its own scroll position when it is taller than the screen', async () => {
     popup.style.height = 'auto';
     popup.innerHTML = '<div style="height: 3000px"></div>';
-    stop = ɵtrackPosition(anchor, popup, () => 'bottom-start', () => {});
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
     expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight - 8);
 
     popup.scrollTop = 120;
@@ -72,7 +83,12 @@ describe('ɵtrackPosition', () => {
 
   it('uses the direction of the anchor', () => {
     box.dir = 'rtl';
-    stop = ɵtrackPosition(anchor, popup, () => 'bottom-start', () => {});
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
     expect(popup.getBoundingClientRect().right).toBeCloseTo(anchor.getBoundingClientRect().right);
   });
 });

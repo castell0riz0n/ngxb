@@ -4,3 +4,8 @@ export * from './calendars/gregorian';
 export * from './calendars/jalali';
 export * from './calendars/hijri';
 export * from './calendars/hebrew';
+export * from './adapters/date-adapters';
+export type { BsDatepickerConfig, BsDatepickerLabels } from './config';
+export { BsDatepickerI18n, BsDatepickerI18nIntl } from './i18n';
+export type { BsI18nContext, BsNumerals } from './i18n';
+export * from './parser-formatter';
