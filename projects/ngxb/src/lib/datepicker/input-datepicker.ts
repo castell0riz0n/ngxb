@@ -15,7 +15,13 @@ import {
   untracked,
   ViewContainerRef,
 } from '@angular/core';
-import { BsPlacement, ɵoptionalBoolean, ɵtrackPosition, ɵtransitionsEnd } from '@whiteink/ngxb';
+import {
+  BsOverlayStackService,
+  BsPlacement,
+  ɵopenPopup,
+  ɵoptionalBoolean,
+  ɵtransitionsEnd,
+} from '@whiteink/ngxb';
 import { CalendarView } from './calendar-view';
 import { BsDatepickerBase, provideDatepicker } from './datepicker-base';
 import { BsDateParserFormatter } from './parser-formatter';
@@ -50,7 +56,6 @@ let lastId = 0;
     '(focus)': 'onFocus()',
     '(click)': 'onClick()',
     '(focusout)': 'onFocusOut($event)',
-    '(keydown.escape)': 'onEscape($event)',
   },
 })
 export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
@@ -67,6 +72,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   private readonly injector = inject(Injector);
   private readonly container = inject(ViewContainerRef);
   private readonly parser = inject(BsDateParserFormatter);
+  private readonly stack = inject(BsOverlayStackService);
 
   private readonly popup = signal<OpenPopup | null>(null);
   private closing: ComponentRef<CalendarView> | null = null;
@@ -186,14 +192,6 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     if (!this.owns(target)) this.leave();
   }
 
-  protected onEscape(event: Event): void {
-    if (!this.isOpen()) return;
-    // A surrounding dialog should stay open.
-    event.preventDefault();
-    event.stopPropagation();
-    this.close();
-  }
-
   private show(options: { returnFocusTo: HTMLElement; moveFocus: boolean }): void {
     if (this.isOpen() || this.isDisabled() || this.readonly()) return;
     this.closing?.destroy();
@@ -220,26 +218,24 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
       this.watchWidth(),
       listen(element, 'focusin', () => (this.hasFocus = true)),
       listen(element, 'focusout', (event) => this.onFocusOut(event)),
-      listen(element, 'keydown', (event) => {
-        if (event.key === 'Escape') this.onEscape(event);
-      }),
-      listen(this.document, 'pointerdown', (event) => {
-        if (this.owns(event.target as Node)) return;
-        // Closing removes the focused day, and browsers do not report that as losing focus.
-        if (element.contains(this.document.activeElement)) this.leave();
-        else this.hide(false);
-      }),
     ];
     ref.changeDetectorRef.detectChanges();
-    element.showPopover();
     stops.push(
-      ɵtrackPosition(
+      ɵopenPopup({
         // Around an adorned input, the wrapper has the border.
-        this.input.closest<HTMLElement>('.form-adorn') ?? this.input,
+        anchor: this.input.closest<HTMLElement>('.form-adorn') ?? this.input,
         element,
-        () => this.placement() ?? this.config.placement ?? 'bottom-start',
-        ({ side }) => element.setAttribute('data-vc-position', side),
-      ),
+        stack: this.stack,
+        placement: () => this.placement() ?? this.config.placement ?? 'bottom-start',
+        onPlaced: ({ side }) => element.setAttribute('data-vc-position', side),
+        onEscape: () => this.close(),
+        onPressOutside: ({ target }) => {
+          if (this.owns(target as Node)) return;
+          // Closing removes the focused day, and browsers do not report that as losing focus.
+          if (element.contains(this.document.activeElement)) this.leave();
+          else this.hide(false);
+        },
+      }),
     );
 
     this.popup.set({
@@ -292,9 +288,6 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
       listen(button, 'focusout', (event) => {
         if (this.hasFocus) this.onFocusOut(event);
       }),
-      listen(button, 'keydown', (event) => {
-        if (event.key === 'Escape') this.onEscape(event);
-      }),
     ];
     return () => stops.forEach((stop) => stop());
   }
@@ -323,7 +316,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
 }
 
 function listen<K extends keyof HTMLElementEventMap>(
-  target: HTMLElement | Document,
+  target: HTMLElement,
   type: K,
   listener: (event: HTMLElementEventMap[K]) => void,
 ): () => void {

@@ -386,6 +386,7 @@ describe('input[bsDatepicker] popup', () => {
     await settle();
     expect(popups().length).toBe(0);
     expect(added.sort()).toEqual([
+      'HTMLDocument keydown',
       'HTMLDocument pointerdown',
       'MediaQueryList change',
       'Window resize',

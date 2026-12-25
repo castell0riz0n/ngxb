@@ -8,6 +8,6 @@ export async function ɵtransitionsEnd(element: Element): Promise<void> {
   await Promise.race([
     Promise.allSettled(transitions.map((transition) => transition.finished)),
     // They stand still while the page is hidden, but what waits for them must go on.
-    new Promise((resolve) => setTimeout(resolve, Math.max(...ends) + 50)),
+    new Promise((resolve) => setTimeout(resolve, Math.max(...ends) + 250)),
   ]);
 }

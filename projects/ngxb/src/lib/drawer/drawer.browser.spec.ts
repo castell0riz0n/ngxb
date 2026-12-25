@@ -136,6 +136,8 @@ describe('dialog[bsDrawer]', () => {
     expect(drawer().open).toBe(true);
     expect(drawer().matches(':modal')).toBe(modal);
     expect(isLocked()).toBe(locked);
+    const { backgroundColor } = getComputedStyle(drawer(), '::backdrop');
+    expect(backgroundColor === 'rgba(0, 0, 0, 0)').toBe(backdrop === false);
   });
 
   describe('swiping', () => {

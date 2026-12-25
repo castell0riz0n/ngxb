@@ -103,4 +103,20 @@ describe('ɵtrackPosition', () => {
     );
     expect(popup.getBoundingClientRect().right).toBeCloseTo(anchor.getBoundingClientRect().right);
   });
+
+  it('leaves a smaller limit of the stylesheet alone', async () => {
+    popup.style.height = 'auto';
+    popup.innerHTML = '<div style="height: 3000px"></div>';
+    const sheet = document.createElement('style');
+    sheet.textContent = '[popover] { max-height: 60px }';
+    popup.after(sheet);
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
+    await frames(3);
+    expect(popup.getBoundingClientRect().height).toBe(60);
+  });
 });

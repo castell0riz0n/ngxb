@@ -1,4 +1,4 @@
-import { ɵcomputePosition, ɵPositionInput } from './position';
+import { BsPlacement, ɵcomputePosition, ɵPositionInput } from './position';
 
 const at = (input: Partial<ɵPositionInput> = {}, anchor: Partial<ɵPositionInput['anchor']> = {}) =>
   ɵcomputePosition({
@@ -32,4 +32,35 @@ describe('ɵcomputePosition', () => {
   it('shifts back from the right edge', () => expect(at({}, { x: 1200 }).x).toBe(972));
   it('shifts back from the left edge', () =>
     expect(at({ placement: 'bottom-end' }, { x: 0 }).x).toBe(8));
+
+  it('keeps the gap that is asked for', () => {
+    expect(at({ gap: 10 })).toMatchObject({ y: 150, maxHeight: 642 });
+    expect(at({ gap: 10, placement: 'top' }, { y: 500 }).y).toBe(170);
+  });
+
+  it.each<[BsPlacement, boolean, number, number, string, number]>([
+    ['end', false, 704, 160, 'right', 568],
+    ['end-start', false, 704, 300, 'right-start', 568],
+    ['end-end', false, 704, 20, 'right-end', 568],
+    ['start', false, 196, 160, 'left', 488],
+    ['end-start', true, 196, 300, 'left-start', 488],
+    ['start', true, 704, 160, 'right', 568],
+  ])('places at the side: %s, RTL %s', (placement, rtl, x, y, physical, maxWidth) => {
+    const input = { placement, rtl, viewport: { width: 1280, height: 1000 } };
+    expect(at(input, { y: 300 })).toMatchObject({ x, y, placement: physical, maxWidth });
+  });
+
+  it('moves to the other side, or above or below, when the side has no room', () => {
+    const side = (anchor: object, width = 1280) =>
+      at({ placement: 'end-start', viewport: { width, height: 800 } }, anchor).placement;
+    expect(side({ x: 1000 })).toBe('left-start');
+    expect(side({ x: 50 }, 400)).toBe('bottom-start');
+    expect(side({ x: 50, y: 600 }, 400)).toBe('top-start');
+  });
+
+  it('tells where it is without regard to the direction of the text', () => {
+    expect(at().placement).toBe('bottom-start');
+    expect(at({ rtl: true }).placement).toBe('bottom-end');
+    expect(at({ placement: 'top' }, { y: 500 }).placement).toBe('top');
+  });
 });

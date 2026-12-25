@@ -24,4 +24,9 @@ export const PAGES: PageLink[] = [
     title: 'Drawer',
     load: () => import('./pages/drawer/page').then((module) => module.PAGE),
   },
+  {
+    id: 'menu',
+    title: 'Menu',
+    load: () => import('./pages/menu/page').then((module) => module.PAGE),
+  },
 ];
