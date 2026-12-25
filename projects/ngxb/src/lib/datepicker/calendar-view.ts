@@ -29,6 +29,7 @@ interface Day extends DayCell {
   iso: string;
   text: string;
   label: string;
+  note: string | null;
   disabled: boolean;
   secondary: { date: BsDateStruct; text: string } | null;
 }
@@ -254,6 +255,7 @@ export class CalendarView {
       outside: day.month !== 'current',
       inRange: this.picker.mode() === 'range' && (selection !== null || this.preview(day) !== null),
       secondary: day.secondary?.date ?? null,
+      note: day.note,
     };
   }
 
@@ -406,12 +408,16 @@ export class CalendarView {
     const ctx = this.picker.i18nContext();
     const other = this.picker.secondaryContext();
     const otherDate = other?.calendar.fromJulianDay(cell.jdn);
-    const label = this.getName(cell.date, ctx);
+    const names = [this.getName(cell.date, ctx)];
+    if (other && otherDate) names.push(this.getName(otherDate, other));
+    const note = this.picker.dayNote()?.(cell.date, this.picker.dayInfo(cell.jdn)) || null;
+    if (note) names.push(note);
     return {
       ...cell,
       iso: isoDates.toModel(cell.jdn),
       text: this.i18n.getDayNumerals(cell.date, ctx),
-      label: other && otherDate ? `${label}, ${this.getName(otherDate, other)}` : label,
+      label: names.join(', '),
+      note,
       disabled: this.picker.isDayDisabled(cell.jdn),
       secondary:
         other && otherDate

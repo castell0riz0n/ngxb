@@ -19,6 +19,8 @@ export interface BsDayContext<D = unknown> {
   inRange: boolean;
   /** The date in the secondary calendar. */
   secondary: BsDateStruct | null;
+  /** The text from `dayNote`. */
+  note: string | null;
 }
 
 /** Types the variables of a template that is passed to `dayTemplate`. */

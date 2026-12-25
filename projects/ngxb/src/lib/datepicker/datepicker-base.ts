@@ -71,6 +71,10 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly maxDate = input<D | null>();
   /** `info.value` names the same day after the calendar is switched; `date` does not. */
   readonly markDisabled = input<((date: BsDateStruct, info: BsDayInfo<D>) => boolean) | null>();
+  /** Text about a day, such as a price or a holiday. Added to its spoken name and its template. */
+  readonly dayNote = input<
+    ((date: BsDateStruct, info: BsDayInfo<D>) => string | null | undefined) | null
+  >();
   /** 1 = Monday … 7 = Sunday. */
   readonly firstDayOfWeek = input(undefined, { transform: optionalNumber });
   readonly displayMonths = input(undefined, { transform: optionalNumber });

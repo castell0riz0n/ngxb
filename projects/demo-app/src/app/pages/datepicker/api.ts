@@ -48,6 +48,12 @@ const TABLES: Table[] = [
       ],
       ['secondaryLocale', 'string', "'en'", 'Language of the second calendar.'],
       ['dayTemplate', 'TemplateRef<BsDayContext>', 'none', 'Contents of each day.'],
+      [
+        'dayNote',
+        '(date, info) => string | null',
+        'none',
+        'Text about a day, such as a price. Read out with the date, and given to the template as note.',
+      ],
       ['disabled', 'boolean', 'false', 'Turns everything off.'],
     ],
   },

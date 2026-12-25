@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { TestBed } from '@angular/core/testing';
+import { page } from 'vitest/browser';
 import { cal, freezeToday, render } from '../../../testing/datepicker';
 import { BsCalendarInput } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
@@ -31,6 +32,7 @@ describe('day template', () => {
         let-outside="outside"
         let-inRange="inRange"
         let-secondary="secondary"
+        let-note="note"
       >
         <i>{{
           describe({
@@ -44,6 +46,7 @@ describe('day template', () => {
             outside,
             inRange,
             secondary,
+            note,
           })
         }}</i>
       </ng-template>
@@ -72,6 +75,27 @@ describe('day template', () => {
       return [date, day.value, day.calendar.id, day.text, day.secondary?.day, ...flags].join(' ');
     }
   }
+
+  it.each([true, false])('adds a note to the spoken name, with a template: %s', async (own) => {
+    @Component({
+      imports: [BsDatepicker, BsDayTemplate],
+      template: `
+        <ng-template #day bsDay let-text="text" let-note="note">{{ text }}|{{ note }}</ng-template>
+        <bs-datepicker locale="en" [dayNote]="note" [dayTemplate]="own ? day : null" />
+      `,
+    })
+    class NoteHost {
+      readonly own = own;
+      readonly note = (_: unknown, { value }: BsDayInfo<unknown>) =>
+        value === '2026-12-25' ? '£61' : null;
+    }
+    await render(NoteHost);
+    const day = (name: string) => page.getByRole('button', { name, exact: true }).query();
+    expect(day('Friday 25 December 2026, £61')).toBe(cal.day('2026-12-25'));
+    expect(day('Thursday 24 December 2026')).toBe(cal.day('2026-12-24'));
+    expect(content('2026-12-25')).toBe(own ? '25|£61' : '25');
+    expect(content('2026-12-24')).toBe(own ? '24|' : '24');
+  });
 
   it('fills the day button and gets the full context', async () => {
     const fixture = await render(Host);
