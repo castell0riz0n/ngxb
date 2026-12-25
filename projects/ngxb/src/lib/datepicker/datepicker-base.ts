@@ -1,0 +1,225 @@
+import {
+  booleanAttribute,
+  computed,
+  Directive,
+  effect,
+  inject,
+  input,
+  isDevMode,
+  linkedSignal,
+  LOCALE_ID,
+  model,
+  numberAttribute,
+  untracked,
+} from '@angular/core';
+import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsDateAdapter } from './adapters/date-adapters';
+import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
+import { BsCalendarGregorian } from './calendars/gregorian';
+import { BsDatepickerLabels, DEFAULT_LABELS } from './config';
+import { BsI18nContext, withNumerals } from './i18n';
+import { BsDatepickerMode, choose, Selection } from './selection';
+
+export interface BsDateRange<D> {
+  start: D;
+  end: D;
+}
+
+/** The same day as the model stores it, whatever calendar is on screen. */
+export interface BsDayInfo<D> {
+  value: D;
+  calendar: BsCalendar;
+}
+
+const optionalNumber = (value: unknown) => (value == null ? undefined : numberAttribute(value));
+
+/**
+ * Inputs, value and selection shared by the inline calendar and the input with a popup.
+ * `V` is the type of the value and `D` the type of one date in it.
+ */
+@Directive()
+export abstract class BsDatepickerBase<V = unknown, D = unknown> {
+  readonly mode = input<BsDatepickerMode>('single');
+  readonly calendar = input<BsCalendarInput>();
+  readonly locale = input<string>();
+  readonly minDate = input<D | null>();
+  readonly maxDate = input<D | null>();
+  /** `info.value` names the same day after the calendar is switched; `date` does not. */
+  readonly markDisabled = input<((date: BsDateStruct, info: BsDayInfo<D>) => boolean) | null>();
+  /** 1 = Monday … 7 = Sunday. */
+  readonly firstDayOfWeek = input(undefined, { transform: optionalNumber });
+  readonly displayMonths = input(undefined, { transform: optionalNumber });
+  readonly outsideDays = input<'visible' | 'hidden'>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** A date, `{ start, end }` or an array of dates, depending on `mode`. */
+  readonly value = model<V>(null as V);
+
+  protected readonly config = ɵinjectBsConfig().datepicker ?? {};
+  private readonly adapter = inject<BsDateAdapter<D>>(BsDateAdapter);
+  private readonly appLocale = inject(LOCALE_ID);
+
+  /** @internal */
+  readonly labels: BsDatepickerLabels = { ...DEFAULT_LABELS, ...this.config.labels };
+  /** @internal */
+  readonly cal = computed(() =>
+    resolveCalendar(this.calendar() ?? this.config.calendar ?? BsCalendarGregorian),
+  );
+  /** @internal */
+  readonly i18nContext = computed<BsI18nContext>(() => {
+    const locale = this.locale() ?? this.config.locale ?? this.appLocale;
+    return { calendar: this.cal(), locale: withNumerals(locale, this.config.numerals) };
+  });
+  /** @internal */
+  readonly weekStart = computed(
+    () => this.firstDayOfWeek() ?? this.config.firstDayOfWeek ?? this.cal().getFirstDayOfWeek(),
+  );
+  /** @internal */
+  readonly shownMonths = computed(() =>
+    Math.max(1, this.displayMonths() ?? this.config.displayMonths ?? 1),
+  );
+  /** @internal */
+  readonly showsOutsideDays = computed(
+    () => (this.outsideDays() ?? this.config.outsideDays) !== 'hidden',
+  );
+  /** @internal */
+  readonly min = computed(() => this.toDay(this.minDate()) ?? -Infinity);
+  /** @internal */
+  readonly max = computed(() => this.toDay(this.maxDate()) ?? Infinity);
+
+  private readonly days = computed(() => this.readDays(this.value()));
+  private readonly pending = linkedSignal<unknown, number | null>({
+    source: () => [this.value(), this.mode()],
+    computation: () => null,
+  });
+  /** @internal */
+  readonly selection = computed<Selection>(() => ({ days: this.days(), pending: this.pending() }));
+
+  /** @internal */
+  readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
+  /**
+   * A day in the first month shown. Follows a value set from outside.
+   * @internal
+   */
+  readonly visibleDay = linkedSignal<number | undefined, number>({
+    source: () => this.days()[0],
+    computation: (selected, previous) =>
+      selected ?? previous?.value ?? untracked(() => this.getInitialDay()),
+  });
+
+  constructor() {
+    if (isDevMode()) {
+      effect(() => {
+        const value = this.value();
+        if (value != null && getShape(value) !== this.mode()) {
+          console.error(
+            `Datepicker: this value does not fit mode "${this.mode()}". Use a date for "single", ` +
+              `{ start, end } for "range" and an array for "multiple".`,
+            value,
+          );
+        }
+      });
+    }
+  }
+
+  /** Shows the month of a date without selecting it. */
+  navigateTo(value: D): void {
+    const jdn = this.toDay(value);
+    if (jdn !== null) this.visibleDay.set(jdn);
+  }
+
+  /** Empties the value. */
+  clear(): void {
+    this.write([]);
+  }
+
+  /** @internal */
+  isDayDisabled(jdn: number): boolean {
+    return this.disabled() || this.isUnavailable(jdn);
+  }
+
+  /** @internal */
+  dayInfo(jdn: number): BsDayInfo<D> {
+    return { value: this.adapter.toModel(jdn), calendar: this.cal() };
+  }
+
+  /** @internal */
+  chooseDay(jdn: number): void {
+    if (this.isDayDisabled(jdn)) return;
+    const visible = this.visibleDay();
+    const { next, changed, complete } = choose(this.selection(), this.mode(), jdn);
+    if (changed) this.write(next.days);
+    this.pending.set(next.pending);
+    this.visibleDay.set(this.isMonthShown(jdn, visible) ? visible : jdn);
+    if (complete) this.onComplete();
+  }
+
+  /**
+   * Drops a range that has no end yet.
+   * @internal
+   */
+  cancelPending(): void {
+    this.pending.set(null);
+  }
+
+  /** Called when a choice leaves nothing more to choose. */
+  protected onComplete(): void {}
+
+  /** The first selected day, or today within the limits. */
+  protected getInitialDay(): number {
+    return this.days()[0] ?? Math.max(this.min(), Math.min(this.today(), this.max()));
+  }
+
+  private isUnavailable(jdn: number): boolean {
+    if (jdn < this.min() || jdn > this.max()) return true;
+    return this.markDisabled()?.(this.cal().fromJulianDay(jdn), this.dayInfo(jdn)) ?? false;
+  }
+
+  private isMonthShown(jdn: number, visibleDay: number): boolean {
+    const calendar = this.cal();
+    const first = { ...calendar.fromJulianDay(visibleDay), day: 1 };
+    const end = calendar.getNext(first, 'm', this.shownMonths());
+    return jdn >= calendar.toJulianDay(first) && jdn < calendar.toJulianDay(end);
+  }
+
+  private write(days: readonly number[]): void {
+    this.cancelPending();
+    this.value.set(this.toValue(days));
+  }
+
+  private toDay(value: D | null | undefined): number | null {
+    return value == null ? null : this.adapter.fromModel(value);
+  }
+
+  private readDays(value: unknown): readonly number[] {
+    const mode = this.mode();
+    if (value == null || getShape(value) !== mode) return [];
+    const dates =
+      mode === 'range'
+        ? [(value as BsDateRange<D>).start, (value as BsDateRange<D>).end]
+        : ((mode === 'multiple' ? value : [value]) as D[]);
+    const days = dates
+      .map((date) => this.toDay(date))
+      .filter((day) => day !== null)
+      .sort((a, b) => a - b);
+    if (mode === 'range') return days.length === 2 ? days : [];
+    return [...new Set(days)];
+  }
+
+  private toValue(days: readonly number[]): V {
+    const dates = days.map((day) => this.adapter.toModel(day));
+    const value = {
+      single: () => dates[0] ?? null,
+      range: () => (dates.length ? { start: dates[0], end: dates[1] } : null),
+      multiple: () => dates,
+    }[this.mode()]();
+    return value as V;
+  }
+}
+
+/** The mode a value is meant for. */
+function getShape(value: unknown): BsDatepickerMode {
+  if (Array.isArray(value)) return 'multiple';
+  const isRange = typeof value === 'object' && value !== null && 'start' in value && 'end' in value;
+  return isRange ? 'range' : 'single';
+}

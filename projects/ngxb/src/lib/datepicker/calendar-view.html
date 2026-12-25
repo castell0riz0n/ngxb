@@ -1,0 +1,180 @@
+@let several = months().length > 1;
+
+@if (several) {
+  <div data-vc="controls" role="group" [attr.aria-label]="picker.labels.calendar">
+    <button
+      type="button"
+      data-vc-arrow="prev"
+      [attr.aria-label]="arrows().prev.label"
+      [style.visibility]="arrows().prev.enabled ? null : 'hidden'"
+      (click)="move('prev')"
+    ></button>
+    <button
+      type="button"
+      data-vc-arrow="next"
+      [attr.aria-label]="arrows().next.label"
+      [style.visibility]="arrows().next.enabled ? null : 'hidden'"
+      (click)="move('next')"
+    ></button>
+  </div>
+}
+
+<div [attr.data-vc]="several ? 'grid' : null">
+  @for (shown of months(); track $index; let column = $index) {
+    @let title = shown.name + ' ' + shown.yearText;
+    @let open = grid()?.column === column ? grid()?.kind : null;
+    <div
+      [attr.data-vc]="several ? 'column' : null"
+      [attr.role]="several ? 'group' : null"
+      [attr.aria-label]="several ? title : null"
+    >
+      <div data-vc="header">
+        @if (!several) {
+          <button
+            type="button"
+            data-vc-arrow="prev"
+            [attr.aria-label]="arrows().prev.label"
+            [style.visibility]="arrows().prev.enabled ? null : 'hidden'"
+            (click)="move('prev')"
+          ></button>
+        }
+        <div data-vc-header="content" aria-live="polite" aria-atomic="true">
+          <button
+            type="button"
+            data-vc="month"
+            [attr.aria-label]="shown.name + ', ' + picker.labels.chooseMonth"
+            [attr.aria-expanded]="open === 'months'"
+            (click)="toggleGrid('months', column)"
+          >
+            {{ shown.name }}
+          </button>
+          <button
+            type="button"
+            data-vc="year"
+            [attr.aria-label]="shown.yearText + ', ' + picker.labels.chooseYear"
+            [attr.aria-expanded]="open === 'years'"
+            (click)="toggleGrid('years', column)"
+          >
+            {{ shown.yearText }}
+          </button>
+        </div>
+        @if (!several) {
+          <button
+            type="button"
+            data-vc-arrow="next"
+            [attr.aria-label]="arrows().next.label"
+            [style.visibility]="arrows().next.enabled ? null : 'hidden'"
+            (click)="move('next')"
+          ></button>
+        }
+      </div>
+
+      <div data-vc="wrapper">
+        @switch (open) {
+          @case ('months') {
+            <div data-vc="months" role="grid" [attr.aria-label]="picker.labels.chooseMonth">
+              @for (row of choices(); track $index) {
+                <div data-vc-months="row" role="row">
+                  @for (choice of row; track choice.start) {
+                    <div
+                      data-vc-months="cell"
+                      role="gridcell"
+                      [attr.aria-selected]="choice.current"
+                    >
+                      <button
+                        type="button"
+                        data-vc-months-month
+                        [attr.data-vc-months-month-selected]="choice.current ? '' : null"
+                        [attr.aria-label]="choice.label"
+                        [disabled]="choice.disabled"
+                        (click)="pick(choice)"
+                      >
+                        {{ choice.text }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @case ('years') {
+            <div data-vc="years" role="grid" [attr.aria-label]="picker.labels.chooseYear">
+              @for (row of choices(); track $index) {
+                <div data-vc-years="row" role="row">
+                  @for (choice of row; track choice.start) {
+                    <div data-vc-years="cell" role="gridcell" [attr.aria-selected]="choice.current">
+                      <button
+                        type="button"
+                        data-vc-years-year
+                        [attr.data-vc-years-year-selected]="choice.current ? '' : null"
+                        [disabled]="choice.disabled"
+                        (click)="pick(choice)"
+                      >
+                        {{ choice.text }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @default {
+            <div
+              data-vc="content"
+              role="grid"
+              [attr.aria-label]="title"
+              [attr.aria-multiselectable]="picker.mode() !== 'single' || null"
+            >
+              <div data-vc="week" role="row">
+                @for (weekday of weekdays(); track $index) {
+                  <div data-vc-week-day role="columnheader" [attr.aria-label]="weekday.label">
+                    {{ weekday.text }}
+                  </div>
+                }
+              </div>
+              <div data-vc="dates" role="rowgroup">
+                <!-- Tracked by position, so focus stays in the grid when the month changes. -->
+                @for (week of shown.weeks; track $index) {
+                  <div data-vc-dates="row" role="row">
+                    @for (day of week; track $index) {
+                      @let selection = selected(day);
+                      <div
+                        role="gridcell"
+                        [attr.data-vc-date]="day.iso"
+                        [attr.data-vc-date-month]="day.month"
+                        [attr.data-vc-date-today]="day.jdn === picker.today() ? '' : null"
+                        [attr.data-vc-date-disabled]="day.disabled ? '' : null"
+                        [attr.data-vc-date-selected]="selection"
+                        [attr.data-vc-date-hover]="preview(day)"
+                        [attr.aria-selected]="selection !== null"
+                      >
+                        @if (day.month === 'current' || picker.showsOutsideDays()) {
+                          <button
+                            type="button"
+                            data-vc-date-btn
+                            [attr.aria-label]="day.label"
+                            [attr.aria-disabled]="day.disabled || null"
+                            [attr.aria-current]="day.jdn === picker.today() ? 'date' : null"
+                            (click)="picker.chooseDay(day.jdn)"
+                            (mouseenter)="hover(day)"
+                            (focus)="hover(day)"
+                          >
+                            {{ day.text }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<div class="visually-hidden" role="status">
+  {{ picker.selection().pending === null ? '' : picker.labels.chooseEndDate }}
+</div>
