@@ -80,6 +80,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/combobox/page').then((module) => module.PAGE),
   },
   {
+    id: 'listbox',
+    title: 'Listbox',
+    load: () => import('./pages/listbox/page').then((module) => module.PAGE),
+  },
+  {
     id: 'nav-overflow',
     title: 'Nav overflow',
     load: () => import('./pages/nav-overflow/page').then((module) => module.PAGE),
