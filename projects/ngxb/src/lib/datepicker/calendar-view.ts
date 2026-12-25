@@ -46,11 +46,14 @@ interface Choice {
   templateUrl: './calendar-view.html',
   // Bootstrap pads the arrows for its popup, which leaves them too low in an inline calendar.
   styles: `
+    :host {
+      outline: 0;
+    }
     :host:not([data-vc-input]) [data-vc='controls'] {
       padding: 0;
     }
   `,
-  host: { 'data-vc': 'calendar' },
+  host: { 'data-vc': 'calendar', tabindex: '-1' },
 })
 export class CalendarView {
   protected readonly picker = inject(BsDatepickerBase);
@@ -213,6 +216,8 @@ export class CalendarView {
 
   /** Moves focus to the tab stop of the grid on screen, once it is drawn. */
   focusTabStop(): void {
+    // Drawing may remove the focused button. Without this, focus would seem to leave the calendar.
+    if (this.host.contains(document.activeElement)) this.host.focus({ preventScroll: true });
     afterNextRender(
       () => this.host.querySelector<HTMLElement>('[role="gridcell"] > [tabindex="0"]')?.focus(),
       { injector: this.injector },

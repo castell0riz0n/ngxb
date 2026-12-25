@@ -1,8 +1,10 @@
 import {
   booleanAttribute,
+  ChangeDetectorRef,
   computed,
   Directive,
   effect,
+  forwardRef,
   inject,
   input,
   isDevMode,
@@ -10,8 +12,19 @@ import {
   LOCALE_ID,
   model,
   numberAttribute,
+  Provider,
+  signal,
+  Type,
   untracked,
 } from '@angular/core';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
 import { ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
@@ -38,7 +51,9 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
  * `V` is the type of the value and `D` the type of one date in it.
  */
 @Directive()
-export abstract class BsDatepickerBase<V = unknown, D = unknown> {
+export abstract class BsDatepickerBase<V = unknown, D = unknown>
+  implements ControlValueAccessor, Validator
+{
   readonly mode = input<BsDatepickerMode>('single');
   readonly calendar = input<BsCalendarInput>();
   readonly locale = input<string>();
@@ -95,6 +110,15 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
   /** @internal */
   readonly selection = computed<Selection>(() => ({ days: this.days(), pending: this.pending() }));
 
+  private readonly disabledByForm = signal(false);
+  /** @internal */
+  readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
+  /** Typed text that is not a date. */
+  protected readonly invalidText = signal<string | null>(null);
+  private onChange: (value: V) => void = () => {};
+  private onTouched: () => void = () => {};
+  private onValidatorChange: () => void = () => {};
+
   /** @internal */
   readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
   /**
@@ -108,6 +132,20 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
   });
 
   constructor() {
+    const changeDetector = inject(ChangeDetectorRef);
+    let isFirst = true;
+    effect(() => {
+      this.min();
+      this.max();
+      this.markDisabled();
+      // The form has just validated the first value; doing it again would emit twice.
+      if (!isFirst) {
+        untracked(() => this.onValidatorChange());
+        // Form errors are not signals, so a template that shows them has to be told.
+        changeDetector.markForCheck();
+      }
+      isFirst = false;
+    });
     if (isDevMode()) {
       effect(() => {
         const value = this.value();
@@ -135,7 +173,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
 
   /** @internal */
   isDayDisabled(jdn: number): boolean {
-    return this.disabled() || this.isUnavailable(jdn);
+    return this.isDisabled() || jdn < this.min() || jdn > this.max() || this.isMarkedDisabled(jdn);
   }
 
   /** @internal */
@@ -162,6 +200,52 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
     this.pending.set(null);
   }
 
+  writeValue(value: V): void {
+    // Also when the value stays the same: resetting a form must remove text that was not a date.
+    this.invalidText.set(null);
+    this.cancelPending();
+    this.value.set(value);
+  }
+
+  registerOnChange(fn: (value: V) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  registerOnValidatorChange(fn: () => void): void {
+    this.onValidatorChange = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabledByForm.set(isDisabled);
+  }
+
+  validate(control: AbstractControl): ValidationErrors | null {
+    const text = this.invalidText();
+    if (text !== null) return { bsDateInvalid: { text } };
+
+    const days = this.readDays(control.value);
+    if (!days.length) return null;
+    const first = days[0];
+    const last = days[days.length - 1];
+    const errors: ValidationErrors = {};
+    if (first < this.min()) {
+      errors['bsDateMin'] = { min: this.minDate(), actual: this.adapter.toModel(first) };
+    }
+    if (last > this.max()) {
+      errors['bsDateMax'] = { max: this.maxDate(), actual: this.adapter.toModel(last) };
+    }
+    if (days.some((day) => this.isMarkedDisabled(day))) errors['bsDateDisabled'] = true;
+    return Object.keys(errors).length ? errors : null;
+  }
+
+  protected touch(): void {
+    this.onTouched();
+  }
+
   /** Called when a choice leaves nothing more to choose. */
   protected onComplete(): void {}
 
@@ -170,8 +254,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
     return this.days()[0] ?? Math.max(this.min(), Math.min(this.today(), this.max()));
   }
 
-  private isUnavailable(jdn: number): boolean {
-    if (jdn < this.min() || jdn > this.max()) return true;
+  private isMarkedDisabled(jdn: number): boolean {
     return this.markDisabled()?.(this.cal().fromJulianDay(jdn), this.dayInfo(jdn)) ?? false;
   }
 
@@ -182,9 +265,13 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown> {
     return jdn >= calendar.toJulianDay(first) && jdn < calendar.toJulianDay(end);
   }
 
-  private write(days: readonly number[]): void {
+  /** Sets the value and tells the form. */
+  protected write(days: readonly number[], invalidText: string | null = null): void {
     this.cancelPending();
-    this.value.set(this.toValue(days));
+    this.invalidText.set(invalidText);
+    const value = this.toValue(days);
+    this.value.set(value);
+    this.onChange(value);
   }
 
   private toDay(value: D | null | undefined): number | null {
@@ -222,4 +309,14 @@ function getShape(value: unknown): BsDatepickerMode {
   if (Array.isArray(value)) return 'multiple';
   const isRange = typeof value === 'object' && value !== null && 'start' in value && 'end' in value;
   return isRange ? 'range' : 'single';
+}
+
+/** What every datepicker provides: itself to the calendar inside it, and to Angular's forms. */
+export function provideDatepicker(type: () => Type<unknown>): Provider[] {
+  const useExisting = forwardRef(type);
+  return [
+    { provide: BsDatepickerBase, useExisting },
+    { provide: NG_VALUE_ACCESSOR, useExisting, multi: true },
+    { provide: NG_VALIDATORS, useExisting, multi: true },
+  ];
 }
