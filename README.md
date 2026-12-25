@@ -1,59 +1,34 @@
-# Ngxb
+# NGXB
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-## Development server
+The first component is a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. How to use it is in the [library's README](projects/ngxb/README.md).
 
-To start a local development server, run:
+## What is here
 
-```bash
-ng serve
-```
+| Folder | Contents |
+| --- | --- |
+| `projects/ngxb` | The library, `@whiteink/ngxb` |
+| `projects/demo-app` | The demo, with examples, API tables and source |
+| `docs/superpowers` | The design and the build plan |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Run the demo
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The demo uses the built library, so build that first.
 
 ```bash
-ng generate --help
+npm install
+npm run build:lib
+npm start -- demo-app
 ```
 
-## Building
+Then open `http://localhost:4200/`. After building the library again, restart the demo.
 
-To build the project run:
+## Test
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Command | What it runs |
+| --- | --- |
+| `npm run test:unit` | Date arithmetic, text and positioning, without a browser |
+| `npm run test:browser` | The components in Chromium. Needs `npx playwright install chromium` once |
+| `npx ng test demo-app --watch=false` | The demo's settings |
+| `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |

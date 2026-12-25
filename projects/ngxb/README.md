@@ -1,64 +1,129 @@
-# Ngxb
+# @whiteink/ngxb
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-## Code scaffolding
+So far there is one component: a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or as a popup on an input, for one date, a range or several dates.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Install
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The package is not on npm yet. Build it in this repository with `npm run build:lib`, then install the result in your app:
 
 ```bash
-ng generate --help
+npm install <path to this repository>/dist/whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```
 
-## Building
+It needs Angular 22.3 or later in the 22 line, and exactly this version of Bootstrap. Add Bootstrap's CSS to the `styles` of your app in `angular.json`:
 
-To build the library, run:
-
-```bash
-ng build ngxb
+```json
+"styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "src/styles.css"]
 ```
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
+Leave Bootstrap's JavaScript out.
 
-### Publishing the Library
+## First example
 
-Once the project is built, you can publish your library by following these steps:
+```ts
+import { Component, signal } from '@angular/core';
+import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/ngxb
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+@Component({
+  selector: 'app-departure',
+  imports: [BsInputDatepicker],
+  template: `
+    <label class="form-label" for="departure">Departure date</label>
+    <input class="form-control" id="departure" bsDatepicker [(value)]="date" />
+  `,
+})
+export class Departure {
+  protected readonly date = signal<string | null>('2026-12-25');
+}
 ```
 
-## Running end-to-end tests
+For a calendar that is always visible, use `<bs-datepicker [(value)]="date" />` and import `BsDatepicker`. Both also work with `formControl`, `ngModel` and Signal Forms.
 
-For end-to-end (e2e) testing, run:
+## Jalali
 
-```bash
-ng e2e
+```ts
+import { Component, signal } from '@angular/core';
+import { BsCalendarJalali, BsInputDatepicker } from '@whiteink/ngxb/datepicker';
+
+@Component({
+  selector: 'app-departure-jalali',
+  imports: [BsInputDatepicker],
+  template: `
+    <div dir="rtl">
+      <label class="form-label" for="departure-fa">تاریخ حرکت</label>
+      <input
+        class="form-control"
+        id="departure-fa"
+        bsDatepicker
+        locale="fa"
+        [calendar]="jalali"
+        [(value)]="date"
+      />
+    </div>
+  `,
+})
+export class DepartureJalali {
+  protected readonly jalali = BsCalendarJalali;
+  protected readonly date = signal<string | null>('2026-12-25');
+}
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The field shows ۱۴۰۵/۱۰/۰۴ and the value stays `'2026-12-25'`. Changing the calendar never changes the value.
 
-## Additional Resources
+The picker follows the direction of the page or container it is in. It does not set one.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+To choose the calendar and language for the whole app, and supply the few texts for screen readers that browsers cannot:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideBsConfig } from '@whiteink/ngxb';
+import { BsCalendarJalali } from '@whiteink/ngxb/datepicker';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBsConfig({
+      direction: 'rtl',
+      datepicker: { calendar: BsCalendarJalali, locale: 'fa', labels: { previousMonth: 'ماه قبل' } },
+    }),
+  ],
+};
+```
+
+## What is stored
+
+By default a date is a Gregorian ISO string such as `'2026-12-25'`. To store something else, provide another adapter:
+
+```ts
+import { BsDateAdapter, BsDateNativeAdapter } from '@whiteink/ngxb/datepicker';
+
+export const dateAsDate = { provide: BsDateAdapter, useClass: BsDateNativeAdapter };
+```
+
+| Adapter | A date is |
+| --- | --- |
+| `BsDateIsoAdapter` (default) | `'2026-12-25'` |
+| `BsDateNativeAdapter` | A `Date` at local midnight |
+| `BsDateTimestampAdapter` | Milliseconds of that moment |
+| `BsDateCalendarStringAdapter` | `'1405-10-04'`, in the one calendar you give it |
+| `BsDateStructAdapter` | `{ year, month, day }`, in the one calendar you give it |
+
+The last two take a calendar: `useFactory: () => new BsDateCalendarStringAdapter(BsCalendarJalali)`.
+
+A range is `{ start, end }` and several dates are an array, each in the same format.
+
+## Calendars
+
+- **Jalali** is checked against the browser's own data for the years 1200 to 1501. From 1502 on, a date can be a day off.
+- **Hijri** is the tabular (civil) calendar. It is arithmetic, so it can differ by a day from the Umm al-Qura calendar and from announced dates. If yours reads a day early, use `new BsCalendarHijri(1)`; the offset goes from -2 to 2.
+- **Hebrew** counts months from Tishri. Numbers are digits, not Hebrew letters.
+
+## Support
+
+- Chrome and Edge 138, Firefox 147, Safari 26 or later. These are Bootstrap 6's own minimums.
+- The automated tests run in Chromium. Firefox and Safari have not been tested yet.
+- Rendering on a server is untested.
+- In Bootstrap's own colours, a selected day is white on blue at a contrast of 3.56:1, below the 4.5:1 that WCAG AA asks for. Set `--bs-datepicker-day-selected-bg` to a darker blue if you need to meet it.
+
+All inputs, methods, settings and form errors are in the API tab of the demo.

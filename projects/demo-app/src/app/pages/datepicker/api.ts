@@ -126,7 +126,7 @@ const TABLES: Table[] = [
       ['--bs-datepicker-day-selected-bg, --bs-datepicker-day-selected-color', 'Selected day.'],
       ['--bs-datepicker-day-disabled-color', 'Days that cannot be chosen.'],
       ['--bs-datepicker-transition-duration', 'Opening and closing.'],
-      ['--bs-datepicker-zindex', 'Stacking.'],
+      ['--bs-datepicker-zindex', 'Stacking of the popup.'],
     ],
   },
 ];
