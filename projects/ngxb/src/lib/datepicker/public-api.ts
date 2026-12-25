@@ -9,3 +9,4 @@ export type { BsDatepickerConfig, BsDatepickerLabels } from './config';
 export { BsDatepickerI18n, BsDatepickerI18nIntl } from './i18n';
 export type { BsI18nContext, BsNumerals } from './i18n';
 export * from './parser-formatter';
+export type { BsDatepickerMode } from './selection';
