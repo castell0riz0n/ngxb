@@ -44,7 +44,6 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isDrawn = () => toast().getClientRects().length > 0;
 
 describe('[bsToast]', () => {
-  beforeEach(() => userEvent.unhover(document.body));
   afterEach(() => document.documentElement.removeAttribute('data-bs-theme'));
 
   it('shows and hides with its input', async () => {

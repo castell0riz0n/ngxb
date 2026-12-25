@@ -64,7 +64,6 @@ const gone = () => vi.waitFor(() => expect(document.querySelector('.tooltip')).t
 describe('[bsTooltip]', () => {
   beforeEach(async () => {
     await browser.viewport(1000, 700);
-    await userEvent.unhover(document.body);
   });
   afterEach(() => {
     document.documentElement.dir = '';

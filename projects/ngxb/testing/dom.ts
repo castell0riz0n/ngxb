@@ -15,6 +15,8 @@ export class Page<T> {
   }
 
   static async open<T>(type: Type<T>, setup: (host: T) => void = () => {}): Promise<Page<T>> {
+    // Where an earlier test left the mouse, Firefox would let it enter what appears there.
+    await userEvent.unhover(document.body);
     const page = new Page(TestBed.createComponent(type));
     setup(page.host);
     await page.settle();

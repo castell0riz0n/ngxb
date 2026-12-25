@@ -10,7 +10,6 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { BsDialog } from '@whiteink/ngxb/dialog';
-import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
 import {
@@ -78,7 +77,6 @@ describe('BsToastService', () => {
     page = await Page.open(Host);
     service = page.host.toasts;
   };
-  beforeEach(() => userEvent.unhover(document.body));
   afterEach(() => {
     document.documentElement.dir = '';
     document.documentElement.removeAttribute('data-bs-theme');

@@ -49,4 +49,14 @@ export const PAGES: PageLink[] = [
     title: 'Alert',
     load: () => import('./pages/alert/page').then((module) => module.PAGE),
   },
+  {
+    id: 'collapse',
+    title: 'Collapse',
+    load: () => import('./pages/collapse/page').then((module) => module.PAGE),
+  },
+  {
+    id: 'accordion',
+    title: 'Accordion',
+    load: () => import('./pages/accordion/page').then((module) => module.PAGE),
+  },
 ];

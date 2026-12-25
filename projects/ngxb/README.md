@@ -4,7 +4,9 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 
 | Import from                 | What it has                                                                                                                 |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@whiteink/ngxb/accordion`  | Titles that open what is below them, on `<details>`                                                                         |
 | `@whiteink/ngxb/alert`      | A message in the page, which may be dismissed                                                                               |
+| `@whiteink/ngxb/collapse`   | A part of the page that slides open and closed                                                                              |
 | `@whiteink/ngxb/datepicker` | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
 | `@whiteink/ngxb/dialog`     | Dialogs in a template, or opened from code with a typed result                                                              |
 | `@whiteink/ngxb/drawer`     | Panels from a side of the window, also for a navbar that collapses                                                          |

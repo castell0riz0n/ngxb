@@ -64,7 +64,6 @@ const texts = () =>
 describe('[bsPopover]', () => {
   beforeEach(async () => {
     await browser.viewport(1000, 700);
-    await userEvent.unhover(document.body);
   });
   afterEach(() => {
     document.documentElement.dir = '';

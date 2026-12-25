@@ -11,7 +11,9 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
+    "./accordion": "./src/lib/accordion/public-api.ts",
     "./alert": "./src/lib/alert/public-api.ts",
+    "./collapse": "./src/lib/collapse/public-api.ts",
     "./datepicker": "./src/lib/datepicker/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",
     "./drawer": "./src/lib/drawer/public-api.ts",
