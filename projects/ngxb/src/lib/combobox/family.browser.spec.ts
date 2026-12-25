@@ -340,6 +340,97 @@ describe('bs-multiselect', () => {
     expect(page.host.value()).toEqual([1]);
   });
 
+  describe.each(['ltr', 'rtl'] as const)('%s, its arrow', (dir) => {
+    @Component({
+      imports: [BsCombobox],
+      template: `
+        <div [dir]="dir" style="inline-size: 16rem">
+          <bs-multiselect
+            aria-label="Days"
+            [clearable]="clearable()"
+            [options]="options"
+            [value]="value()"
+          />
+          <bs-tags-input aria-label="Tags" clearable [value]="value()" />
+          <bs-combobox
+            aria-label="All"
+            multiple
+            search
+            clearable
+            [options]="options"
+            [value]="value()"
+          />
+        </div>
+      `,
+    })
+    class Host {
+      readonly dir = dir;
+      readonly options = Array.from({ length: 12 }, (_, index) =>
+        // One is too long for a line.
+        index === 5 ? 'A very long name '.repeat(5) : `Option ${index + 1}`,
+      );
+      readonly value = signal<string[]>([]);
+      readonly clearable = signal(true);
+    }
+
+    const isClear = (chip: Element, button: DOMRect) => {
+      const { left, right } = chip.getBoundingClientRect();
+      return dir === 'ltr' ? right < button.left : left > button.right;
+    };
+
+    it.each(['bs-tags-input', 'bs-combobox'])('%s has only a button to clear it', async (tag) => {
+      const page = await Page.open(Host, ({ options, value }) => value.set(options));
+      await page.settle();
+      const button = el(`${tag} > .btn-close`).getBoundingClientRect();
+      const box = el(`${tag} .combobox-control`).getBoundingClientRect();
+      expect(button.top + button.height / 2).toBeCloseTo(box.top + box.height / 2, 0);
+      const chips = [...document.querySelectorAll(`${tag} .chip`)];
+      expect(chips.filter((chip) => !isClear(chip, button))).toEqual([]);
+      expect(chips).toHaveLength(12);
+    });
+
+    it.each([true, false])('stays in the middle, clear of the chips, clearable %s', async (on) => {
+      const page = await Page.open(Host, (host) => host.clearable.set(on));
+      const measure = async (count: number, clearable = on && count > 0) => {
+        const { options, value } = page.fixture.componentInstance;
+        value.set(options.slice(0, count));
+        await page.settle();
+        const control = el('bs-multiselect .combobox-control');
+        const box = control.getBoundingClientRect();
+        const arrow = el('.combobox-caret').getBoundingClientRect();
+        const elements = [...control.querySelectorAll('.chip')];
+        const chips = elements.map((chip) => chip.getBoundingClientRect());
+        // A press beside the chips lands on the button, wherever it is.
+        expect(el('.combobox-toggle').getBoundingClientRect().height).toBeCloseTo(
+          box.height - 2,
+          0,
+        );
+        const buttons = clearable
+          ? [arrow, el('bs-multiselect > .btn-close').getBoundingClientRect()]
+          : [arrow];
+        for (const button of buttons) {
+          expect(button.top + button.height / 2).toBeCloseTo(box.top + box.height / 2, 0);
+          expect(elements.filter((chip) => !isClear(chip, button))).toEqual([]);
+        }
+        return {
+          lines: new Set(chips.map((chip) => chip.top)).size,
+          below: box.bottom - Math.max(...chips.map((chip) => chip.bottom)),
+          end: dir === 'ltr' ? box.right - arrow.right : arrow.left - box.left,
+        };
+      };
+      await measure(0);
+      const one = await measure(1);
+      expect(one.lines).toBe(1);
+      for (let count = 2; count <= 12; count++) {
+        const many = await measure(count);
+        expect(many.end).toBeCloseTo(one.end, 0);
+        // No empty line below the last chip.
+        expect(many.below).toBeCloseTo(one.below, 0);
+        if (count === 12) expect(many.lines).toBeGreaterThan(3);
+      }
+    });
+  });
+
   it('opens with a press beside the chips, and closes with a second one', async () => {
     const page = await Page.open(MultiHost, (host) => host.value.set([1]));
     await page.click('#cities');

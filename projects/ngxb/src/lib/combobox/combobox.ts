@@ -140,13 +140,33 @@ let lastId = 0;
     }
     .combobox.bs-combobox-filled > .combobox-input,
     .combobox-control.bs-combobox-filled,
+    .combobox-control.bs-combobox-filled > .combobox-toggle,
     .combobox-toggle.bs-combobox-filled {
       padding-inline-end: calc(var(--bs-btn-input-padding-x) + 1.5rem);
     }
+    /* The button lies behind the chips, over all of the control, so that its arrow stays in the
+       middle however many lines there are. */
+    .combobox-control:has(> .combobox-toggle) {
+      position: relative;
+      isolation: isolate;
+      padding-inline-end: calc(var(--bs-btn-input-padding-x) + 1.25rem);
+    }
+    .combobox-control.bs-combobox-filled:has(> .combobox-toggle) {
+      padding-inline-end: calc(var(--bs-btn-input-padding-x) + 2.75rem);
+    }
+    .combobox-control > .chip {
+      z-index: 1;
+      max-inline-size: 100%;
+    }
+    .chip > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .combobox-control > .combobox-toggle {
-      flex: 1 1 0;
-      min-inline-size: 4rem;
-      padding: 0;
+      position: absolute;
+      inset: 0;
+      padding-block: 0;
+      padding-inline: var(--bs-btn-input-padding-x);
       color: inherit;
       background: none;
       border: 0;
