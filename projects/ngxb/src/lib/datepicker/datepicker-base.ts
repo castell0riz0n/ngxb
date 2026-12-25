@@ -89,9 +89,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly weekStart = computed(
     () => this.firstDayOfWeek() ?? this.config.firstDayOfWeek ?? this.cal().getFirstDayOfWeek(),
   );
+  /** Set by the popup on small screens. */
+  protected readonly isNarrow = signal(false);
   /** @internal */
   readonly shownMonths = computed(() =>
-    Math.max(1, this.displayMonths() ?? this.config.displayMonths ?? 1),
+    this.isNarrow() ? 1 : Math.max(1, this.displayMonths() ?? this.config.displayMonths ?? 1),
   );
   /** @internal */
   readonly showsOutsideDays = computed(
@@ -102,7 +104,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** @internal */
   readonly max = computed(() => this.toDay(this.maxDate()) ?? Infinity);
 
-  private readonly days = computed(() => this.readDays(this.value()));
+  protected readonly days = computed(() => this.readDays(this.value()));
   private readonly pending = linkedSignal<unknown, number | null>({
     source: () => [this.value(), this.mode()],
     computation: () => null,
@@ -114,7 +116,10 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
   /** Typed text that is not a date. */
-  protected readonly invalidText = signal<string | null>(null);
+  protected readonly invalidText = linkedSignal<unknown, string | null>({
+    source: this.value,
+    computation: () => null,
+  });
   private onChange: (value: V) => void = () => {};
   private onTouched: () => void = () => {};
   private onValidatorChange: () => void = () => {};
@@ -201,10 +206,10 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   }
 
   writeValue(value: V): void {
-    // Also when the value stays the same: resetting a form must remove text that was not a date.
-    this.invalidText.set(null);
     this.cancelPending();
     this.value.set(value);
+    // Also when the value stays the same: resetting a form must remove text that was not a date.
+    this.invalidText.set(null);
   }
 
   registerOnChange(fn: (value: V) => void): void {
@@ -249,8 +254,14 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** Called when a choice leaves nothing more to choose. */
   protected onComplete(): void {}
 
+  /** Goes back to the first selected day, or to today. */
+  protected resetView(): void {
+    this.today.set(this.cal().toJulianDay(this.cal().getToday()));
+    this.visibleDay.set(this.getInitialDay());
+  }
+
   /** The first selected day, or today within the limits. */
-  protected getInitialDay(): number {
+  private getInitialDay(): number {
     return this.days()[0] ?? Math.max(this.min(), Math.min(this.today(), this.max()));
   }
 
@@ -268,9 +279,9 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** Sets the value and tells the form. */
   protected write(days: readonly number[], invalidText: string | null = null): void {
     this.cancelPending();
-    this.invalidText.set(invalidText);
     const value = this.toValue(days);
     this.value.set(value);
+    this.invalidText.set(invalidText);
     this.onChange(value);
   }
 

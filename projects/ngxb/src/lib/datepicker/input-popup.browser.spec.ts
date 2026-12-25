@@ -1,0 +1,395 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { page, userEvent } from 'vitest/browser';
+import { cal, freezeToday } from '../../../testing/datepicker';
+import type { BsDateRange } from './datepicker-base';
+import { BsInputDatepicker } from './input-datepicker';
+import type { BsDatepickerMode } from './selection';
+
+@Component({
+  imports: [BsInputDatepicker, ReactiveFormsModule],
+  template: `
+    <button id="before">Before</button>
+    @if (shown()) {
+      <div [dir]="dir()" data-bs-theme="dark" style="padding: 1rem">
+        <label for="date">Departure</label>
+        <div class="input-group" style="inline-size: 320px">
+          <input
+            class="form-control"
+            id="date"
+            bsDatepicker
+            #picker="bsDatepicker"
+            locale="en"
+            [mode]="mode()"
+            [formControl]="control"
+            [toggleElement]="btn"
+            [showOnFocus]="showOnFocus()"
+            [displayMonths]="displayMonths()"
+            [readonly]="readonly()"
+          />
+          <button #btn id="toggle" type="button" class="btn-solid" aria-label="Choose">+</button>
+        </div>
+        <button id="open" (click)="picker.open()">Open</button>
+        <output>{{ picker.isOpen() }}</output>
+      </div>
+    }
+    <!-- Beside the popup, which would cover it. -->
+    <button id="after" style="margin-inline-start: 600px">After</button>
+  `,
+})
+class Host {
+  readonly shown = signal(true);
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+  readonly mode = signal<BsDatepickerMode>('single');
+  readonly showOnFocus = signal(false);
+  readonly displayMonths = signal(1);
+  readonly readonly = signal(false);
+  readonly control = new FormControl<unknown>(null);
+}
+
+describe('input[bsDatepicker] popup', () => {
+  freezeToday();
+  let fixture: ComponentFixture<Host>;
+  let host: Host;
+
+  const el = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  const field = () => el('#date') as HTMLInputElement;
+  const toggle = () => el('#toggle');
+  const popups = () => document.querySelectorAll('[data-vc="calendar"]');
+  const popup = () => el('[data-vc="calendar"]:not([data-vc-calendar-closing])');
+
+  const start = async (setup: (host: Host) => void = () => {}) => {
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    setup(host);
+    await fixture.whenStable();
+  };
+  const settle = async () => {
+    await fixture.whenStable();
+    await fixture.whenStable();
+  };
+  const click = async (target: HTMLElement) => {
+    await userEvent.click(target, { timeout: 3000 });
+    await settle();
+  };
+  const press = async (keys: string) => {
+    await userEvent.keyboard(keys);
+    await settle();
+  };
+  const gone = () => vi.waitFor(() => expect(popups().length).toBe(0));
+
+  it('opens in the top layer beside the input, with its direction and theme', async () => {
+    await start((h) => h.dir.set('rtl'));
+    await click(toggle());
+    expect(popup().matches(':popover-open')).toBe(true);
+    expect(field().nextElementSibling).toBe(popup());
+    expect(getComputedStyle(popup()).direction).toBe('rtl');
+    expect(getComputedStyle(popup()).colorScheme).toBe('dark');
+    await vi.waitFor(() => {
+      const box = popup().getBoundingClientRect();
+      expect(box.top).toBeCloseTo(field().getBoundingClientRect().bottom + 4, 0);
+      expect(box.right).toBeCloseTo(field().getBoundingClientRect().right, 0);
+    });
+    expect(popup().getAttribute('data-vc-position')).toBe('bottom');
+    expect(el('output').textContent).toBe('true');
+  });
+
+  it('does not change the corners of an input group', async () => {
+    await start();
+    const corners = () =>
+      [field(), toggle()].map((element) => {
+        const style = getComputedStyle(element);
+        return [style.borderStartEndRadius, style.borderStartStartRadius];
+      });
+    const before = corners();
+    await click(toggle());
+    expect(corners()).toEqual(before);
+  });
+
+  it.each(['form-field', 'form-control form-adorn'])(
+    'does not change the input inside .%s',
+    async (wrapper) => {
+      @Component({
+        imports: [BsInputDatepicker],
+        template: `
+          <div [class]="wrapper()">
+            <input class="form-ghost" bsDatepicker #picker="bsDatepicker" aria-label="Date" />
+            <button type="button" (click)="picker.open()">Open</button>
+          </div>
+        `,
+      })
+      class WrapperHost {
+        readonly wrapper = signal(wrapper);
+      }
+      const wrapped = TestBed.createComponent(WrapperHost);
+      await wrapped.whenStable();
+      const input = document.querySelector('input')!;
+      const box = () =>
+        JSON.stringify([input, input.parentElement!].map((e) => e.getBoundingClientRect()));
+      const before = box();
+      wrapped.nativeElement.querySelector('button').click();
+      await wrapped.whenStable();
+      expect(popups().length).toBe(1);
+      expect(box()).toBe(before);
+    },
+  );
+
+  it('opens from the button with focus on the day, and Escape returns there', async () => {
+    await start((h) => h.control.setValue('2026-12-10'));
+    await click(toggle());
+    expect(document.activeElement).toBe(cal.day('2026-12-10'));
+    await press('{Escape}');
+    expect(document.activeElement).toBe(toggle());
+    expect(el('output').textContent).toBe('false');
+    await gone();
+  });
+
+  it('open() moves focus in, and Escape returns to the input', async () => {
+    await start();
+    await click(el('#open'));
+    expect(document.activeElement).toBe(cal.day('2026-12-25'));
+    await press('{Escape}');
+    expect(document.activeElement).toBe(field());
+    await gone();
+  });
+
+  it('opens on focus without moving it, and only when asked to', async () => {
+    await start();
+    field().focus();
+    await settle();
+    expect(popups().length).toBe(0);
+    el('#before').focus();
+    host.showOnFocus.set(true);
+    await settle();
+    field().focus();
+    await settle();
+    expect(popups().length).toBe(1);
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('does not reopen when focus returns to the input, but opens again on a click', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    await click(field());
+    await click(cal.day('2026-12-10'));
+    expect(document.activeElement).toBe(field());
+    await gone();
+    await click(field());
+    expect(popups().length).toBe(1);
+  });
+
+  it.each<[BsDatepickerMode, unknown]>([
+    ['single', '2026-12-10'],
+    ['range', { start: '2026-12-10', end: '2026-12-12' } satisfies BsDateRange<string>],
+  ])('closes on a completed choice in %s mode', async (mode, value) => {
+    await start((h) => h.mode.set(mode));
+    await click(toggle());
+    await click(cal.day('2026-12-10'));
+    if (mode === 'range') {
+      expect(popup()).toBeTruthy();
+      await click(cal.day('2026-12-12'));
+    }
+    expect(host.control.value).toEqual(value);
+    expect(document.activeElement).toBe(toggle());
+    await gone();
+  });
+
+  it('stays open in multiple mode, and when a single day is cleared', async () => {
+    await start((h) => h.mode.set('multiple'));
+    await click(toggle());
+    await click(cal.day('2026-12-10'));
+    await click(cal.day('2026-12-12'));
+    expect(popup()).toBeTruthy();
+    expect(host.control.value).toEqual(['2026-12-10', '2026-12-12']);
+    host.mode.set('single');
+    host.control.setValue('2026-12-10');
+    await settle();
+    await click(cal.day('2026-12-10'));
+    expect(host.control.value).toBeNull();
+    expect(popup()).toBeTruthy();
+  });
+
+  it('closing with an unfinished range restores the previous one', async () => {
+    const old = { start: '2026-12-01', end: '2026-12-02' };
+    await start((h) => {
+      h.mode.set('range');
+      h.control.setValue(old);
+    });
+    await click(toggle());
+    await click(cal.day('2026-12-10'));
+    await press('{Escape}');
+    await gone();
+    expect(host.control.value).toEqual(old);
+    await click(toggle());
+    expect(cal.marked('data-vc-date-selected')).toEqual(['2026-12-01 first', '2026-12-02 last']);
+  });
+
+  it('closes on a click outside and leaves focus alone', async () => {
+    await start();
+    await click(toggle());
+    await click(el('#after'));
+    expect(document.activeElement).toBe(el('#after'));
+    await gone();
+  });
+
+  it('closes when Tab leaves the last control', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    await click(field());
+    await press('{Tab}');
+    expect(popup().contains(document.activeElement)).toBe(true);
+    for (let i = 0; i < 8 && document.activeElement !== toggle(); i++) await press('{Tab}');
+    expect(document.activeElement).toBe(toggle());
+    expect(popup()).toBeTruthy();
+    await press('{Tab}');
+    await gone();
+  });
+
+  it('the linked button toggles, and does not reopen', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    await click(toggle());
+    expect(popups().length).toBe(1);
+    await click(toggle());
+    await gone();
+    await click(field());
+    expect(popups().length).toBe(1);
+    await click(toggle());
+    await gone();
+  });
+
+  it('Escape closes the popup but not a surrounding dialog', async () => {
+    await start();
+    const dialog = document.createElement('dialog');
+    document.body.append(dialog);
+    dialog.append(fixture.nativeElement);
+    dialog.showModal();
+    await click(toggle());
+    await press('{Escape}');
+    await gone();
+    expect(dialog.open).toBe(true);
+    await press('{Escape}');
+    expect(dialog.open).toBe(false);
+    document.body.append(fixture.nativeElement);
+    dialog.remove();
+  });
+
+  it('describes the popup to assistive technology', async () => {
+    await start();
+    expect(toggle().getAttribute('aria-haspopup')).toBe('dialog');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(toggle().hasAttribute('aria-controls')).toBe(false);
+    await click(toggle());
+    expect(popup().role).toBe('dialog');
+    expect(popup().ariaLabel).toBe('Departure');
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().getAttribute('aria-controls')).toBe(popup().id);
+    expect(field().hasAttribute('aria-expanded')).toBe(false);
+    expect(field().hasAttribute('aria-haspopup')).toBe(false);
+    expect(field().hasAttribute('aria-controls')).toBe(false);
+  });
+
+  it('describes the popup on the input only when focus opens it', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    expect(field().getAttribute('aria-haspopup')).toBe('dialog');
+    expect(field().hasAttribute('aria-controls')).toBe(false);
+    await click(field());
+    expect(field().getAttribute('aria-controls')).toBe(popup().id);
+    expect(field().hasAttribute('aria-expanded')).toBe(false);
+  });
+
+  it('is touched when focus leaves the input, popup and button, not between them', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    await click(field());
+    await press('{Tab}');
+    await click(toggle());
+    await click(toggle());
+    expect(host.control.touched).toBe(false);
+    await click(el('#after'));
+    expect(host.control.touched).toBe(true);
+  });
+
+  it('shows one month on a narrow screen', async () => {
+    await start((h) => h.displayMonths.set(2));
+    await click(toggle());
+    expect(cal.headings().length).toBe(2);
+    await page.viewport(500, 800);
+    await vi.waitFor(() => expect(cal.headings().length).toBe(1));
+    await page.viewport(1280, 800);
+    await vi.waitFor(() => expect(cal.headings().length).toBe(2));
+  });
+
+  it('starts from the selected month again each time it opens', async () => {
+    await start();
+    await click(toggle());
+    cal.arrow('next').click();
+    await settle();
+    expect(cal.heading()).toBe('January 2027');
+    await press('{Escape}');
+    await gone();
+    await click(toggle());
+    expect(cal.heading()).toBe('December 2026');
+  });
+
+  it('leaves nothing behind when removed while open', async () => {
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+    const errors = vi.spyOn(console, 'error');
+    await start();
+    add.mockClear();
+    remove.mockClear();
+    await click(toggle());
+    const added = add.mock.calls.filter(([type]) => type === 'pointerdown').length;
+    host.shown.set(false);
+    await settle();
+    expect(popups().length).toBe(0);
+    expect(added).toBeGreaterThan(0);
+    expect(remove.mock.calls.filter(([type]) => type === 'pointerdown').length).toBe(added);
+    el('#after').click();
+    window.dispatchEvent(new Event('resize'));
+    await settle();
+    expect(errors).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('may be removed while it is closing', async () => {
+    await start();
+    await click(toggle());
+    toggle().click();
+    host.shown.set(false);
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(popups().length).toBe(0);
+  });
+
+  it('ends open after a second toggle during the closing animation', async () => {
+    await start();
+    await click(toggle());
+    toggle().click();
+    expect(el('[data-vc-calendar-closing]')).toBeTruthy();
+    toggle().click();
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(popups().length).toBe(1);
+    expect(popup().matches(':popover-open')).toBe(true);
+    expect(el('output').textContent).toBe('true');
+  });
+
+  it('ignores a second click on a day while it closes', async () => {
+    await start();
+    await click(toggle());
+    await userEvent.dblClick(cal.day('2026-12-10'));
+    await gone();
+    expect(host.control.value).toBe('2026-12-10');
+  });
+
+  it('does not open when disabled or read-only', async () => {
+    await start((h) => h.control.disable());
+    await click(toggle());
+    expect(popups().length).toBe(0);
+    host.control.enable();
+    host.readonly.set(true);
+    await settle();
+    expect(field().readOnly).toBe(true);
+    await click(toggle());
+    expect(popups().length).toBe(0);
+  });
+});
