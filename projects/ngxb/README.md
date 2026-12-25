@@ -17,6 +17,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/drawer`       | Panels from a side of the window, also for a navbar that collapses                                                          |
 | `@whiteink/ngxb/grid`         | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/listbox`      | A list in the page to choose from                                                                                           |
+| `@whiteink/ngxb/mask`         | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
 | `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`      | The menus of a program, side by side                                                                                        |
 | `@whiteink/ngxb/money-input`  | `<bs-money-input>` and `input[bsMoneyInput]`: an amount in one currency or in one that people choose                        |
@@ -27,6 +28,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
 | `@whiteink/ngxb/range`        | Fills the track of a range, and shows its value                                                                             |
 | `@whiteink/ngxb/scrollspy`    | Marks the link to the section that is being read                                                                            |
+| `@whiteink/ngxb/search-input` | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`       | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
 | `@whiteink/ngxb/strength`     | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |

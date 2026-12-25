@@ -155,6 +155,16 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/money-input/page').then((module) => module.PAGE),
   },
   {
+    id: 'mask',
+    title: 'Mask',
+    load: () => import('./pages/mask/page').then((module) => module.PAGE),
+  },
+  {
+    id: 'search-input',
+    title: 'Search input',
+    load: () => import('./pages/search-input/page').then((module) => module.PAGE),
+  },
+  {
     id: 'range',
     title: 'Range',
     load: () => import('./pages/range/page').then((module) => module.PAGE),

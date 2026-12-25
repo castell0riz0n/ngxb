@@ -1,0 +1,62 @@
+<div
+  class="form-control form-adorn"
+  [class.form-control-sm]="size() === 'sm'"
+  [class.form-control-lg]="size() === 'lg'"
+  [class.disabled]="isDisabled()"
+  (click)="onClick($event, control)"
+>
+  <span class="form-adorn-icon">
+    @if (loading()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    } @else {
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="m10.5 10.5 3.5 3.5" />
+      </svg>
+    }
+  </span>
+  <input
+    #control
+    #search="bsSearchInput"
+    bsSearchInput
+    type="text"
+    role="searchbox"
+    enterkeyhint="search"
+    class="form-ghost"
+    [id]="inputId()"
+    [class.is-invalid]="showInvalid()"
+    [value]="value()"
+    [debounce]="debounce()"
+    [shortcut]="shortcut()"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-describedby]="ariaDescribedby()"
+    [attr.aria-invalid]="showInvalid() || null"
+    (input)="write(control.value)"
+    (searchChange)="searchChange.emit($event)"
+    (blur)="onTouched()"
+  />
+  @if (value() && !isDisabled() && !readonly()) {
+    <button
+      type="button"
+      class="btn-close"
+      [attr.aria-label]="labels.clear"
+      (mousedown)="$event.preventDefault()"
+      (click)="search.clear()"
+    ></button>
+  } @else if (search.shortcutLabel()) {
+    <kbd aria-hidden="true">{{ search.shortcutLabel() }}</kbd>
+  }
+  <ng-content />
+  <span class="visually-hidden" role="status">{{ loading() ? labels.loading : '' }}</span>
+</div>

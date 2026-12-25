@@ -6,8 +6,11 @@ const isBootstrapPrimary = (data?: { fgColor?: string; bgColor?: string }) =>
 
 /** Fails when axe finds a problem on the page. */
 export async function expectAccessible(disabledRules: string[] = []): Promise<void> {
-  // Colours are only final once nothing is fading any more.
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  // Colours are only final once nothing is fading any more. A spinner never ends.
+  const fading = document
+    .getAnimations()
+    .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+  await Promise.allSettled(fading.map((animation) => animation.finished));
   // The first two are about a whole page, which a test is not.
   const off = ['region', 'page-has-heading-one', ...disabledRules];
   const { violations, passes } = await axe.run(document.body, {
