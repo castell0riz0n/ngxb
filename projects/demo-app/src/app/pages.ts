@@ -1,0 +1,17 @@
+import type { DemoPage } from './shared/component-page';
+
+export interface PageLink {
+  /** Its address. */
+  id: string;
+  title: string;
+  load: () => Promise<DemoPage>;
+}
+
+/** Every page, in the order of the sidebar. */
+export const PAGES: PageLink[] = [
+  {
+    id: 'datepicker',
+    title: 'Datepicker',
+    load: () => import('./pages/datepicker/page').then((module) => module.PAGE),
+  },
+];

@@ -1,4 +1,4 @@
-import type { Type } from '@angular/core';
+import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { WithButtonExample } from './examples/with-button';
 import { InlineExample } from './examples/inline';
@@ -13,14 +13,6 @@ import { FourCalendarsExample } from './examples/four-calendars';
 import { ReactiveFormExample } from './examples/reactive-form';
 import { SignalFormExample } from './examples/signal-form';
 import { SOURCES } from './sources';
-
-export interface Example {
-  id: string;
-  title: string;
-  text: string;
-  component: Type<unknown>;
-  source: string;
-}
 
 export const EXAMPLES: Example[] = [
   {

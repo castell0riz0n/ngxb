@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
+import { PAGES } from './pages';
 
 export const routes: Routes = [
-  {
-    path: 'datepicker',
-    title: 'Datepicker · NGXB',
-    loadComponent: () =>
-      import('./pages/datepicker/datepicker-page').then((module) => module.DatepickerPage),
-  },
-  { path: '**', redirectTo: 'datepicker' },
+  ...PAGES.map(({ id, title, load }) => ({
+    path: id,
+    title: `${title} · NGXB`,
+    loadComponent: () => import('./shared/component-page').then((module) => module.ComponentPage),
+    data: { heading: title },
+    resolve: { page: load },
+  })),
+  { path: '**', redirectTo: PAGES[0].id },
 ];

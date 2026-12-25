@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import type { BsDirection } from '@whiteink/ngxb';
 import type { Locale } from '../core/labels';
 import { CALENDARS, DemoSettings, Theme } from '../core/settings';
+import { PAGES } from '../pages';
 
 /** Header with the settings, list of components, and the current page. */
 @Component({
@@ -68,15 +69,17 @@ import { CALENDARS, DemoSettings, Theme } from '../core/settings';
     <div class="body">
       <nav aria-label="Components">
         <ul class="nav flex-column">
-          <li>
-            <a
-              class="nav-link"
-              routerLink="/datepicker"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              >Datepicker</a
-            >
-          </li>
+          @for (page of pages; track page.id) {
+            <li>
+              <a
+                class="nav-link"
+                [routerLink]="'/' + page.id"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                >{{ page.title }}</a
+              >
+            </li>
+          }
         </ul>
       </nav>
       <main #main id="main" tabindex="-1"><router-outlet /></main>
@@ -86,6 +89,7 @@ import { CALENDARS, DemoSettings, Theme } from '../core/settings';
 })
 export class Shell {
   protected readonly settings = inject(DemoSettings);
+  protected readonly pages = PAGES;
   protected readonly calendars = CALENDARS;
   protected readonly names: Record<string, string> = {
     gregorian: 'Gregorian',
