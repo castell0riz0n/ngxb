@@ -15,7 +15,7 @@ import {
   untracked,
   ViewContainerRef,
 } from '@angular/core';
-import { BsPlacement, ɵtrackPosition } from '@whiteink/ngxb';
+import { BsPlacement, ɵoptionalBoolean, ɵtrackPosition, ɵtransitionsEnd } from '@whiteink/ngxb';
 import { CalendarView } from './calendar-view';
 import { BsDatepickerBase, provideDatepicker } from './datepicker-base';
 import { BsDateParserFormatter } from './parser-formatter';
@@ -29,8 +29,6 @@ interface OpenPopup {
   /** Stops everything that runs only while the popup is open. */
   stop: () => void;
 }
-
-const optionalBoolean = (value: unknown) => (value == null ? undefined : booleanAttribute(value));
 
 let lastId = 0;
 
@@ -59,7 +57,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   /** A button that opens and closes the popup. Its ARIA attributes are set here. */
   readonly toggleElement = input<HTMLElement>();
   readonly placement = input<BsPlacement>();
-  readonly showOnFocus = input(undefined, { transform: optionalBoolean });
+  readonly showOnFocus = input(undefined, { transform: ɵoptionalBoolean });
   /** Pattern for the text, such as `YYYY/MM/DD`. */
   readonly format = input<string>();
   readonly readonly = input(false, { transform: booleanAttribute });
@@ -268,8 +266,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     element.setAttribute('data-vc-calendar-hidden', '');
     element.setAttribute('data-vc-calendar-closing', '');
     this.closing = ref;
-    const animations = element.getAnimations().map((animation) => animation.finished);
-    Promise.allSettled(animations).then(() => {
+    ɵtransitionsEnd(element).then(() => {
       if (this.closing !== ref) return;
       this.closing = null;
       ref.destroy();

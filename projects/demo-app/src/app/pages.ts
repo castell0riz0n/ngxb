@@ -14,4 +14,9 @@ export const PAGES: PageLink[] = [
     title: 'Datepicker',
     load: () => import('./pages/datepicker/page').then((module) => module.PAGE),
   },
+  {
+    id: 'dialog',
+    title: 'Dialog',
+    load: () => import('./pages/dialog/page').then((module) => module.PAGE),
+  },
 ];

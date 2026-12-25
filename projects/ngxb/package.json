@@ -11,6 +11,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
-    "./datepicker": "./src/lib/datepicker/public-api.ts"
+    "./datepicker": "./src/lib/datepicker/public-api.ts",
+    "./dialog": "./src/lib/dialog/public-api.ts"
   }
 }

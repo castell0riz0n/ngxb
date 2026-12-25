@@ -1,0 +1,64 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { Type } from '@angular/core';
+import { userEvent } from 'vitest/browser';
+
+/** The first element that matches, which must exist. */
+export const el = <E extends HTMLElement = HTMLElement>(selector: string): E =>
+  document.querySelector<E>(selector)!;
+
+/** What a test does to a component, waiting each time until everything is drawn. */
+export class Page<T> {
+  readonly host: T;
+
+  private constructor(readonly fixture: ComponentFixture<T>) {
+    this.host = fixture.componentInstance;
+  }
+
+  static async open<T>(type: Type<T>, setup: (host: T) => void = () => {}): Promise<Page<T>> {
+    const page = new Page(TestBed.createComponent(type));
+    setup(page.host);
+    await page.settle();
+    return page;
+  }
+
+  async settle(): Promise<void> {
+    await this.fixture.whenStable();
+    await this.fixture.whenStable();
+  }
+
+  async click(target: string | HTMLElement): Promise<void> {
+    await userEvent.click(typeof target === 'string' ? el(target) : target, { timeout: 3000 });
+    await this.settle();
+  }
+
+  /** Clicks a point of the window, whatever is there. */
+  async clickAt(x: number, y: number): Promise<void> {
+    await userEvent.click(document.documentElement, { position: { x, y }, force: true });
+    await this.settle();
+  }
+
+  async press(keys: string): Promise<void> {
+    await userEvent.keyboard(keys);
+    await this.settle();
+  }
+}
+
+/** Every class in the page's stylesheets that matches the pattern. */
+export function styledClasses(pattern: RegExp): string[] {
+  const found = new Set<string>();
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        for (const [, name] of rule.selectorText.matchAll(/\.((?:\\[0-9a-f]+ |\\.|[\w-])+)/g)) {
+          const plain = name
+            .replace(/\\([0-9a-f]+) /g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+            .replace(/\\(.)/g, '$1');
+          if (pattern.test(plain)) found.add(plain);
+        }
+      }
+      if ('cssRules' in rule) visit(rule.cssRules as CSSRuleList);
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+  return [...found].sort();
+}

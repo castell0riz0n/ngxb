@@ -1,0 +1,44 @@
+import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
+
+/** Something that lies over the page. */
+export interface BsOverlayLayer {
+  element: Element;
+  /** Escape was pressed. The layer may refuse to close. */
+  dismiss: () => void;
+  /** Only hears Escape while focus is inside, for layers that leave the page usable. */
+  needsFocus?: boolean;
+}
+
+/** What lies over the page, in order. Escape goes to the topmost layer only. */
+@Service()
+export class BsOverlayStackService {
+  private readonly document = inject(DOCUMENT);
+  private readonly layers = signal<readonly BsOverlayLayer[]>([]);
+  readonly size = computed(() => this.layers().length);
+
+  /** Puts a layer on top. Returns a function that takes it away. */
+  add(layer: BsOverlayLayer): () => void {
+    // The end of the event's path, so a control inside a layer can keep Escape for itself.
+    if (!this.layers().length) this.document.addEventListener('keydown', this.onKeydown);
+    this.layers.update((layers) => [...layers, layer]);
+    return () => {
+      this.layers.update((layers) => layers.filter((other) => other !== layer));
+      if (!this.layers().length) this.document.removeEventListener('keydown', this.onKeydown);
+    };
+  }
+
+  private readonly onKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    const target = event.target as Element;
+    const layer = [...this.layers()]
+      .reverse()
+      .find(({ element, needsFocus }) => !needsFocus || element.contains(target));
+    if (!layer) return;
+    // The browser closes these by itself, and they lie above all layers.
+    const modal = target.closest('dialog:modal');
+    if (modal && !modal.contains(layer.element)) return;
+    if (this.document.querySelector(':popover-open:not([popover="manual" i])')) return;
+    event.preventDefault();
+    layer.dismiss();
+  };
+}

@@ -2,7 +2,10 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-So far there is one component: a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or as a popup on an input, for one date, a range or several dates.
+| Import from                 | What it has                                                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@whiteink/ngxb/datepicker` | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
+| `@whiteink/ngxb/dialog`     | Dialogs in a template, or opened from code with a typed result                                                              |
 
 ## Install
 
@@ -85,7 +88,11 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBsConfig({
       direction: 'rtl',
-      datepicker: { calendar: BsCalendarJalali, locale: 'fa', labels: { previousMonth: 'ماه قبل' } },
+      datepicker: {
+        calendar: BsCalendarJalali,
+        locale: 'fa',
+        labels: { previousMonth: 'ماه قبل' },
+      },
     }),
   ],
 };
@@ -101,13 +108,13 @@ import { BsDateAdapter, BsDateNativeAdapter } from '@whiteink/ngxb/datepicker';
 export const dateAsDate = { provide: BsDateAdapter, useClass: BsDateNativeAdapter };
 ```
 
-| Adapter | A date is |
-| --- | --- |
-| `BsDateIsoAdapter` (default) | `'2026-12-25'` |
-| `BsDateNativeAdapter` | A `Date` at local midnight |
-| `BsDateTimestampAdapter` | Milliseconds of that moment |
-| `BsDateCalendarStringAdapter` | `'1405-10-04'`, in the one calendar you give it |
-| `BsDateStructAdapter` | `{ year, month, day }`, in the one calendar you give it |
+| Adapter                       | A date is                                               |
+| ----------------------------- | ------------------------------------------------------- |
+| `BsDateIsoAdapter` (default)  | `'2026-12-25'`                                          |
+| `BsDateNativeAdapter`         | A `Date` at local midnight                              |
+| `BsDateTimestampAdapter`      | Milliseconds of that moment                             |
+| `BsDateCalendarStringAdapter` | `'1405-10-04'`, in the one calendar you give it         |
+| `BsDateStructAdapter`         | `{ year, month, day }`, in the one calendar you give it |
 
 The last two take a calendar: `useFactory: () => new BsDateCalendarStringAdapter(BsCalendarJalali)`.
 
