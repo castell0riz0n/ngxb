@@ -26,6 +26,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
 | `@whiteink/ngxb/toolbar`      | A row of controls that is one stop of the Tab key                                                                           |
 | `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |
+| `@whiteink/ngxb/tree`         | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand                                           |
 
 Chips, steppers and togglers need no directive. The demo has a page about them.
 
@@ -45,7 +46,7 @@ It needs Angular 22.3 or later in the 22 line, and exactly this version of Boots
 
 Leave Bootstrap's JavaScript out.
 
-The listbox, the menubar and the toolbar are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
+The listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
 
 ## First example
 

@@ -80,6 +80,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/toolbar/page').then((module) => module.PAGE),
   },
   {
+    id: 'tree',
+    title: 'Tree',
+    load: () => import('./pages/tree/page').then((module) => module.PAGE),
+  },
+  {
     id: 'combobox',
     title: 'Combobox',
     load: () => import('./pages/combobox/page').then((module) => module.PAGE),

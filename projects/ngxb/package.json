@@ -43,6 +43,7 @@
     "./tab": "./src/lib/tab/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
     "./toolbar": "./src/lib/toolbar/public-api.ts",
-    "./tooltip": "./src/lib/tooltip/public-api.ts"
+    "./tooltip": "./src/lib/tooltip/public-api.ts",
+    "./tree": "./src/lib/tree/public-api.ts"
   }
 }
