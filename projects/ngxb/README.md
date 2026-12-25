@@ -22,6 +22,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/strength`     | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |
 | `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
+| `@whiteink/ngxb/toolbar`      | A row of controls that is one stop of the Tab key                                                                           |
 | `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |
 
 Chips, steppers and togglers need no directive. The demo has a page about them.
@@ -41,6 +42,8 @@ It needs Angular 22.3 or later in the 22 line, and exactly this version of Boots
 ```
 
 Leave Bootstrap's JavaScript out.
+
+The toolbar is built on Angular Aria. If you use it, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
 
 ## First example
 

@@ -3,16 +3,27 @@
   "version": "0.0.1",
   "private": true,
   "peerDependencies": {
+    "@angular/aria": "^22.3.0",
+    "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
     "bootstrap": "6.0.0-alpha.2"
+  },
+  "peerDependenciesMeta": {
+    "@angular/aria": {
+      "optional": true
+    },
+    "@angular/cdk": {
+      "optional": true
+    }
   },
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
     "./accordion": "./src/lib/accordion/public-api.ts",
     "./alert": "./src/lib/alert/public-api.ts",
+    "./aria": "./src/lib/aria/public-api.ts",
     "./button": "./src/lib/button/public-api.ts",
     "./carousel": "./src/lib/carousel/public-api.ts",
     "./collapse": "./src/lib/collapse/public-api.ts",
@@ -29,6 +40,7 @@
     "./strength": "./src/lib/strength/public-api.ts",
     "./tab": "./src/lib/tab/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
+    "./toolbar": "./src/lib/toolbar/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts"
   }
 }

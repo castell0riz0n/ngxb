@@ -40,7 +40,9 @@ describe('pages', () => {
       (path) => path.match(/^\.\/(.+)/)?.[1] ?? [],
     );
     const ids = PAGES.map((page) => page.id);
-    expect(entries.filter((entry) => !ids.includes(entry))).toEqual([]);
+    // Only for the library itself.
+    const inside = ['aria'];
+    expect(entries.filter((entry) => !ids.includes(entry))).toEqual(inside);
     expect(ids.filter((id) => !entries.includes(id))).toEqual(['css-only']);
   });
 });
