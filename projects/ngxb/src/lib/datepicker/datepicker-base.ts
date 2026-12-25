@@ -14,6 +14,7 @@ import {
   numberAttribute,
   Provider,
   signal,
+  TemplateRef,
   Type,
   untracked,
 } from '@angular/core';
@@ -30,6 +31,7 @@ import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsDatepickerLabels, DEFAULT_LABELS } from './config';
+import type { BsDayContext } from './day-template';
 import { BsI18nContext, withNumerals } from './i18n';
 import { BsDatepickerMode, choose, Selection } from './selection';
 
@@ -65,6 +67,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly firstDayOfWeek = input(undefined, { transform: optionalNumber });
   readonly displayMonths = input(undefined, { transform: optionalNumber });
   readonly outsideDays = input<'visible' | 'hidden'>();
+  /** Shows a small second day number, and adds that date to each day's name. */
+  readonly secondaryCalendar = input<BsCalendarInput>();
+  readonly secondaryLocale = input<string>();
+  /** Replaces the contents of each day. Put `bsDay` on the template for typed variables. */
+  readonly dayTemplate = input<TemplateRef<BsDayContext<D>> | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** A date, `{ start, end }` or an array of dates, depending on `mode`. */
@@ -84,6 +91,13 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly i18nContext = computed<BsI18nContext>(() => {
     const locale = this.locale() ?? this.config.locale ?? this.appLocale;
     return { calendar: this.cal(), locale: withNumerals(locale, this.config.numerals) };
+  });
+  /** @internal */
+  readonly secondaryContext = computed<BsI18nContext | null>(() => {
+    const calendar = this.secondaryCalendar() ?? this.config.secondaryCalendar;
+    if (!calendar) return null;
+    const locale = this.secondaryLocale() ?? this.config.secondaryLocale ?? 'en';
+    return { calendar: resolveCalendar(calendar), locale };
   });
   /** @internal */
   readonly weekStart = computed(

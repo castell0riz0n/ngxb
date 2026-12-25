@@ -1,0 +1,180 @@
+import { Component, signal } from '@angular/core';
+import { provideBsConfig } from '@whiteink/ngxb';
+import { TestBed } from '@angular/core/testing';
+import { cal, freezeToday, render } from '../../../testing/datepicker';
+import { BsCalendarInput } from './calendars/calendar';
+import { BsCalendarGregorian } from './calendars/gregorian';
+import { BsCalendarJalali } from './calendars/jalali';
+import { BsDatepicker } from './datepicker';
+import type { BsDateRange, BsDayInfo } from './datepicker-base';
+import { BsDayContext, BsDayTemplate } from './day-template';
+import { BsInputDatepicker } from './input-datepicker';
+
+const content = (iso: string) => cal.day(iso).textContent!.trim();
+
+describe('day template', () => {
+  freezeToday();
+
+  @Component({
+    imports: [BsDatepicker, BsDayTemplate],
+    template: `
+      <ng-template
+        #day
+        bsDay
+        let-date
+        let-value="value"
+        let-calendar="calendar"
+        let-text="text"
+        let-selected="selected"
+        let-disabled="disabled"
+        let-today="today"
+        let-outside="outside"
+        let-inRange="inRange"
+        let-secondary="secondary"
+      >
+        <i>{{
+          describe({
+            $implicit: date,
+            value,
+            calendar,
+            text,
+            selected,
+            disabled,
+            today,
+            outside,
+            inRange,
+            secondary,
+          })
+        }}</i>
+      </ng-template>
+      <bs-datepicker
+        mode="range"
+        locale="fa"
+        [value]="value()"
+        [calendar]="jalali"
+        [secondaryCalendar]="secondary()"
+        [markDisabled]="off"
+        [dayTemplate]="day"
+      />
+    `,
+  })
+  class Host {
+    readonly jalali = BsCalendarJalali;
+    readonly secondary = signal<BsCalendarInput | undefined>(BsCalendarGregorian);
+    readonly value = signal<BsDateRange<string> | null>({ start: '2026-12-26', end: '2026-12-28' });
+    readonly off = (_: unknown, { value }: BsDayInfo<string>) => value === '2026-12-24';
+    // The parameter type proves that the template's context is typed.
+    describe(day: BsDayContext): string {
+      const date = [day.$implicit.year, day.$implicit.month, day.$implicit.day].join('-');
+      const flags = (['selected', 'disabled', 'today', 'outside', 'inRange'] as const).filter(
+        (flag) => day[flag],
+      );
+      return [date, day.value, day.calendar.id, day.text, day.secondary?.day, ...flags].join(' ');
+    }
+  }
+
+  it('fills the day button and gets the full context', async () => {
+    const fixture = await render(Host);
+    const id = new BsCalendarJalali().id;
+    expect(cal.day('2026-12-25').querySelector('i')).toBeTruthy();
+    expect(content('2026-12-25')).toBe(`1405-10-4 2026-12-25 ${id} ۴ 25 today`);
+    expect(content('2026-12-24')).toBe(`1405-10-3 2026-12-24 ${id} ۳ 24 disabled`);
+    expect(content('2026-12-27')).toBe(`1405-10-6 2026-12-27 ${id} ۶ 27 selected inRange`);
+    expect(cal.outsideDay('2027-01-21').textContent).toContain('outside');
+
+    fixture.componentInstance.secondary.set(undefined);
+    await fixture.whenStable();
+    expect(content('2026-12-25')).toBe(`1405-10-4 2026-12-25 ${id} ۴  today`);
+  });
+
+  it('marks the days of a range while it is previewed', async () => {
+    const fixture = await render(Host);
+    cal.day('2026-12-29').click();
+    cal.day('2026-12-31').focus();
+    await fixture.whenStable();
+    expect(content('2026-12-30')).toContain('inRange');
+    expect(content('2026-12-30')).not.toContain('selected');
+    expect(content('2027-01-01')).not.toContain('inRange');
+  });
+
+  it('works in the popup', async () => {
+    @Component({
+      imports: [BsInputDatepicker, BsDayTemplate],
+      template: `
+        <ng-template #day bsDay let-date let-today="today"
+          >{{ date.day }}{{ today ? '!' : '' }}</ng-template
+        >
+        <input bsDatepicker #picker="bsDatepicker" [dayTemplate]="day" />
+        <button (click)="picker.open()">Open</button>
+      `,
+    })
+    class PopupHost {}
+    const fixture = await render(PopupHost);
+    fixture.nativeElement.querySelector('button').click();
+    await fixture.whenStable();
+    expect(content('2026-12-25')).toBe('25!');
+  });
+});
+
+describe('second calendar', () => {
+  freezeToday();
+
+  @Component({
+    imports: [BsDatepicker],
+    template: `
+      <bs-datepicker
+        locale="fa"
+        [calendar]="jalali"
+        [secondaryCalendar]="secondary()"
+        [secondaryLocale]="locale()"
+      />
+    `,
+  })
+  class Host {
+    readonly jalali = BsCalendarJalali;
+    readonly secondary = signal<BsCalendarInput | undefined>(BsCalendarGregorian);
+    readonly locale = signal<string | undefined>(undefined);
+  }
+
+  it('shows a second number in the end corner and adds the date to the name', async () => {
+    const fixture = await render(Host);
+    const day = cal.day('2026-12-25');
+    const small = day.querySelector('small')!;
+    expect(small.textContent!.trim()).toBe('25');
+    expect(small.ariaHidden).toBe('true');
+    expect(day.textContent!.replace(/\s/g, '')).toBe('۴25');
+    expect(day.ariaLabel).toBe('جمعه ۴ دی ۱۴۰۵, Friday 25 December 2026');
+
+    const corner = () => {
+      const outer = day.getBoundingClientRect();
+      const inner = small.getBoundingClientRect();
+      expect(outer.bottom - inner.bottom).toBeLessThan(4);
+      return { left: inner.left - outer.left, right: outer.right - inner.right };
+    };
+    expect(corner().right).toBeLessThan(4);
+    fixture.nativeElement.dir = 'rtl';
+    expect(corner().left).toBeLessThan(4);
+
+    fixture.componentInstance.locale.set('de');
+    await fixture.whenStable();
+    expect(day.ariaLabel).toBe('جمعه ۴ دی ۱۴۰۵, Freitag 25 Dezember 2026');
+    fixture.componentInstance.secondary.set(undefined);
+    await fixture.whenStable();
+    expect(day.querySelector('small')).toBeNull();
+    expect(day.ariaLabel).toBe('جمعه ۴ دی ۱۴۰۵');
+  });
+
+  it('can be set for the whole app', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideBsConfig({
+          datepicker: { secondaryCalendar: BsCalendarJalali, secondaryLocale: 'fa' },
+        }),
+      ],
+    });
+    @Component({ imports: [BsDatepicker], template: `<bs-datepicker locale="en" />` })
+    class ConfigHost {}
+    await render(ConfigHost);
+    expect(cal.day('2026-12-25').querySelector('small')!.textContent!.trim()).toBe('۴');
+  });
+});

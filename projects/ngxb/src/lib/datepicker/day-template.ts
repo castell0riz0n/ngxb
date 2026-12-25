@@ -1,0 +1,30 @@
+import { Directive } from '@angular/core';
+import type { BsCalendar, BsDateStruct } from './calendars/calendar';
+
+/** What a day template can use. */
+export interface BsDayContext<D = unknown> {
+  /** The date in the calendar on screen. */
+  $implicit: BsDateStruct;
+  /** The same day as the model stores it, whatever calendar is on screen. */
+  value: D;
+  calendar: BsCalendar;
+  /** The day number in the locale's digits. */
+  text: string;
+  selected: boolean;
+  disabled: boolean;
+  today: boolean;
+  /** Belongs to the month before or after. */
+  outside: boolean;
+  /** Belongs to the chosen range or to its preview, ends included. */
+  inRange: boolean;
+  /** The date in the secondary calendar. */
+  secondary: BsDateStruct | null;
+}
+
+/** Types the variables of a template that is passed to `dayTemplate`. */
+@Directive({ selector: 'ng-template[bsDay]' })
+export class BsDayTemplate {
+  static ngTemplateContextGuard(_: BsDayTemplate, context: unknown): context is BsDayContext {
+    return true;
+  }
+}

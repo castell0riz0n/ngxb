@@ -174,7 +174,19 @@
                             (mouseenter)="hover(day)"
                             (focus)="onDayFocus(day)"
                           >
-                            {{ day.text }}
+                            @if (picker.dayTemplate(); as template) {
+                              <ng-container
+                                [ngTemplateOutlet]="template"
+                                [ngTemplateOutletContext]="context(day)"
+                              />
+                            } @else {
+                              {{ day.text }}
+                              @if (day.secondary; as secondary) {
+                                <small class="bs-datepicker-secondary" aria-hidden="true">{{
+                                  secondary.text
+                                }}</small>
+                              }
+                            }
                           </button>
                         }
                       </div>

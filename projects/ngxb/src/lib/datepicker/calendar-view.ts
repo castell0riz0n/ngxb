@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -10,7 +11,8 @@ import {
 import { BsDateIsoAdapter } from './adapters/date-adapters';
 import { BsDateStruct, mod } from './calendars/calendar';
 import { BsDatepickerBase } from './datepicker-base';
-import { BsDatepickerI18n } from './i18n';
+import type { BsDayContext } from './day-template';
+import { BsDatepickerI18n, BsI18nContext } from './i18n';
 import { moveByKey } from './key-movement';
 import { buildMonth, DayCell } from './month-grid';
 import { hoverState, selectedState } from './selection';
@@ -26,6 +28,7 @@ interface Day extends DayCell {
   text: string;
   label: string;
   disabled: boolean;
+  secondary: { date: BsDateStruct; text: string } | null;
 }
 
 /** A month or a year to choose. */
@@ -43,6 +46,7 @@ interface Choice {
 /** The calendar itself, in the markup that Bootstrap's stylesheet expects. */
 @Component({
   selector: 'bs-calendar-view',
+  imports: [NgTemplateOutlet],
   templateUrl: './calendar-view.html',
   // Bootstrap pads the arrows for its popup, which leaves them too low in an inline calendar.
   styles: `
@@ -51,6 +55,16 @@ interface Choice {
     }
     :host:not([data-vc-input]) [data-vc='controls'] {
       padding: 0;
+    }
+    [data-vc-date-btn] {
+      position: relative;
+    }
+    .bs-datepicker-secondary {
+      position: absolute;
+      inset-block-end: 0.125rem;
+      inset-inline-end: 0.1875rem;
+      font-size: 0.5625rem;
+      line-height: 1;
     }
   `,
   host: { 'data-vc': 'calendar', tabindex: '-1' },
@@ -198,6 +212,21 @@ export class CalendarView {
     return hoverState(this.picker.selection(), this.hovered(), day.jdn);
   }
 
+  protected context(day: Day): BsDayContext {
+    const selection = this.selected(day);
+    return {
+      $implicit: day.date,
+      ...this.picker.dayInfo(day.jdn),
+      text: day.text,
+      selected: selection !== null,
+      disabled: day.disabled,
+      today: day.jdn === this.picker.today(),
+      outside: day.month !== 'current',
+      inRange: this.picker.mode() === 'range' && (selection !== null || this.preview(day) !== null),
+      secondary: day.secondary?.date ?? null,
+    };
+  }
+
   protected hover(day: Day): void {
     this.hovered.set(day.jdn);
   }
@@ -337,21 +366,30 @@ export class CalendarView {
 
   private toDay(cell: DayCell): Day {
     const ctx = this.picker.i18nContext();
-    const { year, month } = cell.date;
-    const text = this.i18n.getDayNumerals(cell.date, ctx);
-    const label = [
-      this.i18n.getWeekdayLabel(ctx.calendar.getDayOfWeek(cell.date), 'long', ctx),
-      text,
-      this.i18n.getMonthFullName(month, year, ctx),
-      this.i18n.getYearNumerals(year, ctx),
-    ].join(' ');
+    const other = this.picker.secondaryContext();
+    const otherDate = other?.calendar.fromJulianDay(cell.jdn);
+    const label = this.getName(cell.date, ctx);
     return {
       ...cell,
       iso: isoDates.toModel(cell.jdn),
-      text,
-      label,
+      text: this.i18n.getDayNumerals(cell.date, ctx),
+      label: other && otherDate ? `${label}, ${this.getName(otherDate, other)}` : label,
       disabled: this.picker.isDayDisabled(cell.jdn),
+      secondary:
+        other && otherDate
+          ? { date: otherDate, text: this.i18n.getDayNumerals(otherDate, other) }
+          : null,
     };
+  }
+
+  /** The date in full, for screen readers. */
+  private getName(date: BsDateStruct, ctx: BsI18nContext): string {
+    return [
+      this.i18n.getWeekdayLabel(ctx.calendar.getDayOfWeek(date), 'long', ctx),
+      this.i18n.getDayNumerals(date, ctx),
+      this.i18n.getMonthFullName(date.month, date.year, ctx),
+      this.i18n.getYearNumerals(date.year, ctx),
+    ].join(' ');
   }
 }
 
