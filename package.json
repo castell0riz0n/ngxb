@@ -10,7 +10,8 @@
     "test:unit": "ng test @whiteink/ngxb --watch=false",
     "test:browser": "ng run @whiteink/ngxb:test-browser --watch=false",
     "build:lib": "ng build @whiteink/ngxb && node scripts/check-dist.mjs",
-    "build:demo": "ng build demo-app"
+    "build:demo": "ng build demo-app",
+    "check:package": "node scripts/check-package.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

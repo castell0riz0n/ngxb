@@ -45,10 +45,17 @@ Chips and togglers need no directive. The demo has a page about them.
 
 ## Install
 
-The package is not on npm yet. Build it in this repository with `npm run build:lib`, then install the result in your app:
+The package is not on npm yet. Build and pack it in this repository:
 
 ```bash
-npm install <path to this repository>/dist/whiteink/ngxb bootstrap@6.0.0-alpha.2
+npm run build:lib
+npm pack ./dist/whiteink/ngxb
+```
+
+Then install the packed file in your app. Do not install the folder: npm would only link to it, and your app would get a second Angular from this repository.
+
+```bash
+npm install <path to this repository>/whiteink-ngxb-0.0.1.tgz bootstrap@6.0.0-alpha.2
 ```
 
 It needs Angular 22.3 or later in the 22 line, and exactly this version of Bootstrap. Add Bootstrap's CSS to the `styles` of your app in `angular.json`:
