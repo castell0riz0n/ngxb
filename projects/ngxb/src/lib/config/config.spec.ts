@@ -7,7 +7,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { ɵinjectBsConfig, provideBsConfig, provideBsScopedConfig } from './config';
 
-declare module './config' {
+declare module '@whiteink/ngxb' {
   interface BsConfig {
     demo?: { a?: number; b?: number; labels?: Record<string, string>; when?: Date };
   }

@@ -14,6 +14,7 @@
     "./accordion": "./src/lib/accordion/public-api.ts",
     "./alert": "./src/lib/alert/public-api.ts",
     "./button": "./src/lib/button/public-api.ts",
+    "./carousel": "./src/lib/carousel/public-api.ts",
     "./collapse": "./src/lib/collapse/public-api.ts",
     "./combobox": "./src/lib/combobox/public-api.ts",
     "./datepicker": "./src/lib/datepicker/public-api.ts",
