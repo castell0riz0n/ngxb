@@ -1,0 +1,35 @@
+import { inject, LOCALE_ID } from '@angular/core';
+import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsDateAdapter } from './adapters/date-adapters';
+import { BsCalendarGregorian } from './calendars/gregorian';
+import { resolveCalendar } from './calendars/calendar';
+import { withNumerals } from './i18n';
+import { BsDateParserFormatter } from './parser-formatter';
+
+export interface ɵDateText {
+  /** The number of the day, or `null` when there is none. */
+  toDay: (value: unknown) => number | null;
+  /** As an input for dates would write it, or nothing when it is no date. */
+  write: (value: unknown) => string;
+}
+
+/** Reads and writes dates as the settings say. Call in an injection context. */
+export function ɵinjectDateText(): ɵDateText {
+  const adapter = inject<BsDateAdapter<unknown>>(BsDateAdapter);
+  const formatter = inject(BsDateParserFormatter);
+  const appLocale = inject(LOCALE_ID);
+  const { calendar, locale, numerals, format } = ɵinjectBsConfig().datepicker ?? {};
+  const ctx = {
+    calendar: resolveCalendar(calendar ?? BsCalendarGregorian),
+    locale: withNumerals(locale ?? appLocale, numerals),
+  };
+  const toDay = (value: unknown) => adapter.fromModel(value ?? null);
+  return {
+    toDay,
+    write: (value) => {
+      const day = toDay(value);
+      if (day === null) return '';
+      return formatter.format(ctx.calendar.fromJulianDay(day), format ?? 'YYYY/MM/DD', ctx);
+    },
+  };
+}

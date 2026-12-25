@@ -32,11 +32,18 @@ export class BsOverlayStackService {
     };
   }
 
-  /** Dismisses what was opened inside of something that closes. A dialog in it is no part of it. */
-  dismissInside(container: Element): void {
+  /**
+   * Dismisses what was opened inside of something that closes, and tells whether there was any.
+   * A dialog in it is no part of it.
+   */
+  dismissInside(container: Element): boolean {
+    let isAny = false;
     for (const { element, dismiss } of [...untracked(this.layers)].reverse()) {
-      if (element.tagName !== 'DIALOG' && container.contains(element)) dismiss();
+      if (element.tagName === 'DIALOG' || !container.contains(element)) continue;
+      isAny = true;
+      dismiss();
     }
+    return isAny;
   }
 
   private readonly onKeydown = (event: KeyboardEvent) => {

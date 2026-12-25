@@ -48,6 +48,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/grid/page').then((module) => module.PAGE),
       },
       {
+        id: 'table',
+        title: 'Data grid',
+        load: () => import('./pages/table/page').then((module) => module.PAGE),
+      },
+      {
         id: 'listbox',
         title: 'Listbox',
         load: () => import('./pages/listbox/page').then((module) => module.PAGE),

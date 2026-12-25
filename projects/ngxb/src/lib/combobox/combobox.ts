@@ -29,13 +29,13 @@ import {
   ɵinjectBsConfig,
   ɵinjectForcedColors,
   ɵinjectSheetMode,
+  ɵnormalize,
   ɵonFormReset,
   ɵopenPopup,
   ɵsheetAttribute,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
 import { BsHighlight } from './highlight';
-import { normalize } from './normalize';
 import { BsComboboxTrigger, BsOption, BsOptionGroup } from './option';
 
 export interface BsComboboxLabels {
@@ -367,8 +367,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
     const filter = this.filter();
     if (!query || filter === false) return this.all();
     if (filter) return this.all().filter(({ option }) => filter(option!, query));
-    const wanted = normalize(query);
-    return this.all().filter(({ label }) => normalize(label).includes(wanted));
+    const wanted = ɵnormalize(query);
+    return this.all().filter(({ label }) => ɵnormalize(label).includes(wanted));
   });
   /** What the arrow keys move through. */
   private readonly lines = computed((): readonly Row<T>[] => {

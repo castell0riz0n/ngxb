@@ -54,6 +54,7 @@
     "./stepper": "./src/lib/stepper/public-api.ts",
     "./strength": "./src/lib/strength/public-api.ts",
     "./tab": "./src/lib/tab/public-api.ts",
+    "./table": "./src/lib/table/public-api.ts",
     "./tags-input": "./src/lib/tags-input/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
     "./toolbar": "./src/lib/toolbar/public-api.ts",

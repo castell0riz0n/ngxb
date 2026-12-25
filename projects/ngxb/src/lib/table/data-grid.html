@@ -1,0 +1,174 @@
+@if (toolbar() || showSearch()) {
+  <div class="toolbar">
+    @if (toolbar(); as toolbar) {
+      <ng-container [ngTemplateOutlet]="toolbar.template" />
+    }
+    @if (showSearch()) {
+      <input
+        bsSearchInput
+        class="form-control form-control-sm search"
+        [placeholder]="labels.search"
+        [attr.aria-label]="labels.search"
+        [debounce]="filterDebounce()"
+        [value]="globalSearch()"
+        (searchChange)="globalSearch.set($event)"
+      />
+    }
+  </div>
+}
+<div class="scroll">
+  <table
+    bsGrid
+    class="mb-0"
+    rowWrap="nowrap"
+    colWrap="nowrap"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    (keydown.pagedown)="moveBy(10, $event)"
+    (keydown.pageup)="moveBy(-10, $event)"
+  >
+    <thead>
+      <tr bsGridRow>
+        @for (column of shown(); track column) {
+          <th
+            bsGridCell
+            scope="col"
+            [class.number]="column.type() === 'number'"
+            [style.width]="column.width()"
+            [attr.aria-sort]="orders()[column.field()]?.name"
+          >
+            @if (enableSorting() && column.sortable()) {
+              <button
+                type="button"
+                bsGridCellWidget
+                class="sort"
+                (keydown.shift.enter)="hasShift = true"
+                (keydown.shift.space)="hasShift = true"
+                (click)="toggleSort(column, $event)"
+              >
+                <ng-container [ngTemplateOutlet]="title" [ngTemplateOutletContext]="{ column }" />
+                <svg
+                  width="10"
+                  height="16"
+                  viewBox="0 0 10 16"
+                  aria-hidden="true"
+                  [attr.class]="orders()[column.field()]?.name"
+                >
+                  <path class="up" d="M2 6l3-3 3 3" />
+                  <path class="down" d="M2 10l3 3 3-3" />
+                </svg>
+                @if (sort().length > 1 && orders()[column.field()]; as order) {
+                  <small>{{ write(order.place) }}</small>
+                }
+              </button>
+            } @else {
+              <ng-container [ngTemplateOutlet]="title" [ngTemplateOutletContext]="{ column }" />
+            }
+          </th>
+        }
+      </tr>
+      @if (hasFilters()) {
+        <tr bsGridRow class="filters">
+          @for (column of shown(); track column) {
+            <td bsGridCell>
+              @if (column.filterable()) {
+                <div
+                  bsGridCellWidget
+                  bsGridField
+                  widgetType="complex"
+                  role="group"
+                  [attr.aria-label]="labels.filter(column.header())"
+                >
+                  @if (column.filterCell(); as slot) {
+                    <ng-container
+                      [ngTemplateOutlet]="slot.template"
+                      [ngTemplateOutletContext]="{ $implicit: filterRef(column.field()) }"
+                    />
+                  } @else {
+                    <bs-grid-filter
+                      [type]="column.type()"
+                      [label]="labels.filter(column.header())"
+                      [labels]="labels"
+                      [choices]="column.filterOptions()"
+                      [locale]="currentLocale()"
+                      [debounce]="filterDebounce()"
+                      [value]="filters()[column.field()]"
+                      (write)="setFilter(column.field(), $event)"
+                    />
+                  }
+                </div>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </thead>
+    <tbody>
+      @for (row of rows(); track rowId()(row)) {
+        <tr bsGridRow>
+          @for (column of shown(); track column) {
+            <td bsGridCell [class.number]="column.type() === 'number'">
+              @if (column.interactive()) {
+                <div
+                  bsGridCellWidget
+                  bsGridField
+                  widgetType="complex"
+                  role="group"
+                  [attr.aria-label]="column.header()"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="cell"
+                    [ngTemplateOutletContext]="{ column, row }"
+                  />
+                </div>
+              } @else {
+                <ng-container
+                  [ngTemplateOutlet]="cell"
+                  [ngTemplateOutletContext]="{ column, row }"
+                />
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        @if (shown().length) {
+          <tr bsGridRow>
+            <td bsGridCell class="empty" [colSpan]="shown().length">{{ labels.empty }}</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+@if (paginate()) {
+  <bs-pagination
+    summary
+    [page]="currentPage()"
+    [pageSize]="pageSize()"
+    [total]="count()"
+    [pageSizeOptions]="pageSizeOptions()"
+    [goToPage]="goToPage()"
+    [locale]="currentLocale()"
+    (pageChange)="page.set($event)"
+    (pageSizeChange)="pageSize.set($event)"
+  />
+}
+
+<ng-template #title let-column="column">
+  @if (column.headerCell(); as slot) {
+    <span><ng-container [ngTemplateOutlet]="slot.template" /></span>
+  } @else {
+    <span>{{ column.header() }}</span>
+  }
+</ng-template>
+
+<ng-template #cell let-column="column" let-row="row">
+  @if (column.cell(); as slot) {
+    <ng-container
+      [ngTemplateOutlet]="slot.template"
+      [ngTemplateOutletContext]="{ $implicit: row, value: column.read(row) }"
+    />
+  } @else {
+    {{ text(column, row) }}
+  }
+</ng-template>

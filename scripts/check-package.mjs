@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 const DIST = 'dist/whiteink/ngxb';
 const PEERS = ['@angular/aria', '@angular/cdk'];
 /** What the README says needs them, and what these share. */
-const ON_PEERS = ['aria', 'grid', 'listbox', 'menubar', 'toolbar', 'tree'];
+const ON_PEERS = ['aria', 'grid', 'listbox', 'menubar', 'table', 'toolbar', 'tree'];
 const { dependencies, devDependencies } = readJson('package.json');
 const { name, exports } = readJson(join(DIST, 'package.json'));
 const versions = { ...dependencies, ...devDependencies };

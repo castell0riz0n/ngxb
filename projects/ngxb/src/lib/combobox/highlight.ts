@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { normalize } from './normalize';
+import { ɵnormalize as normalize } from '@whiteink/ngxb';
 
 /** Writes a text, and marks what was searched for in it. */
 @Component({

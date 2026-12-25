@@ -15,3 +15,4 @@ export { BsDatepickerBase } from './datepicker-base';
 export type { BsDateRange, BsDayInfo } from './datepicker-base';
 export * from './input-datepicker';
 export * from './day-template';
+export * from './date-text';

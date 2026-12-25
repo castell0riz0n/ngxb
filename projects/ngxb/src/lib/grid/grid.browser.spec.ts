@@ -184,6 +184,17 @@ describe('table[bsGrid]', () => {
     expect(focused()).toBe('a2');
   });
 
+  it.each(['ف', '۷', '{Backspace}'])('also edits it when someone types %s', async (key) => {
+    const page = await Page.open(Host);
+    el('#b2').focus();
+    await press(page, 'End');
+    expect(focused()).toBe('field');
+    await page.press(key);
+    expect(page.host.log).toEqual(['activated']);
+    await press(page, 'ArrowUp', 'Home');
+    expect(focused()).toBe('field');
+  });
+
   it('keeps focus in the table when the row with focus goes', async () => {
     const page = await Page.open(Host);
     el('#b2').focus();

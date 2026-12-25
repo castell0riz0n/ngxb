@@ -76,5 +76,9 @@ export class BsGridCell {
       outputs: ['activated', 'deactivated'],
     },
   ],
+  // Aria only knows Latin letters and digits as the start of typing.
+  host: { '(beforeinput)': 'aria.activate()' },
 })
-export class BsGridCellWidget {}
+export class BsGridCellWidget {
+  protected readonly aria = inject(GridCellWidget);
+}

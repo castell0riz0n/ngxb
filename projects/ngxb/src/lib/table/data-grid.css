@@ -1,0 +1,62 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.search {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
+.scroll {
+  min-block-size: 0;
+  overflow: auto;
+}
+th,
+td {
+  vertical-align: middle;
+}
+/* Room for the ring around what has focus, which the box that scrolls would cut off. */
+:is(td, th, [role='group'], .sort):focus-visible {
+  outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
+  outline-offset: calc(-1 * var(--bs-focus-ring-width));
+}
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.empty {
+  padding-block: 2rem;
+  text-align: center;
+}
+.sort {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--bs-radius-3);
+}
+.sort path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+}
+.ascending .up,
+.descending .down {
+  stroke-width: 2.25;
+  opacity: 1;
+}

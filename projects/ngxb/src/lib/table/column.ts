@@ -1,0 +1,95 @@
+import {
+  booleanAttribute,
+  contentChild,
+  Directive,
+  inject,
+  input,
+  model,
+  Signal,
+  TemplateRef,
+} from '@angular/core';
+import type { BsGridColumnType, BsGridOption } from './query';
+
+export interface BsCellContext<T = unknown> {
+  $implicit: T;
+  /** What the column reads from the row. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any;
+}
+
+/** Draws the cells of a column. Pass the rows to it for the type of `$implicit`. */
+@Directive({ selector: 'ng-template[bsCell]' })
+export class BsCell<T = unknown> {
+  readonly bsCell = input<readonly T[] | ''>('');
+  readonly template = inject<TemplateRef<BsCellContext<T>>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(_: BsCell<T>, context: unknown): context is BsCellContext<T> {
+    return true;
+  }
+}
+
+/** Draws the head of a column. Around it is the button that sorts, if there is one. */
+@Directive({ selector: 'ng-template[bsHeaderCell]' })
+export class BsHeaderCell {
+  readonly template = inject<TemplateRef<void>>(TemplateRef);
+}
+
+/** What a template for a filter can use. */
+export interface BsGridFilterRef {
+  /** `undefined` when nothing is filtered. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: Signal<any>;
+  /** An empty text, an empty list, `null` and `undefined` take the filter away. */
+  set: (value: unknown) => void;
+}
+
+/** Draws the filter of a column. */
+@Directive({ selector: 'ng-template[bsFilterCell]' })
+export class BsFilterCell {
+  readonly template = inject<TemplateRef<{ $implicit: BsGridFilterRef }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsFilterCell,
+    context: unknown,
+  ): context is { $implicit: BsGridFilterRef } {
+    return true;
+  }
+}
+
+/** Stands over the table, before the search field. */
+@Directive({ selector: 'ng-template[bsGridToolbar]' })
+export class BsGridToolbar {
+  readonly template = inject<TemplateRef<void>>(TemplateRef);
+}
+
+/** A column of `bs-data-grid`. Put it on an `ng-container`. */
+@Directive({ selector: '[bsColumn]', exportAs: 'bsColumn' })
+export class BsColumn<T = unknown> {
+  /** The field of a row, and the name of the column in the query. */
+  readonly field = input.required<string>({ alias: 'bsColumn' });
+  readonly header = input('');
+  /** What the values are: how they are drawn, compared and filtered. */
+  readonly type = input<BsGridColumnType>('text');
+  /** Reads the value, where it is not in a field of that name. */
+  readonly value = input<(row: T) => unknown>();
+  readonly sortable = input(false, { transform: booleanAttribute });
+  readonly filterable = input(false, { transform: booleanAttribute });
+  /** For `select` and `multiselect`. Its labels are also what the cells show. */
+  readonly filterOptions = input<readonly BsGridOption[]>([]);
+  /** Which of two values comes first, as for `Array.sort`. */
+  readonly compare = input<(a: never, b: never) => number>();
+  /** Its cells have buttons, links or fields. Enter goes into them and Escape comes back. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /** Such as `'12rem'`. */
+  readonly width = input<string>();
+  readonly hidden = model(false);
+
+  readonly cell = contentChild(BsCell);
+  readonly headerCell = contentChild(BsHeaderCell);
+  readonly filterCell = contentChild(BsFilterCell);
+
+  /** @internal */
+  read(row: T): unknown {
+    return (this.value() ?? ((one: T) => one?.[this.field() as keyof T]))(row);
+  }
+}

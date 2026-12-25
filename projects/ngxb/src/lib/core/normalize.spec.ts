@@ -1,4 +1,4 @@
-import { normalize } from './normalize';
+import { ɵnormalize as normalize } from './normalize';
 
 describe('normalize', () => {
   it.each([

@@ -1,5 +1,5 @@
 /** Makes texts alike that differ only in case, accents, Arabic or Persian letters, or digits. */
-export function normalize(text: string): string {
+export function ɵnormalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFKD')

@@ -15,4 +15,10 @@ if (bad.length) {
   console.error(`Forbidden import in:\n${bad.join('\n')}`);
   process.exit(1);
 }
+// Who only wants the arrow keys in a table does not get the datepicker, too.
+const grid = readFileSync(`${DIST}/fesm2022/whiteink-ngxb-grid.mjs`, 'utf8');
+if (/@whiteink\/ngxb\/(?:table|datepicker)/.test(grid)) {
+  console.error('The light grid must not import the data grid or the datepicker.');
+  process.exit(1);
+}
 console.log(`Checked ${files.length} files: no forbidden imports.`);
