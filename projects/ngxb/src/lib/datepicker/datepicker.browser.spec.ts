@@ -512,4 +512,22 @@ describe('<bs-datepicker>', () => {
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
   });
+
+  it('stays below a sticky header', async () => {
+    @Component({
+      imports: [BsDatepicker],
+      template: `
+        <header style="position: sticky; inset-block-start: 0; z-index: 1; height: 100px"></header>
+        <div style="margin-block-start: -100px"><bs-datepicker [displayMonths]="2" /></div>
+      `,
+    })
+    class HeaderHost {}
+    await render(HeaderHost);
+    const arrow = document.querySelector('[data-vc-arrow="next"]')!;
+    for (const button of [cal.button('month'), arrow]) {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      const top = document.elementFromPoint(x + width / 2, y + height / 2)!;
+      expect(top.tagName).toBe('HEADER');
+    }
+  });
 });

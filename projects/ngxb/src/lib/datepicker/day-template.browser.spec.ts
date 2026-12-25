@@ -164,6 +164,23 @@ describe('second calendar', () => {
     expect(day.ariaLabel).toBe('جمعه ۴ دی ۱۴۰۵');
   });
 
+  it('puts the second number below the first', async () => {
+    const fixture = await render(Host);
+    for (const dir of ['ltr', 'rtl']) {
+      fixture.nativeElement.dir = dir;
+      for (const iso of ['2026-12-31', '2027-01-20']) {
+        const day = cal.day(iso);
+        const small = day.querySelector('small')!.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(
+          [...day.childNodes].find((node) => node instanceof Text && node.data.trim())!,
+        );
+        const main = range.getBoundingClientRect();
+        expect(small.top, `${dir} ${iso}`).toBeGreaterThanOrEqual(main.bottom - 1);
+      }
+    }
+  });
+
   it('can be set for the whole app', async () => {
     TestBed.configureTestingModule({
       providers: [

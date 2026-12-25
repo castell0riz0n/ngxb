@@ -48,16 +48,23 @@ interface Choice {
   selector: 'bs-calendar-view',
   imports: [NgTemplateOutlet],
   templateUrl: './calendar-view.html',
-  // Bootstrap pads the arrows for its popup, which leaves them too low in an inline calendar.
+  // Bootstrap pads the arrows for its popup, which leaves them too low in an inline calendar, and
+  // stacks every calendar as a popup, which would put an inline one above sticky headers.
   styles: `
     :host {
       outline: 0;
+    }
+    :host:not([data-vc-input]) {
+      z-index: 0;
     }
     :host:not([data-vc-input]) [data-vc='controls'] {
       padding: 0;
     }
     [data-vc-date-btn] {
       position: relative;
+    }
+    [data-vc-date-btn]:has(.bs-datepicker-secondary) {
+      min-block-size: 2.5rem;
     }
     .bs-datepicker-secondary {
       position: absolute;
