@@ -5,6 +5,7 @@
   <button class="nav-link" bsTab="examples">Examples</button>
   <button class="nav-link" bsTab="api">API</button>
   <button class="nav-link" bsTab="source">Source</button>
+  <button class="nav-link" bsTab="phone">Phone preview</button>
 </div>
 
 <div [bsTabPanel]="tabs.current() ?? 'examples'" [tabList]="tabs">
@@ -20,6 +21,15 @@
             <ng-container *ngComponentOutlet="example.component; environmentInjector: injector()" />
           </div>
         </section>
+      }
+    }
+    @case ('phone') {
+      <p>
+        The same page, as wide as a phone. Menus, lists and calendars come up from the bottom there.
+      </p>
+      <!-- A narrow element would not do: media queries ask for the width of a window. -->
+      @for (look of [look()]; track look) {
+        <iframe [src]="address()" [title]="heading() + ', as wide as a phone'"></iframe>
       }
     }
     @case ('api') {

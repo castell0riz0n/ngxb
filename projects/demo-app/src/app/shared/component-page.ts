@@ -4,6 +4,7 @@ import {
   computed,
   createEnvironmentInjector,
   DestroyRef,
+  DOCUMENT,
   EnvironmentInjector,
   inject,
   input,
@@ -12,6 +13,7 @@ import {
 import { BsConfig, provideBsConfig } from '@whiteink/ngxb';
 import { BsTab, BsTabList, BsTabPanel } from '@whiteink/ngxb/tab';
 import type { Locale } from '../core/labels';
+import { DomSanitizer } from '@angular/platform-browser';
 import { DemoSettings } from '../core/settings';
 import { ApiTable, ApiTables } from './api-tables';
 import { CodeBlock } from './code-block';
@@ -45,8 +47,21 @@ export class ComponentPage {
   readonly page = input.required<DemoPage>();
 
   private readonly settings = inject(DemoSettings);
+  private readonly document = inject(DOCUMENT);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly environment = inject(EnvironmentInjector);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** This page itself. */
+  protected readonly address = computed(() => {
+    this.page();
+    return this.sanitizer.bypassSecurityTrustResourceUrl(this.document.location.href);
+  });
+  /** The frame reads the choices in the header when it starts, so it starts again with each. */
+  protected readonly look = computed(() => {
+    const { theme, locale, dir, calendar } = this.settings;
+    return [theme(), locale(), dir(), calendar().id].join();
+  });
 
   /**
    * Holds the language for the examples. Texts are read once, when a component is created, so a new

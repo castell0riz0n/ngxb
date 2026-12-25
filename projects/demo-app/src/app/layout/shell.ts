@@ -4,7 +4,7 @@ import type { BsDirection } from '@whiteink/ngxb';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import type { Locale } from '../core/labels';
 import { CALENDARS, DemoSettings, Theme } from '../core/settings';
-import { PAGES } from '../pages';
+import { GROUPS } from '../pages';
 
 /** Header with the settings, list of components, and the current page. */
 @Component({
@@ -83,20 +83,25 @@ import { PAGES } from '../pages';
             <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
           </div>
           <div class="drawer-body">
-            <ul class="nav flex-column">
-              @for (page of pages; track page.id) {
-                <li>
-                  <a
-                    class="nav-link"
-                    [routerLink]="'/' + page.id"
-                    routerLinkActive="active"
-                    ariaCurrentWhenActive="page"
-                    bsDrawerDismiss
-                    >{{ page.title }}</a
-                  >
-                </li>
+            <div>
+              @for (group of groups; track group.title) {
+                <h3 class="h6" [id]="'group-' + $index">{{ group.title }}</h3>
+                <ul class="nav flex-column" [attr.aria-labelledby]="'group-' + $index">
+                  @for (page of group.pages; track page.id) {
+                    <li>
+                      <a
+                        class="nav-link"
+                        [routerLink]="'/' + page.id"
+                        routerLinkActive="active"
+                        ariaCurrentWhenActive="page"
+                        bsDrawerDismiss
+                        >{{ page.title }}</a
+                      >
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
+            </div>
           </div>
         </dialog>
       </nav>
@@ -107,7 +112,7 @@ import { PAGES } from '../pages';
 })
 export class Shell {
   protected readonly settings = inject(DemoSettings);
-  protected readonly pages = PAGES;
+  protected readonly groups = GROUPS;
   /** On a small screen the list is a drawer. */
   protected readonly listOpen = signal(false);
   protected readonly calendars = CALENDARS;

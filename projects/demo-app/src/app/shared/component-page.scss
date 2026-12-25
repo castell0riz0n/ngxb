@@ -13,6 +13,14 @@ section {
   padding: 0.25rem;
 }
 
+iframe {
+  inline-size: 390px;
+  max-inline-size: 100%;
+  block-size: 720px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
 @media (width < 1024px) {
   section {
     grid-template-columns: minmax(0, 1fr);

@@ -8,6 +8,10 @@ import library from '../../../ngxb/package.json';
 import { routes } from './app.routes';
 import { PAGES } from './pages';
 
+const classesOf = (text: string) =>
+  new Set([...text.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, name]) => name.replaceAll('\\', '')));
+const classes = classesOf(css);
+
 describe('pages', () => {
   it.each(PAGES.map((page) => [page.id, page] as const))('%s is complete', async (id, page) => {
     const { intro, examples, api } = await page.load();
@@ -15,6 +19,16 @@ describe('pages', () => {
     expect(api.length).toBeGreaterThan(0);
     expect(new Set(examples.map((example) => example.id)).size).toBe(examples.length);
     for (const { source, title } of examples) expect(source, title).toContain('@Component');
+
+    // Every class is one of Bootstrap's, of its icons or of the example itself.
+    for (const { source } of examples) {
+      const names = [...source.matchAll(/\bclass="([^"{]*)"/g)].flatMap(([, text]) =>
+        text.split(/\s+/),
+      );
+      const own = classesOf(source);
+      const unknown = names.filter((name) => name && !classes.has(name) && !own.has(name));
+      expect(unknown.filter((name) => !/^bi\b|^nav-overflow-keep$/.test(name))).toEqual([]);
+    }
 
     // Every CSS variable in the tables is one of Bootstrap's.
     const variables = JSON.stringify(api).match(/--bs-[\w-]+/g) ?? [];
@@ -43,6 +57,6 @@ describe('pages', () => {
     // Only for the library itself.
     const inside = ['aria'];
     expect(entries.filter((entry) => !ids.includes(entry))).toEqual(inside);
-    expect(ids.filter((id) => !entries.includes(id))).toEqual(['css-only']);
+    expect(ids.filter((id) => !entries.includes(id))).toEqual(['playground', 'css-only']);
   });
 });

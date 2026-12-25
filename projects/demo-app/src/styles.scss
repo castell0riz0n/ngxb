@@ -44,7 +44,7 @@
 }
 
 // The texts are English in either direction, so their full stops belong on the right.
-[dir='rtl'] :is(p, td, .invalid-feedback) {
+:is(p, td, .invalid-feedback):dir(rtl) {
   text-align: right;
   unicode-bidi: plaintext;
 }
