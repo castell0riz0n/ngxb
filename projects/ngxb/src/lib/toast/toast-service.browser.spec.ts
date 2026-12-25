@@ -68,6 +68,12 @@ class Host {
 const container = () => el('.toast-container');
 const shown = () => [...document.querySelectorAll<HTMLElement>('.toast.show')];
 const texts = () => shown().map((toast) => toast.textContent?.trim());
+/** Until they have come in. */
+const arrived = () =>
+  vi.waitFor(() => {
+    expect(shown().every((toast) => toast.classList.contains('bs-toast-shown'))).toBe(true);
+    expect(shown().flatMap((toast) => toast.getAnimations())).toEqual([]);
+  });
 const closeButton = () => el('.toast .btn-close');
 
 describe('BsToastService', () => {
@@ -149,6 +155,7 @@ describe('BsToastService', () => {
     await page.settle();
     expect(texts()).toEqual(['One', 'Two']);
     expect(document.querySelectorAll('.toast-container')).toHaveLength(1);
+    await arrived();
     const [one, two] = shown().map((toast) => toast.getBoundingClientRect());
     expect(two.top).toBeGreaterThan(one.bottom);
     service.clear();
@@ -188,10 +195,12 @@ describe('BsToastService', () => {
   });
 
   it('keeps the newest in view when there are too many', async () => {
-    await open();
+    await open(provideBsConfig({ toast: { maxVisible: 30 } }));
     for (let i = 0; i < 30; i++) service.show(`No. ${i}`);
     await page.settle();
+    await arrived();
     const last = shown().at(-1)!.getBoundingClientRect();
+    expect(last.height).toBeGreaterThan(40);
     expect(last.top).toBeGreaterThanOrEqual(0);
     expect(last.bottom).toBeLessThanOrEqual(innerHeight);
     const box = container().getBoundingClientRect();
@@ -213,6 +222,7 @@ describe('BsToastService', () => {
     await open(provideBsConfig({ toast: { placement } }));
     service.show('Saved');
     await page.settle();
+    await arrived();
     const { left, right, top, bottom } = shown()[0].getBoundingClientRect();
     const width = document.documentElement.clientWidth;
     const isAt = (gap: number) => Math.abs(gap - 16) < 1;
@@ -247,6 +257,7 @@ describe('BsToastService', () => {
     await page.settle();
     const parent = () => container().parentElement!.ariaLabel ?? container().parentElement!.tagName;
     const top = () => shown()[0].getBoundingClientRect().top;
+    await arrived();
     const place = top();
     const isOnTop = () => {
       const { x, y } = closeButton().getBoundingClientRect();
@@ -347,7 +358,7 @@ describe('BsToastService', () => {
     service.show('Saved', { autohide: false });
     service.show('Saved', { autohide: false, header: 'Trips' });
     await page.settle();
-    await vi.waitFor(() => expect(shown().flatMap((toast) => toast.getAnimations())).toEqual([]));
+    await arrived();
     await expectAccessible();
   });
 });

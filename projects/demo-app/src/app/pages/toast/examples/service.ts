@@ -25,9 +25,8 @@ export class ServiceExample {
   protected fail(): void {
     this.toasts.show('There is no connection. Your changes are still on this page.', {
       header: 'Not saved',
-      politeness: 'assertive',
+      variant: 'danger',
       autohide: false,
-      toastClass: 'theme-danger',
     });
   }
 }

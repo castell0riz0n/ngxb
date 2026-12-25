@@ -10,6 +10,7 @@ import {
   model,
   numberAttribute,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import {
@@ -19,6 +20,7 @@ import {
   ɵoptionalBoolean,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
+import { ToastStyles } from './toast-styles';
 
 export interface BsToastBehavior {
   /** Whether it goes by itself. Default true. */
@@ -27,7 +29,12 @@ export interface BsToastBehavior {
   delay?: number;
   /** Default true. */
   animation?: boolean;
+  /** Whether a bar shows how much of its time is left. Default false. */
+  progress?: boolean;
 }
+
+/** What it is about. `'neutral'` has no colour. */
+export type BsToastVariant = 'success' | 'danger' | 'warning' | 'info' | 'neutral';
 
 /** The corner of the window for toasts that the service shows. */
 export type BsToastPlacement = `${'top' | 'bottom'}-${'start' | 'center' | 'end'}`;
@@ -35,6 +42,14 @@ export type BsToastPlacement = `${'top' | 'bottom'}-${'start' | 'center' | 'end'
 export interface BsToastConfig extends BsToastBehavior {
   /** Where the service puts its toasts. Default `'bottom-end'`. */
   placement?: BsToastPlacement;
+  /** How many the service shows at once in one place. The others wait. Default 5. */
+  maxVisible?: number;
+  /** Whether the service's toasts lie in a pile until someone comes to it. Default false. */
+  stack?: boolean;
+  /** Whether the page shines through the service's toasts. Default false. */
+  blur?: boolean;
+  /** Whether a toast can be pushed out to the side. Default true. */
+  swipe?: boolean;
   /** The name of the service's close button for screen readers. Default `'Close'`. */
   closeLabel?: string;
 }
@@ -45,6 +60,9 @@ declare module '@whiteink/ngxb' {
   }
 }
 
+/** Where a press is not the beginning of a swipe. */
+const CONTROLS = 'a, button, input, select, textarea, label, summary, [contenteditable]';
+
 /** A short message that goes by itself, unless someone is using it. */
 @Directive({
   selector: '[bsToast]',
@@ -52,14 +70,21 @@ declare module '@whiteink/ngxb' {
   host: {
     class: 'toast',
     '[class.show]': 'open()',
+    '[class]': 'theme()',
     '[class.toast-instant]': '!isAnimated()',
-    '[attr.role]': 'politeness() === "assertive" ? "alert" : "status"',
-    '[attr.aria-live]': 'politeness()',
+    '[class.bs-toast-shown]': 'isShown()',
+    '[class.bs-toast-progress]': 'hasBar()',
+    '[style.--ngxb-toast-time]': 'hasBar() ? time() + "ms" : null',
+    '[style.touch-action]': 'canSwipe() ? "pan-y" : null',
+    '[attr.role]': 'liveness() === "assertive" ? "alert" : "status"',
+    '[attr.aria-live]': 'liveness()',
     'aria-atomic': 'true',
     '(mouseenter)': 'restart()',
     '(mouseleave)': 'restart()',
     '(focusin)': 'onFocus($event)',
     '(focusout)': 'restart()',
+    '(document:visibilitychange)': 'restart()',
+    '(pointerdown)': 'onPointerDown($event)',
   },
 })
 export class BsToast {
@@ -69,8 +94,11 @@ export class BsToast {
     transform: (value: unknown) => (value == null ? undefined : numberAttribute(value)),
   });
   readonly animation = input(undefined, { transform: ɵoptionalBoolean });
-  /** `'assertive'` interrupts what a screen reader is saying. */
-  readonly politeness = input<'polite' | 'assertive'>('polite');
+  readonly variant = input<BsToastVariant>('neutral');
+  readonly progress = input(undefined, { transform: ɵoptionalBoolean });
+  readonly swipe = input(undefined, { transform: ɵoptionalBoolean });
+  /** `'assertive'` interrupts what a screen reader is saying. Only danger does by default. */
+  readonly politeness = input<'polite' | 'assertive'>();
 
   /** Fully visible. */
   readonly shown = output();
@@ -82,20 +110,33 @@ export class BsToast {
   private readonly document = inject(DOCUMENT);
   protected readonly isAnimated = computed(() => this.animation() ?? this.config.animation ?? true);
   /** How long it stays, or null for good. */
-  private readonly time = computed(() =>
+  protected readonly time = computed(() =>
     (this.autohide() ?? this.config.autohide ?? true)
       ? (this.delay() ?? this.config.delay ?? 5000)
       : null,
   );
+  protected readonly hasBar = computed(
+    () => (this.progress() ?? this.config.progress ?? false) && this.time() !== null,
+  );
+  protected readonly canSwipe = computed(() => this.swipe() ?? this.config.swipe ?? true);
+  protected readonly liveness = computed(
+    () => this.politeness() ?? (this.variant() === 'danger' ? 'assertive' : 'polite'),
+  );
+  protected readonly theme = computed(() => {
+    const variant = this.variant();
+    return variant === 'neutral' ? '' : `bs-toast-tinted theme-${variant}`;
+  });
   /** Changes with every showing and hiding, so that what waits for an older one can tell. */
   private run = 0;
-  private isShown = false;
+  protected readonly isShown = signal(false);
+  private isSwiped = false;
   /** Ends what keeps it drawn while it fades out. Null once it is gone. */
   private letGo: (() => void) | null = null;
   private timer?: ReturnType<typeof setTimeout>;
   private returnFocusTo: Element | null = null;
 
   constructor() {
+    inject(ToastStyles);
     afterRenderEffect(() => {
       const open = this.open();
       untracked(() => {
@@ -105,7 +146,7 @@ export class BsToast {
     });
     afterRenderEffect(() => {
       this.time();
-      this.restart();
+      untracked(() => this.restart());
     });
     inject(DestroyRef).onDestroy(() => {
       this.run++;
@@ -121,9 +162,11 @@ export class BsToast {
   }
 
   private show(): void {
+    this.element.style.removeProperty('--ngxb-toast-from');
     this.letGo ??= ɵholdDisplay(this.element);
+    this.measure();
     this.afterTransitions(() => {
-      this.isShown = true;
+      this.isShown.set(true);
       this.restart();
       this.shown.emit();
     });
@@ -131,8 +174,11 @@ export class BsToast {
 
   private leave(): void {
     const { element, returnFocusTo } = this;
-    this.isShown = false;
+    this.isShown.set(false);
     clearTimeout(this.timer);
+    this.measure();
+    // From where a swipe has brought it.
+    element.style.translate = '';
     if (element.contains(this.document.activeElement)) {
       (returnFocusTo as HTMLElement | null)?.focus({ preventScroll: true });
     }
@@ -141,6 +187,14 @@ export class BsToast {
       this.letGo = null;
       this.hidden.emit();
     });
+  }
+
+  /**
+   * For the others to take its place without a jump.
+   * shortcut: a pile does not notice a toast that grows later, measure again if one does.
+   */
+  private measure(): void {
+    this.element.style.setProperty('--ngxb-toast-height', `${this.element.offsetHeight}px`);
   }
 
   private afterTransitions(next: () => void): void {
@@ -163,13 +217,86 @@ export class BsToast {
    */
   protected restart(): void {
     clearTimeout(this.timer);
+    // The bar begins again too.
+    for (const animation of this.element.getAnimations?.({ subtree: true }) ?? []) {
+      if ((animation as CSSAnimation).animationName === 'bs-toast-time') animation.currentTime = 0;
+    }
     const time = this.time();
-    if (time === null || !this.isShown) return;
+    if (time === null || !this.isShown() || this.document.hidden) return;
     this.timer = setTimeout(() => {
-      const isUsed = this.element.matches(':hover, :focus-within');
+      const isUsed = this.isSwiped || this.element.matches(':hover, :focus-within');
       if (isUsed) this.restart();
       else this.hide();
     }, time);
+  }
+
+  /** Follows a finger or the mouse to the nearer side of the window, or to both in the middle. */
+  protected onPointerDown(down: PointerEvent): void {
+    const isOnControl = (down.target as Element).closest(CONTROLS);
+    if (!this.canSwipe() || !this.isShown() || !down.isPrimary || down.button || isOnControl)
+      return;
+    const { element } = this;
+    const { style } = element;
+    const { left, right, width } = element.getBoundingClientRect();
+    const beside = left + right - this.document.documentElement.clientWidth;
+    const way = (event: PointerEvent) => {
+      const x = event.clientX - down.clientX;
+      return Math.abs(beside) < 32 || x * beside > 0 ? x : 0;
+    };
+    let last = down;
+    let speed = 0;
+    const controller = new AbortController();
+    const stop = () => {
+      controller.abort();
+      this.isSwiped = false;
+      style.transition = style.userSelect = '';
+    };
+    const listen = (type: string, listener: (event: PointerEvent) => void) =>
+      element.addEventListener(
+        type,
+        (event) => {
+          if ((event as PointerEvent).pointerId === down.pointerId) listener(event as PointerEvent);
+        },
+        { signal: controller.signal },
+      );
+
+    listen('pointermove', (event) => {
+      if (!this.isSwiped) {
+        const x = Math.abs(event.clientX - down.clientX);
+        const y = Math.abs(event.clientY - down.clientY);
+        if (Math.hypot(x, y) < 10) return;
+        if (x <= y) return stop();
+        this.isSwiped = true;
+        element.setPointerCapture(event.pointerId);
+        style.transition = 'none';
+        style.userSelect = 'none';
+        this.document.getSelection()?.removeAllRanges();
+      }
+      const time = event.timeStamp - last.timeStamp;
+      if (time > 0) speed = (way(event) - way(last)) / time;
+      last = event;
+      style.translate = `${way(event)}px`;
+    });
+    listen('pointerup', (event) => {
+      const isSwiped = this.isSwiped;
+      stop();
+      if (!isSwiped) return;
+      const distance = way(event);
+      const side = Math.sign(distance);
+      // A finger that rested before it let go was not fast.
+      const isFast = speed * side > 0.5 && event.timeStamp - last.timeStamp < 100;
+      if (isFast || Math.abs(distance) > width * 0.4) {
+        style.setProperty('--ngxb-toast-from', `calc(${side} * (100% + 2rem)) 0`);
+        this.hide();
+      } else {
+        style.translate = '';
+        this.restart();
+      }
+    });
+    listen('pointercancel', () => {
+      stop();
+      style.translate = '';
+    });
   }
 }
 

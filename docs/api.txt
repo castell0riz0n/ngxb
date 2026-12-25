@@ -2520,10 +2520,16 @@ export interface BsToastBehavior {
     autohide?: boolean;
     delay?: number;
     animation?: boolean;
+    progress?: boolean;
 }
+export type BsToastVariant = 'danger' | 'info' | 'neutral' | 'success' | 'warning';
 export type BsToastPlacement = `${'bottom' | 'top'}-${'center' | 'end' | 'start'}`;
 export interface BsToastConfig extends BsToastBehavior {
     placement?: BsToastPlacement;
+    maxVisible?: number;
+    stack?: boolean;
+    blur?: boolean;
+    swipe?: boolean;
     closeLabel?: string;
 }
 declare module '@whiteink/ngxb' {
@@ -2536,7 +2542,10 @@ export declare class BsToast {
     readonly autohide: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly delay: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
-    readonly politeness: import("@angular/core").InputSignal<"assertive" | "polite">;
+    readonly variant: import("@angular/core").InputSignal<BsToastVariant>;
+    readonly progress: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly swipe: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly politeness: import("@angular/core").InputSignal<"assertive" | "polite" | undefined>;
     readonly shown: import("@angular/core").OutputEmitterRef<void>;
     readonly hidden: import("@angular/core").OutputEmitterRef<void>;
     constructor();
@@ -2564,6 +2573,21 @@ export declare class BsToast {
             "required": false;
             "isSignal": true;
         };
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "progress": {
+            "alias": "progress";
+            "required": false;
+            "isSignal": true;
+        };
+        "swipe": {
+            "alias": "swipe";
+            "required": false;
+            "isSignal": true;
+        };
         "politeness": {
             "alias": "politeness";
             "required": false;
@@ -2578,7 +2602,17 @@ export declare class BsToast {
 export declare class BsToastDismiss {
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsToastDismiss, "[bsToastDismiss]", never, {}, {}, never, never, true, never>;
 }
+export interface BsToastAction {
+    label: string;
+    run: (toast: BsToastRef) => void;
+    keepOpen?: boolean;
+}
 export interface BsToastOptions extends BsToastBehavior {
+    variant?: BsToastVariant;
+    solid?: boolean;
+    icon?: TemplateRef<unknown> | boolean;
+    action?: BsToastAction;
+    placement?: BsToastPlacement;
     header?: string;
     politeness?: 'assertive' | 'polite';
     toastClass?: string;
@@ -2587,7 +2621,7 @@ export interface BsToastOptions extends BsToastBehavior {
 export declare class BsToastRef {
     readonly hidden: Promise<void>;
     readonly isOpen: Signal<boolean>;
-    constructor(toast: BsToast, hidden: Promise<void>);
+    constructor(toast: BsToast, hidden: Promise<void>, callOff: () => void);
     hide(): void;
 }
 export type BsToastContent = TemplateRef<{
