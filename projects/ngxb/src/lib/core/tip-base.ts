@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   Binding,
   ComponentRef,
@@ -11,6 +12,7 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   Signal,
   signal,
   TemplateRef,
@@ -91,6 +93,7 @@ export abstract class ɵTipBase {
 
   protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly container = inject(ViewContainerRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly stack = inject(BsOverlayStackService);
   /** What keeps it open. */
@@ -130,7 +133,8 @@ export abstract class ɵTipBase {
 
   private show(): void {
     clearTimeout(this.timer);
-    if (this.isOpen() || !this.canOpen()) return;
+    // On a server there is nowhere to place it. The app in the browser opens it again.
+    if (!this.isBrowser || this.isOpen() || !this.canOpen()) return;
     this.closing?.destroy();
     this.closing = null;
 

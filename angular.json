@@ -106,6 +106,7 @@
               "sourceMap": true
             },
             "server": {
+              "browser": "projects/demo-app/src/main.hydrate.ts",
               "server": "projects/demo-app/src/main.server.ts",
               "outputMode": "static",
               "outputPath": "dist/demo-app-server",

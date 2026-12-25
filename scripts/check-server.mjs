@@ -1,6 +1,10 @@
-// Draws every page of the demo on a server, where there is no window or document. Needs the built library.
+// Draws every page of the demo on a server, where there is no window or document, and lets the app take
+// each one over in Chromium. Needs the built library.
 import { spawnSync } from 'node:child_process';
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { basename, dirname, extname, join } from 'node:path';
+import { chromium } from 'playwright';
 
 const OUTPUT = 'dist/demo-app-server/browser';
 
@@ -20,9 +24,105 @@ const drawn = globSync(`${OUTPUT}/*/index.html`).filter((file) => {
   const [page, rest] = readFileSync(file, 'utf8').split('</app-root>');
   return page.includes('<h1') && !/<(div|dialog)\b/.test(rest);
 });
-// And the one in main.server.ts.
-if (drawn.length !== pages + 1) {
-  console.error(`Only ${drawn.length} of ${pages + 1} pages were drawn as they should.`);
+// And those in open.ts, with how much is open there. The button of a menu or a list counts too.
+const OPEN = { open: 7, opened: 8 };
+const expected = pages + Object.keys(OPEN).length;
+if (drawn.length !== expected) {
+  console.error(`Only ${drawn.length} of ${expected} pages were drawn as they should.`);
   process.exit(1);
 }
 console.log(`Drew ${drawn.length} pages on the server.`);
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const server = createServer(({ url }, response) => {
+  const { pathname, searchParams } = new URL(url, 'http://localhost');
+  const file = join(OUTPUT, extname(pathname) ? pathname : `${pathname}/index.html`);
+  if (!existsSync(file)) return response.writeHead(404).end();
+  let body = readFileSync(file);
+  // As if there were no server: the app draws the page by itself.
+  if (searchParams.has('empty')) {
+    body = String(body)
+      .replace(/<app-root[^]*<\/app-root>/, '<app-root></app-root>')
+      .replace(/<script id="ng-state"[^]*?<\/script>/, '');
+  }
+  response.setHeader('content-type', TYPES[extname(file)] ?? 'application/octet-stream');
+  response.end(body);
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const browser = await chromium.launch();
+
+const isOpen = ':modal, :popover-open, [open], .show';
+/** The elements of the page, and which are open. */
+const read = (page) =>
+  page.evaluate(
+    (selector) =>
+      [...document.querySelectorAll('body *:not(script)')].map((element) => {
+        const classes = [...element.classList].filter((name) => !name.startsWith('ng-')).sort();
+        const depth = document.evaluate('count(ancestor::*)', element).numberValue;
+        return [depth, element.localName, ...classes, element.matches(selector)].join(' ');
+      }),
+    isOpen,
+  );
+
+async function check(id) {
+  const context = await browser.newContext();
+  try {
+    const problems = [];
+    const page = await context.newPage();
+    const isTakenOver = page.waitForEvent('console', {
+      predicate: (message) => message.text().includes('Angular hydrated'),
+      timeout: 15_000,
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      // An example shows what an avatar does without its picture.
+      if (message.location().url.endsWith('/missing.png')) return;
+      if (['error', 'warning'].includes(message.type())) problems.push(message.text());
+    });
+    const address = `http://127.0.0.1:${server.address().port}/${id}`;
+    const alone = await context.newPage();
+    await Promise.all([page.goto(address), alone.goto(`${address}?empty`)]);
+    const summary = (await isTakenOver).text();
+    if (!summary.includes(' 0 component(s) were skipped')) problems.push(summary);
+
+    // Nothing may be there twice, or be missing.
+    let difference;
+    for (const end = Date.now() + 5000; ; await page.waitForTimeout(100)) {
+      const [actual, wanted] = await Promise.all([read(page), read(alone)]);
+      const at = wanted.findIndex((line, index) => line !== actual[index]);
+      const isSame = at < 0 && actual.length === wanted.length;
+      difference = isSame
+        ? null
+        : `Differs from the page without a server: ${actual.at(at)} instead of ${wanted.at(at)}`;
+      if (!difference || Date.now() > end) break;
+    }
+    if (difference) problems.push(difference);
+    if (OPEN[id]) {
+      const count = await page.locator(`:is(${isOpen}):visible`).count();
+      if (count !== OPEN[id]) problems.push(`${count} of ${OPEN[id]} are open`);
+    }
+    return problems;
+  } catch (error) {
+    return [error.message];
+  } finally {
+    await context.close();
+  }
+}
+
+const ids = drawn.map((file) => basename(dirname(file)));
+let failed = 0;
+// Two at a time, with two tabs each. Many more slow each other down.
+await Promise.all(
+  [0, 1].map(async () => {
+    for (let id; (id = ids.shift());) {
+      const problems = await check(id);
+      if (!problems.length) continue;
+      failed++;
+      console.error(`${id}: ${problems.join('\n  ')}`);
+    }
+  }),
+);
+await browser.close();
+server.close();
+if (failed) process.exit(1);
+console.log(`The app took over ${drawn.length} pages.`);

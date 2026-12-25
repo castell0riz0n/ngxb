@@ -189,7 +189,7 @@ A range is `{ start, end }` and several dates are an array, each in the same for
 
 - Chrome and Edge 138, Firefox 147, Safari 26 or later. These are Bootstrap 6's own minimums.
 - The automated tests pass in Chromium, Firefox and WebKit, the engine behind Safari. Safari itself, touch screens and screen readers have not been tried yet.
-- Components can be rendered on a server without errors. Hydration is not tested. What lies over the page, such as an open dialog, shows once the app runs in the browser.
+- Components can be rendered on a server without errors, and an app can take them over in the browser (hydration, tested in Chromium). What lies over the page, such as an open dialog, shows once the app runs in the browser.
 - In forced colors, such as the contrast themes of Windows, the components still show what is chosen, focused and disabled. This was tested in Chromium only. Bootstrap's own CSS shows no difference there for an active chip, page link or plain `.nav-link`, or for a checked `.btn-check`, so give those a style of your own.
 - Components inside a shadow tree are not supported: Bootstrap's stylesheet does not reach them, and popups and forms listen on the document.
 - In Bootstrap's own colours, a selected day is white on blue at a contrast of 3.56:1, below the 4.5:1 that WCAG AA asks for. Set `--bs-datepicker-day-selected-bg` to a darker blue if you need to meet it.

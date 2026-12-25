@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   booleanAttribute,
   ComponentRef,
@@ -11,6 +12,7 @@ import {
   Injector,
   input,
   linkedSignal,
+  PLATFORM_ID,
   signal,
   untracked,
   ViewContainerRef,
@@ -79,6 +81,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly container = inject(ViewContainerRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly parser = inject(BsDateParserFormatter);
   private readonly stack = inject(BsOverlayStackService);
 
@@ -212,7 +215,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   }
 
   private show(options: { returnFocusTo: HTMLElement; moveFocus: boolean }): void {
-    if (this.isOpen() || this.isDisabled() || this.readonly()) return;
+    // On a server there is nowhere to place it. The app in the browser opens it again.
+    if (!this.isBrowser || this.isOpen() || this.isDisabled() || this.readonly()) return;
     this.closing?.destroy();
     this.closing = null;
     const view = this.visibleDay();
