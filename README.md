@@ -11,6 +11,7 @@ The components go from dialogs and menus to fields for numbers and money, and a 
 | `projects/ngxb` | The library, `@whiteink/ngxb` |
 | `projects/demo-app` | The demo, with examples, API tables and source |
 | `docs/superpowers` | The design and the build plan |
+| `docs/device-checklist.md` | What is still to be tried on phones, in Safari and with screen readers |
 
 ## Run the demo
 

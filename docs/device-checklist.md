@@ -1,0 +1,74 @@
+# What to try on real devices
+
+The automated tests run in Chromium, Firefox and WebKit on a computer. They cannot show what a real phone, real Safari or a screen reader does. Nothing on this page has been tried yet.
+
+The first part was meant to come earlier: the sheets were to be tried on a real Android phone and an iPhone before they were merged ([decisions](superpowers/specs/2026-12-25-phase-2-decisions.md), "Not verified"). No phone was at hand, so they were merged without that. If you only do one part, do that one.
+
+For each line, note the device, the browser and what happened instead.
+
+## Before you start
+
+Build the library, then start the demo so that other devices in your network can open it:
+
+```bash
+npm run build:lib
+npm start -- demo-app --host 0.0.0.0 --port 4317
+```
+
+On the phone, open `http://<address of the computer>:4317/`. Anyone in the same network can open it too, so stop it when you are done. If the phone cannot reach it, the firewall of the computer may be asking for permission.
+
+## 1. Sheets on an Android phone and an iPhone
+
+Use Chrome on Android and Safari on the iPhone, held upright. In the demo, menus, lists and calendars are sheets on small windows.
+
+### The keyboard on the screen
+
+- [ ] **Combobox, "Search, and options that are objects".** Open it and type `sh`. The sheet stands right above the keyboard. The search field and the first results are in view.
+- [ ] Close the keyboard while the sheet is open. The sheet goes down to the bottom of the screen, with no gap below it.
+- [ ] Turn the phone sideways and back with the sheet open. All of it can still be reached.
+- [ ] **Datepicker, "Basic input".** Touch the field. The calendar comes up and the keyboard does not.
+
+### Going back
+
+- [ ] **Combobox, "A choice from a list", on Android.** Open it and go Back, by button or gesture. The sheet closes and the page stays.
+- [ ] Go Back once more. Now the page before opens.
+- [ ] **Menu, "Submenus", on Android.** Open "File", then "Export". Go Back. Note whether that closes the submenu or the whole menu.
+- [ ] **The same on the iPhone.** There is no Back button, and the swipe from the edge may leave the page. Note what it does.
+
+### Dragging
+
+- [ ] **Bottom sheet, "With an answer".** Pull the handle down slowly and let go near the top. The sheet springs back.
+- [ ] Pull it far down, then try a short, fast swipe. Both close it.
+- [ ] **Bottom sheet, "Three heights".** The handle moves it between the heights. The list inside scrolls without moving the sheet.
+- [ ] Pull down on the handle while the page is scrolled to its top. The browser does not reload the page.
+- [ ] Scroll with a finger beside the sheet, on the dark part. The page behind stays where it is.
+- [ ] Touch the dark part. The sheet closes, and nothing behind it is pressed.
+- [ ] On an iPhone without a home button, the last row and the buttons are clear of the line at the bottom.
+
+## 2. Safari on a Mac
+
+The tests use WebKit, which is Safari's engine but not Safari. Version 26 or later is needed.
+
+- [ ] **Dialog.** Open one, go through it with Tab, close it with Escape. The focus is back on the button.
+- [ ] **Menu, "Submenus".** Move the mouse slantwise from "Export" into its submenu. It stays open.
+- [ ] **Range, "With two thumbs".** Both thumbs can be dragged and moved with the arrow keys.
+- [ ] **Datepicker, "Basic input".** Type a date, press Tab, and see it in the calendar. Then switch the page to right to left and try the arrow keys.
+- [ ] **Carousel.** Swipe with two fingers. The dots follow.
+
+## 3. Screen readers
+
+Go through this once with NVDA and Firefox or Chrome on Windows, and once with VoiceOver and Safari. Use the keyboard only.
+
+- [ ] **Combobox, "A choice from a list".** You hear the name "Room" and that it is closed. After opening it, the arrow keys read each option and which one is selected.
+- [ ] **Combobox, "Search, and options that are objects".** While typing, you hear how many results there are, or that there are none.
+- [ ] **Datepicker, "Inline".** The arrow keys read the whole date, not only the number. You hear which day is selected and which ones cannot be chosen.
+- [ ] Go to the next month. You hear its name once.
+- [ ] **Menu, "Items to check".** You hear the menu open, whether each item is checked, and the change when you press Space.
+- [ ] **Tree, "Basic".** You hear the level, and whether a node is open or closed. Opening one says so.
+- [ ] **Tree, "Check boxes".** You hear whether a node is checked, and the change when you press Space.
+
+## 4. Contrast themes on Windows
+
+These were tested in Chromium with simulated colors only. In the settings of Windows, under accessibility, choose a contrast theme.
+
+- [ ] **Listbox, Tab and Datepicker in Firefox.** What is chosen stands out, and the focus can be seen on it.
