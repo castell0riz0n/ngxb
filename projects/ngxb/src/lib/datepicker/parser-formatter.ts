@@ -1,4 +1,5 @@
 import { inject, Service } from '@angular/core';
+import { ɵtoPlainDigits } from '@whiteink/ngxb';
 import type { BsDateStruct } from './calendars/calendar';
 import { BsDatepickerI18n, BsI18nContext, formatNumber } from './i18n';
 
@@ -81,12 +82,10 @@ export class BsDatePatternParserFormatter extends BsDateParserFormatter {
 
 /** Plain digits and spaces, without direction marks. */
 function normalize(text: string, locale: string): string {
-  return Array.from({ length: 10 }, (_, digit) => digit)
+  const plain = Array.from({ length: 10 }, (_, digit) => digit)
     .reduce((result, digit) => result.replaceAll(formatNumber(digit, locale), String(digit)), text)
-    .replace(DIRECTION_MARKS, '')
-    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-    .trim();
+    .replace(DIRECTION_MARKS, '');
+  return ɵtoPlainDigits(plain).trim();
 }
 
 function literal(text: string): string {

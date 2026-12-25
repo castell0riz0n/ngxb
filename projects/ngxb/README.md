@@ -15,6 +15,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/drawer`       | Panels from a side of the window, also for a navbar that collapses                                                          |
 | `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/nav-overflow` | A nav that moves what does not fit into a menu                                                                              |
+| `@whiteink/ngxb/otp-input`    | A field for a code, with a box for each character                                                                           |
 | `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
 | `@whiteink/ngxb/scrollspy`    | Marks the link to the section that is being read                                                                            |
 | `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |

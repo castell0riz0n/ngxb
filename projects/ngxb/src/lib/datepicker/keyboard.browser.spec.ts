@@ -130,6 +130,7 @@ describe('datepicker keyboard', () => {
     await start();
     await focus('2026-12-15');
     host.dir.set('rtl');
+    await fixture.whenStable();
     await press('{ArrowRight}');
     expect(focused()).toBe('2026-12-14');
   });

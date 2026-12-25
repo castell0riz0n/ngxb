@@ -22,6 +22,7 @@
     "./drawer": "./src/lib/drawer/public-api.ts",
     "./menu": "./src/lib/menu/public-api.ts",
     "./nav-overflow": "./src/lib/nav-overflow/public-api.ts",
+    "./otp-input": "./src/lib/otp-input/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./tab": "./src/lib/tab/public-api.ts",

@@ -5,6 +5,7 @@ export * from './lib/core/popup';
 export * from './lib/core/tip-base';
 export * from './lib/core/overlay-stack';
 export * from './lib/core/boolean';
+export * from './lib/core/digits';
 export * from './lib/core/transition';
 export * from './lib/core/scroll-lock';
 export * from './lib/core/dialog-base';
