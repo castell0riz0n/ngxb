@@ -32,6 +32,13 @@ export class BsOverlayStackService {
     };
   }
 
+  /** Dismisses what was opened inside of something that closes. A dialog in it is no part of it. */
+  dismissInside(container: Element): void {
+    for (const { element, dismiss } of [...untracked(this.layers)].reverse()) {
+      if (element.tagName !== 'DIALOG' && container.contains(element)) dismiss();
+    }
+  }
+
   private readonly onKeydown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     // Safari ends the composing before this event, and then only the old key code tells.

@@ -17,6 +17,7 @@ import {
   signal,
   TemplateRef,
   Type,
+  untracked,
 } from '@angular/core';
 import type { BsBeforeDismiss, BsDialogBehavior, ɵDialogBase } from './dialog-base';
 
@@ -120,7 +121,7 @@ export abstract class ɵDialogOpener {
 
   /** Dismisses all of them, the last one first. Each may refuse. */
   dismissAll(reason?: unknown): void {
-    for (const ref of [...this.openRefs()].reverse()) ref.dismiss(reason);
+    for (const ref of [...untracked(this.openRefs)].reverse()) ref.dismiss(reason);
   }
 
   protected show<C, R>(
@@ -177,7 +178,12 @@ export abstract class ɵDialogOpener {
     const instance = isTemplate ? null : (component.instance as C);
     const ref = new ɵDialogRef<C | null, R>(dialog, element, instance, result);
     this.app.attachView(component.hostView);
-    component.changeDetectorRef.detectChanges();
+    try {
+      component.changeDetectorRef.detectChanges();
+    } catch (error) {
+      component.destroy();
+      throw error;
+    }
     this.refs.update((refs) => [...refs, ref as ɵDialogRef<unknown, unknown>]);
     return ref;
   }

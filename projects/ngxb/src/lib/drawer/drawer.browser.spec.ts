@@ -218,6 +218,40 @@ describe('dialog[bsDrawer]', () => {
       expect(drawer().matches(':modal')).toBe(true);
     });
 
+    it('takes a name that changed while it was contents', async () => {
+      @Component({
+        imports: [BsDrawer, BsDrawerDismiss],
+        template: `<form (submit)="submits = submits + 1; $event.preventDefault()">
+          <dialog
+            id="drawer"
+            bsDrawer
+            #drawer="bsDrawer"
+            responsive="md"
+            [attr.aria-label]="name()"
+          >
+            <button id="x" bsDrawerDismiss>X</button>
+          </dialog>
+          <span id="inline">{{ drawer.isInline() }}</span>
+        </form>`,
+      })
+      class Named {
+        readonly name = signal('Filters');
+        submits = 0;
+      }
+      await browser.viewport(1200, 700);
+      const page = await Page.open(Named);
+      await isInline();
+      await page.settle();
+      expect(drawer().ariaLabel).toBeNull();
+      page.host.name.set('Filter');
+      await page.settle();
+      el('#x').click();
+      expect(page.host.submits).toBe(0);
+      await browser.viewport(600, 700);
+      await vi.waitFor(() => expect(el('#inline').textContent).toBe('false'));
+      expect(drawer().ariaLabel).toBe('Filter');
+    });
+
     it('does not open when it starts as contents', async () => {
       await browser.viewport(1200, 700);
       const page = await Page.open(Host, (h) => {

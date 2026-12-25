@@ -16,6 +16,7 @@ import {
   signal,
   TemplateRef,
   Type,
+  untracked,
 } from '@angular/core';
 import { BsOverlayStackService, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsToast, BsToastBehavior, BsToastConfig, BsToastDismiss } from './toast';
@@ -174,19 +175,24 @@ export class BsToastService {
     );
     const ref: BsToastRef = new BsToastRef(toast, hidden);
     this.app.attachView(component.hostView);
-    component.changeDetectorRef.detectChanges();
+    try {
+      component.changeDetectorRef.detectChanges();
+    } catch (error) {
+      component.destroy();
+      throw error;
+    }
     this.refs.update((refs) => [...refs, ref]);
     return ref;
   }
 
   /** Hides all of them. */
   clear(): void {
-    for (const ref of this.toasts()) ref.hide();
+    for (const ref of untracked(this.toasts)) ref.hide();
   }
 
   /** A popover, so that it lies over everything and no dialog can cut it off. */
   private ensureContainer(): HTMLElement {
-    const existing = this.container();
+    const existing = untracked(this.container);
     if (existing) return existing;
     const container = this.document.createElement('div');
     container.className = 'toast-container';

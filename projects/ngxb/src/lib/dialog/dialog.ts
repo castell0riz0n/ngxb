@@ -1,5 +1,11 @@
 import { computed, Directive, input, inject } from '@angular/core';
-import { BsDialogBehavior, ɵDialogBase, ɵinjectBsConfig, ɵoptionalBoolean } from '@whiteink/ngxb';
+import {
+  BsDialogBehavior,
+  ɵbuttonType,
+  ɵDialogBase,
+  ɵinjectBsConfig,
+  ɵoptionalBoolean,
+} from '@whiteink/ngxb';
 
 export type BsDialogSize = 'sm' | 'lg' | 'xl' | '2xl';
 /** `true`, or the width below which it fills the screen. */
@@ -87,9 +93,10 @@ export class BsDialogClose {
 /** Dismisses the dialog around it, with a reason if you give one. */
 @Directive({
   selector: '[bsDialogDismiss]',
-  host: { '(click)': 'dialog.dismiss(reason() || undefined)' },
+  host: { '[attr.type]': 'type', '(click)': 'dialog.dismiss(reason() || undefined)' },
 })
 export class BsDialogDismiss {
   readonly reason = input<unknown>(undefined, { alias: 'bsDialogDismiss' });
+  protected readonly type = ɵbuttonType();
   protected readonly dialog = inject(BsActiveDialog);
 }

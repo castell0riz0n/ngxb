@@ -1,5 +1,6 @@
 import {
   Component,
+  effect,
   inject,
   InjectionToken,
   Injector,
@@ -296,6 +297,40 @@ describe('BsToastService', () => {
     service.show('Saved');
     await page.settle();
     expect(closeButton().getAttribute('aria-label')).toBe('بستن');
+  });
+
+  it('shows one, and hides only those there are, from an effect', async () => {
+    await open();
+    const error = signal('Not saved');
+    const effects = TestBed.runInInjectionContext(() => [
+      effect(() => void service.show(error())),
+      effect(() => service.clear()),
+    ]);
+    await page.settle();
+    await vi.waitFor(() => expect(document.querySelectorAll('.toast')).toHaveLength(0));
+    error.set('Not saved again');
+    await page.settle();
+    expect(shown()).toHaveLength(1);
+    effects.forEach((one) => one.destroy());
+  });
+
+  it('shows the first one once from an effect', async () => {
+    await open();
+    TestBed.runInInjectionContext(() => effect(() => void service.show('Not saved')));
+    await page.settle();
+    expect(shown()).toHaveLength(1);
+  });
+
+  it('leaves nothing behind when the contents cannot be drawn', async () => {
+    @Component({ template: '{{ broken() }}' })
+    class Broken {
+      broken(): string {
+        throw new Error('broken');
+      }
+    }
+    await open();
+    expect(() => service.show(Broken)).toThrow('broken');
+    expect(document.querySelector('.toast')).toBeNull();
   });
 
   it('is gone with the app', async () => {

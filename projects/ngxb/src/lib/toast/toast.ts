@@ -12,7 +12,13 @@ import {
   output,
   untracked,
 } from '@angular/core';
-import { ɵinjectBsConfig, ɵholdDisplay, ɵoptionalBoolean, ɵtransitionsEnd } from '@whiteink/ngxb';
+import {
+  ɵbuttonType,
+  ɵinjectBsConfig,
+  ɵholdDisplay,
+  ɵoptionalBoolean,
+  ɵtransitionsEnd,
+} from '@whiteink/ngxb';
 
 export interface BsToastBehavior {
   /** Whether it goes by itself. Default true. */
@@ -108,7 +114,7 @@ export class BsToast {
   }
 
   hide(): void {
-    if (!this.open()) return;
+    if (!untracked(this.open)) return;
     this.open.set(false);
     // It may be hidden before it was ever drawn.
     if (!this.letGo) this.hidden.emit();
@@ -170,8 +176,9 @@ export class BsToast {
 /** Hides the toast around it. */
 @Directive({
   selector: '[bsToastDismiss]',
-  host: { '(click)': 'toast.hide()' },
+  host: { '[attr.type]': 'type', '(click)': 'toast.hide()' },
 })
 export class BsToastDismiss {
   protected readonly toast = inject(BsToast);
+  protected readonly type = ɵbuttonType();
 }

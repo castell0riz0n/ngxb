@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
@@ -193,6 +193,30 @@ describe('[bsToast]', () => {
     const page = await Page.open(Host);
     await vi.waitFor(() => expect(page.host.log).toEqual(['shown']));
     await expectAccessible();
+  });
+
+  it('can be shown, although an effect has hidden it, and leaves a form alone', async () => {
+    @Component({
+      imports: [BsToast, BsToastDismiss],
+      template: `<form (submit)="submits = submits + 1; $event.preventDefault()">
+        <div bsToast [(open)]="open"><button id="x" bsToastDismiss>X</button></div>
+      </form>`,
+    })
+    class Hiding {
+      readonly open = signal(false);
+      submits = 0;
+      private readonly toast = viewChild.required(BsToast);
+      constructor() {
+        effect(() => this.toast().hide());
+      }
+    }
+    const page = await Page.open(Hiding);
+    page.host.open.set(true);
+    await page.settle();
+    expect(page.host.open()).toBe(true);
+    el('#x').click();
+    expect(page.host.submits).toBe(0);
+    expect(page.host.open()).toBe(false);
   });
 
   it('only uses classes that Bootstrap has', () => {

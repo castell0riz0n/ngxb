@@ -1,4 +1,13 @@
-import { Component, inject, input, model, signal, TemplateRef, viewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { el, Page } from '../../../testing/dom';
 import { BsActiveDialog, BsDialogClose, BsDialogRef, BsDialogService } from './public-api';
@@ -159,6 +168,42 @@ describe('BsDialogService', () => {
     answer = true;
     service.dismissAll('leaving');
     expect(await first.result).toEqual({ closed: false, reason: 'leaving' });
+  });
+
+  it('dismissAll() in an effect leaves those that come later', async () => {
+    service.open(page.host.content());
+    const count = signal(0);
+    const leaving = TestBed.runInInjectionContext(() =>
+      effect(() => {
+        count();
+        service.dismissAll();
+      }),
+    );
+    await page.settle();
+    const ref = service.open(page.host.content());
+    await page.settle();
+    expect(ref.isOpen()).toBe(true);
+    leaving.destroy();
+    service.dismissAll();
+  });
+
+  it('opens once from an effect', async () => {
+    const wants = signal(true);
+    const opening = TestBed.runInInjectionContext(() =>
+      effect(() => {
+        if (wants()) service.open(page.host.content());
+      }),
+    );
+    await page.settle();
+    expect(document.querySelectorAll('dialog')).toHaveLength(1);
+    opening.destroy();
+    service.dismissAll();
+  });
+
+  it('leaves nothing behind when the contents cannot be drawn', () => {
+    // It lacks its name.
+    expect(() => service.open(Rename)).toThrow();
+    expect(dialog()).toBeNull();
   });
 
   it('is removed with the app', () => {

@@ -8,6 +8,7 @@ import {
   input,
   model,
   output,
+  Service,
   untracked,
 } from '@angular/core';
 import { ɵoptionalBoolean } from './boolean';
@@ -30,6 +31,12 @@ export type BsBeforeDismiss = (reason: unknown) => boolean | Promise<boolean>;
 
 const backdropAttribute = (value: unknown) =>
   value === 'static' ? value : ɵoptionalBoolean(value);
+
+/** All that are open or still closing. */
+@Service()
+class ShownDialogs {
+  readonly all = new Set<ɵDialogBase>();
+}
 
 /** Opens and closes a native `<dialog>`, for dialogs and drawers. */
 @Directive({
@@ -67,13 +74,17 @@ export abstract class ɵDialogBase<R = unknown> {
   protected readonly element = inject<ElementRef<HTMLDialogElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly stack = inject(BsOverlayStackService);
+  private readonly others = inject(ShownDialogs).all;
 
   private phase: 'closed' | 'open' | 'hiding' = 'closed';
   /** Changes with every opening and closing, so that what waits for an older one can tell. */
   private run = 0;
-  private isAsking = false;
+  /** The `run` in which `beforeDismiss` is thinking. */
+  private askingIn = -1;
   private pressedOutside = false;
   private returnFocusTo: Element | null = null;
+  /** What had the focus in it when it began to close. */
+  private lastFocused: HTMLElement | null = null;
   private leaveStack = () => {};
   private unlockScroll = () => {};
 
@@ -98,10 +109,15 @@ export abstract class ɵDialogBase<R = unknown> {
   }
 
   /** Closes it without a value, if `beforeDismiss` agrees. */
-  async dismiss(reason?: unknown): Promise<void> {
-    if (!this.open() || this.isAsking) return;
-    const run = this.run;
-    this.isAsking = true;
+  dismiss(reason?: unknown): Promise<void> {
+    // Untracked, like `end`, or an effect that calls it would do so again once it is opened.
+    return untracked(() => this.ask(reason));
+  }
+
+  private async ask(reason: unknown): Promise<void> {
+    const { run } = this;
+    if (!this.open() || this.askingIn === run) return;
+    this.askingIn = run;
     try {
       let answer = this.beforeDismiss()?.(reason) ?? true;
       // Without a promise to wait for, everything happens at once.
@@ -110,12 +126,12 @@ export abstract class ɵDialogBase<R = unknown> {
       if (answer) this.end(() => this.dismissed.emit(reason));
       else this.bounce();
     } finally {
-      this.isAsking = false;
+      if (this.askingIn === run) this.askingIn = -1;
     }
   }
 
   private end(tell: () => void): void {
-    if (!this.open()) return;
+    if (!untracked(this.open)) return;
     this.open.set(false);
     tell();
     // It may be closed before it was ever drawn.
@@ -133,6 +149,7 @@ export abstract class ɵDialogBase<R = unknown> {
     });
     if (this.phase === 'closed') {
       this.returnFocusTo = this.document.activeElement;
+      this.others.add(this);
       // Bootstrap: keeps the browser from closing it when Escape may not.
       element.setAttribute('closedby', modal && this.allowsKeyboard() ? 'closerequest' : 'none');
       if (modal) element.showModal();
@@ -141,6 +158,7 @@ export abstract class ɵDialogBase<R = unknown> {
     }
     element.classList.remove('hiding');
     element.inert = false;
+    if (this.phase === 'hiding') this.lastFocused?.focus({ preventScroll: true });
     this.phase = 'open';
     this.afterTransitions(() => this.shown.emit());
   }
@@ -149,7 +167,10 @@ export abstract class ɵDialogBase<R = unknown> {
   private hide(): void {
     this.phase = 'hiding';
     this.leaveStack();
+    this.stack.dismissInside(this.element);
     this.element.classList.add('hiding');
+    const { activeElement } = this.document;
+    this.lastFocused = this.element.contains(activeElement) ? (activeElement as HTMLElement) : null;
     // Moves focus out, which matters below only when the page is unusable anyway.
     if (this.element.matches(':modal')) this.element.inert = true;
     this.afterTransitions(() => this.finish());
@@ -173,6 +194,12 @@ export abstract class ɵDialogBase<R = unknown> {
       (returnFocusTo as HTMLElement | null)?.focus({ preventScroll: true });
     }
     this.returnFocusTo = null;
+    this.others.delete(this);
+    // One that was opened from this one, as a next step, cannot give the focus back to it.
+    for (const other of this.others) {
+      const isLost = other.returnFocusTo === body || element.contains(other.returnFocusTo);
+      if (isLost && !other.element.contains(returnFocusTo)) other.returnFocusTo = returnFocusTo;
+    }
   }
 
   private afterTransitions(next: () => void): void {
@@ -206,6 +233,7 @@ export abstract class ɵDialogBase<R = unknown> {
   protected onClose(event: Event): void {
     if (event.target !== this.element || this.element.open || this.phase === 'closed') return;
     this.run++;
+    this.stack.dismissInside(this.element);
     if (this.open()) {
       this.open.set(false);
       this.dismissed.emit(undefined);

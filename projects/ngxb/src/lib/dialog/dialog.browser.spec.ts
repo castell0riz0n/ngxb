@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page, styledClasses } from '../../../testing/dom';
+import { BsPopover } from '../popover/public-api';
 import { BsInputDatepicker } from '../datepicker/public-api';
 import { BsDialog, BsDialogClose, BsDialogDismiss } from './public-api';
 
@@ -195,9 +196,9 @@ describe('dialog[bsDialog]', () => {
     await page.clickAt(5, 5);
     observer.disconnect();
     expect(bounced).toBe(backdrop === 'static');
+    await vi.waitFor(() => expect(dialog().classList.contains('dialog-static')).toBe(false));
     await wait();
     expect(dialog().open).toBe(true);
-    expect(dialog().classList.contains('dialog-static')).toBe(false);
     expect(dialog().classList.contains('dialog-no-backdrop')).toBe(backdrop === false);
   });
 
@@ -288,6 +289,40 @@ describe('dialog[bsDialog]', () => {
     expect(dialog().classList.contains('hiding')).toBe(false);
     expect(dialog().inert).toBe(false);
     expect(isLocked()).toBe(true);
+  });
+
+  it('has the focus again when it is opened again while it closes', async () => {
+    const page = await start();
+    await shown(page);
+    el('#pick').focus();
+    page.host.open.set(false);
+    await page.settle();
+    // The browser takes the focus away only when it draws.
+    await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
+    page.host.open.set(true);
+    await page.settle();
+    expect(document.activeElement).toBe(el('#pick'));
+  });
+
+  it('asks anew after it was closed and opened while a question was open', async () => {
+    const answers: ((answer: boolean) => void)[] = [];
+    const ask = vi.fn(() => new Promise<boolean>((resolve) => answers.push(resolve)));
+    const page = await start((h) => h.beforeDismiss.set(ask));
+    await page.press('{Escape}');
+    page.host.open.set(false);
+    await page.settle();
+    page.host.open.set(true);
+    await page.settle();
+    await page.press('{Escape}');
+    expect(ask).toHaveBeenCalledTimes(2);
+    // The answer to the old question changes nothing, not even that one is open.
+    answers[0](true);
+    await page.settle();
+    await page.press('{Escape}');
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(dialog().open).toBe(true);
+    answers[1](true);
+    await closed();
   });
 
   it('notices when the browser closes it', async () => {
@@ -432,5 +467,98 @@ describe('dialog[bsDialog]', () => {
     await start();
     await expectAccessible();
     document.documentElement.removeAttribute('data-bs-theme');
+  });
+});
+
+describe('dialog[bsDialog] with others', () => {
+  /** Two dialogs in a row, the second written before or after the first. */
+  @Component({
+    imports: [BsDialog],
+    template: `
+      <button id="opener" tabindex="0" (click)="first.set(true)">Open</button>
+      <dialog id="before" aria-label="Before" bsDialog [(open)]="before"><button>B</button></dialog>
+      <dialog id="first" aria-label="First" bsDialog [(open)]="first">
+        <button id="to-before" (click)="first.set(false); before.set(true)">Next</button>
+        <button id="to-after" (click)="first.set(false); after.set(true)">Next</button>
+      </dialog>
+      <dialog id="after" aria-label="After" bsDialog [(open)]="after"><button>A</button></dialog>
+    `,
+  })
+  class Steps {
+    readonly before = signal(false);
+    readonly first = signal(false);
+    readonly after = signal(false);
+  }
+
+  it.each(['before', 'after'])('gives focus back after a next step, %s it', async (next) => {
+    const page = await Page.open(Steps);
+    await page.click('#opener');
+    await page.click(`#to-${next}`);
+    await vi.waitFor(() => expect(el<HTMLDialogElement>('#first').open).toBe(false));
+    await page.press('{Escape}');
+    await vi.waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
+    expect(document.activeElement).toBe(el('#opener'));
+  });
+
+  it('takes along what was opened in it', async () => {
+    @Component({
+      imports: [BsDialog, BsPopover],
+      template: `<dialog aria-label="Trip" bsDialog [(open)]="open">
+        <button id="more" tabindex="0" bsPopover="More about it" [autoClose]="false">More</button>
+      </dialog>`,
+    })
+    class WithPopover {
+      readonly open = signal(true);
+    }
+    const page = await Page.open(WithPopover);
+    await page.click('#more');
+    expect(document.querySelector('.popover.show')).not.toBeNull();
+    page.host.open.set(false);
+    await page.settle();
+    expect(document.querySelector('.popover.show')).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
+    page.host.open.set(true);
+    await page.settle();
+    await page.click('#more');
+    el<HTMLDialogElement>('dialog').close();
+    await vi.waitFor(() => expect(page.host.open()).toBe(false));
+    await page.settle();
+    expect(document.querySelector('.popover.show')).toBeNull();
+  });
+
+  it('can be opened, although an effect has dismissed it', async () => {
+    @Component({
+      imports: [BsDialog],
+      template: `<dialog aria-label="Trip" bsDialog [(open)]="open"></dialog>`,
+    })
+    class Leaving {
+      readonly open = signal(false);
+      private readonly dialog = viewChild.required(BsDialog);
+      constructor() {
+        effect(() => void this.dialog().dismiss());
+        effect(() => this.dialog().close(1));
+      }
+    }
+    const page = await Page.open(Leaving);
+    page.host.open.set(true);
+    await page.settle();
+    expect(page.host.open()).toBe(true);
+  });
+
+  it('leaves the form around it alone when it is dismissed', async () => {
+    @Component({
+      imports: [BsDialog, BsDialogDismiss],
+      template: `<form (submit)="submits = submits + 1; $event.preventDefault()">
+        <dialog aria-label="Trip" bsDialog [open]="true">
+          <button id="x" bsDialogDismiss>X</button>
+        </dialog>
+      </form>`,
+    })
+    class InForm {
+      submits = 0;
+    }
+    const page = await Page.open(InForm);
+    await page.click('#x');
+    expect(page.host.submits).toBe(0);
   });
 });

@@ -9,7 +9,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { BsDialogBehavior, ɵDialogBase, ɵinjectBsConfig, ɵoptionalBoolean } from '@whiteink/ngxb';
+import {
+  BsDialogBehavior,
+  ɵbuttonType,
+  ɵDialogBase,
+  ɵinjectBsConfig,
+  ɵoptionalBoolean,
+} from '@whiteink/ngxb';
 
 export type BsDrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export type BsDrawerBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -98,7 +104,9 @@ export class BsDrawer<R = any> extends ɵDialogBase<R> implements BsActiveDrawer
       onCleanup(() => {
         this.element.removeAttribute('role');
         for (const [name, value] of attributes) {
-          if (value !== null) this.element.setAttribute(name, value);
+          // The app may have written a new one meanwhile.
+          if (value !== null && !this.element.hasAttribute(name))
+            this.element.setAttribute(name, value);
         }
       });
     });
@@ -164,9 +172,10 @@ export class BsDrawerClose {
 /** Dismisses the drawer around it, with a reason if you give one. */
 @Directive({
   selector: '[bsDrawerDismiss]',
-  host: { '(click)': 'drawer.dismiss(reason() || undefined)' },
+  host: { '[attr.type]': 'type', '(click)': 'drawer.dismiss(reason() || undefined)' },
 })
 export class BsDrawerDismiss {
   readonly reason = input<unknown>(undefined, { alias: 'bsDrawerDismiss' });
+  protected readonly type = ɵbuttonType();
   protected readonly drawer = inject(BsActiveDrawer);
 }
