@@ -35,6 +35,12 @@ describe('ɵMask', () => {
     ['+98 000 000 0000', '9123456789', '9123456789'],
     // Not the country code: too short for that.
     ['+98 000 000 0000', '981', '981'],
+    // Fits as it stands, though it begins like the pattern.
+    ['48 000 000 000', '48', '48'],
+    ['1 000 000 0000', '1234567890', '1234567890'],
+    ['1 000 000 0000', '1 234 567 8900', '2345678900'],
+    ['\\DAA', 'DE', 'DE'],
+    ['DE00', 'DE12', '12'],
   ])('reads for %s from "%s"', (pattern, text, signs) => {
     expect(read(pattern, text)).toBe(signs);
   });

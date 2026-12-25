@@ -746,7 +746,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
       if (run !== this.run) return;
       element.hidePopover();
       letGo();
-      this.isDrawn.set(false);
+      // Someone may have opened it again just now, and `show` comes with the next drawing.
+      this.isDrawn.set(this.isOpen());
     });
   }
 }

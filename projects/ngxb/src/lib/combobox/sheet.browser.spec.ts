@@ -139,6 +139,21 @@ describe('a combobox as a sheet', () => {
     expect(sheet()).toBeNull();
   });
 
+  it('has its contents when it opens again just as it has faded out', async () => {
+    const page = await open('custom');
+    await page.press('{Escape}');
+    const menu = document.querySelector('.menu.bs-sheet')!;
+    const fades = menu.getAnimations();
+    expect(fades).not.toHaveLength(0);
+    // Asked for before the end, and drawn after it.
+    fades.forEach((fade) => fade.finish());
+    control('custom').click();
+    await page.settle();
+    await vi.waitFor(() => expect(sheet()).not.toBeNull());
+    expect(document.activeElement).toBe(field());
+    expect(options()).toHaveLength(3);
+  });
+
   it('stays what it is while the window changes', async () => {
     const page = await open('many');
     await browser.viewport(1000, 700);

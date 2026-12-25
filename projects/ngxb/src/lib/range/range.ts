@@ -48,6 +48,7 @@ export class BsRange extends RangeValueAccessor {
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private bubbleElement: HTMLElement | null = null;
+  private isInForm = false;
   /** Its value and limits, as last seen. */
   private readonly state = signal(['0', '', ''], { equal: isSame });
   /** The value and the text of each option of its list, in turns. */
@@ -72,6 +73,11 @@ export class BsRange extends RangeValueAccessor {
     this.read();
   }
 
+  override registerOnChange(fn: (value: number | null) => void): void {
+    super.registerOnChange(fn);
+    this.isInForm = true;
+  }
+
   /** Safari goes the wrong way where the text runs from right to left. */
   protected onKeydown(event: KeyboardEvent): void {
     const { input } = this;
@@ -88,8 +94,13 @@ export class BsRange extends RangeValueAccessor {
   }
 
   protected onReset({ target }: Event): void {
-    // The browser changes the input after this event.
-    if (target === this.input.form) setTimeout(() => this.read());
+    if (target !== this.input.form) return;
+    // The browser changes the input after this event, whatever a form of Angular has written.
+    const { value } = this.input;
+    setTimeout(() => {
+      if (this.isInForm) this.input.value = value;
+      this.read();
+    });
   }
 
   protected read(): void {

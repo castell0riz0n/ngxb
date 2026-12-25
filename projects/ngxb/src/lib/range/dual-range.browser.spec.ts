@@ -111,6 +111,26 @@ describe('bs-dual-range', () => {
     expect(values()).toEqual([20, 60]);
   });
 
+  it.each([
+    // Sums that are a little off.
+    [1, 0.1, 0.3, [0.2, 0.7], [0.4, 0.7]],
+    [3, 0.3, 2.1, [0, 3], [0.9, 3]],
+    // No step at the end.
+    [10, 3, 3, null, [6, 9]],
+    [10, 4, 2, null, [4, 8]],
+  ] as const)('tells what it shows: up to %s by %s', async (max, step, minGap, before, after) => {
+    const page = await Page.open(Host, (host) => {
+      host.max.set(max);
+      host.step.set(step);
+      host.minGap.set(minGap);
+      host.value.set(before);
+    });
+    thumbs()[0].focus();
+    await page.press('{End}');
+    expect(values()).toEqual(after);
+    expect(page.host.value()![0]).toBe(after[0]);
+  });
+
   it('shows the values again when the limits come later', async () => {
     const page = await Page.open(Host, (host) => host.value.set([200, 600]));
     expect(values()).toEqual([100, 100]);

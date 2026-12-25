@@ -19,16 +19,18 @@ import { Component, signal } from '@angular/core';
     <button
       type="button"
       class="btn-outline theme-secondary me-2"
-      [disabled]="current() === 0"
-      (click)="current.set(current() - 1)"
+      [class.disabled]="current() === 0"
+      [attr.aria-disabled]="current() === 0"
+      (click)="go(-1)"
     >
       Back
     </button>
     <button
       type="button"
       class="btn-solid theme-primary"
-      [disabled]="current() === steps.length - 1"
-      (click)="current.set(current() + 1)"
+      [class.disabled]="current() === steps.length - 1"
+      [attr.aria-disabled]="current() === steps.length - 1"
+      (click)="go(1)"
     >
       Next
     </button>
@@ -37,4 +39,9 @@ import { Component, signal } from '@angular/core';
 export class StepperExample {
   protected readonly steps = ['Dates', 'Room', 'Guests', 'Payment'];
   protected readonly current = signal(1);
+
+  /** The buttons keep the focus at both ends, so they can still be pressed there. */
+  protected go(by: number): void {
+    this.current.update((step) => Math.min(Math.max(step + by, 0), this.steps.length - 1));
+  }
 }

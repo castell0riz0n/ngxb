@@ -25,8 +25,9 @@ export function ɵonFormReset(redraw: () => void): void {
   const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const document = inject(DOCUMENT);
   const onReset = ({ target }: Event) => {
-    const { elements } = target as HTMLFormElement;
-    if ([...elements].some((control) => element.contains(control))) setTimeout(redraw);
+    // Other things may have an event of this name.
+    if (!(target instanceof HTMLFormElement)) return;
+    if ([...target.elements].some((control) => element.contains(control))) setTimeout(redraw);
   };
   document.addEventListener('reset', onReset);
   inject(DestroyRef).onDestroy(() => document.removeEventListener('reset', onReset));

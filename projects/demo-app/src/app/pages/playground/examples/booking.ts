@@ -169,7 +169,8 @@ export class StructDates {}
         <button
           type="button"
           class="btn-outline theme-secondary"
-          [disabled]="stepper.isFirst()"
+          [class.disabled]="stepper.isFirst()"
+          [attr.aria-disabled]="stepper.isFirst()"
           (click)="stepper.previous()"
         >
           Back
@@ -177,7 +178,8 @@ export class StructDates {}
         <button
           type="button"
           class="btn-solid theme-primary"
-          [disabled]="stepper.isLast() || !stepper.canGoTo(active() + 1)"
+          [class.disabled]="!stepper.canGoTo(active() + 1)"
+          [attr.aria-disabled]="!stepper.canGoTo(active() + 1)"
           (click)="stepper.next()"
         >
           Next

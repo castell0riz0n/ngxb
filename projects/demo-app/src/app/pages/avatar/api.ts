@@ -23,7 +23,12 @@ export const API: ApiTable[] = [
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
-      ['max', 'number', 'all', 'How many to show. One more tells how many are left.'],
+      [
+        'max',
+        'number',
+        'all',
+        'How many to show. One more tells how many are left. It counts the avatars directly inside.',
+      ],
       ['size', "'xs' | 'sm' | 'lg' | 'xl'", 'none', 'For all in it.'],
     ],
   },

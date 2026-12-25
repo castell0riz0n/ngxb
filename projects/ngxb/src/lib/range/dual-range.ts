@@ -186,15 +186,16 @@ export class BsDualRange implements ControlValueAccessor {
 
   protected onInput(index: number, thumb: HTMLInputElement): void {
     const values: [number, number] = [...this.shown()] as [number, number];
-    const other = values[1 - index];
+    // Where the other one stands, which may not be its value: a thumb only stands on a step.
+    const other = this.thumbs()[1 - index].nativeElement.valueAsNumber;
     const wish = thumb.valueAsNumber;
-    // A thumb only stands on a step.
-    const gap = Math.ceil(this.minGap() / this.step()) * this.step();
-    values[index] = index
+    // Without what a division such as 2.1 / 0.3 is off by.
+    const gap = Math.ceil(this.minGap() / this.step() - 1e-9) * this.step();
+    thumb.valueAsNumber = index
       ? Math.max(wish, Math.min(other + gap, this.max()))
       : Math.min(wish, Math.max(other - gap, this.min()));
-    // Angular does not write a value again that stays the same.
-    thumb.valueAsNumber = values[index];
+    // The browser has put it on a step.
+    values[index] = thumb.valueAsNumber;
     if (values[index] === this.shown()[index]) return;
     this.value.set(values);
     this.onChange(values);

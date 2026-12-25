@@ -46,7 +46,8 @@ import { BsStep, BsStepButton, BsStepper } from '@whiteink/ngxb/stepper';
     <button
       type="button"
       class="btn-outline theme-secondary me-2"
-      [disabled]="stepper.isFirst()"
+      [class.disabled]="stepper.isFirst()"
+      [attr.aria-disabled]="stepper.isFirst()"
       (click)="stepper.previous()"
     >
       Back
@@ -54,7 +55,8 @@ import { BsStep, BsStepButton, BsStepper } from '@whiteink/ngxb/stepper';
     <button
       type="button"
       class="btn-solid theme-primary"
-      [disabled]="stepper.isLast() || !stepper.canGoTo(active() + 1)"
+      [class.disabled]="!stepper.canGoTo(active() + 1)"
+      [attr.aria-disabled]="!stepper.canGoTo(active() + 1)"
       (click)="stepper.next()"
     >
       Next

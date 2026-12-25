@@ -39,6 +39,8 @@ export class ɵMask {
   /** The signs of a text that was pasted or set, without what the pattern writes by itself. */
   read(text: string): string {
     const plain = ɵtoPlainDigits(text).trim();
+    // It may begin like the pattern by chance, as `48` does in `48 000`.
+    if (this.fit(plain) === plain) return plain;
     const signs = this.signs(plain);
     const prefix = this.signs(this.prefix);
     const hasPrefix =

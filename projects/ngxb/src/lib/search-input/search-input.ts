@@ -82,11 +82,17 @@ export class BsSearchInput {
 
   constructor() {
     afterNextRender(() => {
-      this.last = this.input.value;
       this.isApple.set(/Mac|iPhone|iPad/.test(navigator.platform));
     });
     // The app and its forms set the text in their own ways.
-    afterEveryRender({ earlyRead: () => this.text.set(this.input.value) });
+    afterEveryRender({
+      earlyRead: () => {
+        const { value } = this.input;
+        // They know it then, unless it is how they write what someone is typing.
+        if (value !== this.text() && !this.timer) this.last = value;
+        this.text.set(value);
+      },
+    });
     effect((onCleanup) => {
       if (!this.keys().length) return;
       this.document.addEventListener('keydown', this.onShortcut);
@@ -122,6 +128,7 @@ export class BsSearchInput {
 
   private tell(): void {
     clearTimeout(this.timer);
+    this.timer = undefined;
     const { value } = this.input;
     if (value === this.last) return;
     this.last = value;
@@ -135,12 +142,15 @@ export class BsSearchInput {
     const isHeld = (name: string) => keys.slice(0, -1).includes(name);
     if (event.ctrlKey !== isHeld('Control') || event.metaKey !== isHeld('Meta')) return;
     if (event.altKey !== isHeld('Alt')) return;
+    const isLatin = (name: string) => /^[a-z]$/i.test(name);
     // The letter of the key, where the keyboard has those of another language.
-    const isLetter = /^[a-z]$/i.test(key) && event.code === `Key${key.toUpperCase()}`;
+    const isLetter =
+      isLatin(key) && !isLatin(event.key) && event.code === `Key${key.toUpperCase()}`;
     if (event.key.toLowerCase() !== key.toLowerCase() && !isLetter) return;
     // Other signs may need Shift on some keyboards.
-    if ((isLetter || keys.length > 1) && event.shiftKey !== isHeld('Shift')) return;
-    const target = event.target as HTMLElement;
+    if ((isLatin(key) || keys.length > 1) && event.shiftKey !== isHeld('Shift')) return;
+    // Also where that is inside of a web component.
+    const target = event.composedPath()[0] as HTMLElement;
     const isPlain = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (isPlain && (target.isContentEditable || target.matches('input, textarea, select'))) return;
     // Behind a dialog it cannot be used, and a hidden one cannot take the focus.

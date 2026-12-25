@@ -72,9 +72,54 @@ describe('bs-search-input', () => {
     await page.click('#field');
     await page.press('a{Enter}{Enter}');
     expect(page.host.log).toEqual(['a']);
-    await page.press('b{Backspace}');
+    // At once, which keys sent one by one are not in a busy browser.
+    for (const text of ['ab', 'a']) {
+      input().value = text;
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+    }
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(page.host.log).toEqual(['a']);
+  });
+
+  it('tells the same text again after the page has changed it', async () => {
+    const page = await Page.open(Host, (host) => host.debounce.set(5000));
+    await page.click('#field');
+    await page.press('abc{Enter}');
+    page.host.value.set('');
+    await page.settle();
+    await page.press('abc{Enter}');
+    expect(page.host.log).toEqual(['abc', 'abc']);
+  });
+
+  it('tells when a text of the page is emptied', async () => {
+    const page = await Page.open(Host);
+    page.host.value.set('abc');
+    await page.settle();
+    expect(page.host.log).toEqual([]);
+    await page.click(clear()!);
+    expect(page.host.log).toEqual(['']);
+  });
+
+  it('tells what is typed also where the page writes it in its own way', async () => {
+    @Component({
+      imports: [BsSearchField],
+      template: `<bs-search-input
+        inputId="field"
+        debounce="50"
+        [value]="value()"
+        (valueChange)="value.set($event.toUpperCase())"
+        (searchChange)="log.push($event)"
+      />`,
+    })
+    class Upper {
+      readonly value = signal('');
+      readonly log: string[] = [];
+    }
+    const page = await Page.open(Upper);
+    await page.click('#field');
+    await page.press('a');
+    expect(input().value).toBe('A');
+    await vi.waitFor(() => expect(page.host.log).toEqual(['A']));
   });
 
   it('is emptied by its button and by Escape, at once', async () => {
@@ -147,6 +192,23 @@ describe('bs-search-input', () => {
     page.host.shortcut.set(undefined);
     await page.settle();
     expect(press('k', { ctrlKey: true })).toBe(false);
+  });
+
+  it('goes by the letter where the keyboard has Latin ones', async () => {
+    await Page.open(Host, (host) => host.shortcut.set('Control+Y'));
+    // Y and Z have changed places on a German keyboard.
+    expect(press('z', { ctrlKey: true, code: 'KeyY' })).toBe(false);
+    expect(press('y', { ctrlKey: true, code: 'KeyZ' })).toBe(true);
+  });
+
+  it('leaves a single key to someone who types in the shadow tree of something else', async () => {
+    const page = await Page.open(Host, (host) => host.shortcut.set('/'));
+    const editor = document.createElement('div');
+    editor.attachShadow({ mode: 'open' }).append(document.createElement('textarea'));
+    page.fixture.nativeElement.append(editor);
+    const field = editor.shadowRoot!.querySelector('textarea')!;
+    expect(press('/', { composed: true }, field)).toBe(false);
+    expect(document.activeElement).not.toBe(input());
   });
 
   it('leaves a single key to someone who types', async () => {

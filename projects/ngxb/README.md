@@ -41,7 +41,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/tooltip`        | A short text beside an element while the mouse or focus is on it                                                            |
 | `@whiteink/ngxb/tree`           | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand                                           |
 
-Chips, steppers and togglers need no directive. The demo has a page about them.
+Chips and togglers need no directive. The demo has a page about them.
 
 ## Install
 
@@ -183,6 +183,7 @@ A range is `{ start, end }` and several dates are an array, each in the same for
 - Chrome and Edge 138, Firefox 147, Safari 26 or later. These are Bootstrap 6's own minimums.
 - The automated tests pass in Chromium, Firefox and WebKit, the engine behind Safari. Safari itself, touch screens and screen readers have not been tried yet.
 - Rendering on a server is untested.
+- Components inside a shadow tree are not supported: Bootstrap's stylesheet does not reach them, and popups and forms listen on the document.
 - In Bootstrap's own colours, a selected day is white on blue at a contrast of 3.56:1, below the 4.5:1 that WCAG AA asks for. Set `--bs-datepicker-day-selected-bg` to a darker blue if you need to meet it.
 
 All inputs, methods, settings and form errors are in the API tab of the demo.

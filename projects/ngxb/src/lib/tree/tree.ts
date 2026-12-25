@@ -85,8 +85,10 @@ export class BsTreeNode<T = unknown> {
             ></span>
           }
           @if (checkboxes()) {
+            <!-- In no form, which would untick it when it is reset. -->
             <input
               type="checkbox"
+              form=""
               class="check"
               tabindex="-1"
               aria-hidden="true"

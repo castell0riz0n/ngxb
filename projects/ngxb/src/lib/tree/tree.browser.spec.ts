@@ -179,6 +179,32 @@ describe('bs-tree', () => {
     expect(page.host.expanded()).toEqual([]);
   });
 
+  it('keeps its check boxes when a form around it is reset', async () => {
+    @Component({
+      imports: [BsTree],
+      template: `<form>
+        <bs-tree
+          aria-label="Folders"
+          [nodes]="['a']"
+          [nodeValue]="same"
+          [nodeLabel]="same"
+          [value]="['a']"
+          multiple
+          checkboxes
+        />
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class Forms {
+      readonly same = (name: string) => name;
+    }
+    const page = await Page.open(Forms);
+    const box = () => el<HTMLInputElement>('.check').checked;
+    expect(box()).toBe(true);
+    await page.click('[type=reset]');
+    expect(box()).toBe(true);
+  });
+
   it('chooses several, without opening them', async () => {
     const page = await Page.open(Host, (host) => {
       host.multiple.set(true);

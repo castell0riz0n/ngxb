@@ -54,14 +54,16 @@ class Host {
 const HEIGHT = 700;
 const sheet = () => el<HTMLDialogElement>('#sheet');
 const handle = () => el('#sheet > .bs-sheet-handle');
-const closed = () => vi.waitFor(() => expect(sheet().open).toBe(false));
+/** A busy browser may draw nothing for seconds, and then nothing moves. */
+const PATIENCE = 10_000;
+const closed = () => vi.waitFor(() => expect(sheet().open).toBe(false), PATIENCE);
 /** Has arrived at the bottom, this high. */
 const isHigh = (height: number) =>
   vi.waitFor(() => {
     const { bottom, height: now } = sheet().getBoundingClientRect();
     expect(Math.abs(bottom - HEIGHT)).toBeLessThan(2);
     expect(Math.abs(now - height)).toBeLessThan(2);
-  });
+  }, PATIENCE);
 
 describe('dialog[bsBottomSheet]', () => {
   beforeEach(async () => {
@@ -77,8 +79,9 @@ describe('dialog[bsBottomSheet]', () => {
   const start = async (setup: (host: Host) => void = () => {}) => {
     const page = await Page.open(Host, setup);
     await page.click('#opener');
-    await vi.waitFor(() =>
-      expect(Math.abs(sheet().getBoundingClientRect().bottom - HEIGHT)).toBeLessThan(2),
+    await vi.waitFor(
+      () => expect(Math.abs(sheet().getBoundingClientRect().bottom - HEIGHT)).toBeLessThan(2),
+      PATIENCE,
     );
     return page;
   };

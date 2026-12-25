@@ -111,6 +111,13 @@ describe('input[bsMask]', () => {
     expect(shown()).toBe('|');
   });
 
+  it('takes digits that the pattern also begins with', async () => {
+    const page = await open('48 000 000 000');
+    await page.press('481');
+    expect(shown()).toBe('48 481|');
+    expect(page.host.value()).toBe('481');
+  });
+
   it('takes a text that is pasted, with or without the pattern', async () => {
     const page = await open('+98 000 000 0000');
     for (const text of ['+98 912 345 6789', '۹۱۲۳۴۵۶۷۸۹', '98-912-345-6789']) {
@@ -206,6 +213,15 @@ describe('input[bsMask]', () => {
     expect(control.valid).toBe(true);
     control.disable();
     expect(input().disabled).toBe(true);
+  });
+
+  it('does not mind a reset of something that is not a form', async () => {
+    await open('0000');
+    const errors = vi.fn((event: Event) => event.preventDefault());
+    window.addEventListener('error', errors);
+    document.body.dispatchEvent(new CustomEvent('reset', { bubbles: true }));
+    window.removeEventListener('error', errors);
+    expect(errors).not.toHaveBeenCalled();
   });
 
   it('shows its value again after a form has been reset', async () => {

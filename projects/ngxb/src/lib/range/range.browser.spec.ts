@@ -1,6 +1,6 @@
 import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page, styledClasses } from '../../../testing/dom';
@@ -91,8 +91,9 @@ describe('bsRange', () => {
     await page.press('{End}');
     expect(fill()).toBe(1);
     await page.click('button');
-    await vi.waitFor(() => expect(bubble()).toBe(input().value));
-    expect(fill()).toBe(Number(input().value) / 200);
+    // The middle, where the browser puts one without a `value` in the HTML.
+    await vi.waitFor(() => expect([input().value, bubble()]).toEqual(['100', '100']));
+    expect(fill()).toBe(0.5);
   });
 
   it('writes the value as the page wants, also for screen readers', async () => {
@@ -194,6 +195,30 @@ describe('bsRange in a form', () => {
     expect(input().valueAsNumber).toBe(dir === 'ltr' ? 51 : 49);
     await page.press(dir === 'ltr' ? '{End}{ArrowRight}' : '{End}{ArrowLeft}');
     expect(input().valueAsNumber).toBe(200);
+  });
+
+  it('shows the value that a form goes back to', async () => {
+    @Component({
+      imports: [BsRange, ReactiveFormsModule],
+      template: `<form [formGroup]="group">
+        <div class="form-range">
+          <input type="range" min="1" max="14" bsRange bubble formControlName="nights" />
+        </div>
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class WithDefault {
+      readonly group = new FormGroup({ nights: new FormControl(3, { nonNullable: true }) });
+    }
+    const page = await Page.open(WithDefault);
+    input().focus();
+    await page.press('{End}');
+    expect(page.host.group.value.nights).toBe(14);
+    await page.click('button');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await page.settle();
+    expect(page.host.group.value.nights).toBe(3);
+    expect([input().value, bubble()]).toEqual(['3', '3']);
   });
 
   it('works with template-driven forms', async () => {
