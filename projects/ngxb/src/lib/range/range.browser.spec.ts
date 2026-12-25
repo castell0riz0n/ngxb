@@ -1,0 +1,207 @@
+import { Component, signal } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
+import { expectAccessible } from '../../../testing/a11y';
+import { el, Page, styledClasses } from '../../../testing/dom';
+import { BsRange } from './public-api';
+
+@Component({
+  imports: [BsRange],
+  template: `
+    <h1>Room</h1>
+    <form>
+      <label for="light">Light</label>
+      <div class="form-range" style="width: 200px; margin-top: 60px">
+        <input
+          type="range"
+          bsRange
+          id="light"
+          [bubble]="bubble()"
+          [formatter]="formatter()"
+          [min]="min()"
+          [max]="max()"
+          [value]="value()"
+        />
+      </div>
+      <button type="reset" class="btn-outline">Reset</button>
+    </form>
+  `,
+})
+class Host {
+  readonly bubble = signal(true);
+  readonly formatter = signal<((value: number) => string) | undefined>(undefined);
+  readonly min = signal(0);
+  readonly max = signal(200);
+  readonly value = signal(50);
+}
+
+const input = () => el<HTMLInputElement>('input');
+const fill = () => Number(el('.form-range').style.getPropertyValue('--bs-range-fill'));
+const bubble = () => document.querySelector('.form-range-bubble')?.textContent;
+
+afterEach(() => {
+  document.documentElement.dir = '';
+  document.documentElement.removeAttribute('data-bs-theme');
+});
+
+describe('bsRange', () => {
+  it.each(['ltr', 'rtl'])('fills the track and moves the bubble in %s', async (dir) => {
+    document.documentElement.dir = dir;
+    const page = await Page.open(Host);
+    expect(fill()).toBe(0.25);
+    expect(bubble()).toBe('50');
+    const centre = () => {
+      const { left, width } = el('.form-range-bubble').getBoundingClientRect();
+      return left + width / 2 - el('.form-range').getBoundingClientRect().left;
+    };
+    // The thumb is 16 wide, so its middle goes from 8 to 192.
+    expect(centre()).toBeCloseTo(dir === 'rtl' ? 146 : 54, 0);
+    input().focus();
+    await page.press('{ArrowUp}');
+    expect(input().value).toBe('51');
+    expect(fill()).toBeCloseTo(0.255);
+    expect(bubble()).toBe('51');
+  });
+
+  it('follows what the page sets', async () => {
+    const page = await Page.open(Host);
+    page.host.value.set(100);
+    await page.settle();
+    expect(fill()).toBe(0.5);
+    page.host.max.set(400);
+    await page.settle();
+    expect(fill()).toBe(0.25);
+    page.host.min.set(50);
+    await page.settle();
+    expect(fill()).toBeCloseTo(1 / 7);
+    // The browser keeps the value inside.
+    page.host.max.set(80);
+    await page.settle();
+    expect(fill()).toBe(1);
+    expect(bubble()).toBe('80');
+    page.host.max.set(50);
+    await page.settle();
+    expect(fill()).toBe(0);
+  });
+
+  it('follows a form that is reset', async () => {
+    const page = await Page.open(Host);
+    input().focus();
+    await page.press('{End}');
+    expect(fill()).toBe(1);
+    await page.click('button');
+    await vi.waitFor(() => expect(bubble()).toBe(input().value));
+    expect(fill()).toBe(Number(input().value) / 200);
+  });
+
+  it('writes the value as the page wants, also for screen readers', async () => {
+    const page = await Page.open(Host);
+    expect(input().ariaValueText).toBeNull();
+    page.host.formatter.set((value) => `${value} lm`);
+    await page.settle();
+    expect(bubble()).toBe('50 lm');
+    expect(input().ariaValueText).toBe('50 lm');
+    expect(el('.form-range-bubble').ariaHidden).toBe('true');
+    page.host.bubble.set(false);
+    await page.settle();
+    expect(bubble()).toBeUndefined();
+    input().focus();
+    await page.press('{Home}');
+    expect(input().ariaValueText).toBe('0 lm');
+    page.host.formatter.set(undefined);
+    await page.settle();
+    expect(input().ariaValueText).toBeNull();
+  });
+
+  it('starts from 0 to 100, as the browser does', async () => {
+    @Component({
+      imports: [BsRange],
+      template: `<div class="form-range"><input type="range" bsRange value="20" /></div>`,
+    })
+    class Plain {}
+    await Page.open(Plain);
+    expect(fill()).toBe(0.2);
+    expect(input().classList).toContain('form-range-input');
+    expect(bubble()).toBeUndefined();
+  });
+
+  it.each(['light', 'dark'])('is accessible in %s', async (theme) => {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    await Page.open(Host);
+    await expectAccessible();
+  });
+
+  it('uses the class names of Bootstrap', () => {
+    expect(styledClasses(/^form-range(-input|-bubble)?$/)).toHaveLength(3);
+    expect(styledClasses(/^(tooltip-arrow|tooltip-inner|bs-tooltip-top)$/)).toHaveLength(3);
+  });
+});
+
+describe('bsRange in a form', () => {
+  it('works with reactive forms', async () => {
+    @Component({
+      imports: [BsRange, ReactiveFormsModule],
+      template: `<div class="form-range">
+        <input type="range" bsRange bubble [formControl]="control" />
+      </div>`,
+    })
+    class Reactive {
+      readonly control = new FormControl(30);
+    }
+    const page = await Page.open(Reactive);
+    const { control } = page.host;
+    expect(fill()).toBe(0.3);
+    // Nothing is drawn again for this.
+    control.setValue(70, { emitEvent: false });
+    expect(fill()).toBe(0.7);
+    expect(bubble()).toBe('70');
+    input().focus();
+    await page.press('{ArrowRight}');
+    expect(control.value).toBe(71);
+    expect(bubble()).toBe('71');
+    input().blur();
+    expect(control.touched).toBe(true);
+    control.disable();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('works with template-driven forms', async () => {
+    @Component({
+      imports: [BsRange, FormsModule],
+      template: `<div class="form-range"><input type="range" bsRange [(ngModel)]="value" /></div>`,
+    })
+    class Driven {
+      readonly value = signal(30);
+    }
+    const page = await Page.open(Driven);
+    expect(fill()).toBe(0.3);
+    input().focus();
+    await page.press('{End}');
+    expect(page.host.value()).toBe(100);
+    expect(fill()).toBe(1);
+    page.host.value.set(10);
+    await page.settle();
+    expect(fill()).toBe(0.1);
+  });
+
+  it('works with signal forms', async () => {
+    @Component({
+      imports: [BsRange, FormField],
+      template: `<div class="form-range">
+        <input type="range" bsRange [formField]="fields.light" />
+      </div>`,
+    })
+    class Signals {
+      readonly model = signal({ light: 30 });
+      readonly fields = form(this.model);
+    }
+    const page = await Page.open(Signals);
+    expect(fill()).toBe(0.3);
+    input().focus();
+    await page.press('{ArrowRight}');
+    expect(page.host.model().light).toBe(31);
+    page.host.model.set({ light: 80 });
+    await page.settle();
+    expect(fill()).toBe(0.8);
+  });
+});

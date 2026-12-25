@@ -24,6 +24,7 @@
     "./nav-overflow": "./src/lib/nav-overflow/public-api.ts",
     "./otp-input": "./src/lib/otp-input/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",
+    "./range": "./src/lib/range/public-api.ts",
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./tab": "./src/lib/tab/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",

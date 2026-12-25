@@ -94,4 +94,9 @@ export const PAGES: PageLink[] = [
     title: 'OTP input',
     load: () => import('./pages/otp-input/page').then((module) => module.PAGE),
   },
+  {
+    id: 'range',
+    title: 'Range',
+    load: () => import('./pages/range/page').then((module) => module.PAGE),
+  },
 ];
