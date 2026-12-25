@@ -30,5 +30,6 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | --- | --- |
 | `npm run test:unit` | Date arithmetic, text and positioning, without a browser |
 | `npm run test:browser` | The components in Chromium. Needs `npx playwright install chromium` once |
+| `npm run test:browser -- --browsers firefox --browsers webkit` | The same in Firefox and WebKit. Needs `npx playwright install firefox webkit` once |
 | `npx ng test demo-app --watch=false` | The demo's settings |
 | `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |

@@ -122,7 +122,7 @@ A range is `{ start, end }` and several dates are an array, each in the same for
 ## Support
 
 - Chrome and Edge 138, Firefox 147, Safari 26 or later. These are Bootstrap 6's own minimums.
-- The automated tests run in Chromium. Firefox and Safari have not been tested yet.
+- The automated tests pass in Chromium, Firefox and WebKit, the engine behind Safari. Safari itself, touch screens and screen readers have not been tried yet.
 - Rendering on a server is untested.
 - In Bootstrap's own colours, a selected day is white on blue at a contrast of 3.56:1, below the 4.5:1 that WCAG AA asks for. Set `--bs-datepicker-day-selected-bg` to a darker blue if you need to meet it.
 

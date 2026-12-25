@@ -34,8 +34,8 @@ import type { BsDatepickerMode } from './selection';
         <output>{{ picker.isOpen() }}</output>
       </div>
     }
-    <!-- Beside the popup, which would cover it. -->
-    <button id="after" style="margin-inline-start: 600px">After</button>
+    <!-- Beside the popup, which would cover it. Safari focuses a clicked button only with tabindex. -->
+    <button id="after" tabindex="0" style="margin-inline-start: 600px">After</button>
   `,
 })
 class Host {
