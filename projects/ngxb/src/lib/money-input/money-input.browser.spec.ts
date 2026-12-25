@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { provideBsConfig } from '@whiteink/ngxb';
+import { BsNumberInput } from '@whiteink/ngxb/number-input';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
@@ -217,6 +218,26 @@ describe('bs-money-input', () => {
     page.host.required.set(false);
     await page.settle();
     expect(el('output').textContent).toBe('');
+  });
+
+  it.each([
+    ['ltr', 'left'],
+    ['rtl', 'right'],
+  ] as const)('stands at the start in %s, in all fields', async (dir, side) => {
+    @Component({
+      imports: [BsMoneyField, BsMoneyInput, BsNumberInput],
+      template: `<div [dir]="dir">
+        <input bsMoneyInput currency="EUR" /><input bsNumberInput /><bs-money-input
+          currency="EUR"
+        />
+      </div>`,
+    })
+    class Fields {
+      readonly dir = dir;
+    }
+    await Page.open(Fields);
+    const fields = [...document.querySelectorAll('input')];
+    expect(fields.map((field) => getComputedStyle(field).textAlign)).toEqual([side, side, side]);
   });
 
   it('has a directive for a field of your own', async () => {

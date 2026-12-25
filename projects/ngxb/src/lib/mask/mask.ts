@@ -18,7 +18,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
+import { ɵalignWithParent, ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
 import { ɵMask } from './mask-format';
 
 /**
@@ -36,8 +36,6 @@ import { ɵMask } from './mask-format';
     class: 'font-tabular-nums',
     // Numbers of this kind read from left to right in every language.
     dir: 'ltr',
-    // Chromium only knows the first one.
-    style: 'text-align: -webkit-match-parent; text-align: match-parent',
     spellcheck: 'false',
     '[attr.inputmode]': 'inputMode()',
     '(input)': 'onInput($event)',
@@ -67,6 +65,7 @@ export class BsMask implements ControlValueAccessor, Validator {
   private onValidatorChange: () => void = () => {};
 
   constructor() {
+    ɵalignWithParent(this.input);
     afterRenderEffect(() => {
       const text = this.text();
       if (this.input.value !== text && !this.isComposing) this.input.value = text;

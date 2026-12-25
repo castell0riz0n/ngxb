@@ -379,15 +379,13 @@ describe('input[bsNumberInput]', () => {
     expect((await page.settle(), input().disabled)).toBe(true);
   });
 
-  it('stands at the end in both directions, but reads from left to right', async () => {
+  it('stands at the start in both directions, but reads from left to right', async () => {
     const page = await open('5');
-    expect(getComputedStyle(input()).textAlign).toMatch(/left|start|match-parent/);
+    expect(getComputedStyle(input()).textAlign).toBe('left');
     page.host.dir.set('rtl');
     await page.settle();
     expect(getComputedStyle(input()).direction).toBe('ltr');
-    // Failed once in a full run, with `start`, and never again: the element may tell why.
-    const { textAlign } = getComputedStyle(input());
-    expect(textAlign, input().outerHTML).toMatch(/right|end|match-parent/);
+    expect(getComputedStyle(input()).textAlign).toBe('right');
   });
 
   it('asks a phone for the keyboard that has what is needed', async () => {
@@ -459,6 +457,14 @@ describe('bs-number-input', () => {
     await page.settle();
     expect(field().value).toBe('');
     expect(control.errors).toBeNull();
+  });
+
+  it.each([
+    ['ltr', 'left'],
+    ['rtl', 'right'],
+  ] as const)('stands at the start in %s', async (dir, side) => {
+    await Page.open(FieldHost, (host) => host.dir.set(dir));
+    expect(getComputedStyle(field()).textAlign).toBe(side);
   });
 
   it('works with ngModel and signal forms', async () => {

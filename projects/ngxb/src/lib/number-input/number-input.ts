@@ -24,7 +24,13 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵdefaultLabel, ɵinjectBsConfig, ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
+import {
+  ɵdefaultLabel,
+  ɵinjectBsConfig,
+  ɵalignWithParent,
+  ɵonFormReset,
+  ɵvalidateOnChange,
+} from '@whiteink/ngxb';
 import { BsNumerals, ɵNumberFormat, ɵtoNumber } from './number-format';
 
 export interface BsNumberInputLabels {
@@ -97,8 +103,6 @@ export function ɵvalidateRange(
     class: 'font-tabular-nums',
     // A number reads from left to right in every language, but stands where its label does.
     dir: 'ltr',
-    // Chromium only knows the first one.
-    style: 'text-align: -webkit-match-parent; text-align: match-parent',
     autocomplete: 'off',
     '[attr.inputmode]': 'inputMode()',
     '[disabled]': 'isDisabled()',
@@ -180,6 +184,7 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   private onValidatorChange: () => void = () => {};
 
   constructor() {
+    ɵalignWithParent(this.input);
     afterRenderEffect(() => {
       const text = this.text();
       if (this.input.value !== text && !this.isComposing) this.input.value = text;

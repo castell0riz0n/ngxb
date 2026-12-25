@@ -32,6 +32,16 @@ export function ɵonFormReset(redraw: () => void): void {
   inject(DestroyRef).onDestroy(() => document.removeEventListener('reset', onReset));
 }
 
+/**
+ * For text that reads from left to right everywhere: it stands where the text around it would.
+ * Not in `host`: Angular keeps one value for each property there, and browsers need two.
+ */
+export function ɵalignWithParent({ style }: HTMLElement): void {
+  style.textAlign = '-webkit-match-parent';
+  // A browser that does not know this one keeps the one before.
+  style.textAlign = 'match-parent';
+}
+
 /** Has a form validate again when what `read` reads has changed. Call in an injection context. */
 export function ɵvalidateOnChange(read: () => void, validate: () => void): void {
   const changeDetector = inject(ChangeDetectorRef);
