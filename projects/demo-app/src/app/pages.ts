@@ -99,4 +99,9 @@ export const PAGES: PageLink[] = [
     title: 'Range',
     load: () => import('./pages/range/page').then((module) => module.PAGE),
   },
+  {
+    id: 'strength',
+    title: 'Password strength',
+    load: () => import('./pages/strength/page').then((module) => module.PAGE),
+  },
 ];

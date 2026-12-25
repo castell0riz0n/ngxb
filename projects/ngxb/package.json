@@ -26,6 +26,7 @@
     "./popover": "./src/lib/popover/public-api.ts",
     "./range": "./src/lib/range/public-api.ts",
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
+    "./strength": "./src/lib/strength/public-api.ts",
     "./tab": "./src/lib/tab/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts"

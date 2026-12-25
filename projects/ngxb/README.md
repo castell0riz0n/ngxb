@@ -19,6 +19,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
 | `@whiteink/ngxb/range`        | Fills the track of a range, and shows its value                                                                             |
 | `@whiteink/ngxb/scrollspy`    | Marks the link to the section that is being read                                                                            |
+| `@whiteink/ngxb/strength`     | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |
 | `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
 | `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |

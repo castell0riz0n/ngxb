@@ -1,5 +1,5 @@
 // Fields in the examples are as wide as a date needs, not as wide as the page.
-.live :is(.form-control, .input-group) {
+.live :is(.form-control, .input-group, .strength, .strength-bar) {
   max-inline-size: 24rem;
 }
 
