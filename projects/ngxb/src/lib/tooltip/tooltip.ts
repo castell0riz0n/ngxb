@@ -23,7 +23,8 @@ declare module '@whiteink/ngxb' {
   selector: 'ng-component',
   imports: [NgTemplateOutlet],
   template: `
-    <div class="tooltip-arrow" style="position: absolute"></div>
+    <!-- Bootstrap colours its start edge but shapes its left one, which only fit in LTR. -->
+    <div class="tooltip-arrow" style="position: absolute; direction: ltr"></div>
     <div class="tooltip-inner"><ng-container [ngTemplateOutlet]="template()" />{{ text() }}</div>
   `,
   host: {
@@ -62,9 +63,5 @@ export class BsTooltip extends ɵTipBase {
 
   protected getBindings() {
     return [inputBinding('content', this.bsTooltip)];
-  }
-
-  protected closesOutside(): boolean {
-    return this.has('hover') || this.has('focus') || this.has('click');
   }
 }

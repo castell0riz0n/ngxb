@@ -62,3 +62,10 @@ export function styledClasses(pattern: RegExp): string[] {
   for (const sheet of document.styleSheets) visit(sheet.cssRules);
   return [...found].sort();
 }
+
+/** Whether the coloured edge of the arrow has a width. In Bootstrap, only one of them follows RTL. */
+export function expectVisibleArrow(arrow: Element, side: string): void {
+  const style = getComputedStyle(arrow, '::before');
+  expect(parseFloat(style.getPropertyValue(`border-${side}-width`))).toBeGreaterThan(0);
+  expect(style.getPropertyValue(`border-${side}-color`)).not.toBe('rgba(0, 0, 0, 0)');
+}

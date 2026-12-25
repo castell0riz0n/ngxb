@@ -195,8 +195,11 @@ export abstract class ɵTipBase {
 
   /** The inputs of the component. */
   protected abstract getBindings(): Binding[];
+
   /** Whether a press outside closes it. */
-  protected abstract closesOutside(): boolean;
+  protected closesOutside(): boolean {
+    return this.has('hover') || this.has('focus') || this.has('click');
+  }
 
   /** Tells screen readers about the tip. Returns the function that takes it back. */
   protected connect(tip: HTMLElement): () => void {

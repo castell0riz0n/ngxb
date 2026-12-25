@@ -34,4 +34,9 @@ export const PAGES: PageLink[] = [
     title: 'Tooltip',
     load: () => import('./pages/tooltip/page').then((module) => module.PAGE),
   },
+  {
+    id: 'popover',
+    title: 'Popover',
+    load: () => import('./pages/popover/page').then((module) => module.PAGE),
+  },
 ];

@@ -1,0 +1,129 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  Directive,
+  input,
+  inputBinding,
+  Signal,
+  TemplateRef,
+} from '@angular/core';
+import {
+  BsTipConfig,
+  BsTipContent,
+  ɵinjectBsConfig,
+  ɵoptionalBoolean,
+  ɵTipBase,
+  ɵTipKind,
+} from '@whiteink/ngxb';
+
+/** Default placement `'end'`, triggers `'click'`. */
+export interface BsPopoverConfig extends BsTipConfig {
+  /** Whether a press outside closes it. Default true. */
+  autoClose?: boolean;
+}
+
+declare module '@whiteink/ngxb' {
+  interface BsConfig {
+    popover?: BsPopoverConfig;
+  }
+}
+
+@Component({
+  selector: 'ng-component',
+  imports: [NgTemplateOutlet],
+  template: `
+    <!-- Bootstrap colours its start edge but shapes its left one, which only fit in LTR. -->
+    <div class="popover-arrow" style="position: absolute; direction: ltr"></div>
+    @if (title()) {
+      <h3 class="popover-header" role="presentation">
+        <ng-container [ngTemplateOutlet]="titleTemplate()" />{{ titleText() }}
+      </h3>
+    }
+    @if (content()) {
+      <div class="popover-body"><ng-container [ngTemplateOutlet]="template()" />{{ text() }}</div>
+    }
+  `,
+  // What browsers give a popover, and Bootstrap does not take away.
+  host: { style: 'width: max-content; margin: 0; padding: 0; overflow: visible' },
+})
+class Popover {
+  readonly content = input.required<BsTipContent>();
+  readonly title = input.required<BsTipContent>();
+  protected readonly template = templateOf(this.content);
+  protected readonly text = textOf(this.content);
+  protected readonly titleTemplate = templateOf(this.title);
+  protected readonly titleText = textOf(this.title);
+}
+
+/** More about an element, beside it, after a click. */
+@Directive({
+  selector: '[bsPopover]',
+  exportAs: 'bsPopover',
+  host: { '[attr.aria-expanded]': 'has("click") ? isOpen() : null' },
+})
+export class BsPopover extends ɵTipBase {
+  readonly bsPopover = input<BsTipContent>();
+  readonly popoverTitle = input<BsTipContent>();
+  readonly popoverClass = input('');
+  /** Not `disabled`, which would take that away from a button. */
+  readonly disablePopover = input(false, { transform: booleanAttribute });
+  readonly autoClose = input(undefined, { transform: ɵoptionalBoolean });
+
+  protected readonly kind: ɵTipKind = {
+    name: 'popover',
+    component: Popover,
+    placement: 'end',
+    triggers: 'click',
+    gap: 8,
+  };
+  protected readonly config: BsPopoverConfig = ɵinjectBsConfig().popover ?? {};
+  protected readonly customClass = this.popoverClass;
+  protected readonly canOpen = computed(
+    () => !!(this.bsPopover() || this.popoverTitle()) && !this.disablePopover(),
+  );
+
+  protected getBindings() {
+    return [inputBinding('content', this.bsPopover), inputBinding('title', this.popoverTitle)];
+  }
+
+  protected override closesOutside(): boolean {
+    return super.closesOutside() && (this.autoClose() ?? this.config.autoClose ?? true);
+  }
+
+  /** What a click opens may hold buttons and links, which nothing in a tooltip can be. */
+  protected override connect(tip: HTMLElement): () => void {
+    if (!this.has('click')) {
+      tip.role = 'tooltip';
+      return super.connect(tip);
+    }
+    const { element } = this;
+    const header = tip.querySelector('.popover-header');
+    let disconnect = () => {};
+    if (header) {
+      header.id = `${tip.id}-title`;
+      tip.role = 'dialog';
+      tip.setAttribute('aria-labelledby', header.id);
+    } else disconnect = super.connect(tip);
+    element.setAttribute('aria-controls', tip.id);
+    return () => {
+      disconnect();
+      element.removeAttribute('aria-controls');
+    };
+  }
+}
+
+function templateOf(content: Signal<BsTipContent>) {
+  return computed(() => {
+    const value = content();
+    return value instanceof TemplateRef ? value : null;
+  });
+}
+
+function textOf(content: Signal<BsTipContent>) {
+  return computed(() => {
+    const value = content();
+    return value instanceof TemplateRef ? '' : value;
+  });
+}

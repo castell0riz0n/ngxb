@@ -4,7 +4,7 @@ import { BsDelay, BsPlacement, BsTriggers, provideBsConfig } from '@whiteink/ngx
 import { BsDialog } from '@whiteink/ngxb/dialog';
 import { page as browser, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page, styledClasses } from '../../../testing/dom';
+import { el, expectVisibleArrow, Page, styledClasses } from '../../../testing/dom';
 import { BsTooltip } from './public-api';
 
 @Component({
@@ -154,6 +154,7 @@ describe('[bsTooltip]', () => {
       right: box.left - host.right,
     }[physical];
     expect(gap).toBeCloseTo(6, 0);
+    expectVisibleArrow(tip()!.querySelector('.tooltip-arrow')!, physical);
     if (physical === 'top' || physical === 'bottom') {
       expect(arrow.x + arrow.width / 2).toBeCloseTo(host.x + host.width / 2, 0);
       expect(physical === 'top' ? arrow.top - box.bottom : arrow.bottom - box.top).toBeCloseTo(0);
