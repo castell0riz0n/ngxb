@@ -192,7 +192,12 @@ export class StructDates {}
       value() | json
     }}</pre>
     <p class="form-text mb-0">
-      “to” is {{ value().trip?.to ? 'a Date, which JSON writes as a text' : 'empty' }}.
+      “to” is
+      {{
+        value().trip?.to
+          ? 'a Date, which JSON writes as a text in UTC, so the day can differ'
+          : 'empty'
+      }}.
     </p>
   `,
 })

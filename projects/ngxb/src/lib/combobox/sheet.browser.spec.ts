@@ -72,6 +72,19 @@ describe('a combobox as a sheet', () => {
     expect(sheet()).toBeNull();
   });
 
+  it('has rows for a finger, with the check beside the text', async () => {
+    const page = await open('plain');
+    page.host.plain.set('Berlin');
+    await page.settle();
+    const row = el('.menu.show .selected');
+    expect(row.offsetHeight).toBeGreaterThanOrEqual(44);
+    const middle = (selector: string) => {
+      const { top, bottom } = row.querySelector(selector)!.getBoundingClientRect();
+      return (top + bottom) / 2;
+    };
+    expect(Math.abs(middle('.menu-item-check') - middle('span'))).toBeLessThan(1.5);
+  });
+
   it('puts the search into the sheet, and gives focus back', async () => {
     const page = await open('many');
     expect(control('many').localName).toBe('button');

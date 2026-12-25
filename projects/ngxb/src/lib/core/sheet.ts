@@ -85,9 +85,9 @@ const FAST = 0.5;
       transform-origin: bottom;
       transition: transform 0.25s;
     }
-    /* Large enough for a finger. */
+    /* Large enough for a finger. Not a smallest height: checks and icons keep to the first line. */
     .bs-sheet .menu-item {
-      min-block-size: 2.75rem;
+      padding-block: calc((2.75rem - 1lh) / 2);
     }
     @starting-style {
       .bs-sheet {

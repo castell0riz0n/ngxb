@@ -41,8 +41,8 @@ label {
 }
 
 h3 {
-  // In line with the text of the links.
-  padding-inline: 1rem;
+  // In line with the text of the links, which have a border.
+  padding-inline: calc(0.75rem + 1px);
   color: var(--bs-fg-2);
 }
 
