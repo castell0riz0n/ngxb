@@ -20,6 +20,7 @@ export const API: ApiTable[] = [
         '*bsTabContent',
         'On contents inside a panel. They are made when the panel first shows, and then stay.',
       ],
+      ['hash', 'On a panel: it shows when the part of the address after # is its id.'],
       ['id', 'Of a tab and of a panel, which point at each other. Made up, unless you give one.'],
     ],
   },
@@ -29,6 +30,11 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [
       ['active', 'string', 'The name of the tab that shows. Use it with [( )].'],
+      [
+        'activation',
+        "'automatic' | 'manual'",
+        "With 'manual', the arrow keys only move, and Enter or Space shows the tab. For contents that take time to load.",
+      ],
       [
         'current()',
         'Signal<string>',

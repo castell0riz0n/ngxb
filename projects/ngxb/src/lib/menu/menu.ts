@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   afterRenderEffect,
+  computed,
   DestroyRef,
   Directive,
   DOCUMENT,
@@ -360,4 +361,44 @@ export class BsMenuToggle {
     }
     event.preventDefault();
   }
+}
+
+/** An item that is on or off. */
+@Directive({
+  selector: 'button[bsMenuCheck]',
+  host: {
+    role: 'checkbox',
+    type: 'button',
+    class: 'menu-item',
+    '[class.selected]': 'checked()',
+    '[attr.aria-checked]': '!!checked()',
+    '(click)': 'checked.set(!checked())',
+  },
+})
+export class BsMenuCheck {
+  readonly checked = model<boolean | ''>(false, { alias: 'bsMenuCheck' });
+}
+
+/** Items of which one is chosen. */
+@Directive({ selector: '[bsMenuRadioGroup]', host: { role: 'radiogroup' } })
+export class BsMenuRadioGroup<T> {
+  readonly value = model.required<T>({ alias: 'bsMenuRadioGroup' });
+}
+
+/** An item of a group of which one is chosen. */
+@Directive({
+  selector: 'button[bsMenuRadio]',
+  host: {
+    role: 'radio',
+    type: 'button',
+    class: 'menu-item',
+    '[class.selected]': 'isChosen()',
+    '[attr.aria-checked]': 'isChosen()',
+    '(click)': 'group.value.set(value())',
+  },
+})
+export class BsMenuRadio<T> {
+  readonly value = input.required<T>({ alias: 'bsMenuRadio' });
+  protected readonly group = inject<BsMenuRadioGroup<T>>(BsMenuRadioGroup);
+  protected readonly isChosen = computed(() => this.group.value() === this.value());
 }

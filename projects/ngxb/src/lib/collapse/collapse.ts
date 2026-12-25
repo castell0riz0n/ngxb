@@ -8,7 +8,7 @@ import {
   model,
   output,
 } from '@angular/core';
-import { ɵtransitionsEnd } from '@whiteink/ngxb';
+import { ɵonHash, ɵtransitionsEnd } from '@whiteink/ngxb';
 
 let lastId = 0;
 
@@ -28,6 +28,9 @@ export class BsCollapse {
   /** Slides to the side instead of down. */
   readonly horizontal = input(false, { transform: booleanAttribute });
 
+  /** Opens when the part of the address after `#` is its `id`. */
+  readonly hash = input(false, { transform: booleanAttribute });
+
   /** Fully open. */
   readonly shown = output();
   /** Fully closed. */
@@ -37,6 +40,7 @@ export class BsCollapse {
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    ɵonHash(this.hash, this.id, () => this.open.set(true));
     let isFirst = true;
     afterRenderEffect((onCleanup) => {
       const open = this.open();

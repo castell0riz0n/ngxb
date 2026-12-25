@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  booleanAttribute,
   computed,
   contentChildren,
   DestroyRef,
@@ -15,7 +16,7 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import { BsDirectionality, ɵbuttonType } from '@whiteink/ngxb';
+import { BsDirectionality, ɵbuttonType, ɵonHash } from '@whiteink/ngxb';
 
 let lastId = 0;
 
@@ -28,6 +29,8 @@ let lastId = 0;
 export class BsTabList {
   /** The name of the tab that shows. Without one, the first shows. */
   readonly active = model<string>();
+  /** With `'manual'`, the arrow keys only move. Enter or Space then shows the tab. */
+  readonly activation = input<'automatic' | 'manual'>('automatic');
 
   private readonly directionality = inject(BsDirectionality);
   private readonly isVertical =
@@ -82,6 +85,11 @@ export class BsTabList {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const tabs = this.tabs();
+    if (event.key === ' ' && event.target instanceof HTMLAnchorElement) {
+      event.preventDefault();
+      event.target.click();
+      return;
+    }
     const index = tabs.findIndex((tab) => tab.element === event.target);
     const enabled = this.enabled();
     if (index < 0 || !enabled.length) return;
@@ -101,7 +109,7 @@ export class BsTabList {
     if (!tab) return;
     event.preventDefault();
     tab.element.focus();
-    this.active.set(tab.name());
+    if (this.activation() === 'automatic') this.active.set(tab.name());
   }
 }
 
@@ -164,9 +172,16 @@ export class BsTabPanel {
   readonly name = input.required<string>({ alias: 'bsTabPanel' });
   readonly tabList = input.required<BsTabList>();
   readonly id = input(`bs-tab-panel-${++lastId}`);
+  /** Shows when the part of the address after `#` is its `id`. */
+  readonly hash = input(false, { transform: booleanAttribute });
   readonly isActive = computed(() => this.tabList().current() === this.name());
 
   constructor() {
+    ɵonHash(this.hash, this.id, () => {
+      const { tabs, active } = this.tabList();
+      const tab = tabs().find((tab) => tab.name() === this.name());
+      if (!tab?.isDisabled()) active.set(this.name());
+    });
     effect((onCleanup) => {
       const { panels } = this.tabList();
       panels.update((others) => [...others, this]);

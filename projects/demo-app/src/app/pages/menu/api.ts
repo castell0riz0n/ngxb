@@ -45,6 +45,21 @@ export const API: ApiTable[] = [
     ],
   },
   {
+    title: 'Items to check',
+    text: 'For buttons in a menu. Put a .menu-item-check in them for the mark.',
+    columns: ['Name', 'Type', 'Meaning'],
+    codeColumns: 2,
+    rows: [
+      ['bsMenuCheck', 'boolean', 'Whether the item is on. Use it with [( )].'],
+      [
+        'bsMenuRadioGroup',
+        'T',
+        'On an element around several items: the value of the chosen one. Use it with [( )], and give the element an aria-label.',
+      ],
+      ['bsMenuRadio', 'T', 'The value of an item in such a group.'],
+    ],
+  },
+  {
     title: 'Keys',
     columns: ['Key', 'Does'],
     codeColumns: 1,
