@@ -19,6 +19,8 @@ export interface ɵPosition {
   side: Side;
   /** The side, with `-start` for the left or the top. Bootstrap's CSS reads it. */
   placement: string;
+  /** The middle of the anchor along that side, from the left or the top of the popup. */
+  center: number;
   maxWidth: number;
   maxHeight: number;
 }
@@ -63,18 +65,21 @@ export function ɵcomputePosition(input: ɵPositionInput): ɵPosition {
     const wish = start + (align ? (atStart ? 0 : free) : free / 2);
     return Math.max(PADDING, Math.min(wish, limit - PADDING - own));
   };
+  const x = beside
+    ? side === 'right'
+      ? anchor.x + anchor.width + gap
+      : anchor.x - gap - width
+    : along(anchor.x, anchor.width, width, viewport.width);
+  const y = beside
+    ? along(anchor.y, anchor.height, height, viewport.height)
+    : side === 'bottom'
+      ? anchor.y + anchor.height + gap
+      : anchor.y - gap - height;
   return {
-    x: beside
-      ? side === 'right'
-        ? anchor.x + anchor.width + gap
-        : anchor.x - gap - width
-      : along(anchor.x, anchor.width, width, viewport.width),
-    y: beside
-      ? along(anchor.y, anchor.height, height, viewport.height)
-      : side === 'bottom'
-        ? anchor.y + anchor.height + gap
-        : anchor.y - gap - height,
+    x,
+    y,
     side,
+    center: beside ? anchor.y + anchor.height / 2 - y : anchor.x + anchor.width / 2 - x,
     placement: align ? `${side}-${atStart ? 'start' : 'end'}` : side,
     maxWidth,
     maxHeight,
@@ -90,12 +95,13 @@ export function ɵtrackPosition(
   gap?: number,
 ): () => void {
   let frame = 0;
+  const { overflow } = popup.style;
 
   const place = () => {
     frame = 0;
     const { style } = popup;
     style.position = 'fixed';
-    style.overflow = 'auto';
+    style.overflow = overflow;
     // The limits of the last run would hide the popup's natural size. Lifting them loses its scroll.
     const { scrollTop } = popup;
     style.maxInlineSize = style.maxBlockSize = '';
@@ -113,8 +119,11 @@ export function ɵtrackPosition(
     });
     style.inset = `${position.y}px auto auto ${position.x}px`;
     // Only when needed, so that smaller limits in a stylesheet still count.
-    if (size.width > position.maxWidth) style.maxInlineSize = `${position.maxWidth}px`;
-    if (size.height > position.maxHeight) style.maxBlockSize = `${position.maxHeight}px`;
+    const isWide = size.width > position.maxWidth;
+    const isHigh = size.height > position.maxHeight;
+    if (isWide) style.maxInlineSize = `${position.maxWidth}px`;
+    if (isHigh) style.maxBlockSize = `${position.maxHeight}px`;
+    if (isWide || isHigh) style.overflow = 'auto';
     popup.scrollTop = scrollTop;
     onPlaced(position);
   };

@@ -14,6 +14,7 @@
     "./datepicker": "./src/lib/datepicker/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",
     "./drawer": "./src/lib/drawer/public-api.ts",
-    "./menu": "./src/lib/menu/public-api.ts"
+    "./menu": "./src/lib/menu/public-api.ts",
+    "./tooltip": "./src/lib/tooltip/public-api.ts"
   }
 }

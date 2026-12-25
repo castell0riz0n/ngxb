@@ -169,6 +169,14 @@ describe('[bsMenu]', () => {
       expect(page.host.open()).toBe(true);
     });
 
+    it('focuses the button after a choice that left focus nowhere, as in Safari', async () => {
+      const page = await start();
+      (document.activeElement as HTMLElement).blur();
+      page.host.open.set(false);
+      await page.settle();
+      expect(active()).toBe('toggle');
+    });
+
     it('returns focus from a chosen item to the button', async () => {
       const page = await start();
       await page.click('#new');
@@ -358,7 +366,10 @@ describe('[bsMenu]', () => {
       await page.press('{ArrowDown}{ArrowDown}{Enter}');
       await browser.viewport(375, 600);
       await vi.waitFor(() => expect(shown()).toEqual(['menu']));
-      await page.click('#more');
+      // With the mouse on it, it would rightly open again beside its parent.
+      el('#more').focus();
+      await page.press('{Enter}');
+      expect(shown()).toEqual(['menu', 'sub']);
       await browser.viewport(1000, 700);
       await vi.waitFor(() => expect(shown()).toEqual(['menu']));
     });

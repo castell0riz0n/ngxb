@@ -50,6 +50,17 @@ describe('ɵcomputePosition', () => {
     expect(at(input, { y: 300 })).toMatchObject({ x, y, placement: physical, maxWidth });
   });
 
+  it.each<[string, object, object, number]>([
+    ['above', { placement: 'top' }, { y: 600 }, 150],
+    ['at the side', { placement: 'end' }, { y: 300 }, 160],
+    ['when the popup is pushed in from the left', { placement: 'top' }, { x: 0, y: 600 }, 92],
+    ['when it is pushed in from the right', { placement: 'top' }, { x: 1080, y: 600 }, 208],
+    ['in line with an edge', { placement: 'top-start' }, { y: 600 }, 100],
+    ['in line with an edge in RTL', { placement: 'top-start', rtl: true }, { y: 600 }, 200],
+  ])('says where the middle of the anchor is: %s', (_, input, anchor, center) => {
+    expect(at(input, anchor).center).toBe(center);
+  });
+
   it('moves to the other side, or above or below, when the side has no room', () => {
     const side = (anchor: object, width = 1280) =>
       at({ placement: 'end-start', viewport: { width, height: 800 } }, anchor).placement;

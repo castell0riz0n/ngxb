@@ -49,6 +49,21 @@ describe('ɵtrackPosition', () => {
     expect(popup.getBoundingClientRect().top).toBe(top);
   });
 
+  it('only makes the popup scroll when it does not fit', async () => {
+    popup.style.overflow = 'visible';
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
+    expect(popup.style.overflow).toBe('visible');
+    popup.style.height = '5000px';
+    await vi.waitFor(() => expect(popup.style.overflow).toBe('auto'));
+    popup.style.height = '100px';
+    await vi.waitFor(() => expect(popup.style.overflow).toBe('visible'));
+  });
+
   it('places again when the popup grows', async () => {
     stop = ɵtrackPosition(
       anchor,

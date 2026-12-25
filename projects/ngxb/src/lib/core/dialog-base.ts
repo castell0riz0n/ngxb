@@ -125,6 +125,12 @@ export abstract class ɵDialogBase<R = unknown> {
   private show(): void {
     const { element } = this;
     const modal = this.isModal();
+    // First, because opening moves focus into it, and that may open a tooltip on top.
+    this.leaveStack = this.stack.add({
+      element,
+      dismiss: () => this.onEscape(),
+      needsFocus: !modal,
+    });
     if (this.phase === 'closed') {
       this.returnFocusTo = this.document.activeElement;
       // Bootstrap: keeps the browser from closing it when Escape may not.
@@ -136,11 +142,6 @@ export abstract class ɵDialogBase<R = unknown> {
     element.classList.remove('hiding');
     element.inert = false;
     this.phase = 'open';
-    this.leaveStack = this.stack.add({
-      element,
-      dismiss: () => this.onEscape(),
-      needsFocus: !modal,
-    });
     this.afterTransitions(() => this.shown.emit());
   }
 
