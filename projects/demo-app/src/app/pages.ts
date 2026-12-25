@@ -64,4 +64,9 @@ export const PAGES: PageLink[] = [
     title: 'Tab',
     load: () => import('./pages/tab/page').then((module) => module.PAGE),
   },
+  {
+    id: 'button',
+    title: 'Button toggle',
+    load: () => import('./pages/button/page').then((module) => module.PAGE),
+  },
 ];
