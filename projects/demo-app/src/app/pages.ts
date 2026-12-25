@@ -140,6 +140,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/scrollspy/page').then((module) => module.PAGE),
   },
   {
+    id: 'stepper',
+    title: 'Stepper',
+    load: () => import('./pages/stepper/page').then((module) => module.PAGE),
+  },
+  {
     id: 'otp-input',
     title: 'OTP input',
     load: () => import('./pages/otp-input/page').then((module) => module.PAGE),
