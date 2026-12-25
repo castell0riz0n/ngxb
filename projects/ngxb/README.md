@@ -13,6 +13,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/datepicker`   | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
 | `@whiteink/ngxb/dialog`       | Dialogs in a template, or opened from code with a typed result                                                              |
 | `@whiteink/ngxb/drawer`       | Panels from a side of the window, also for a navbar that collapses                                                          |
+| `@whiteink/ngxb/grid`         | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/listbox`      | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`      | The menus of a program, side by side                                                                                        |
@@ -46,7 +47,7 @@ It needs Angular 22.3 or later in the 22 line, and exactly this version of Boots
 
 Leave Bootstrap's JavaScript out.
 
-The listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
+The grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
 
 ## First example
 

@@ -31,6 +31,7 @@
     "./datepicker": "./src/lib/datepicker/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",
     "./drawer": "./src/lib/drawer/public-api.ts",
+    "./grid": "./src/lib/grid/public-api.ts",
     "./listbox": "./src/lib/listbox/public-api.ts",
     "./menu": "./src/lib/menu/public-api.ts",
     "./menubar": "./src/lib/menubar/public-api.ts",
