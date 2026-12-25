@@ -1,5 +1,6 @@
 import {
   afterEveryRender,
+  afterRenderEffect,
   booleanAttribute,
   DestroyRef,
   Directive,
@@ -9,6 +10,7 @@ import {
   inject,
   input,
   Renderer2,
+  signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, RangeValueAccessor } from '@angular/forms';
 
@@ -22,8 +24,8 @@ import { NG_VALUE_ACCESSOR, RangeValueAccessor } from '@angular/forms';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BsRange), multi: true }],
   host: {
     class: 'form-range-input',
-    '(input)': 'draw()',
-    '(change)': 'draw()',
+    '(input)': 'read()',
+    '(change)': 'read()',
     '(document:reset)': 'onReset($event)',
   },
 })
@@ -36,29 +38,39 @@ export class BsRange extends RangeValueAccessor {
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private bubbleElement: HTMLElement | null = null;
+  /** Its value and limits, as last seen. */
+  private readonly state = signal(['0', '', ''], {
+    equal: (a, b) => a.every((part, index) => part === b[index]),
+  });
 
   constructor() {
     super(inject(Renderer2), inject(ElementRef));
     // The value and the limits can be bound in any way, and none of them tells about it.
-    afterEveryRender({ write: () => this.draw() });
+    afterEveryRender({ earlyRead: () => this.read() });
+    afterRenderEffect(() => this.draw());
     inject(DestroyRef).onDestroy(() => this.bubbleElement?.remove());
   }
 
   override writeValue(value: unknown): void {
     super.writeValue(value);
-    this.draw();
+    this.read();
   }
 
   protected onReset({ target }: Event): void {
     // The browser changes the input after this event.
-    if (target === this.input.form) setTimeout(() => this.draw());
+    if (target === this.input.form) setTimeout(() => this.read());
   }
 
-  protected draw(): void {
-    const { value, min, max, parentElement } = this.input;
+  protected read(): void {
+    const { value, min, max } = this.input;
+    this.state.set([value, min, max]);
+  }
+
+  private draw(): void {
+    const [value, min, max] = this.state();
     const [from, to] = [Number(min), Number(max || 100)];
     const fill = to > from ? (Number(value) - from) / (to - from) : 0;
-    parentElement?.style.setProperty('--bs-range-fill', `${fill}`);
+    this.input.parentElement?.style.setProperty('--bs-range-fill', `${fill}`);
 
     const format = this.formatter();
     const text = format ? format(Number(value)) : value;

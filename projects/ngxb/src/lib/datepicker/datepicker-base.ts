@@ -147,6 +147,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     computation: () => null,
   });
   private onChange: (value: V) => void = () => {};
+  /** Whether a form holds the value, not only the page. */
+  protected isInForm = false;
   private onTouched: () => void = () => {};
   private onValidatorChange: () => void = () => {};
   private readonly hasDisabledDay = computed(() =>
@@ -270,6 +272,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
 
   registerOnChange(fn: (value: V) => void): void {
     this.onChange = fn;
+    this.isInForm = true;
   }
 
   registerOnTouched(fn: () => void): void {

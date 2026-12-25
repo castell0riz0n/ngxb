@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { inject, Injectable, Service } from '@angular/core';
 import { ɵtoPlainDigits } from '@whiteink/ngxb';
 import type { BsDateStruct } from './calendars/calendar';
 import { BsDatepickerI18n, BsI18nContext, formatNumber } from './i18n';
@@ -21,6 +21,7 @@ const DIRECTION_MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
  * (full month name). When reading, `/`, `-`, `.`, `,` and spaces are interchangeable, and
  * Persian and Arabic digits are accepted in every locale, beside the locale's own.
  */
+@Injectable()
 export class BsDatePatternParserFormatter extends BsDateParserFormatter {
   private readonly i18n = inject(BsDatepickerI18n);
 

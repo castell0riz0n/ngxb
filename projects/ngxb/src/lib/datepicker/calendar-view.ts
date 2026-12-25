@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { BsDateIsoAdapter } from './adapters/date-adapters';
-import { BsDateStruct, mod } from './calendars/calendar';
+import { BsCalendar, BsDateStruct, mod } from './calendars/calendar';
 import { BsDatepickerBase } from './datepicker-base';
 import type { BsDayContext } from './day-template';
 import { BsDatepickerI18n, BsI18nContext } from './i18n';
@@ -91,11 +91,12 @@ export class CalendarView {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The month or year grid that replaces the days of one column. */
-  protected readonly grid = linkedSignal<number, OpenGrid | null>({
-    source: () => this.picker.shownMonths(),
-    computation: (count, previous) => {
+  protected readonly grid = linkedSignal<{ count: number; calendar: BsCalendar }, OpenGrid | null>({
+    source: () => ({ count: this.picker.shownMonths(), calendar: this.picker.cal() }),
+    computation: ({ count, calendar }, previous) => {
       const open = previous?.value;
-      return open && open.column < count ? open : null;
+      // Its years and months mean something else in another calendar.
+      return open && previous.source.calendar === calendar && open.column < count ? open : null;
     },
   });
   private readonly firstYear = signal(0);

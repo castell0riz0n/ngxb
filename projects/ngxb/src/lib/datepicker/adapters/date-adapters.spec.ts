@@ -16,6 +16,14 @@ describe('date adapters', () => {
     expect(TestBed.inject(BsDateAdapter)).toBeInstanceOf(BsDateIsoAdapter);
   });
 
+  it.each([BsDateNativeAdapter, BsDateTimestampAdapter, BsDateIsoAdapter])(
+    'can be replaced by %o',
+    (useClass) => {
+      TestBed.configureTestingModule({ providers: [{ provide: BsDateAdapter, useClass }] });
+      expect(TestBed.inject(BsDateAdapter).constructor).toBe(useClass);
+    },
+  );
+
   describe('ISO', () => {
     const adapter = new BsDateIsoAdapter();
 

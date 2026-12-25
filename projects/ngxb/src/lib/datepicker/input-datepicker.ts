@@ -56,6 +56,7 @@ let lastId = 0;
     '(focus)': 'onFocus()',
     '(click)': 'onClick()',
     '(focusout)': 'onFocusOut($event)',
+    '(document:reset)': 'onReset($event)',
   },
 })
 export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
@@ -176,6 +177,15 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     if (this.invalidText() === null) this.typed.set(null);
   }
 
+  protected onReset({ target }: Event): void {
+    if (target !== this.input.form) return;
+    // The browser empties the input after this event, whatever the value is.
+    setTimeout(() => {
+      if (!this.isInForm) this.clear();
+      this.input.value = this.text();
+    });
+  }
+
   protected onFocus(): void {
     const isNew = !this.hasFocus;
     this.hasFocus = true;
@@ -213,6 +223,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     element.setAttribute('data-vc-input', '');
     // Bootstrap: an extra element in an input group must not change the corners beside it.
     element.classList.add('input-group-ignore');
+    // Inside a label it would be a part of the name of the input, and its clicks would go there.
+    this.input.closest('label')?.after(element);
 
     const stops = [
       this.watchWidth(),

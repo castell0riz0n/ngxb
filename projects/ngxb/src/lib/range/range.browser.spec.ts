@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationRef, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { expectAccessible } from '../../../testing/a11y';
@@ -113,6 +114,20 @@ describe('bsRange', () => {
     expect(input().ariaValueText).toBeNull();
   });
 
+  it('draws nothing again while nothing changes', async () => {
+    const page = await Page.open(Host);
+    const format = vi.fn((value: number) => `${value} lm`);
+    page.host.formatter.set(format);
+    await page.settle();
+    format.mockClear();
+    const text = el('.form-range-bubble .tooltip-inner').firstChild;
+    TestBed.inject(ApplicationRef).tick();
+    page.fixture.componentRef.changeDetectorRef.markForCheck();
+    await page.settle();
+    expect(format).not.toHaveBeenCalled();
+    expect(el('.form-range-bubble .tooltip-inner').firstChild).toBe(text);
+  });
+
   it('starts from 0 to 100, as the browser does', async () => {
     @Component({
       imports: [BsRange],
@@ -151,8 +166,8 @@ describe('bsRange in a form', () => {
     const page = await Page.open(Reactive);
     const { control } = page.host;
     expect(fill()).toBe(0.3);
-    // Nothing is drawn again for this.
     control.setValue(70, { emitEvent: false });
+    await page.settle();
     expect(fill()).toBe(0.7);
     expect(bubble()).toBe('70');
     input().focus();

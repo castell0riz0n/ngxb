@@ -1,4 +1,4 @@
-import { Service } from '@angular/core';
+import { Injectable, Service } from '@angular/core';
 import { BsCalendar, BsDateStruct, julianDayToUtcDate } from './calendars/calendar';
 
 export interface BsI18nContext {
@@ -23,6 +23,7 @@ export abstract class BsDatepickerI18n {
   abstract getYearNumerals(year: number, ctx: BsI18nContext): string;
 }
 
+@Injectable()
 export class BsDatepickerI18nIntl extends BsDatepickerI18n {
   getWeekdayLabel(
     weekday: number,

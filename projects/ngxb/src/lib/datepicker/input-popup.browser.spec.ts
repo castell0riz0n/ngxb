@@ -392,7 +392,8 @@ describe('input[bsDatepicker] popup', () => {
       'Window resize',
       'Window scroll',
     ]);
-    expect(listeners(remove).sort()).toEqual(added);
+    // The last one belongs to the input, and was there before.
+    expect(listeners(remove).sort()).toEqual([...added, 'HTMLDocument reset'].sort());
     expect(new Set(disconnect.mock.contexts)).toEqual(new Set(observe.mock.contexts));
     el('#after').click();
     window.dispatchEvent(new Event('resize'));
@@ -430,6 +431,23 @@ describe('input[bsDatepicker] popup', () => {
     await userEvent.dblClick(cal.day('2026-12-10'));
     await gone();
     expect(host.control.value).toBe('2026-12-10');
+  });
+
+  it('is not a part of a label around the input', async () => {
+    @Component({
+      imports: [BsInputDatepicker],
+      template: `<label>Departure <input bsDatepicker locale="en" /></label>`,
+    })
+    class InsideLabel {}
+    const inside = TestBed.createComponent(InsideLabel);
+    await inside.whenStable();
+    document.querySelector('input')!.focus();
+    await inside.whenStable();
+    expect(popup().ariaLabel).toBe('Departure');
+    expect(popup().closest('label')).toBeNull();
+    expect(page.getByRole('textbox', { name: 'Departure', exact: true }).query()).not.toBeNull();
+    inside.destroy();
+    expect(popup()).toBeNull();
   });
 
   it('takes its name from aria-labelledby, like the input', async () => {

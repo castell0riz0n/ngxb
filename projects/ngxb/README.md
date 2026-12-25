@@ -139,6 +139,8 @@ export const dateAsDate = { provide: BsDateAdapter, useClass: BsDateNativeAdapte
 
 The last two take a calendar: `useFactory: () => new BsDateCalendarStringAdapter(BsCalendarJalali)`.
 
+An adapter of your own extends `BsDateAdapter` and needs `@Injectable()`. Without it, Angular makes the default one.
+
 A range is `{ start, end }` and several dates are an array, each in the same format.
 
 ## Calendars

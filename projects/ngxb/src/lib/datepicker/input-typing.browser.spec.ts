@@ -1,6 +1,6 @@
 import { Component, signal, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { userEvent } from 'vitest/browser';
 import { freezeToday, render } from '../../../testing/datepicker';
@@ -251,6 +251,44 @@ describe('input[bsDatepicker] text', () => {
     expect(fixture.componentInstance.read()).toBeNull();
     expect(fixture.componentInstance.invalid()).toBe(true);
     expect(field().value).toBe('nonsense');
+  });
+
+  it('is emptied by a reset button', async () => {
+    @Component({
+      imports: [BsInputDatepicker],
+      template: `<form>
+        <input bsDatepicker locale="en" [(value)]="date" /><button type="reset">Reset</button>
+      </form>`,
+    })
+    class Plain {
+      readonly date = signal<string | null>('2026-12-25');
+    }
+    const fixture = await render(Plain);
+    expect(document.querySelector('input')!.value).toBe('2026/12/25');
+    document.querySelector('button')!.click();
+    await vi.waitFor(() => expect(fixture.componentInstance.date()).toBeNull());
+    await fixture.whenStable();
+    expect(document.querySelector('input')!.value).toBe('');
+  });
+
+  it('shows the date that a form goes back to', async () => {
+    @Component({
+      imports: [BsInputDatepicker, ReactiveFormsModule],
+      template: `<form [formGroup]="group">
+        <input bsDatepicker locale="en" formControlName="date" /><button type="reset">Reset</button>
+      </form>`,
+    })
+    class WithDefault {
+      readonly group = new FormGroup({
+        date: new FormControl('2026-12-25', { nonNullable: true }),
+      });
+    }
+    const fixture = await render(WithDefault);
+    document.querySelector('button')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.group.value.date).toBe('2026-12-25');
+    expect(document.querySelector('input')!.value).toBe('2026/12/25');
   });
 
   it('Signal Forms: reset removes invalid text', async () => {

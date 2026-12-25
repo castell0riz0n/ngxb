@@ -293,6 +293,27 @@ describe('<bs-datepicker>', () => {
       expect(cal.headings()).toEqual(['May 2027', 'June 2027']);
     });
 
+    it.each(['month', 'year'] as const)(
+      'returns to the days from the %s list when the calendar changes',
+      async (list) => {
+        @Component({
+          imports: [BsDatepicker],
+          template: `<bs-datepicker locale="en" [calendar]="calendar()" />`,
+        })
+        class Switching {
+          readonly calendar = signal<BsCalendarInput>(BsCalendarHebrew);
+        }
+        const fixture = await render(Switching);
+        cal.button(list).click();
+        await fixture.whenStable();
+        expect(cal.months().length + cal.years().length).toBeGreaterThan(0);
+        fixture.componentInstance.calendar.set(BsCalendarJalali);
+        await fixture.whenStable();
+        expect(cal.months().length + cal.years().length).toBe(0);
+        expect(cal.day('2026-12-25')).toBeTruthy();
+      },
+    );
+
     it('keeps the selected day in view when the calendar changes', async () => {
       const fixture = await render(SingleHost);
       const { value, calendar, displayMonths } = fixture.componentInstance;

@@ -87,6 +87,9 @@ export class BsOtpInput implements ControlValueAccessor {
    * code before that, Angular sees no change, and the old one stays here.
    */
   private isEntered = false;
+  /** Phones let people type a code as if it were a word, and end that only later. */
+  private isComposing = false;
+  private isInForm = false;
   private slots: HTMLElement[] = [];
   private onChange: (value: string) => void = () => {};
   protected onTouched: () => void = () => {};
@@ -106,14 +109,18 @@ export class BsOtpInput implements ControlValueAccessor {
     afterRenderEffect(() => {
       const value = this.clean(this.value());
       this.value.set(value);
-      if (this.input.value !== value) this.input.value = value;
+      const { input } = this;
+      // What a keyboard is composing is left alone, unless the page has set something else.
+      const isSame = this.isComposing ? this.clean(input.value) === value : input.value === value;
+      if (!isSame) input.value = value;
       this.size();
       this.groups();
       this.mask();
       this.draw();
       if (!this.isEntered) return;
       this.isEntered = false;
-      untracked(() => this.completed.emit(value));
+      // The page may have emptied it already.
+      if (value.length === this.size()) untracked(() => this.completed.emit(value));
     });
   }
 
@@ -123,6 +130,7 @@ export class BsOtpInput implements ControlValueAccessor {
 
   registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;
+    this.isInForm = true;
   }
 
   registerOnTouched(fn: () => void): void {
@@ -143,11 +151,13 @@ export class BsOtpInput implements ControlValueAccessor {
   }
 
   protected onInput(event?: Event): void {
-    if ((event as InputEvent | undefined)?.isComposing) return;
+    this.isComposing = !!(event as InputEvent | undefined)?.isComposing;
     const { value, selectionStart } = this.input;
     const clean = this.clean(value);
-    if (clean !== value) this.input.value = clean;
-    if (this.isFocused()) this.select(this.clean(value.slice(0, selectionStart ?? 0)).length);
+    if (!this.isComposing) {
+      if (clean !== value) this.input.value = clean;
+      if (this.isFocused()) this.select(this.clean(value.slice(0, selectionStart ?? 0)).length);
+    }
     this.commit(clean);
   }
 
@@ -189,8 +199,12 @@ export class BsOtpInput implements ControlValueAccessor {
   }
 
   protected onReset({ target }: Event): void {
-    // The browser empties the input after this event.
-    if (target === this.input.form) setTimeout(() => this.commit(this.clean(this.input.value)));
+    if (target !== this.input.form) return;
+    // The browser empties the input after this event, whatever the value is.
+    setTimeout(() => {
+      if (this.isInForm) this.input.value = this.value();
+      this.commit(this.clean(this.input.value));
+    });
   }
 
   protected firstEmpty(): number {

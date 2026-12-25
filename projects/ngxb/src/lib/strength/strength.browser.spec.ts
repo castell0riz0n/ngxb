@@ -110,6 +110,16 @@ describe('bsStrength', () => {
     expect(el('.strength-text').textContent).toBe('ضعیف');
   });
 
+  it('keeps a name of your own', async () => {
+    @Component({
+      imports: [BsStrength],
+      template: `<div class="strength-bar" bsStrength="abc" aria-label="How strong it is"></div>`,
+    })
+    class Named {}
+    await Page.open(Named);
+    expect(el('.strength-bar').ariaLabel).toBe('How strong it is');
+  });
+
   it.each(['light', 'dark'])('is accessible in %s', async (theme) => {
     document.documentElement.setAttribute('data-bs-theme', theme);
     const page = await Page.open(Host);

@@ -1,5 +1,12 @@
 import { Component, signal } from '@angular/core';
-import { FormControl, FormsModule, NgForm, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  NgForm,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
@@ -270,6 +277,31 @@ describe('bsOtpInput', () => {
     expect(drawn()).toEqual(['_', '_', '_', '_']);
   });
 
+  it('follows a keyboard that composes words, without getting in its way', async () => {
+    const page = await Page.open(Host, (host) => host.characters.set('alpha'));
+    const compose = async (value: string) => {
+      input().value = value;
+      input().dispatchEvent(new InputEvent('input', { isComposing: true, bubbles: true }));
+      await page.settle();
+    };
+    await focus();
+    await compose('ab');
+    expect(page.host.code()).toBe('ab');
+    await compose('ab-c');
+    expect(page.host.code()).toBe('abc');
+    expect(input().value).toBe('ab-c');
+    await compose('abcd');
+    expect(page.host.completed).toEqual(['abcd']);
+    page.host.code.set('');
+    await page.settle();
+    expect(input().value).toBe('');
+    await compose('x-y');
+    input().dispatchEvent(new CompositionEvent('compositionend'));
+    await page.settle();
+    expect(input().value).toBe('xy');
+    expect(page.host.completed).toEqual(['abcd']);
+  });
+
   it('is one field for screen readers and password managers', async () => {
     const page = await Page.open(Host);
     expect(input().getAttribute('autocomplete')).toBe('one-time-code');
@@ -341,6 +373,52 @@ describe('bsOtpInput in a form', () => {
     await page.settle();
     expect(drawn()).toEqual(['_', '_', '_', '_']);
     expect(input().disabled).toBe(true);
+  });
+
+  it('shows the code that a form goes back to', async () => {
+    @Component({
+      imports: [BsOtpInput, ReactiveFormsModule],
+      template: `<form [formGroup]="group">
+        <div class="otp"><input bsOtpInput id="code" length="4" formControlName="code" /></div>
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class WithDefault {
+      readonly group = new FormGroup({ code: new FormControl('12', { nonNullable: true }) });
+    }
+    const page = await Page.open(WithDefault);
+    await retype(page, '34');
+    // The second time, the code is already the one it goes back to.
+    for (let i = 0; i < 2; i++) {
+      await page.click('button');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await page.settle();
+      expect(page.host.group.value.code).toBe('12');
+      expect(drawn()).toEqual(['1', '2', '_', '_']);
+      expect(input().value).toBe('12');
+    }
+  });
+
+  it('does not tell about a code that the page has emptied', async () => {
+    @Component({
+      imports: [BsOtpInput, ReactiveFormsModule],
+      template: `<div class="otp">
+        <input bsOtpInput id="code" length="4" [formControl]="control" (completed)="seen($event)" />
+      </div>`,
+    })
+    class Emptying {
+      readonly control = new FormControl('', { nonNullable: true });
+      readonly seen = vi.fn();
+      constructor() {
+        this.control.valueChanges.subscribe((code) => {
+          if (code.length === 4) this.control.reset();
+        });
+      }
+    }
+    const page = await Page.open(Emptying);
+    await retype(page, '1234');
+    expect(input().value).toBe('');
+    expect(page.host.seen).not.toHaveBeenCalled();
   });
 
   it('works with template-driven forms', async () => {

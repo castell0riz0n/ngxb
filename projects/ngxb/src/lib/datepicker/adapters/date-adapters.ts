@@ -47,6 +47,8 @@ export class BsDateCalendarStringAdapter extends BsDateAdapter<string> {
 }
 
 /** Strings such as `2026-12-25`, always Gregorian. */
+// Without a decorator, Angular would make the default adapter in place of this one.
+@Injectable()
 export class BsDateIsoAdapter extends BsDateCalendarStringAdapter {
   constructor() {
     super(BsCalendarGregorian);
@@ -54,6 +56,7 @@ export class BsDateIsoAdapter extends BsDateCalendarStringAdapter {
 }
 
 /** `Date` objects at local midnight. */
+@Injectable()
 export class BsDateNativeAdapter extends BsDateAdapter<Date> {
   fromModel(value: Date | null): number | null {
     return value instanceof Date && !isNaN(value.getTime()) ? dateToJulianDay(value) : null;
@@ -65,6 +68,7 @@ export class BsDateNativeAdapter extends BsDateAdapter<Date> {
 }
 
 /** Milliseconds since 1970, at local midnight. */
+@Injectable()
 export class BsDateTimestampAdapter extends BsDateAdapter<number> {
   private readonly native = new BsDateNativeAdapter();
 
