@@ -27,7 +27,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/otp-input`      | A field for a code, with a box for each character                                                                           |
 | `@whiteink/ngxb/password-input` | `input[bsPasswordInput]`, a button to show the password, and `<bs-password-rules>`                                          |
 | `@whiteink/ngxb/popover`        | More about an element, beside it, after a click                                                                             |
-| `@whiteink/ngxb/range`          | Fills the track of a range, and shows its value                                                                             |
+| `@whiteink/ngxb/range`          | Fills the track of a range, shows its value and marks, and a range with two thumbs                                          |
 | `@whiteink/ngxb/scrollspy`      | Marks the link to the section that is being read                                                                            |
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |

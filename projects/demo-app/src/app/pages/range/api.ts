@@ -17,6 +17,43 @@ export const API: ApiTable[] = [
     ],
   },
   {
+    title: 'Marks',
+    columns: ['Attribute of the input', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        'list',
+        'The id of a <datalist>. Each option with a number is a mark, and its label is the text below. They are hidden from screen readers.',
+      ],
+    ],
+  },
+  {
+    title: '<bs-dual-range>',
+    text: 'Two values on one track. Works in all kinds of Angular forms. Give the group a name with aria-label or aria-labelledby.',
+    columns: ['Name', 'Type', 'Default', 'Meaning'],
+    codeColumns: 3,
+    rows: [
+      [
+        'value',
+        '[number, number] | null',
+        'null',
+        'Two-way. The lower and the upper value. null is from min to max.',
+      ],
+      ['min, max, step', 'number', '0, 100, 1', 'As those of the browser.'],
+      ['minGap', 'number', '0', 'How far apart the values have to be.'],
+      ['bubble, formatter', 'as above', '', 'For both thumbs.'],
+      ['list', 'string', '', 'The id of a <datalist>, for marks.'],
+      ['disabled', 'boolean', 'false', 'Turns both off.'],
+    ],
+  },
+  {
+    title: 'App-wide settings',
+    text: 'provideBsConfig({ range: { labels: { … } } }).',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [['from, to', 'The names of the two thumbs, for screen readers.']],
+  },
+  {
     title: 'CSS variables of .form-range',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,

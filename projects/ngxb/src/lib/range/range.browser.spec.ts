@@ -180,6 +180,22 @@ describe('bsRange in a form', () => {
     expect(input().disabled).toBe(true);
   });
 
+  it.each(['ltr', 'rtl'] as const)('goes the way of the arrow, %s', async (dir) => {
+    document.documentElement.dir = dir;
+    const page = await Page.open(Host);
+    const log: string[] = [];
+    for (const type of ['input', 'change']) input().addEventListener(type, () => log.push(type));
+    input().focus();
+    await page.press('{ArrowLeft}');
+    expect(input().valueAsNumber).toBe(dir === 'ltr' ? 49 : 51);
+    expect(bubble()).toBe(input().value);
+    expect(log).toEqual(['input', 'change']);
+    await page.press('{ArrowRight}{ArrowRight}');
+    expect(input().valueAsNumber).toBe(dir === 'ltr' ? 51 : 49);
+    await page.press(dir === 'ltr' ? '{End}{ArrowRight}' : '{End}{ArrowLeft}');
+    expect(input().valueAsNumber).toBe(200);
+  });
+
   it('works with template-driven forms', async () => {
     @Component({
       imports: [BsRange, FormsModule],
@@ -218,5 +234,47 @@ describe('bsRange in a form', () => {
     page.host.model.set({ light: 80 });
     await page.settle();
     expect(fill()).toBe(0.8);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('has a mark for each option of its list, %s', async (dir) => {
+    @Component({
+      imports: [BsRange],
+      template: `
+        <div [dir]="dir" style="width: 216px">
+          <div class="form-range">
+            <input type="range" bsRange max="200" list="marks" aria-label="Heat" />
+          </div>
+        </div>
+        <datalist id="marks">
+          <option value="200" label="Hot"></option>
+          @if (hasMiddle()) {
+            <option value="50"></option>
+          }
+          <option value="none"></option>
+          <option value="0" label="Off"></option>
+        </datalist>
+      `,
+    })
+    class Marked {
+      readonly dir = dir;
+      readonly hasMiddle = signal(false);
+    }
+    const page = await Page.open(Marked);
+    const ticks = () => [...document.querySelectorAll('.form-range-tick')];
+    const places = () => {
+      const { left } = input().getBoundingClientRect();
+      return ticks().map((tick) => {
+        const box = tick.getBoundingClientRect();
+        return Math.round((box.left + box.right) / 2 - left);
+      });
+    };
+    expect(ticks().map((tick) => tick.textContent)).toEqual(['Off', 'Hot']);
+    // The middle of the thumb goes from 8 to 208.
+    expect(places()).toEqual(dir === 'ltr' ? [8, 208] : [208, 8]);
+    page.host.hasMiddle.set(true);
+    await page.settle();
+    expect(places()).toEqual(dir === 'ltr' ? [8, 58, 208] : [208, 158, 8]);
+    expect(document.querySelectorAll('.form-range-ticks')).toHaveLength(1);
+    expect(document.querySelector('.form-range-ticks')!.ariaHidden).toBe('true');
   });
 });
