@@ -3,9 +3,11 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { BsDateIsoAdapter } from './adapters/date-adapters';
@@ -29,6 +31,11 @@ interface Day extends DayCell {
   label: string;
   disabled: boolean;
   secondary: { date: BsDateStruct; text: string } | null;
+}
+
+interface OpenGrid {
+  kind: 'months' | 'years';
+  column: number;
 }
 
 /** A month or a year to choose. */
@@ -83,7 +90,13 @@ export class CalendarView {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The month or year grid that replaces the days of one column. */
-  protected readonly grid = signal<{ kind: 'months' | 'years'; column: number } | null>(null);
+  protected readonly grid = linkedSignal<number, OpenGrid | null>({
+    source: () => this.picker.shownMonths(),
+    computation: (count, previous) => {
+      const open = previous?.value;
+      return open && open.column < count ? open : null;
+    },
+  });
   private readonly firstYear = signal(0);
   /** The day under the pointer or with focus, for the preview of a range. */
   private readonly hovered = signal<number | null>(null);
@@ -210,6 +223,16 @@ export class CalendarView {
       },
     };
   });
+
+  constructor() {
+    let shown = this.picker.shownMonths();
+    effect(() => {
+      const count = this.picker.shownMonths();
+      // Drawing fewer or more months replaces buttons, which may include the one with focus.
+      if (count !== shown && this.host.contains(document.activeElement)) this.focusTabStop();
+      shown = count;
+    });
+  }
 
   protected selected(day: Day) {
     return selectedState(this.picker.selection(), this.picker.mode(), day.jdn);

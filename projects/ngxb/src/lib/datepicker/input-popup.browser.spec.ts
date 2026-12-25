@@ -31,6 +31,7 @@ import type { BsDatepickerMode } from './selection';
           <button #btn id="toggle" type="button" class="btn-solid" aria-label="Choose">+</button>
         </div>
         <button id="open" (click)="picker.open()">Open</button>
+        <button id="go" (click)="picker.navigateTo('2030-05-06')">Go</button>
         <output>{{ picker.isOpen() }}</output>
       </div>
     }
@@ -337,6 +338,24 @@ describe('input[bsDatepicker] popup', () => {
     await gone();
     await click(toggle());
     expect(cal.heading()).toBe('December 2026');
+  });
+
+  it('opens on the month asked for with navigateTo(), once', async () => {
+    await start((h) => h.control.setValue('2026-12-10'));
+    el('#go').click();
+    await click(toggle());
+    expect(cal.heading()).toBe('May 2030');
+    await press('{Escape}');
+    await gone();
+    await click(toggle());
+    expect(cal.heading()).toBe('December 2026');
+    await press('{Escape}');
+    await gone();
+    el('#go').click();
+    host.control.setValue('2027-02-03');
+    await settle();
+    await click(toggle());
+    expect(cal.heading()).toBe('February 2027');
   });
 
   it('leaves nothing behind when removed while open', async () => {

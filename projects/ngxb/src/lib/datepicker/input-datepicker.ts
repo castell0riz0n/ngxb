@@ -74,6 +74,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   private closing: ComponentRef<CalendarView> | null = null;
   /** Whether focus is in the input, the popup or the linked button. */
   private hasFocus = false;
+  /** Whether `navigateTo()` chose the month to open on. */
+  private keepsView = false;
 
   readonly isOpen = computed(() => this.popup() !== null);
   protected readonly popupId = computed(() => this.popup()?.id ?? null);
@@ -137,6 +139,11 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     else this.open();
   }
 
+  override navigateTo(value: D): void {
+    super.navigateTo(value);
+    this.keepsView = !this.isOpen();
+  }
+
   override writeValue(value: V): void {
     super.writeValue(value);
     this.typed.set(null);
@@ -193,7 +200,10 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     if (this.isOpen() || this.isDisabled() || this.readonly()) return;
     this.closing?.destroy();
     this.closing = null;
+    const view = this.visibleDay();
     this.resetView();
+    if (this.keepsView) this.visibleDay.set(view);
+    this.keepsView = false;
 
     const ref = this.container.createComponent(CalendarView, { injector: this.injector });
     const element: HTMLElement = ref.location.nativeElement;

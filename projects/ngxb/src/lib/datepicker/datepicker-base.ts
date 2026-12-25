@@ -46,6 +46,14 @@ export interface BsDayInfo<D> {
   calendar: BsCalendar;
 }
 
+/** What decides which month is shown, until the user moves to another. */
+interface ViewSource {
+  selected: number | undefined;
+  calendar: BsCalendar;
+  min: number;
+  max: number;
+}
+
 const optionalNumber = (value: unknown) => (value == null ? undefined : numberAttribute(value));
 
 /**
@@ -146,13 +154,29 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** @internal */
   readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
   /**
-   * A day in the first month shown. Follows a value set from outside.
+   * A day in the first month shown. Follows a value set from outside, keeps a selected day in view
+   * when the calendar changes, and moves inside limits that arrive later.
    * @internal
    */
-  readonly visibleDay = linkedSignal<number | undefined, number>({
-    source: () => this.days()[0],
-    computation: (selected, previous) =>
-      selected ?? previous?.value ?? untracked(() => this.getInitialDay()),
+  readonly visibleDay = linkedSignal<ViewSource, number>({
+    source: () => ({
+      selected: this.days()[0],
+      calendar: this.cal(),
+      min: this.min(),
+      max: this.max(),
+    }),
+    computation: (now, previous) =>
+      untracked(() => {
+        if (!previous) return this.getInitialDay();
+        const { source: before, value: day } = previous;
+        const { selected } = now;
+        if (selected !== before.selected) return selected ?? day;
+        if (selected !== undefined && this.isMonthShown(selected, day, before.calendar)) {
+          return this.isMonthShown(selected, day, now.calendar) ? day : selected;
+        }
+        const isSameLimits = now.min === before.min && now.max === before.max;
+        return isSameLimits ? day : Math.max(now.min, Math.min(day, now.max));
+      }),
   });
 
   constructor() {
@@ -298,8 +322,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     return this.markDisabled()?.(this.cal().fromJulianDay(jdn), this.dayInfo(jdn)) ?? false;
   }
 
-  private isMonthShown(jdn: number, visibleDay: number): boolean {
-    const calendar = this.cal();
+  private isMonthShown(jdn: number, visibleDay: number, calendar = this.cal()): boolean {
     const first = { ...calendar.fromJulianDay(visibleDay), day: 1 };
     const end = calendar.getNext(first, 'm', this.shownMonths());
     return jdn >= calendar.toJulianDay(first) && jdn < calendar.toJulianDay(end);

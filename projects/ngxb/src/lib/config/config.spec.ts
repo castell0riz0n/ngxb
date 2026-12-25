@@ -9,7 +9,7 @@ import { ɵinjectBsConfig, provideBsConfig, provideBsScopedConfig } from './conf
 
 declare module './config' {
   interface BsConfig {
-    demo?: { a?: number; b?: number };
+    demo?: { a?: number; b?: number; labels?: Record<string, string>; when?: Date };
   }
 }
 
@@ -29,6 +29,22 @@ describe('configuration', () => {
       parent: TestBed.inject(Injector),
     });
     expect(read(child)).toEqual({ demo: { a: 1, b: 3 } });
+  });
+
+  it('merges groups inside a section, but replaces lists and class instances', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideBsConfig({ demo: { labels: { next: 'بعد', previous: 'قبل' }, when: new Date(1) } }),
+      ],
+    });
+    const when = new Date(2);
+    const child = Injector.create({
+      providers: provideBsScopedConfig({ demo: { labels: { next: 'Later' }, when } }),
+      parent: TestBed.inject(Injector),
+    });
+    const { demo } = read(child);
+    expect(demo?.labels).toEqual({ next: 'Later', previous: 'قبل' });
+    expect(demo?.when).toBe(when);
   });
 
   it('leaves the parent config unchanged after a child overrides it', () => {

@@ -293,6 +293,72 @@ describe('<bs-datepicker>', () => {
       expect(cal.headings()).toEqual(['May 2027', 'June 2027']);
     });
 
+    it('keeps the selected day in view when the calendar changes', async () => {
+      const fixture = await render(SingleHost);
+      const { value, calendar, displayMonths } = fixture.componentInstance;
+      value.set('2026-12-25');
+      await fixture.whenStable();
+      cal.arrow('next').click();
+      await fixture.whenStable();
+      cal.arrow('prev').click();
+      await fixture.whenStable();
+      calendar.set(BsCalendarJalali);
+      await fixture.whenStable();
+      expect(cal.marked('data-vc-date-selected')).toEqual(['2026-12-25']);
+
+      // A month the user moved away from stays away.
+      cal.arrow('next').click();
+      await fixture.whenStable();
+      const [year] = cal.heading().split(' ').reverse();
+      calendar.set(BsCalendarGregorian);
+      await fixture.whenStable();
+      expect(year).toBe('1405');
+      expect(cal.heading()).toBe('January 2027');
+
+      displayMonths.set(2);
+      value.set('2027-01-25');
+      await fixture.whenStable();
+      cal.arrow('prev').click();
+      await fixture.whenStable();
+      expect(cal.heading()).toBe('December 2026');
+      calendar.set(BsCalendarJalali);
+      await fixture.whenStable();
+      expect(cal.marked('data-vc-date-selected')).toEqual(['2027-01-25']);
+    });
+
+    it('moves inside limits that arrive late, but not away from the selected day', async () => {
+      const fixture = await render(SingleHost);
+      const { value, min, max } = fixture.componentInstance;
+      min.set('2027-03-10');
+      await fixture.whenStable();
+      expect(cal.heading()).toBe('March 2027');
+      min.set(null);
+      max.set('2026-05-10');
+      await fixture.whenStable();
+      expect(cal.heading()).toBe('May 2026');
+      value.set('2026-02-01');
+      await fixture.whenStable();
+      min.set('2026-04-01');
+      await fixture.whenStable();
+      expect(cal.heading()).toBe('February 2026');
+    });
+
+    it('returns to the days when the month whose list is open disappears', async () => {
+      const fixture = await render(SingleHost);
+      const { displayMonths } = fixture.componentInstance;
+      displayMonths.set(2);
+      await fixture.whenStable();
+      cal.button('month', 1).click();
+      await fixture.whenStable();
+      expect(cal.months().length).toBe(12);
+      displayMonths.set(1);
+      await fixture.whenStable();
+      await fixture.whenStable();
+      expect(cal.months().length).toBe(0);
+      expect(cal.arrow('next').style.visibility).toBe('');
+      expect(document.activeElement).toBe(cal.day('2026-12-25'));
+    });
+
     it('navigateTo() shows a month', async () => {
       const fixture = await render(SingleHost);
       document.querySelector<HTMLElement>('#go')!.click();

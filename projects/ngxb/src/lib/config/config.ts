@@ -48,11 +48,16 @@ export function ɵinjectBsConfig(): BsConfig {
   return inject(BS_CONFIG, { optional: true }) ?? {};
 }
 
-function merge(parent: BsConfig, child: BsConfig): BsConfig {
-  const merged: Record<string, unknown> = { ...parent };
+/** Merges groups of settings key by key. Anything else, such as a calendar, is replaced whole. */
+function merge(parent: object, child: object): object {
+  const merged = { ...parent } as Record<string, unknown>;
   for (const [key, value] of Object.entries(child)) {
-    merged[key] =
-      value && typeof value === 'object' ? { ...(merged[key] as object), ...value } : value;
+    const old = merged[key];
+    merged[key] = isGroup(value) ? merge(isGroup(old) ? old : {}, value) : value;
   }
   return merged;
+}
+
+function isGroup(value: unknown): value is object {
+  return value != null && Object.getPrototypeOf(value) === Object.prototype;
 }
