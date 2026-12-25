@@ -23,3 +23,33 @@ export class BsOption<T = unknown> {
     return true;
   }
 }
+
+/** Draws the name of each group of a combobox with `groupBy`. */
+@Directive({ selector: 'ng-template[bsOptionGroup]' })
+export class BsOptionGroup {
+  readonly template = inject<TemplateRef<{ $implicit: string }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsOptionGroup,
+    context: unknown,
+  ): context is { $implicit: string } {
+    return true;
+  }
+}
+
+/**
+ * Draws the chosen options in the button of a combobox, in place of the text or the chips. Pass the
+ * options to it for the type of `$implicit`.
+ */
+@Directive({ selector: 'ng-template[bsComboboxTrigger]' })
+export class BsComboboxTrigger<T = unknown> {
+  readonly bsComboboxTrigger = input<readonly T[] | ''>('');
+  readonly template = inject<TemplateRef<{ $implicit: readonly T[] }>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(
+    _: BsComboboxTrigger<T>,
+    context: unknown,
+  ): context is { $implicit: readonly T[] } {
+    return true;
+  }
+}

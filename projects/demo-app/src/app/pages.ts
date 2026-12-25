@@ -95,6 +95,26 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/combobox/page').then((module) => module.PAGE),
   },
   {
+    id: 'select',
+    title: 'Select',
+    load: () => import('./pages/select/page').then((module) => module.PAGE),
+  },
+  {
+    id: 'autocomplete',
+    title: 'Autocomplete',
+    load: () => import('./pages/autocomplete/page').then((module) => module.PAGE),
+  },
+  {
+    id: 'multiselect',
+    title: 'Multiselect',
+    load: () => import('./pages/multiselect/page').then((module) => module.PAGE),
+  },
+  {
+    id: 'tags-input',
+    title: 'Tags input',
+    load: () => import('./pages/tags-input/page').then((module) => module.PAGE),
+  },
+  {
     id: 'listbox',
     title: 'Listbox',
     load: () => import('./pages/listbox/page').then((module) => module.PAGE),

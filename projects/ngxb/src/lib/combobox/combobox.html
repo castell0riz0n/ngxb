@@ -1,12 +1,14 @@
-@if (isEditable()) {
+@if (isEditable() || hasChips()) {
   <div
-    #anchor
+    #box
     [class]="multiple() ? 'combobox-control' : 'combobox'"
+    [class.disabled]="!isEditable() && isDisabled()"
+    [class.bs-combobox-filled]="canClear()"
     (mousedown)="onControlPress($event)"
     (click)="onControlClick($event)"
   >
     @if (multiple()) {
-      @for (choice of chosen(); track choice.value) {
+      @for (choice of shownChips(); track choice.value) {
         <span
           #chip
           class="chip"
@@ -23,7 +25,7 @@
             class="chip-dismiss"
             [disabled]="isDisabled() || choice.isDisabled"
             [attr.aria-label]="labels.remove(choice.label)"
-            (click)="remove(choice, control)"
+            (click)="remove(choice)"
           >
             <svg
               width="16"
@@ -40,44 +42,57 @@
           </button>
         </span>
       }
+      @if (chosen().length > shownChips().length) {
+        <span class="chip" [class.disabled]="isDisabled()">{{
+          labels.more(chosen().length - shownChips().length)
+        }}</span>
+      }
     }
-    <input
-      #control
-      class="combobox-input"
-      type="text"
-      role="combobox"
-      autocomplete="off"
-      aria-autocomplete="list"
-      aria-haspopup="listbox"
-      [class.form-ghost]="multiple()"
-      [class.form-control]="!multiple()"
-      [class.form-control-sm]="!multiple() && size() === 'sm'"
-      [class.form-control-lg]="!multiple() && size() === 'lg'"
-      [class.is-invalid]="showInvalid()"
-      [id]="inputId()"
-      [placeholder]="placeholder()"
-      [value]="text()"
-      [disabled]="isDisabled()"
-      [attr.aria-label]="ariaLabel()"
-      [attr.aria-labelledby]="ariaLabelledby()"
-      [attr.aria-describedby]="ariaDescribedby()"
-      [attr.aria-invalid]="showInvalid() || null"
-      [attr.aria-expanded]="isOpen()"
-      [attr.aria-controls]="menuId()"
-      [attr.aria-activedescendant]="activeId()"
-      (input)="onInput($event)"
-      (compositionend)="onInput($event)"
-      (keydown)="onInputKeydown($event)"
-    />
+    @if (isEditable()) {
+      <input
+        #control
+        class="combobox-input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        [class.form-ghost]="multiple()"
+        [class.form-control]="!multiple()"
+        [class.form-control-sm]="!multiple() && size() === 'sm'"
+        [class.form-control-lg]="!multiple() && size() === 'lg'"
+        [class.is-invalid]="showInvalid()"
+        [id]="inputId()"
+        [placeholder]="placeholder()"
+        [value]="text()"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="ariaLabelledby()"
+        [attr.aria-describedby]="ariaDescribedby()"
+        [attr.aria-invalid]="showInvalid() || null"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-controls]="menuId()"
+        [attr.aria-activedescendant]="activeId()"
+        (input)="onInput($event)"
+        (compositionend)="onInput($event)"
+        (keydown)="onInputKeydown($event)"
+      />
+    } @else {
+      <ng-container [ngTemplateOutlet]="toggle" />
+    }
   </div>
 } @else {
+  <ng-container [ngTemplateOutlet]="toggle" />
+}
+
+<ng-template #toggle>
   <button
-    #anchor
     #control
-    class="form-control combobox-toggle"
+    class="combobox-toggle"
     type="button"
     role="combobox"
-    aria-haspopup="listbox"
+    [class.form-control]="!hasChips()"
+    [class.bs-combobox-filled]="!hasChips() && canClear()"
     [class.show]="isOpen()"
     [class.form-control-sm]="size() === 'sm'"
     [class.form-control-lg]="size() === 'lg'"
@@ -90,14 +105,28 @@
     [attr.aria-invalid]="showInvalid() || null"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-controls]="menuId()"
-    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-haspopup]="hasSearchField() ? 'dialog' : 'listbox'"
+    [attr.aria-activedescendant]="hasSearchField() ? null : activeId()"
     (mousedown)="onControlPress($event)"
     (click)="onButtonClick($event)"
     (keydown)="onButtonKeydown($event)"
   >
-    <span class="combobox-value" [class.combobox-placeholder]="!chosen().length">{{
-      chosen()[0]?.label ?? placeholder()
-    }}</span>
+    @if (chosen().length && triggerTemplate(); as trigger) {
+      <span class="combobox-value"
+        ><ng-container
+          [ngTemplateOutlet]="trigger.template"
+          [ngTemplateOutletContext]="{ $implicit: chosenOptions() }"
+      /></span>
+    } @else if (chosen().length && hasChips()) {
+      <!-- The chips show it, and this is what a screen reader reads as the value. -->
+      <span class="combobox-value"
+        ><span class="visually-hidden">{{ chosenText() }}</span></span
+      >
+    } @else {
+      <span class="combobox-value" [class.combobox-placeholder]="!chosen().length">{{
+        chosenText() || placeholder()
+      }}</span>
+    }
     <svg
       class="combobox-caret"
       width="10"
@@ -113,7 +142,7 @@
       <path d="m1 6 4 4 4-4" />
     </svg>
   </button>
-}
+</ng-template>
 
 <!--
   Bootstrap's styles need it right after the control. A press in it must not take focus, nor Tab,
@@ -123,43 +152,125 @@
   #menu
   class="menu"
   popover="manual"
-  role="listbox"
   tabindex="-1"
   [id]="menuId()"
+  [attr.role]="hasSearchField() ? 'dialog' : 'listbox'"
   [attr.aria-label]="ariaLabel() ?? labelText()"
   [attr.aria-labelledby]="ariaLabelledby()"
-  [attr.aria-multiselectable]="multiple() || null"
+  [attr.aria-multiselectable]="(multiple() && !hasSearchField()) || null"
   [attr.aria-busy]="loading() || null"
-  (mousedown)="$event.preventDefault()"
+  (mousedown)="onMenuPress($event)"
 >
   @if (isDrawn()) {
-    @let shown = rows();
-    @for (row of shown.matches; track row.value) {
-      @let selected = isChosen(row.value);
+    @if (hasSearchField()) {
+      <div class="combobox-search">
+        <input
+          #searchField
+          class="form-control combobox-search-input"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          [placeholder]="labels.search"
+          [value]="text()"
+          [attr.aria-label]="labels.search"
+          [attr.aria-expanded]="isOpen()"
+          [attr.aria-controls]="listId()"
+          [attr.aria-activedescendant]="activeId()"
+          (input)="onInput($event)"
+          (compositionend)="onInput($event)"
+          (keydown)="onInputKeydown($event)"
+        />
+      </div>
       <div
-        class="menu-item"
-        role="option"
-        [id]="menuId() + '-' + $index"
-        [class.active]="$index === activeIndex()"
-        [class.selected]="selected"
-        [class.disabled]="isBlocked(row)"
-        [attr.aria-selected]="selected"
-        [attr.aria-disabled]="isBlocked(row)"
-        (click)="choose(row)"
+        class="bs-combobox-options"
+        role="listbox"
+        [id]="listId()"
+        [attr.aria-label]="ariaLabel() ?? labelText()"
+        [attr.aria-labelledby]="ariaLabelledby()"
+        [attr.aria-multiselectable]="multiple() || null"
       >
-        @if (optionTemplate(); as option) {
-          <ng-container
-            [ngTemplateOutlet]="option.template"
-            [ngTemplateOutletContext]="{
-              $implicit: row.option,
-              selected,
-              active: $index === activeIndex(),
-              query: shown.query,
-            }"
-          />
-        } @else {
-          <span>{{ row.label }}</span>
-        }
+        <ng-container [ngTemplateOutlet]="list" />
+      </div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="list" />
+    }
+  }
+</div>
+<ng-template #list>
+  @let shown = rows();
+  @for (group of groups(); track group.name) {
+    @if (group.name === null) {
+      <ng-container [ngTemplateOutlet]="options" [ngTemplateOutletContext]="{ $implicit: group }" />
+    } @else {
+      <div role="group" [attr.aria-label]="group.name">
+        <div class="menu-header" aria-hidden="true">
+          @if (groupTemplate(); as custom) {
+            <ng-container
+              [ngTemplateOutlet]="custom.template"
+              [ngTemplateOutletContext]="{ $implicit: group.name }"
+            />
+          } @else {
+            {{ group.name }}
+          }
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="options"
+          [ngTemplateOutletContext]="{ $implicit: group }"
+        />
+      </div>
+    }
+  }
+  <!-- Only options may be in a listbox, so the status says these. -->
+  @if (shown.isLoading) {
+    <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
+  } @else if (!shown.lines.length) {
+    <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
+  }
+</ng-template>
+<ng-template #options let-group>
+  @let shown = rows();
+  @for (row of group.rows; track row.value) {
+    @let selected = isChosen(row.value);
+    @let index = group.start + $index;
+    <div
+      class="menu-item"
+      role="option"
+      [id]="menuId() + '-' + index"
+      [class.active]="index === activeIndex()"
+      [class.selected]="selected"
+      [class.disabled]="isBlocked(row)"
+      [attr.aria-selected]="selected"
+      [attr.aria-disabled]="isBlocked(row)"
+      (click)="choose(row)"
+    >
+      @if (multiple() && checkboxes()) {
+        <input
+          type="checkbox"
+          class="check"
+          tabindex="-1"
+          inert
+          [checked]="selected"
+          [disabled]="isBlocked(row)"
+        />
+      }
+      @if (row.value !== ALL && optionTemplate(); as option) {
+        <ng-container
+          [ngTemplateOutlet]="option.template"
+          [ngTemplateOutletContext]="{
+            $implicit: row.option,
+            selected,
+            active: index === activeIndex(),
+            query: shown.query,
+          }"
+        />
+      } @else if (isText()) {
+        <span [bsHighlight]="row.label" [query]="shown.query"></span>
+      } @else {
+        <span>{{ row.label }}</span>
+      }
+      @if (!(multiple() && checkboxes())) {
         <svg
           class="menu-item-check"
           width="16"
@@ -174,14 +285,17 @@
         >
           <path d="m2 7 4 5 8-8" />
         </svg>
-      </div>
-    }
-    <!-- Only options may be in a listbox, so the status says these. -->
-    @if (shown.isLoading) {
-      <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
-    } @else if (!shown.matches.length) {
-      <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
-    }
+      }
+    </div>
   }
-</div>
+</ng-template>
+@if (canClear()) {
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="labels.clear"
+    (mousedown)="$event.preventDefault()"
+    (click)="clear()"
+  ></button>
+}
 <span class="visually-hidden" role="status">{{ status() }}</span>

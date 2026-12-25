@@ -6,6 +6,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@whiteink/ngxb/accordion`    | Titles that open what is below them, on `<details>`                                                                         |
 | `@whiteink/ngxb/alert`        | A message in the page, which may be dismissed                                                                               |
+| `@whiteink/ngxb/autocomplete` | `<bs-autocomplete>`: a text field that proposes texts                                                                       |
 | `@whiteink/ngxb/button`       | A button that stays pressed                                                                                                 |
 | `@whiteink/ngxb/carousel`     | Slides in a row, with buttons and autoplay                                                                                  |
 | `@whiteink/ngxb/collapse`     | A part of the page that slides open and closed                                                                              |
@@ -17,13 +18,16 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/listbox`      | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`      | The menus of a program, side by side                                                                                        |
+| `@whiteink/ngxb/multiselect`  | `<bs-multiselect>`: several values from a list with check boxes                                                             |
 | `@whiteink/ngxb/nav-overflow` | A nav that moves what does not fit into a menu                                                                              |
 | `@whiteink/ngxb/otp-input`    | A field for a code, with a box for each character                                                                           |
 | `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
 | `@whiteink/ngxb/range`        | Fills the track of a range, and shows its value                                                                             |
 | `@whiteink/ngxb/scrollspy`    | Marks the link to the section that is being read                                                                            |
+| `@whiteink/ngxb/select`       | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
 | `@whiteink/ngxb/strength`     | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |
+| `@whiteink/ngxb/tags-input`   | `<bs-tags-input>`: several short texts as chips                                                                             |
 | `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
 | `@whiteink/ngxb/toolbar`      | A row of controls that is one stop of the Tab key                                                                           |
 | `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |

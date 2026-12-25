@@ -38,6 +38,22 @@ export const API: ApiTable[] = [
         'Which options match. With false, all of them do.',
       ],
       ['loading', 'boolean', 'false', 'Says that options are on their way.'],
+      [
+        'searchIn',
+        "'control' | 'popup'",
+        "'control'",
+        'Where to type. With popup the field is a button, and the menu has a search at its top.',
+      ],
+      ['groupBy', '(option: T) => string', 'none', 'The name of the group an option belongs to.'],
+      ['clearable', 'boolean', 'false', 'Shows a button that takes the value away.'],
+      [
+        'selectAll',
+        'boolean',
+        'false',
+        'With multiple, a first row that chooses all that is found. Not with maxItems.',
+      ],
+      ['checkboxes', 'boolean', 'false', 'With multiple, a check box for each option.'],
+      ['maxChips', 'number', 'none', 'How many chips to show. One more tells how many are left.'],
       ['placeholder', 'string', "''", 'Shown while there is no value.'],
       ['placement', 'BsPlacement', "'bottom-start'", 'Side of the list. It flips if needed.'],
       ['size', "'sm' | 'lg'", 'none', 'Does not apply with multiple.'],
@@ -66,12 +82,34 @@ export const API: ApiTable[] = [
     ],
   },
   {
+    title: 'ng-template[bsOptionGroup], ng-template[bsComboboxTrigger], [bsHighlight]',
+    columns: ['Name', 'Gets', 'Meaning'],
+    codeColumns: 2,
+    rows: [
+      ['bsOptionGroup', '$implicit: string', 'Draws the name of a group.'],
+      [
+        'bsComboboxTrigger',
+        '$implicit: T[]',
+        'Draws the chosen options in the button, in place of the text or the chips. Write [bsComboboxTrigger]="options" to give the variable its type.',
+      ],
+      [
+        '[bsHighlight]',
+        'the text, and [query]',
+        'Marks what was searched for. For an option template.',
+      ],
+    ],
+  },
+  {
     title: 'provideBsConfig({ combobox })',
     columns: ['Name', 'Type', 'Meaning'],
     codeColumns: 2,
     rows: [
       ['placement', 'BsPlacement', 'Default side of the list.'],
-      ['labels', 'Partial<BsComboboxLabels>', 'Texts in your language.'],
+      [
+        'labels',
+        'Partial<BsComboboxLabels>',
+        'Texts in your language, also for the four other tags.',
+      ],
     ],
   },
   {
