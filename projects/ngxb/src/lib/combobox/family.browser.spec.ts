@@ -303,6 +303,24 @@ describe('bs-select', () => {
 describe('bs-multiselect', () => {
   afterEach(() => document.documentElement.removeAttribute('data-bs-theme'));
 
+  it('keeps its check boxes when a form around it is reset', async () => {
+    @Component({
+      imports: [BsCombobox],
+      template: `<form>
+        <bs-multiselect inputId="x" [options]="['a', 'b']" [value]="['a']" />
+      </form>`,
+    })
+    class Forms {}
+    const page = await Page.open(Forms);
+    await page.click('#x');
+    // The first one chooses all.
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('.check')];
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, true, false]);
+    el<HTMLFormElement>('form').reset();
+    await page.settle();
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, true, false]);
+  });
+
   it('shows chips beside a button, and a box for each option', async () => {
     const page = await Page.open(MultiHost);
     expect(control('cities').localName).toBe('button');

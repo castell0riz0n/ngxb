@@ -20,15 +20,11 @@ export const API: ApiTable[] = [
   },
   {
     title: '<bs-avatar-group>',
+    text: 'Its avatars can stand in links or buttons.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
-      [
-        'max',
-        'number',
-        'all',
-        'How many to show. One more tells how many are left. It counts the avatars directly inside.',
-      ],
+      ['max', 'number', 'all', 'How many to show. One more tells how many are left.'],
       ['size', "'xs' | 'sm' | 'lg' | 'xl'", 'none', 'For all in it.'],
     ],
   },

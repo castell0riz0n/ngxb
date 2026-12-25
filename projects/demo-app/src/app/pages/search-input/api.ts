@@ -11,7 +11,7 @@ export const API: ApiTable[] = [
         'searchChange',
         'output of string',
         'none',
-        'The text after a pause, or at once on Enter and when it is emptied. Never the same twice in a row.',
+        'The text after a pause, or at once on Enter and when it is emptied. Never the same twice in a row. A pause also counts while a keyboard still composes a word.',
       ],
       ['debounce', 'number', '300', 'How long to wait for the next key, in milliseconds.'],
       ['shortcut', 'string', 'none', "Such as 'Control+K', which is ⌘K on a Mac, or '/'."],

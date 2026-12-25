@@ -3,7 +3,7 @@ import type { ApiTable } from '../../shared/api-tables';
 export const API: ApiTable[] = [
   {
     title: 'input[type=range][bsRange]',
-    text: 'Goes on an input in an element with the class .form-range, which also takes a theme class. min, max, step and disabled are the ones of the browser. Works with reactive, template-driven and signal forms.',
+    text: 'Goes on an input in an element with the class .form-range, which also takes a theme class. min, max, step and disabled are the ones of the browser. Works with reactive, template-driven and signal forms. A reset shows the value of such a form, or else the default of the browser.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
@@ -29,7 +29,7 @@ export const API: ApiTable[] = [
   },
   {
     title: '<bs-dual-range>',
-    text: 'Two values on one track. Works in all kinds of Angular forms. Give the group a name with aria-label or aria-labelledby.',
+    text: 'Two values on one track. Works in all kinds of Angular forms. Give the group a name with aria-label or aria-labelledby. A reset of the page’s form keeps the values. Two thumbs at one place part with a press on the track or the keys; the mouse only pulls the one on top.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [

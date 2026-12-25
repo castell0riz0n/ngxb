@@ -128,7 +128,8 @@ describe('bs-dual-range', () => {
     thumbs()[0].focus();
     await page.press('{End}');
     expect(values()).toEqual(after);
-    expect(page.host.value()![0]).toBe(after[0]);
+    // The other one keeps its value, which nobody has changed, even between two steps.
+    expect(page.host.value()).toEqual([after[0], before?.[1] ?? max]);
   });
 
   it('shows the values again when the limits come later', async () => {

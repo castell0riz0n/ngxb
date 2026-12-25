@@ -68,9 +68,10 @@ function initials(name: string): string {
   `,
   host: {
     class: 'avatar',
-    '[class]': 'size() ? "avatar-" + size() : ""',
+    '[class]': 'shownSize() ? "avatar-" + shownSize() : ""',
     '[class.is-stacked]': '!!group',
-    '[style.display]': 'isLeftOut() ? "none" : null',
+    '[class.is-first]': 'group?.avatars()?.[0] === this',
+    '[class.is-left-out]': 'isLeftOut()',
   },
   // Bootstrap's own only know left and right.
   styles: `
@@ -83,7 +84,7 @@ function initials(name: string): string {
       margin-left: 0;
       margin-inline-start: calc(var(--bs-avatar-size) * var(--bs-avatar-stack-spacing));
     }
-    :host(.is-stacked:first-child) {
+    :host(.is-first) {
       margin-inline-start: 0;
     }
   `,
@@ -99,6 +100,8 @@ export class BsAvatar {
     forwardRef(() => BsAvatarGroup),
     { optional: true },
   );
+  /** Bootstrap's size of a group misses those in a link. */
+  protected readonly shownSize = computed(() => this.size() ?? this.group?.size());
   protected readonly labels = injectLabels();
   protected readonly initials = computed(() => initials(this.name()));
   /** Until it turns out that there is none. */
@@ -106,7 +109,7 @@ export class BsAvatar {
   protected readonly isLeftOut = computed(() => !!this.group?.leftOut().includes(this));
 }
 
-/** Avatars that lie over each other a little. */
+/** Avatars that lie over each other a little. Each can stand in a link of its own. */
 @Component({
   selector: 'bs-avatar-group',
   template: `
@@ -124,6 +127,13 @@ export class BsAvatar {
       --bs-avatar-stack-spacing: -0.3;
       flex-direction: row;
     }
+    /* What stands around an avatar, such as a link. */
+    :host > ::ng-deep :has(> .avatar) {
+      display: flex;
+    }
+    :host ::ng-deep :is(.is-left-out, :has(> .is-left-out)) {
+      display: none;
+    }
     .more {
       --bs-avatar-stack-spacing: inherit;
       margin-left: 0;
@@ -139,7 +149,8 @@ export class BsAvatarGroup {
   readonly size = input<BsAvatarSize>();
 
   protected readonly labels = injectLabels();
-  private readonly avatars = contentChildren(BsAvatar);
+  /** @internal */
+  readonly avatars = contentChildren(BsAvatar, { descendants: true });
   /** @internal */
   readonly leftOut = computed(() => this.avatars().slice(this.max()));
 }

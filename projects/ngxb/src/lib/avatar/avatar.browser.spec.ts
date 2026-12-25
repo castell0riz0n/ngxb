@@ -124,6 +124,40 @@ describe('bs-avatar', () => {
     expect(stack()).toHaveLength(2);
   });
 
+  it.each([
+    ['ltr', 'left', 1],
+    ['rtl', 'right', -1],
+  ] as const)('does the same with avatars in links, %s', async (dir, start, sign) => {
+    @Component({
+      imports: [BsAvatar, BsAvatarGroup],
+      template: `<div [dir]="dir">
+        <bs-avatar-group max="3" size="lg">
+          @for (name of ['A', 'B', 'C', 'D', 'E']; track name) {
+            <a href="#"><bs-avatar [name]="name" /></a>
+          }
+        </bs-avatar-group>
+      </div>`,
+    })
+    class Links {
+      readonly dir = dir;
+    }
+    await Page.open(Links);
+    const links = [...document.querySelectorAll<HTMLElement>('.avatar-stack > a')];
+    // The last two would be stops of the Tab key with nothing in them.
+    expect(links.map((link) => link.checkVisibility())).toEqual([true, true, true, false, false]);
+    const shown = [...document.querySelectorAll<HTMLElement>('.avatar-stack .avatar')].filter(
+      (one) => one.offsetWidth,
+    );
+    expect(shown.map((one) => one.textContent.trim())).toEqual(['A', 'B', 'C', '+2']);
+    const boxes = shown.map((one) => one.getBoundingClientRect());
+    expect(boxes.map(({ width }) => width)).toEqual([48, 48, 48, 48]);
+    expect(new Set(boxes.map(({ top }) => Math.round(top))).size).toBe(1);
+    expect(boxes[0][start]).toBeCloseTo(el('.avatar-stack').getBoundingClientRect()[start], 0);
+    for (const [index, box] of boxes.slice(1).entries()) {
+      expect((box.left - boxes[index].left) * sign).toBeCloseTo(33.6, 0);
+    }
+  });
+
   it('speaks the language of the page', async () => {
     const labels = { online: 'برخط', more: (count: number) => `${count} نفر دیگر` };
     TestBed.configureTestingModule({ providers: [provideBsConfig({ avatar: { labels } })] });
