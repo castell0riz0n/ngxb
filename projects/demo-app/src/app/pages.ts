@@ -59,4 +59,9 @@ export const PAGES: PageLink[] = [
     title: 'Accordion',
     load: () => import('./pages/accordion/page').then((module) => module.PAGE),
   },
+  {
+    id: 'tab',
+    title: 'Tab',
+    load: () => import('./pages/tab/page').then((module) => module.PAGE),
+  },
 ];

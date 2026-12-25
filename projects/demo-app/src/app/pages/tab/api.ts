@@ -1,0 +1,47 @@
+import type { ApiTable } from '../../shared/api-tables';
+
+export const API: ApiTable[] = [
+  {
+    title: 'Directives',
+    text: 'The left and right arrows, Home and End move between the tabs. Give the list an aria-label.',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '[bsTabList]',
+        'On .nav. With aria-orientation="vertical", the up and down arrows move instead.',
+      ],
+      ['[bsTab]="name"', 'On a button or a link in the list. May be disabled.'],
+      [
+        '[bsTabPanel]="name" [tabList]="tabs"',
+        'What the tab shows, inside .tab-content. Give it tabindex="0" when nothing in it takes focus.',
+      ],
+      [
+        '*bsTabContent',
+        'On contents inside a panel. They are made when the panel first shows, and then stay.',
+      ],
+    ],
+  },
+  {
+    title: 'Of the list',
+    columns: ['Name', 'Type', 'Meaning'],
+    codeColumns: 2,
+    rows: [
+      ['active', 'string', 'The name of the tab that shows. Use it with [( )].'],
+      [
+        'current()',
+        'Signal<string>',
+        'The same, or the first tab when active names none. With #tabs="bsTabList".',
+      ],
+    ],
+  },
+  {
+    title: 'Classes',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      ['nav-tabs, nav-pills, nav-underline', 'How the tabs look.'],
+      ['tab-pane-instant', 'On a panel, to show it without fading in.'],
+    ],
+  },
+];

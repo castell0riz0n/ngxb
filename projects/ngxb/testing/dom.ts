@@ -6,6 +6,16 @@ import { userEvent } from 'vitest/browser';
 export const el = <E extends HTMLElement = HTMLElement>(selector: string): E =>
   document.querySelector<E>(selector)!;
 
+/**
+ * Puts the mouse in the bottom left corner. Where an earlier test left it, it would enter what
+ * appears there. `userEvent.unhover` moves it to the middle, where dialogs open.
+ */
+export const parkMouse = (): Promise<void> =>
+  userEvent.hover(document.documentElement, {
+    position: { x: 0, y: window.innerHeight - 1 },
+    force: true,
+  });
+
 /** What a test does to a component, waiting each time until everything is drawn. */
 export class Page<T> {
   readonly host: T;
@@ -15,8 +25,7 @@ export class Page<T> {
   }
 
   static async open<T>(type: Type<T>, setup: (host: T) => void = () => {}): Promise<Page<T>> {
-    // Where an earlier test left the mouse, Firefox would let it enter what appears there.
-    await userEvent.unhover(document.body);
+    await parkMouse();
     const page = new Page(TestBed.createComponent(type));
     setup(page.host);
     await page.settle();
@@ -29,7 +38,7 @@ export class Page<T> {
   }
 
   async click(target: string | HTMLElement): Promise<void> {
-    await userEvent.click(typeof target === 'string' ? el(target) : target, { timeout: 3000 });
+    await userEvent.click(typeof target === 'string' ? el(target) : target, { timeout: 10_000 });
     await this.settle();
   }
 

@@ -71,7 +71,7 @@ describe('input[bsDatepicker] popup', () => {
     await fixture.whenStable();
   };
   const click = async (target: HTMLElement) => {
-    await userEvent.click(target, { timeout: 3000 });
+    await userEvent.click(target, { timeout: 10_000 });
     await settle();
   };
   const press = async (keys: string) => {

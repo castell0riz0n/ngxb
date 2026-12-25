@@ -1,32 +1,14 @@
 <h1>{{ heading() }}</h1>
 <p>{{ page().intro }}</p>
 
-<div
-  class="nav nav-underline"
-  role="tablist"
-  [attr.aria-label]="heading()"
-  (keydown)="onKey($event)"
->
-  @for (item of tabs; track item.id) {
-    <button
-      #button
-      type="button"
-      role="tab"
-      class="nav-link"
-      [class.active]="tab() === item.id"
-      [id]="'tab-' + item.id"
-      [attr.aria-selected]="tab() === item.id"
-      [attr.aria-controls]="tab() === item.id ? 'panel' : null"
-      [tabindex]="tab() === item.id ? 0 : -1"
-      (click)="tab.set(item.id)"
-    >
-      {{ item.name }}
-    </button>
-  }
+<div class="nav nav-underline" bsTabList #tabs="bsTabList" [attr.aria-label]="heading()">
+  <button class="nav-link" bsTab="examples">Examples</button>
+  <button class="nav-link" bsTab="api">API</button>
+  <button class="nav-link" bsTab="source">Source</button>
 </div>
 
-<div role="tabpanel" id="panel" [attr.aria-labelledby]="'tab-' + tab()">
-  @switch (tab()) {
+<div [bsTabPanel]="tabs.current() ?? 'examples'" [tabList]="tabs">
+  @switch (tabs.current()) {
     @case ('examples') {
       @for (example of page().examples; track example.id) {
         <section>

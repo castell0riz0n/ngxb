@@ -19,6 +19,7 @@
     "./drawer": "./src/lib/drawer/public-api.ts",
     "./menu": "./src/lib/menu/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",
+    "./tab": "./src/lib/tab/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts"
   }
