@@ -76,6 +76,19 @@ const FAST = 0.5;
         opacity: 0;
       }
     }
+    /* A dialog hides itself at once without its own transition, which is not in use here. */
+    .bs-sheet.hiding {
+      visibility: visible;
+    }
+    .bs-sheet.dialog-static:not(.hiding) {
+      transform: scale(1.02);
+      transform-origin: bottom;
+      transition: transform 0.25s;
+    }
+    /* Large enough for a finger. */
+    .bs-sheet .menu-item {
+      min-block-size: 2.75rem;
+    }
     @starting-style {
       .bs-sheet {
         translate: 0 100%;
@@ -93,6 +106,10 @@ const FAST = 0.5;
       touch-action: none;
       cursor: grab;
       background-color: inherit;
+    }
+    /* Stays in view below the handle. */
+    .bs-sheet > .bs-sheet-handle ~ .combobox-search {
+      inset-block-start: 1.5rem;
     }
     .bs-sheet-handle::before {
       display: block;

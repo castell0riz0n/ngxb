@@ -160,6 +160,12 @@ describe('a menu as a sheet', () => {
     await vi.waitFor(() => expect(el('.popover')).toBeNull());
   });
 
+  it('has rows large enough for a finger', async () => {
+    const page = await Page.open(Host);
+    await page.click('#toggle');
+    expect(el('#new').offsetHeight).toBeGreaterThanOrEqual(44);
+  });
+
   it('leaves a dialog on top of it alone', async () => {
     const page = await Page.open(Host);
     await page.click('#info');

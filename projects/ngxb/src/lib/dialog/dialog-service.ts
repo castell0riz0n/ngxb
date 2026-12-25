@@ -29,7 +29,8 @@ export class BsDialogService extends ɵDialogOpener {
     content: Type<C> | ɵActiveTemplate<BsActiveDialog<R>>,
     options: BsDialogOptions<C> = {},
   ): BsDialogRef<C | null, R> {
-    const { size, fullscreen, scrollable, modal, dialogClass } = options;
-    return this.show<C, R>(content, options, { size, fullscreen, scrollable, modal }, dialogClass);
+    const { size, fullscreen, scrollable, sheetOnMobile, modal, dialogClass } = options;
+    const inputs = { size, fullscreen, scrollable, sheetOnMobile, modal };
+    return this.show<C, R>(content, options, inputs, dialogClass);
   }
 }

@@ -262,8 +262,13 @@ export abstract class ɵDialogBase<R = unknown> {
     return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
   }
 
+  protected dismissBySwipe(): void {
+    if (this.backdropMode() === 'static') this.bounce();
+    else this.dismiss('swipe');
+  }
+
   /** Shows that it stays open. */
-  protected bounce(): void {
+  private bounce(): void {
     if (this.phase !== 'open' || !this.element.matches(':modal')) return;
     this.element.classList.add(this.staticClass);
     ɵtransitionsEnd(this.element).then(() => this.element.classList.remove(this.staticClass));

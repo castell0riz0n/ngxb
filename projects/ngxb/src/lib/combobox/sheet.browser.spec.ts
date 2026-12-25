@@ -13,6 +13,8 @@ import { BsCombobox } from './public-api';
       <bs-combobox inputId="plain" sheetOnMobile [options]="cities" [(value)]="plain" />
       <label for="many">Many</label>
       <bs-combobox inputId="many" sheetOnMobile multiple [options]="cities" [(value)]="many" />
+      <label for="long">Long</label>
+      <bs-combobox inputId="long" sheetOnMobile multiple [options]="numbers" />
       <label for="text">Text</label>
       <bs-autocomplete inputId="text" sheetOnMobile [options]="cities" [(value)]="text" />
       <label for="tags">Tags</label>
@@ -31,6 +33,7 @@ import { BsCombobox } from './public-api';
 })
 class Host {
   readonly cities = ['Tehran', 'Berlin', 'Shiraz'];
+  readonly numbers = Array.from({ length: 60 }, (_, index) => `${index}`);
   readonly plain = signal<string | null>(null);
   readonly many = signal<string[]>(['Berlin']);
   readonly text = signal('Rome');
@@ -84,6 +87,19 @@ describe('a combobox as a sheet', () => {
     await page.clickAt(left + 5, top + 5);
     expect(sheet()).toBeNull();
     expect(document.activeElement).toBe(control('many'));
+  });
+
+  it('keeps the search in view while a long list scrolls', async () => {
+    const page = await open('long');
+    sheet()!.scrollTop = 600;
+    await page.settle();
+    expect(sheet()!.scrollTop).toBe(600);
+    const { left, top, width, height } = field().getBoundingClientRect();
+    const seen = [1, height - 1].map((y) => document.elementFromPoint(left + width / 2, top + y));
+    expect(seen).toEqual([field(), field()]);
+    expect(top).toBeGreaterThanOrEqual(
+      el('.menu.show .bs-sheet-handle').getBoundingClientRect().bottom,
+    );
   });
 
   it('shows a free text in the sheet, to go on with it', async () => {

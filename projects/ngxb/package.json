@@ -25,6 +25,7 @@
     "./alert": "./src/lib/alert/public-api.ts",
     "./aria": "./src/lib/aria/public-api.ts",
     "./autocomplete": "./src/lib/autocomplete/public-api.ts",
+    "./bottom-sheet": "./src/lib/bottom-sheet/public-api.ts",
     "./button": "./src/lib/button/public-api.ts",
     "./carousel": "./src/lib/carousel/public-api.ts",
     "./collapse": "./src/lib/collapse/public-api.ts",

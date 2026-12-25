@@ -1,9 +1,13 @@
-import { computed, Directive, input, inject } from '@angular/core';
+import { afterRenderEffect, computed, Directive, input, inject } from '@angular/core';
 import {
   BsDialogBehavior,
+  BsSheetOnMobile,
+  ɵaddHandle,
   ɵbuttonType,
   ɵDialogBase,
+  ɵdragSheet,
   ɵinjectBsConfig,
+  ɵinjectSheetMode,
   ɵoptionalBoolean,
 } from '@whiteink/ngxb';
 
@@ -16,6 +20,8 @@ export interface BsDialogConfig extends BsDialogBehavior {
   fullscreen?: BsDialogFullscreen;
   /** The body scrolls, and the header and footer stay in view. */
   scrollable?: boolean;
+  /** A sheet at the bottom of a small window. `'auto'` does what `mobileSheet` says. Default false. */
+  sheetOnMobile?: BsSheetOnMobile;
 }
 
 declare module '@whiteink/ngxb' {
@@ -48,19 +54,30 @@ export class BsDialog<R = any> extends ɵDialogBase<R> implements BsActiveDialog
   readonly size = input<BsDialogSize>();
   readonly fullscreen = input(undefined, { transform: fullscreenAttribute });
   readonly scrollable = input(undefined, { transform: ɵoptionalBoolean });
+  /** A modal one only. Then `size` and `fullscreen` do nothing on a small window. */
+  readonly sheetOnMobile = input<BsSheetOnMobile | undefined, unknown>(undefined, {
+    transform: (value) => (value === 'auto' ? value : ɵoptionalBoolean(value)),
+  });
   /** `false` leaves the rest of the page usable. */
   readonly modal = input(true, { transform: (value: unknown) => ɵoptionalBoolean(value) ?? true });
 
   protected readonly settings = ɵinjectBsConfig().dialog ?? {};
   protected readonly staticClass = 'dialog-static';
+  private readonly isSmall = ɵinjectSheetMode(
+    computed(() => this.sheetOnMobile() ?? this.settings.sheetOnMobile ?? false),
+  );
+  private readonly isSheet = computed(() => this.isSmall() && this.modal());
 
   protected readonly classes = computed(() => {
     const { settings } = this;
+    const isSheet = this.isSheet();
     const size = this.size() ?? settings.size;
     const fullscreen = this.fullscreen() ?? settings.fullscreen;
     return [
+      isSheet && 'bs-sheet',
       size && `dialog-${size}`,
       fullscreen &&
+        !isSheet &&
         (fullscreen === true ? 'dialog-fullscreen' : `${fullscreen}-down:dialog-fullscreen`),
       (this.scrollable() ?? settings.scrollable) && 'dialog-scrollable',
       !this.backdropMode() && 'dialog-no-backdrop',
@@ -70,6 +87,23 @@ export class BsDialog<R = any> extends ɵDialogBase<R> implements BsActiveDialog
       .filter(Boolean)
       .join(' ');
   });
+
+  constructor() {
+    super();
+    afterRenderEffect((onCleanup) => {
+      if (!this.isSheet()) return;
+      const handle = ɵaddHandle(this.element);
+      const stop = ɵdragSheet(this.element, handle, {
+        onEnd: (swipe) => {
+          if (swipe === 'down') this.dismissBySwipe();
+        },
+      });
+      onCleanup(() => {
+        stop();
+        handle.remove();
+      });
+    });
+  }
 
   protected isModal(): boolean {
     return this.modal();

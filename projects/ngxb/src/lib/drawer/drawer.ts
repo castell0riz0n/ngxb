@@ -145,9 +145,7 @@ export class BsDrawer<R = any> extends ɵDialogBase<R> implements BsActiveDrawer
       top: isSideways ? 0 : -y,
       bottom: isSideways ? 0 : y,
     }[this.side()];
-    if (length <= SWIPE_LENGTH) return;
-    if (this.backdropMode() === 'static') this.bounce();
-    else this.dismiss('swipe');
+    if (length > SWIPE_LENGTH) this.dismissBySwipe();
   }
 
   private hasBackdrop(): boolean {

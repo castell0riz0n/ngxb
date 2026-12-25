@@ -23,6 +23,12 @@ export const API: ApiTable[] = [
       ],
       ['backdrop', "boolean | 'static'", 'true', 'static does not close on a press outside.'],
       ['keyboard', 'boolean', 'true', 'Whether Escape closes it.'],
+      [
+        'sheetOnMobile',
+        "boolean | 'auto'",
+        'false',
+        'Below the width of mobileSheet.breakpoint a modal dialog is a sheet at the bottom, with a handle to swipe it away. With auto, only if mobileSheet.enabled is set.',
+      ],
       ['modal', 'boolean', 'true', 'false leaves the rest of the page usable.'],
       ['animation', 'boolean', 'true', 'Fades in and out.'],
       [
