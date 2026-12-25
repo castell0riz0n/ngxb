@@ -34,5 +34,6 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | `npm run test:browser -- --browsers firefox --browsers webkit` | The same in Firefox and WebKit. Needs `npx playwright install firefox webkit` once |
 | `npx ng test demo-app --watch=false` | The demo: its settings, and that every page is complete. Needs the built library |
 | `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |
+| `npm run check:api` | Compares the public types with `docs/api.txt`. After a change on purpose, add `-- --update` and commit the file with it. Needs the built library |
 | `npm run check:package` | Installs the packed library into a new app outside this folder and builds that, with and without Angular Aria. Needs the built library and the internet |
 | `npm run check:server` | Draws every page of the demo on a server, and two with everything open, then lets the app take them over in Chromium. Needs the built library |

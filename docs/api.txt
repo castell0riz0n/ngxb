@@ -1,0 +1,3084 @@
+// whiteink-ngxb-accordion
+export declare class BsAccordionItem {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsAccordionItem, "details[bsAccordionItem]", never, {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+    }, never, never, true, never>;
+}
+
+// whiteink-ngxb-alert
+export declare class BsAlert {
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    dismiss(): Promise<void>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsAlert, "[bsAlert]", [
+        "bsAlert"
+    ], {}, {
+        "closed": "closed";
+    }, never, never, true, never>;
+}
+export declare class BsAlertDismiss {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsAlertDismiss, "[bsAlertDismiss]", never, {}, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-aria
+
+// whiteink-ngxb-autocomplete
+export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
+
+// whiteink-ngxb-avatar
+export type BsAvatarSize = 'xs' | 'sm' | 'lg' | 'xl';
+export type BsAvatarStatus = 'online' | 'offline' | 'busy' | 'away';
+export interface BsAvatarLabels extends Record<BsAvatarStatus, string> {
+    more: (count: number) => string;
+}
+export interface BsAvatarConfig {
+    labels?: Partial<BsAvatarLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        avatar?: BsAvatarConfig;
+    }
+}
+export declare class BsAvatar {
+    readonly src: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly name: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<BsAvatarSize | undefined>;
+    readonly status: import("@angular/core").InputSignal<BsAvatarStatus | null | undefined>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsAvatar, "bs-avatar", never, {
+        "src": {
+            "alias": "src";
+            "required": false;
+            "isSignal": true;
+        };
+        "name": {
+            "alias": "name";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "status": {
+            "alias": "status";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class BsAvatarGroup {
+    readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly size: import("@angular/core").InputSignal<BsAvatarSize | undefined>;
+    readonly avatars: import("@angular/core").Signal<readonly BsAvatar[]>;
+    readonly leftOut: import("@angular/core").Signal<BsAvatar[]>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsAvatarGroup, "bs-avatar-group", never, {
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, [
+        "avatars"
+    ], [
+        "*"
+    ], true, never>;
+}
+
+// whiteink-ngxb-bottom-sheet
+export type BsBottomSheetSnap = 'auto' | 'half' | 'full';
+export interface BsBottomSheetConfig extends BsDialogBehavior {
+    snap?: BsBottomSheetSnap;
+    handle?: boolean;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        bottomSheet?: BsBottomSheetConfig;
+    }
+}
+export declare abstract class BsActiveBottomSheet<R = unknown> {
+    abstract close(value: R): void;
+    abstract dismiss(reason?: unknown): void;
+}
+export declare class BsBottomSheet<R = any> extends ɵDialogBase<R> implements BsActiveBottomSheet<R> {
+    readonly snap: import("@angular/core").InputSignal<BsBottomSheetSnap | undefined>;
+    readonly handle: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsBottomSheet<any>, "dialog[bsBottomSheet]", [
+        "bsBottomSheet"
+    ], {
+        "snap": {
+            "alias": "snap";
+            "required": false;
+            "isSignal": true;
+        };
+        "handle": {
+            "alias": "handle";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsBottomSheetClose {
+    readonly value: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsBottomSheetClose, "[bsBottomSheetClose]", never, {
+        "value": {
+            "alias": "bsBottomSheetClose";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsBottomSheetDismiss {
+    readonly reason: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsBottomSheetDismiss, "[bsBottomSheetDismiss]", never, {
+        "reason": {
+            "alias": "bsBottomSheetDismiss";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsBottomSheetTag<R = any> implements BsActiveBottomSheet<R> {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly snap: import("@angular/core").InputSignal<BsBottomSheetSnap | undefined>;
+    readonly handle: import("@angular/core").InputSignal<unknown>;
+    readonly backdrop: import("@angular/core").InputSignal<boolean | "static" | undefined>;
+    readonly keyboard: import("@angular/core").InputSignal<unknown>;
+    readonly animation: import("@angular/core").InputSignal<unknown>;
+    readonly beforeDismiss: import("@angular/core").InputSignal<BsBeforeDismiss | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly ariaLabelledBy: import("@angular/core").InputSignal<string | undefined>;
+    readonly ariaDescribedBy: import("@angular/core").InputSignal<string | undefined>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly closed: import("@angular/core").OutputEmitterRef<R>;
+    readonly dismissed: import("@angular/core").OutputEmitterRef<unknown>;
+    close(value: R): void;
+    dismiss(reason?: unknown): Promise<void>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsBottomSheetTag<any>, "bs-bottom-sheet", [
+        "bsBottomSheet"
+    ], {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "snap": {
+            "alias": "snap";
+            "required": false;
+            "isSignal": true;
+        };
+        "handle": {
+            "alias": "handle";
+            "required": false;
+            "isSignal": true;
+        };
+        "backdrop": {
+            "alias": "backdrop";
+            "required": false;
+            "isSignal": true;
+        };
+        "keyboard": {
+            "alias": "keyboard";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+        "beforeDismiss": {
+            "alias": "beforeDismiss";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledBy": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDescribedBy": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+        "closed": "closed";
+        "dismissed": "dismissed";
+    }, never, [
+        "*"
+    ], true, never>;
+}
+interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {
+    sheetClass?: string;
+}
+type BsBottomSheetRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
+export declare class BsBottomSheetService extends ɵDialogOpener {
+    readonly openSheets: Signal<readonly BsBottomSheetRef[]>;
+    open<C, R = unknown>(component: Type<C>, options?: BsBottomSheetOptions<C>): BsBottomSheetRef<C, R>;
+    open<R = unknown>(template: ɵActiveTemplate<BsActiveBottomSheet<R>>, options?: BsBottomSheetOptions): BsBottomSheetRef<null, R>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { BsBottomSheetOptions, BsBottomSheetRef };
+
+// whiteink-ngxb-button
+export declare class BsButtonToggle {
+    readonly pressed: import("@angular/core").ModelSignal<boolean>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsButtonToggle, "button[bsButtonToggle]", never, {
+        "pressed": {
+            "alias": "pressed";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "pressed": "pressedChange";
+    }, never, never, true, never>;
+}
+
+// whiteink-ngxb-carousel
+export interface BsCarouselLabels {
+    slide: (n: number, total: number) => string;
+    play: string;
+    pause: string;
+}
+export interface BsCarouselConfig {
+    labels?: Partial<BsCarouselLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        carousel?: BsCarouselConfig;
+    }
+}
+export declare class BsCarousel {
+    readonly active: import("@angular/core").ModelSignal<number>;
+    readonly autoplay: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly interval: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly ends: import("@angular/core").InputSignal<"stop" | "wrap">;
+    readonly keyboard: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly pauseOnHover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly slid: import("@angular/core").OutputEmitterRef<number>;
+    readonly items: Signal<readonly BsCarouselItem[]>;
+    readonly current: Signal<number>;
+    readonly isPlaying: import("@angular/core").WritableSignal<boolean>;
+    readonly isAtStart: import("@angular/core").WritableSignal<boolean>;
+    readonly isAtEnd: import("@angular/core").WritableSignal<boolean>;
+    readonly labels: BsCarouselLabels;
+    constructor();
+    next(): void;
+    prev(): void;
+    play(): void;
+    pause(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarousel, "[bsCarousel]", [
+        "bsCarousel"
+    ], {
+        "active": {
+            "alias": "active";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoplay": {
+            "alias": "autoplay";
+            "required": false;
+            "isSignal": true;
+        };
+        "interval": {
+            "alias": "interval";
+            "required": false;
+            "isSignal": true;
+        };
+        "ends": {
+            "alias": "ends";
+            "required": false;
+            "isSignal": true;
+        };
+        "keyboard": {
+            "alias": "keyboard";
+            "required": false;
+            "isSignal": true;
+        };
+        "pauseOnHover": {
+            "alias": "pauseOnHover";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "active": "activeChange";
+        "slid": "slid";
+    }, [
+        "items"
+    ], never, true, never>;
+}
+export declare class BsCarouselItem {
+    readonly interval: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly element: HTMLElement;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarouselItem, "[bsCarouselItem]", never, {
+        "interval": {
+            "alias": "interval";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsCarouselPrev {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarouselPrev, "button[bsCarouselPrev]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCarouselNext {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarouselNext, "button[bsCarouselNext]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCarouselPlayPause {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarouselPlayPause, "button[bsCarouselPlayPause]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCarouselTo {
+    readonly bsCarouselTo: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCarouselTo, "button[bsCarouselTo]", never, {
+        "bsCarouselTo": {
+            "alias": "bsCarouselTo";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-collapse
+export declare class BsCollapse {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly horizontal: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hash: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    constructor();
+    toggle(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCollapse, "[bsCollapse]", [
+        "bsCollapse"
+    ], {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "horizontal": {
+            "alias": "horizontal";
+            "required": false;
+            "isSignal": true;
+        };
+        "hash": {
+            "alias": "hash";
+            "required": false;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+    }, never, never, true, never>;
+}
+export declare class BsCollapseToggle {
+    readonly collapse: import("@angular/core").InputSignal<BsCollapse>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCollapseToggle, "[bsCollapseToggle]", never, {
+        "collapse": {
+            "alias": "bsCollapseToggle";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-combobox
+export interface BsOptionContext<T = unknown> {
+    $implicit: T;
+    selected: boolean;
+    active: boolean;
+    query: string;
+}
+export declare class BsOption<T = unknown> {
+    readonly bsOption: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<BsOptionContext<T>>;
+    static ngTemplateContextGuard<T>(_: BsOption<T>, context: unknown): context is BsOptionContext<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsOption<any>, "ng-template[bsOption]", never, {
+        "bsOption": {
+            "alias": "bsOption";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsOptionGroup {
+    readonly template: TemplateRef<{
+        $implicit: string;
+    }>;
+    static ngTemplateContextGuard(_: BsOptionGroup, context: unknown): context is {
+        $implicit: string;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsOptionGroup, "ng-template[bsOptionGroup]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsComboboxTrigger<T = unknown> {
+    readonly bsComboboxTrigger: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<{
+        $implicit: readonly T[];
+    }>;
+    static ngTemplateContextGuard<T>(_: BsComboboxTrigger<T>, context: unknown): context is {
+        $implicit: readonly T[];
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsComboboxTrigger<any>, "ng-template[bsComboboxTrigger]", never, {
+        "bsComboboxTrigger": {
+            "alias": "bsComboboxTrigger";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface BsComboboxLabels {
+    remove: (label: string) => string;
+    removed: (label: string) => string;
+    full: (maxItems: number) => string;
+    loading: string;
+    noResults: string;
+    clear: string;
+    selectAll: string;
+    more: (count: number) => string;
+    search: string;
+}
+export interface BsComboboxConfig {
+    placement?: BsPlacement;
+    labels?: Partial<BsComboboxLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        combobox?: BsComboboxConfig;
+    }
+}
+interface Choice {
+    value: unknown;
+    label: string;
+    isDisabled: boolean;
+}
+interface Row<T> extends Choice {
+    option?: T;
+}
+interface Group<T> {
+    name: string | null;
+    start: number;
+    rows: Row<T>[];
+}
+export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
+    readonly options: import("@angular/core").InputSignal<readonly T[]>;
+    readonly optionLabel: import("@angular/core").InputSignal<(option: T) => string>;
+    readonly optionValue: import("@angular/core").InputSignal<(option: T) => unknown>;
+    readonly optionDisabled: import("@angular/core").InputSignal<(option: T) => boolean>;
+    readonly value: import("@angular/core").ModelSignal<V>;
+    readonly search: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly allowCustom: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly maxItems: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly filter: import("@angular/core").InputSignal<false | ((option: T, query: string) => boolean) | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly searchIn: import("@angular/core").InputSignal<"popup" | "control">;
+    readonly groupBy: import("@angular/core").InputSignal<((option: T) => string) | undefined>;
+    readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selectAll: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly checkboxes: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly maxChips: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly size: import("@angular/core").InputSignal<"sm" | "lg" | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly inputId: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string | null>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<string | null>;
+    readonly searchChange: import("@angular/core").OutputEmitterRef<string>;
+    readonly isOpen: import("@angular/core").Signal<boolean>;
+    constructor();
+    open(): void;
+    close(): void;
+    focus(options?: FocusOptions): void;
+    writeValue(value: V): void;
+    registerOnChange(fn: (value: V) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCombobox<any, any>, "bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input", [
+        "bsCombobox"
+    ], {
+        "options": {
+            "alias": "options";
+            "required": false;
+            "isSignal": true;
+        };
+        "optionLabel": {
+            "alias": "optionLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "optionValue": {
+            "alias": "optionValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "optionDisabled": {
+            "alias": "optionDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "search": {
+            "alias": "search";
+            "required": false;
+            "isSignal": true;
+        };
+        "multiple": {
+            "alias": "multiple";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowCustom": {
+            "alias": "allowCustom";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxItems": {
+            "alias": "maxItems";
+            "required": false;
+            "isSignal": true;
+        };
+        "filter": {
+            "alias": "filter";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+        "searchIn": {
+            "alias": "searchIn";
+            "required": false;
+            "isSignal": true;
+        };
+        "groupBy": {
+            "alias": "groupBy";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearable": {
+            "alias": "clearable";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectAll": {
+            "alias": "selectAll";
+            "required": false;
+            "isSignal": true;
+        };
+        "checkboxes": {
+            "alias": "checkboxes";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxChips": {
+            "alias": "maxChips";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInvalid": {
+            "alias": "showInvalid";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "inputId": {
+            "alias": "inputId";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledby": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDescribedby": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "searchChange": "searchChange";
+    }, [
+        "optionTemplate",
+        "groupTemplate",
+        "triggerTemplate"
+    ], never, true, never>;
+}
+export declare class BsHighlight {
+    readonly text: import("@angular/core").InputSignal<string>;
+    readonly query: import("@angular/core").InputSignal<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsHighlight, "[bsHighlight]", never, {
+        "text": {
+            "alias": "bsHighlight";
+            "required": true;
+            "isSignal": true;
+        };
+        "query": {
+            "alias": "query";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export {};
+
+// whiteink-ngxb-datepicker
+interface BsDateStruct {
+    year: number;
+    month: number;
+    day: number;
+}
+type BsPeriod = 'y' | 'm' | 'd';
+export declare abstract class BsCalendar {
+    abstract readonly id: string;
+    abstract readonly defaultDir: BsDirection;
+    readonly intlId: string | null;
+    abstract getMonths(year: number): number;
+    abstract getDaysInMonth(year: number, month: number): number;
+    abstract toJulianDay(date: BsDateStruct): number;
+    abstract fromJulianDay(jdn: number): BsDateStruct;
+    getDaysPerWeek(): number;
+    getFirstDayOfWeek(): number;
+    getDayOfWeek(date: BsDateStruct): number;
+    getToday(): BsDateStruct;
+    getNext(date: BsDateStruct, period: BsPeriod, count?: number): BsDateStruct;
+    getPrev(date: BsDateStruct, period: BsPeriod, count?: number): BsDateStruct;
+    isValid(date: BsDateStruct | null | undefined): boolean;
+    toGregorian(date: BsDateStruct): Date;
+    fromGregorian(date: Date): BsDateStruct;
+}
+type BsCalendarInput = BsCalendar | (new () => BsCalendar);
+export declare class BsCalendarGregorian extends BsCalendar {
+    readonly id: string;
+    readonly defaultDir: BsDirection;
+    readonly intlId: string | null;
+    getMonths(): number;
+    getDaysInMonth(year: number, month: number): number;
+    toJulianDay({ year, month, day }: BsDateStruct): number;
+    fromJulianDay(jdn: number): BsDateStruct;
+}
+export declare class BsCalendarJalali extends BsCalendar {
+    readonly id: string;
+    readonly defaultDir: BsDirection;
+    readonly intlId: string | null;
+    getFirstDayOfWeek(): number;
+    getMonths(): number;
+    getDaysInMonth(year: number, month: number): number;
+    toJulianDay({ year, month, day }: BsDateStruct): number;
+    fromJulianDay(jdn: number): BsDateStruct;
+}
+export declare class BsCalendarHijri extends BsCalendar {
+    readonly id: string;
+    readonly defaultDir: BsDirection;
+    readonly intlId: string | null;
+    constructor(offset?: -2 | -1 | 0 | 1 | 2);
+    getFirstDayOfWeek(): number;
+    getMonths(): number;
+    getDaysInMonth(year: number, month: number): number;
+    toJulianDay({ year, month, day }: BsDateStruct): number;
+    fromJulianDay(jdn: number): BsDateStruct;
+}
+export declare class BsCalendarHebrew extends BsCalendar {
+    readonly id: string;
+    readonly defaultDir: BsDirection;
+    readonly intlId: string | null;
+    getFirstDayOfWeek(): number;
+    getMonths(year: number): number;
+    getDaysInMonth(year: number, month: number): number;
+    toJulianDay({ year, month, day }: BsDateStruct): number;
+    fromJulianDay(jdn: number): BsDateStruct;
+}
+export declare abstract class BsDateAdapter<D> {
+    abstract fromModel(value: D | null): number | null;
+    abstract toModel(jdn: number): D;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDateCalendarStringAdapter extends BsDateAdapter<string> {
+    constructor(calendar: BsCalendarInput);
+    fromModel(value: string | null): number | null;
+    toModel(jdn: number): string;
+}
+export declare class BsDateIsoAdapter extends BsDateCalendarStringAdapter {
+    constructor();
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDateNativeAdapter extends BsDateAdapter<Date> {
+    fromModel(value: Date | null): number | null;
+    toModel(jdn: number): Date;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDateTimestampAdapter extends BsDateAdapter<number> {
+    fromModel(value: number | null): number | null;
+    toModel(jdn: number): number;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDateStructAdapter extends BsDateAdapter<BsDateStruct> {
+    constructor(calendar: BsCalendarInput);
+    fromModel(value: BsDateStruct | null): number | null;
+    toModel(jdn: number): BsDateStruct;
+}
+interface BsI18nContext {
+    calendar: BsCalendar;
+    locale: string;
+}
+type BsNumerals = 'latn' | 'arab' | 'arabext';
+export declare abstract class BsDatepickerI18n {
+    abstract getWeekdayLabel(weekday: number, width: 'short' | 'narrow' | 'long', ctx: BsI18nContext): string;
+    abstract getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
+    abstract getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
+    abstract getDayNumerals(date: BsDateStruct, ctx: BsI18nContext): string;
+    abstract getYearNumerals(year: number, ctx: BsI18nContext): string;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
+    getWeekdayLabel(weekday: number, width: 'short' | 'narrow' | 'long', { locale }: BsI18nContext): string;
+    getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
+    getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
+    getDayNumerals(date: BsDateStruct, { locale }: BsI18nContext): string;
+    getYearNumerals(year: number, { locale }: BsI18nContext): string;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface BsDatepickerLabels {
+    calendar: string;
+    previousMonth: string;
+    nextMonth: string;
+    previousYears: string;
+    nextYears: string;
+    chooseMonth: string;
+    chooseYear: string;
+    chooseEndDate: string;
+}
+interface BsDatepickerConfig {
+    calendar?: BsCalendarInput;
+    locale?: string;
+    numerals?: BsNumerals;
+    firstDayOfWeek?: number;
+    displayMonths?: number;
+    outsideDays?: 'visible' | 'hidden';
+    secondaryCalendar?: BsCalendarInput;
+    secondaryLocale?: string;
+    placement?: BsPlacement;
+    showOnFocus?: boolean;
+    format?: string;
+    labels?: Partial<BsDatepickerLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        datepicker?: BsDatepickerConfig;
+    }
+}
+export declare abstract class BsDateParserFormatter {
+    abstract format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
+    abstract parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDatePatternParserFormatter extends BsDateParserFormatter {
+    format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
+    parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+type BsDatepickerMode = 'single' | 'range' | 'multiple';
+interface Selection {
+    days: readonly number[];
+    pending: number | null;
+}
+export interface BsDayContext<D = unknown> {
+    $implicit: BsDateStruct;
+    value: D;
+    calendar: BsCalendar;
+    text: string;
+    selected: boolean;
+    disabled: boolean;
+    today: boolean;
+    outside: boolean;
+    inRange: boolean;
+    secondary: BsDateStruct | null;
+    note: string | null;
+}
+export declare class BsDayTemplate {
+    static ngTemplateContextGuard(_: BsDayTemplate, context: unknown): context is BsDayContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDayTemplate, "ng-template[bsDay]", never, {}, {}, never, never, true, never>;
+}
+interface BsDateRange<D> {
+    start: D;
+    end: D;
+}
+interface BsDayInfo<D> {
+    value: D;
+    calendar: BsCalendar;
+}
+export declare abstract class BsDatepickerBase<V = unknown, D = unknown> implements ControlValueAccessor, Validator {
+    readonly mode: import("@angular/core").InputSignal<BsDatepickerMode>;
+    readonly calendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly minDate: import("@angular/core").InputSignal<D | null | undefined>;
+    readonly maxDate: import("@angular/core").InputSignal<D | null | undefined>;
+    readonly markDisabled: import("@angular/core").InputSignal<((date: BsDateStruct, info: BsDayInfo<D>) => boolean) | null | undefined>;
+    readonly dayNote: import("@angular/core").InputSignal<((date: BsDateStruct, info: BsDayInfo<D>) => string | null | undefined) | null | undefined>;
+    readonly firstDayOfWeek: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly displayMonths: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly outsideDays: import("@angular/core").InputSignal<"visible" | "hidden" | undefined>;
+    readonly secondaryCalendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
+    readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
+    readonly dayTemplate: import("@angular/core").InputSignal<TemplateRef<BsDayContext<D>> | null | undefined>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").ModelSignal<V>;
+    readonly labels: BsDatepickerLabels;
+    readonly cal: import("@angular/core").Signal<BsCalendar>;
+    readonly i18nContext: import("@angular/core").Signal<BsI18nContext>;
+    readonly secondaryContext: import("@angular/core").Signal<BsI18nContext | null>;
+    readonly weekStart: import("@angular/core").Signal<number>;
+    readonly shownMonths: import("@angular/core").Signal<number>;
+    readonly showsOutsideDays: import("@angular/core").Signal<boolean>;
+    readonly min: import("@angular/core").Signal<number>;
+    readonly max: import("@angular/core").Signal<number>;
+    readonly selection: import("@angular/core").Signal<Selection>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    readonly today: import("@angular/core").WritableSignal<number>;
+    readonly visibleDay: import("@angular/core").WritableSignal<number>;
+    constructor();
+    navigateTo(value: D): void;
+    clear(): void;
+    isDayDisabled(jdn: number): boolean;
+    dayInfo(jdn: number): BsDayInfo<D>;
+    chooseDay(jdn: number): void;
+    cancelPending(): void;
+    writeValue(value: V): void;
+    registerOnChange(fn: (value: V) => void): void;
+    registerOnTouched(fn: () => void): void;
+    registerOnValidatorChange(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    validate(control: AbstractControl): ValidationErrors | null;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDatepickerBase<any, any>, never, never, {
+        "mode": {
+            "alias": "mode";
+            "required": false;
+            "isSignal": true;
+        };
+        "calendar": {
+            "alias": "calendar";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "minDate": {
+            "alias": "minDate";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxDate": {
+            "alias": "maxDate";
+            "required": false;
+            "isSignal": true;
+        };
+        "markDisabled": {
+            "alias": "markDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "dayNote": {
+            "alias": "dayNote";
+            "required": false;
+            "isSignal": true;
+        };
+        "firstDayOfWeek": {
+            "alias": "firstDayOfWeek";
+            "required": false;
+            "isSignal": true;
+        };
+        "displayMonths": {
+            "alias": "displayMonths";
+            "required": false;
+            "isSignal": true;
+        };
+        "outsideDays": {
+            "alias": "outsideDays";
+            "required": false;
+            "isSignal": true;
+        };
+        "secondaryCalendar": {
+            "alias": "secondaryCalendar";
+            "required": false;
+            "isSignal": true;
+        };
+        "secondaryLocale": {
+            "alias": "secondaryLocale";
+            "required": false;
+            "isSignal": true;
+        };
+        "dayTemplate": {
+            "alias": "dayTemplate";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class BsDatepicker<V, D> extends BsDatepickerBase<V, D> {
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsDatepicker<any, any>, "bs-datepicker", never, {}, {}, never, never, true, never>;
+}
+export declare class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
+    readonly toggleElement: import("@angular/core").InputSignal<HTMLElement | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly showOnFocus: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly format: import("@angular/core").InputSignal<string | undefined>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isOpen: import("@angular/core").Signal<boolean>;
+    constructor();
+    open(): void;
+    close(): void;
+    toggle(): void;
+    navigateTo(value: D): void;
+    writeValue(value: V): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsInputDatepicker<any, any>, "input[bsDatepicker]", [
+        "bsDatepicker"
+    ], {
+        "toggleElement": {
+            "alias": "toggleElement";
+            "required": false;
+            "isSignal": true;
+        };
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "showOnFocus": {
+            "alias": "showOnFocus";
+            "required": false;
+            "isSignal": true;
+        };
+        "format": {
+            "alias": "format";
+            "required": false;
+            "isSignal": true;
+        };
+        "readonly": {
+            "alias": "readonly";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export type { BsCalendarInput, BsDateRange, BsDateStruct, BsDatepickerConfig, BsDatepickerLabels, BsDatepickerMode, BsDayInfo, BsI18nContext, BsNumerals, BsPeriod };
+
+// whiteink-ngxb-dialog
+export type BsDialogSize = 'sm' | 'lg' | 'xl' | '2xl';
+export type BsDialogFullscreen = boolean | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export interface BsDialogConfig extends BsDialogBehavior {
+    size?: BsDialogSize;
+    fullscreen?: BsDialogFullscreen;
+    scrollable?: boolean;
+    sheetOnMobile?: BsSheetOnMobile;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        dialog?: BsDialogConfig;
+    }
+}
+export declare abstract class BsActiveDialog<R = unknown> {
+    abstract close(value: R): void;
+    abstract dismiss(reason?: unknown): void;
+}
+export declare class BsDialog<R = any> extends ɵDialogBase<R> implements BsActiveDialog<R> {
+    readonly size: import("@angular/core").InputSignal<BsDialogSize | undefined>;
+    readonly fullscreen: import("@angular/core").InputSignalWithTransform<boolean | "sm" | "md" | "lg" | "xl" | "2xl" | undefined, unknown>;
+    readonly scrollable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile | undefined, unknown>;
+    readonly modal: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDialog<any>, "dialog[bsDialog]", [
+        "bsDialog"
+    ], {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "fullscreen": {
+            "alias": "fullscreen";
+            "required": false;
+            "isSignal": true;
+        };
+        "scrollable": {
+            "alias": "scrollable";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "modal": {
+            "alias": "modal";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsDialogClose {
+    readonly value: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDialogClose, "[bsDialogClose]", never, {
+        "value": {
+            "alias": "bsDialogClose";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsDialogDismiss {
+    readonly reason: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDialogDismiss, "[bsDialogDismiss]", never, {
+        "reason": {
+            "alias": "bsDialogDismiss";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {
+    modal?: boolean;
+    dialogClass?: string;
+}
+type BsDialogRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
+export declare class BsDialogService extends ɵDialogOpener {
+    readonly openDialogs: Signal<readonly BsDialogRef[]>;
+    open<C, R = unknown>(component: Type<C>, options?: BsDialogOptions<C>): BsDialogRef<C, R>;
+    open<R = unknown>(template: ɵActiveTemplate<BsActiveDialog<R>>, options?: BsDialogOptions): BsDialogRef<null, R>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { BsDialogOptions, BsDialogRef };
+
+// whiteink-ngxb-drawer
+export type BsDrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
+export type BsDrawerBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export interface BsDrawerConfig extends BsDialogBehavior {
+    placement?: BsDrawerPlacement;
+    scroll?: boolean;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        drawer?: BsDrawerConfig;
+    }
+}
+export declare abstract class BsActiveDrawer<R = unknown> {
+    abstract close(value: R): void;
+    abstract dismiss(reason?: unknown): void;
+}
+export declare class BsDrawer<R = any> extends ɵDialogBase<R> implements BsActiveDrawer<R> {
+    readonly placement: import("@angular/core").InputSignal<BsDrawerPlacement | undefined>;
+    readonly responsive: import("@angular/core").InputSignal<BsDrawerBreakpoint | undefined>;
+    readonly scroll: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly isInline: import("@angular/core").Signal<boolean>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDrawer<any>, "dialog[bsDrawer]", [
+        "bsDrawer"
+    ], {
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "responsive": {
+            "alias": "responsive";
+            "required": false;
+            "isSignal": true;
+        };
+        "scroll": {
+            "alias": "scroll";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsDrawerClose {
+    readonly value: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDrawerClose, "[bsDrawerClose]", never, {
+        "value": {
+            "alias": "bsDrawerClose";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsDrawerDismiss {
+    readonly reason: import("@angular/core").InputSignal<unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDrawerDismiss, "[bsDrawerDismiss]", never, {
+        "reason": {
+            "alias": "bsDrawerDismiss";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {
+    drawerClass?: string;
+}
+type BsDrawerRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
+export declare class BsDrawerService extends ɵDialogOpener {
+    readonly openDrawers: Signal<readonly BsDrawerRef[]>;
+    open<C, R = unknown>(component: Type<C>, options?: BsDrawerOptions<C>): BsDrawerRef<C, R>;
+    open<R = unknown>(template: ɵActiveTemplate<BsActiveDrawer<R>>, options?: BsDrawerOptions): BsDrawerRef<null, R>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { BsDrawerOptions, BsDrawerRef };
+
+// whiteink-ngxb-grid
+export declare class BsGrid {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGrid, "table[bsGrid]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.Grid;
+            inputs: {
+                "enableSelection": "enableSelection";
+                "multi": "multi";
+                "selectionMode": "selectionMode";
+                "focusMode": "focusMode";
+                "rowWrap": "rowWrap";
+                "colWrap": "colWrap";
+                "disabled": "disabled";
+                "softDisabled": "softDisabled";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsGridRow {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridRow, "tr[bsGridRow]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.GridRow;
+            inputs: {
+                "rowIndex": "rowIndex";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsGridCell {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridCell, "td[bsGridCell], th[bsGridCell]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.GridCell;
+            inputs: {
+                "id": "id";
+                "role": "role";
+                "rowSpan": "rowSpan";
+                "colSpan": "colSpan";
+                "rowIndex": "rowIndex";
+                "colIndex": "colIndex";
+                "disabled": "disabled";
+                "selectable": "selectable";
+                "selected": "selected";
+            };
+            outputs: {
+                "selectedChange": "selectedChange";
+            };
+        }
+    ]>;
+}
+export declare class BsGridCellWidget {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGridCellWidget, "[bsGridCellWidget]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.GridCellWidget;
+            inputs: {
+                "id": "id";
+                "widgetType": "widgetType";
+                "disabled": "disabled";
+                "focusTarget": "focusTarget";
+            };
+            outputs: {
+                "activated": "activated";
+                "deactivated": "deactivated";
+            };
+        }
+    ]>;
+}
+
+// whiteink-ngxb-listbox
+export declare class BsListboxOption<V> {
+    readonly aria: Option<V>;
+    readText(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsListboxOption<any>, "[bsListboxOption]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.Option;
+            inputs: {
+                "value": "bsListboxOption";
+                "id": "id";
+                "disabled": "disabled";
+                "label": "label";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsListbox<V> implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<V | readonly V[] | null>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    constructor();
+    writeValue(value: V | readonly V[] | null): void;
+    registerOnChange(onChange: (value: V | readonly V[] | null) => void): void;
+    registerOnTouched(onTouched: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsListbox<any>, "[bsListbox]", [
+        "bsListbox"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, [
+        "options"
+    ], never, true, [
+        {
+            directive: typeof i1.Listbox;
+            inputs: {
+                "id": "id";
+                "multi": "multi";
+                "orientation": "orientation";
+                "wrap": "wrap";
+                "softDisabled": "softDisabled";
+                "readonly": "readonly";
+                "typeaheadDelay": "typeaheadDelay";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+
+// whiteink-ngxb-mask
+export declare class BsMask implements ControlValueAccessor, Validator {
+    readonly pattern: import("@angular/core").InputSignal<string>;
+    readonly value: import("@angular/core").ModelSignal<string>;
+    readonly text: import("@angular/core").Signal<string>;
+    readonly isComplete: import("@angular/core").Signal<boolean>;
+    constructor();
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    registerOnValidatorChange(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    validate({ value }: AbstractControl<string | null>): ValidationErrors | null;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMask, "input[bsMask]", [
+        "bsMask"
+    ], {
+        "pattern": {
+            "alias": "bsMask";
+            "required": true;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class ɵMask {
+    constructor(pattern: string);
+    get length(): number;
+    get isNumeric(): boolean;
+    read(text: string): string;
+    signs(text: string): string;
+    fit(signs: string): string;
+    format(signs: string): string;
+    count(signs: string, place: number): number;
+    place(signs: string, count: number): number;
+}
+
+// whiteink-ngxb-menu
+export type BsMenuAutoClose = boolean | 'inside' | 'outside';
+export interface BsMenuConfig {
+    placement?: BsPlacement;
+    autoClose?: BsMenuAutoClose;
+    submenuTrigger?: 'hover' | 'click';
+    backLabel?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        menu?: BsMenuConfig;
+    }
+}
+export declare class BsMenu {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly autoClose: import("@angular/core").InputSignalWithTransform<BsMenuAutoClose | undefined, unknown>;
+    readonly anchor: import("@angular/core").InputSignal<HTMLElement | undefined>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly toggleElement: import("@angular/core").WritableSignal<HTMLElement | null>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    readonly isSubmenu: boolean;
+    isHovered: boolean;
+    constructor();
+    openAt(item: 'first' | 'last'): void;
+    isInFlow(): boolean;
+    onHover({ pointerType }: PointerEvent, isOver: boolean): void;
+    onFocusOut({ relatedTarget }: FocusEvent): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenu, "[bsMenu]", [
+        "bsMenu"
+    ], {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoClose": {
+            "alias": "autoClose";
+            "required": false;
+            "isSignal": true;
+        };
+        "anchor": {
+            "alias": "anchor";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+    }, never, never, true, never>;
+}
+export declare class BsMenuToggle {
+    readonly menu: import("@angular/core").InputSignal<BsMenu>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenuToggle, "[bsMenuToggle]", never, {
+        "menu": {
+            "alias": "bsMenuToggle";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsMenuCheck {
+    readonly checked: import("@angular/core").ModelSignal<boolean | "">;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenuCheck, "button[bsMenuCheck]", never, {
+        "checked": {
+            "alias": "bsMenuCheck";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "checked": "bsMenuCheckChange";
+    }, never, never, true, never>;
+}
+export declare class BsMenuRadioGroup<T> {
+    readonly value: import("@angular/core").ModelSignal<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenuRadioGroup<any>, "[bsMenuRadioGroup]", never, {
+        "value": {
+            "alias": "bsMenuRadioGroup";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {
+        "value": "bsMenuRadioGroupChange";
+    }, never, never, true, never>;
+}
+export declare class BsMenuRadio<T> {
+    readonly value: import("@angular/core").InputSignal<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenuRadio<any>, "button[bsMenuRadio]", never, {
+        "value": {
+            "alias": "bsMenuRadio";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-menubar
+export interface BsMenubarConfig {
+    backLabel?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        menubar?: BsMenubarConfig;
+    }
+}
+export declare class BsMenubarItem {
+    readonly menu: import("@angular/core").InputSignal<"" | BsMenubarMenu | undefined>;
+    readonly checked: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    constructor();
+    readText(): void;
+    onSelected(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenubarItem, "[bsMenubarItem]", never, {
+        "menu": {
+            "alias": "bsMenubarItem";
+            "required": false;
+            "isSignal": true;
+        };
+        "checked": {
+            "alias": "checked";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, [
+        {
+            directive: typeof i1.MenuItem;
+            inputs: {
+                "id": "id";
+                "disabled": "disabled";
+                "role": "role";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsMenubar {
+    readonly element: HTMLElement;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenubar, "[bsMenubar]", [
+        "bsMenubar"
+    ], {}, {}, [
+        "items"
+    ], never, true, [
+        {
+            directive: typeof i1.MenuBar;
+            inputs: {
+                "wrap": "wrap";
+                "disabled": "disabled";
+                "typeaheadDelay": "typeaheadDelay";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsMenubarMenu {
+    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly aria: Menu<BsMenubarItem>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenubarMenu, "[bsMenubarMenu]", [
+        "bsMenubarMenu"
+    ], {
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, [
+        {
+            directive: typeof i1.Menu;
+            inputs: {
+                "id": "id";
+                "wrap": "wrap";
+                "typeaheadDelay": "typeaheadDelay";
+                "expansionDelay": "expansionDelay";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+
+// whiteink-ngxb-money-input
+export interface BsCurrency {
+    symbol?: string;
+    decimals?: number;
+}
+export interface BsMoneyInputConfig {
+    currencies?: Record<string, BsCurrency>;
+    labels?: Partial<BsMoneyInputLabels>;
+}
+export interface BsMoneyInputLabels {
+    currency: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        moneyInput?: BsMoneyInputConfig;
+    }
+}
+export interface BsMoney {
+    amount: number | null;
+    currency: string;
+}
+export type BsCurrencyDisplay = 'symbol' | 'code';
+export declare class BsMoneyInput extends BsNumberInput {
+    readonly currency: import("@angular/core").InputSignal<string>;
+    readonly symbol: import("@angular/core").Signal<string>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsMoneyInput, "input[bsMoneyInput]", [
+        "bsMoneyInput"
+    ], {
+        "currency": {
+            "alias": "currency";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsCurrencySymbol implements PipeTransform {
+    transform(currency: string, locale?: string): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsCurrencySymbol, "bsCurrencySymbol", true>;
+}
+export declare class BsMoneyField<V extends number | BsMoney | null = number | BsMoney | null> extends ɵNumberFieldBase<V> {
+    readonly currency: import("@angular/core").ModelSignal<string | undefined>;
+    readonly currencies: import("@angular/core").InputSignal<readonly string[] | undefined>;
+    readonly currencyDisplay: import("@angular/core").InputSignal<BsCurrencyDisplay>;
+    readonly currencyPlacement: import("@angular/core").InputSignal<"start" | "end">;
+    readonly fixedDecimals: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly allowNegative: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    validate(control: AbstractControl<V>): ValidationErrors | null;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsMoneyField<any>, "bs-money-input", [
+        "bsMoneyField"
+    ], {
+        "currency": {
+            "alias": "currency";
+            "required": false;
+            "isSignal": true;
+        };
+        "currencies": {
+            "alias": "currencies";
+            "required": false;
+            "isSignal": true;
+        };
+        "currencyDisplay": {
+            "alias": "currencyDisplay";
+            "required": false;
+            "isSignal": true;
+        };
+        "currencyPlacement": {
+            "alias": "currencyPlacement";
+            "required": false;
+            "isSignal": true;
+        };
+        "fixedDecimals": {
+            "alias": "fixedDecimals";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowNegative": {
+            "alias": "allowNegative";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "currency": "currencyChange";
+    }, never, [
+        "[bsMoneyIcon]",
+        "*"
+    ], true, never>;
+}
+
+// whiteink-ngxb-multiselect
+export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsMultiselect, BsOption, type BsOptionContext, BsOptionGroup };
+
+// whiteink-ngxb-nav-overflow
+export interface BsNavOverflowConfig {
+    moreText?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        navOverflow?: BsNavOverflowConfig;
+    }
+}
+export declare class BsNavOverflow {
+    readonly moreText: import("@angular/core").InputSignal<string | undefined>;
+    readonly menuPlacement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end">;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsNavOverflow, "[bsNavOverflow]", never, {
+        "moreText": {
+            "alias": "moreText";
+            "required": false;
+            "isSignal": true;
+        };
+        "menuPlacement": {
+            "alias": "menuPlacement";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-number-input
+export type BsNumerals = 'latn' | 'arab' | 'arabext';
+export declare class ɵNumberFormat {
+    constructor(locale: string, numerals?: BsNumerals);
+    parse(text: string, isPasted?: boolean): string | null;
+    format(plain: string, minDecimals?: number): string;
+    write(value: number | null | undefined, decimals: number): string;
+    round(plain: string, decimals: number): string;
+    count(text: string, end: number): number;
+    place(text: string, count: number): number;
+}
+export declare abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implements Validator {
+    readonly value: import("@angular/core").ModelSignal<V>;
+    readonly min: InputSignalWithTransform<number | undefined, unknown>;
+    readonly max: InputSignalWithTransform<number | undefined, unknown>;
+    readonly step: InputSignalWithTransform<number, unknown>;
+    readonly decimals: InputSignalWithTransform<number | undefined, unknown>;
+    readonly allowDecimal: InputSignalWithTransform<boolean, unknown>;
+    abstract readonly allowNegative: InputSignalWithTransform<boolean, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
+    readonly showSteppers: InputSignalWithTransform<boolean, unknown>;
+    readonly clearable: InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    registerOnValidatorChange(fn: () => void): void;
+    validate({ value }: AbstractControl<V>): ValidationErrors | null;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵNumberFieldBase<any>, never, never, {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "min": {
+            "alias": "min";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "decimals": {
+            "alias": "decimals";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowDecimal": {
+            "alias": "allowDecimal";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "numerals": {
+            "alias": "numerals";
+            "required": false;
+            "isSignal": true;
+        };
+        "showSteppers": {
+            "alias": "showSteppers";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearable": {
+            "alias": "clearable";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class BsNumberField extends ɵNumberFieldBase<number | null> {
+    readonly fixedDecimals: InputSignalWithTransform<boolean, unknown>;
+    readonly allowNegative: InputSignalWithTransform<boolean, unknown>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsNumberField, "bs-number-input", [
+        "bsNumberField"
+    ], {
+        "fixedDecimals": {
+            "alias": "fixedDecimals";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowNegative": {
+            "alias": "allowNegative";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "[bsFieldStart]",
+        "[bsFieldEnd]",
+        "*"
+    ], true, never>;
+}
+export interface BsNumberInputLabels {
+    increase: string;
+    decrease: string;
+    clear: string;
+}
+export interface BsNumberInputConfig {
+    locale?: string;
+    numerals?: BsNumerals;
+    labels?: Partial<BsNumberInputLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        numberInput?: BsNumberInputConfig;
+    }
+}
+export interface ɵNumberDefaults {
+    decimals: number;
+    fixedDecimals: boolean;
+    allowNegative: boolean;
+}
+export declare class BsNumberInput implements ControlValueAccessor, Validator {
+    readonly value: import("@angular/core").ModelSignal<number | null>;
+    readonly min: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly max: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly step: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly decimals: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly fixedDecimals: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly allowNegative: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly currentLocale: Signal<string>;
+    readonly canIncrease: Signal<boolean>;
+    readonly canDecrease: Signal<boolean>;
+    readonly stepText: Signal<string>;
+    constructor();
+    writeValue(value: number | null): void;
+    registerOnChange(fn: (value: number | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    registerOnValidatorChange(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    validate({ value }: AbstractControl<number | null>): ValidationErrors | null;
+    stepBy(steps: number): void;
+    clear(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsNumberInput, "input[bsNumberInput]", [
+        "bsNumberInput"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "min": {
+            "alias": "min";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "decimals": {
+            "alias": "decimals";
+            "required": false;
+            "isSignal": true;
+        };
+        "fixedDecimals": {
+            "alias": "fixedDecimals";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowNegative": {
+            "alias": "allowNegative";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "numerals": {
+            "alias": "numerals";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "readonly": {
+            "alias": "readonly";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class BsNumberStep {
+    readonly steps: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly for: import("@angular/core").InputSignal<BsNumberInput>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsNumberStep, "button[bsNumberStep]", never, {
+        "steps": {
+            "alias": "bsNumberStep";
+            "required": true;
+            "isSignal": true;
+        };
+        "for": {
+            "alias": "for";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-otp-input
+export declare class BsOtpInput implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<string>;
+    readonly length: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly groups: import("@angular/core").InputSignal<readonly number[]>;
+    readonly mask: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly characters: import("@angular/core").InputSignal<"numeric" | "alphanumeric" | "alpha">;
+    readonly completed: import("@angular/core").OutputEmitterRef<string>;
+    constructor();
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsOtpInput, "input[bsOtpInput]", [
+        "bsOtpInput"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "length": {
+            "alias": "length";
+            "required": false;
+            "isSignal": true;
+        };
+        "groups": {
+            "alias": "groups";
+            "required": false;
+            "isSignal": true;
+        };
+        "mask": {
+            "alias": "mask";
+            "required": false;
+            "isSignal": true;
+        };
+        "characters": {
+            "alias": "characters";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "completed": "completed";
+    }, never, never, true, never>;
+}
+
+// whiteink-ngxb-password-input
+export interface BsPasswordInputLabels {
+    show: string;
+    hide: string;
+    met: string;
+    missing: string;
+}
+export interface BsPasswordInputConfig {
+    labels?: Partial<BsPasswordInputLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        passwordInput?: BsPasswordInputConfig;
+    }
+}
+export declare class BsPasswordInput {
+    readonly visible: import("@angular/core").ModelSignal<boolean>;
+    readonly element: HTMLInputElement;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsPasswordInput, "input[bsPasswordInput]", [
+        "bsPasswordInput"
+    ], {
+        "visible": {
+            "alias": "visible";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "visible": "visibleChange";
+    }, never, never, true, never>;
+}
+export declare class BsPasswordToggle {
+    readonly field: import("@angular/core").InputSignal<BsPasswordInput>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsPasswordToggle, "button[bsPasswordToggle]", never, {
+        "field": {
+            "alias": "bsPasswordToggle";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface BsPasswordRule {
+    label: string;
+    test: (password: string) => boolean;
+}
+export declare class BsPasswordRules {
+    readonly password: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly rules: import("@angular/core").InputSignal<readonly BsPasswordRule[]>;
+    readonly isMet: import("@angular/core").Signal<boolean>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsPasswordRules, "bs-password-rules", never, {
+        "password": {
+            "alias": "password";
+            "required": true;
+            "isSignal": true;
+        };
+        "rules": {
+            "alias": "rules";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-popover
+export interface BsPopoverConfig extends BsTipConfig {
+    autoClose?: boolean;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        popover?: BsPopoverConfig;
+    }
+}
+export declare class BsPopover extends ɵTipBase {
+    readonly bsPopover: import("@angular/core").InputSignal<BsTipContent>;
+    readonly popoverTitle: import("@angular/core").InputSignal<BsTipContent>;
+    readonly popoverClass: import("@angular/core").InputSignal<string>;
+    readonly disablePopover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly autoClose: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsPopover, "[bsPopover]", [
+        "bsPopover"
+    ], {
+        "bsPopover": {
+            "alias": "bsPopover";
+            "required": false;
+            "isSignal": true;
+        };
+        "popoverTitle": {
+            "alias": "popoverTitle";
+            "required": false;
+            "isSignal": true;
+        };
+        "popoverClass": {
+            "alias": "popoverClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "disablePopover": {
+            "alias": "disablePopover";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoClose": {
+            "alias": "autoClose";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-range
+export interface BsRangeLabels {
+    from: string;
+    to: string;
+}
+export interface BsRangeConfig {
+    labels?: Partial<BsRangeLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        range?: BsRangeConfig;
+    }
+}
+export declare class BsDualRange implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<readonly [
+        number,
+        number
+    ] | null>;
+    readonly min: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly step: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly minGap: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly bubble: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly formatter: import("@angular/core").InputSignal<((value: number) => string) | undefined>;
+    readonly list: import("@angular/core").InputSignal<string | null>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    writeValue(value: readonly [
+        number,
+        number
+    ] | null): void;
+    registerOnChange(fn: (value: readonly [
+        number,
+        number
+    ]) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsDualRange, "bs-dual-range", [
+        "bsDualRange"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "min": {
+            "alias": "min";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "minGap": {
+            "alias": "minGap";
+            "required": false;
+            "isSignal": true;
+        };
+        "bubble": {
+            "alias": "bubble";
+            "required": false;
+            "isSignal": true;
+        };
+        "formatter": {
+            "alias": "formatter";
+            "required": false;
+            "isSignal": true;
+        };
+        "list": {
+            "alias": "list";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class BsRange extends RangeValueAccessor {
+    readonly bubble: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly formatter: import("@angular/core").InputSignal<((value: number) => string) | undefined>;
+    constructor();
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: number | null) => void): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsRange, "input[type=range][bsRange]", never, {
+        "bubble": {
+            "alias": "bubble";
+            "required": false;
+            "isSignal": true;
+        };
+        "formatter": {
+            "alias": "formatter";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-scrollspy
+export declare class BsScrollSpy {
+    readonly topMargin: import("@angular/core").InputSignal<string>;
+    readonly activeChange: import("@angular/core").OutputEmitterRef<string | null>;
+    readonly active: import("@angular/core").Signal<string | null>;
+    constructor();
+    refresh(): void;
+    add(link: BsScrollSpyLink): void;
+    remove(link: BsScrollSpyLink): void;
+    goTo(id: string): boolean;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsScrollSpy, "[bsScrollSpy]", [
+        "bsScrollSpy"
+    ], {
+        "topMargin": {
+            "alias": "topMargin";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "activeChange": "activeChange";
+    }, never, never, true, never>;
+}
+export declare class BsScrollSpyLink {
+    readonly bsScrollSpyLink: import("@angular/core").InputSignal<string>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsScrollSpyLink, "[bsScrollSpyLink]", never, {
+        "bsScrollSpyLink": {
+            "alias": "bsScrollSpyLink";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-search-input
+export declare class BsSearchField extends ɵFieldBase<string> {
+    readonly value: import("@angular/core").ModelSignal<string>;
+    readonly debounce: import("@angular/core").InputSignal<unknown>;
+    readonly shortcut: import("@angular/core").InputSignal<string | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly searchChange: import("@angular/core").OutputEmitterRef<string>;
+    constructor();
+    writeValue(value: string | null): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsSearchField, "bs-search-input", [
+        "bsSearchField"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "debounce": {
+            "alias": "debounce";
+            "required": false;
+            "isSignal": true;
+        };
+        "shortcut": {
+            "alias": "shortcut";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "searchChange": "searchChange";
+    }, never, [
+        "*"
+    ], true, never>;
+}
+export interface BsSearchInputLabels {
+    clear: string;
+    loading: string;
+}
+export interface BsSearchInputConfig {
+    debounce?: number;
+    labels?: Partial<BsSearchInputLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        searchInput?: BsSearchInputConfig;
+    }
+}
+export declare class BsSearchInput {
+    readonly debounce: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly shortcut: import("@angular/core").InputSignal<string | undefined>;
+    readonly searchChange: import("@angular/core").OutputEmitterRef<string>;
+    readonly isEmpty: import("@angular/core").Signal<boolean>;
+    readonly shortcutLabel: import("@angular/core").Signal<string>;
+    constructor();
+    clear(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSearchInput, "input[bsSearchInput]", [
+        "bsSearchInput"
+    ], {
+        "debounce": {
+            "alias": "debounce";
+            "required": false;
+            "isSignal": true;
+        };
+        "shortcut": {
+            "alias": "shortcut";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "searchChange": "searchChange";
+    }, never, never, true, never>;
+}
+
+// whiteink-ngxb-select
+export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
+
+// whiteink-ngxb-stepper
+export declare class BsStepper {
+    readonly active: import("@angular/core").ModelSignal<number>;
+    readonly linear: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly steps: import("@angular/core").Signal<readonly BsStep[]>;
+    readonly isFirst: import("@angular/core").Signal<boolean>;
+    readonly isLast: import("@angular/core").Signal<boolean>;
+    constructor();
+    next(): boolean;
+    previous(): boolean;
+    goTo(index: number): boolean;
+    canGoTo(index: number): boolean;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsStepper, "[bsStepper]", [
+        "bsStepper"
+    ], {
+        "active": {
+            "alias": "active";
+            "required": false;
+            "isSignal": true;
+        };
+        "linear": {
+            "alias": "linear";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "active": "activeChange";
+    }, [
+        "steps"
+    ], never, true, never>;
+}
+export declare class BsStep {
+    readonly valid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly index: import("@angular/core").Signal<number>;
+    readonly isCurrent: import("@angular/core").Signal<boolean>;
+    readonly canOpen: import("@angular/core").Signal<boolean>;
+    open(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsStep, "[bsStep]", [
+        "bsStep"
+    ], {
+        "valid": {
+            "alias": "valid";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, [
+        "button"
+    ], never, true, never>;
+}
+export declare class BsStepButton {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsStepButton, "button[bsStepButton]", never, {}, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-strength
+declare const LEVELS: readonly [
+    "weak",
+    "fair",
+    "good",
+    "strong"
+];
+export type BsStrengthLevel = (typeof LEVELS)[number];
+export interface BsStrengthLabels extends Record<BsStrengthLevel, string> {
+    name: string;
+}
+export interface BsStrengthConfig {
+    labels?: Partial<BsStrengthLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        strength?: BsStrengthConfig;
+    }
+}
+export declare class BsStrength {
+    readonly bsStrength: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly minLength: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly scorer: import("@angular/core").InputSignal<((password: string) => BsStrengthLevel) | undefined>;
+    readonly level: import("@angular/core").Signal<"strong" | "weak" | "fair" | "good" | null>;
+    readonly message: import("@angular/core").Signal<string>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsStrength, "[bsStrength]", [
+        "bsStrength"
+    ], {
+        "bsStrength": {
+            "alias": "bsStrength";
+            "required": true;
+            "isSignal": true;
+        };
+        "minLength": {
+            "alias": "minLength";
+            "required": false;
+            "isSignal": true;
+        };
+        "scorer": {
+            "alias": "scorer";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export {};
+
+// whiteink-ngxb-tab
+export declare class BsTabList {
+    readonly active: import("@angular/core").ModelSignal<string | undefined>;
+    readonly activation: import("@angular/core").InputSignal<"manual" | "automatic">;
+    readonly tabs: Signal<readonly BsTab[]>;
+    readonly current: Signal<string | undefined>;
+    readonly tabStop: Signal<BsTab>;
+    readonly changes: import("@angular/core").WritableSignal<number>;
+    readonly panels: import("@angular/core").WritableSignal<readonly BsTabPanel[]>;
+    constructor();
+    idOf(parts: readonly (BsTab | BsTabPanel)[], name?: string): string | undefined;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTabList, "[bsTabList]", [
+        "bsTabList"
+    ], {
+        "active": {
+            "alias": "active";
+            "required": false;
+            "isSignal": true;
+        };
+        "activation": {
+            "alias": "activation";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "active": "activeChange";
+    }, [
+        "tabs"
+    ], never, true, never>;
+}
+export declare class BsTab {
+    readonly name: import("@angular/core").InputSignal<string | undefined>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    readonly element: HTMLElement;
+    constructor();
+    isDisabled(): boolean;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTab, "[bsTab]", never, {
+        "name": {
+            "alias": "bsTab";
+            "required": false;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsTabPanel {
+    readonly name: import("@angular/core").InputSignal<string>;
+    readonly tabList: import("@angular/core").InputSignal<BsTabList>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    readonly hash: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isActive: Signal<boolean>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTabPanel, "[bsTabPanel]", never, {
+        "name": {
+            "alias": "bsTabPanel";
+            "required": true;
+            "isSignal": true;
+        };
+        "tabList": {
+            "alias": "tabList";
+            "required": true;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "hash": {
+            "alias": "hash";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsTabContent {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTabContent, "ng-template[bsTabContent]", never, {}, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-tags-input
+export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
+
+// whiteink-ngxb-toast
+export interface BsToastBehavior {
+    autohide?: boolean;
+    delay?: number;
+    animation?: boolean;
+}
+export type BsToastPlacement = `${'top' | 'bottom'}-${'start' | 'center' | 'end'}`;
+export interface BsToastConfig extends BsToastBehavior {
+    placement?: BsToastPlacement;
+    closeLabel?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        toast?: BsToastConfig;
+    }
+}
+export declare class BsToast {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly autohide: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly delay: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly politeness: import("@angular/core").InputSignal<"polite" | "assertive">;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    hide(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsToast, "[bsToast]", [
+        "bsToast"
+    ], {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "autohide": {
+            "alias": "autohide";
+            "required": false;
+            "isSignal": true;
+        };
+        "delay": {
+            "alias": "delay";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+        "politeness": {
+            "alias": "politeness";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+    }, never, never, true, never>;
+}
+export declare class BsToastDismiss {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsToastDismiss, "[bsToastDismiss]", never, {}, {}, never, never, true, never>;
+}
+export interface BsToastOptions extends BsToastBehavior {
+    header?: string;
+    politeness?: 'polite' | 'assertive';
+    toastClass?: string;
+    injector?: Injector;
+}
+export declare class BsToastRef {
+    readonly hidden: Promise<void>;
+    readonly isOpen: Signal<boolean>;
+    constructor(toast: BsToast, hidden: Promise<void>);
+    hide(): void;
+}
+export type BsToastContent = string | TemplateRef<{
+    $implicit: BsToastRef;
+}> | Type<unknown>;
+export declare class BsToastService {
+    readonly toasts: Signal<readonly BsToastRef[]>;
+    constructor();
+    show(content: BsToastContent, options?: BsToastOptions): BsToastRef;
+    clear(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+
+// whiteink-ngxb-toolbar
+export declare class BsToolbar {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsToolbar, "[bsToolbar]", [
+        "bsToolbar"
+    ], {}, {}, never, never, true, [
+        {
+            directive: typeof i1.Toolbar;
+            inputs: {
+                "orientation": "orientation";
+                "wrap": "wrap";
+                "disabled": "disabled";
+                "softDisabled": "softDisabled";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsToolbarGroup {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsToolbarGroup, "[bsToolbarGroup]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.ToolbarWidgetGroup;
+            inputs: {
+                "disabled": "disabled";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class BsToolbarWidget {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsToolbarWidget, "[bsToolbarWidget]", never, {}, {}, never, never, true, [
+        {
+            directive: typeof i1.ToolbarWidget;
+            inputs: {
+                "id": "id";
+                "disabled": "disabled";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+
+// whiteink-ngxb-tooltip
+export type BsTooltipConfig = BsTipConfig;
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        tooltip?: BsTooltipConfig;
+    }
+}
+export declare class BsTooltip extends ɵTipBase {
+    readonly bsTooltip: import("@angular/core").InputSignal<BsTipContent>;
+    readonly tooltipClass: import("@angular/core").InputSignal<string>;
+    readonly disableTooltip: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTooltip, "[bsTooltip]", [
+        "bsTooltip"
+    ], {
+        "bsTooltip": {
+            "alias": "bsTooltip";
+            "required": false;
+            "isSignal": true;
+        };
+        "tooltipClass": {
+            "alias": "tooltipClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "disableTooltip": {
+            "alias": "disableTooltip";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-tree
+export interface BsTreeNodeContext<T> {
+    $implicit: T;
+    level: number;
+    expanded: boolean;
+    selected: boolean;
+    loading: boolean;
+}
+export declare class BsTreeNode<T = unknown> {
+    readonly bsTreeNode: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<BsTreeNodeContext<T>>;
+    static ngTemplateContextGuard<T>(_: BsTreeNode<T>, context: unknown): context is BsTreeNodeContext<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTreeNode<any>, "ng-template[bsTreeNode]", never, {
+        "bsTreeNode": {
+            "alias": "bsTreeNode";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsTree<T, V = T> {
+    readonly nodes: import("@angular/core").InputSignal<readonly T[]>;
+    readonly nodeLabel: import("@angular/core").InputSignal<(node: T) => string>;
+    readonly nodeValue: import("@angular/core").InputSignal<(node: T) => V>;
+    readonly nodeDisabled: import("@angular/core").InputSignal<(node: T) => boolean>;
+    readonly nodeChildren: import("@angular/core").InputSignal<(node: T) => readonly T[] | null | undefined>;
+    readonly loadChildren: import("@angular/core").InputSignal<((node: T) => readonly T[] | Promise<readonly T[]>) | undefined>;
+    readonly hasChildren: import("@angular/core").InputSignal<(node: T) => boolean>;
+    readonly checkboxes: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").ModelSignal<readonly V[]>;
+    readonly expanded: import("@angular/core").ModelSignal<readonly V[]>;
+    readonly loadError: import("@angular/core").OutputEmitterRef<{
+        node: T;
+        error: unknown;
+    }>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsTree<any, any>, "bs-tree", never, {
+        "nodes": {
+            "alias": "nodes";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeLabel": {
+            "alias": "nodeLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeValue": {
+            "alias": "nodeValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeDisabled": {
+            "alias": "nodeDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeChildren": {
+            "alias": "nodeChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "loadChildren": {
+            "alias": "loadChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "hasChildren": {
+            "alias": "hasChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "checkboxes": {
+            "alias": "checkboxes";
+            "required": false;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "expanded": {
+            "alias": "expanded";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "expanded": "expandedChange";
+        "loadError": "loadError";
+    }, [
+        "nodeTemplate"
+    ], never, true, [
+        {
+            directive: typeof i1.Tree;
+            inputs: {
+                "id": "id";
+                "multi": "multiple";
+                "disabled": "disabled";
+                "softDisabled": "softDisabled";
+                "wrap": "wrap";
+                "typeaheadDelay": "typeaheadDelay";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+
+// whiteink-ngxb
+export type BsBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export interface BsMobileSheetConfig {
+    enabled?: boolean;
+    breakpoint?: BsBreakpoint;
+}
+export type BsSheetOnMobile = boolean | 'auto';
+export interface ɵDragOptions {
+    onEnd: (swipe: 'up' | 'down' | null, distance: number) => void;
+    onMove?: (distance: number) => void;
+}
+export interface ɵSheetOptions {
+    onDismiss: () => void;
+    onPressOutside: () => void;
+}
+export type BsDirection = 'ltr' | 'rtl';
+export interface BsConfig {
+    direction?: BsDirection;
+    mobileSheet?: BsMobileSheetConfig;
+}
+export declare function provideBsConfig(config: BsConfig): EnvironmentProviders;
+export declare function provideBsScopedConfig(config: Omit<BsConfig, 'direction'>): Provider[];
+export declare class BsDirectionality {
+    readonly dir: import("@angular/core").Signal<BsDirection>;
+    constructor();
+    setDir(dir: BsDirection): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+type Side = 'top' | 'bottom' | 'left' | 'right';
+export type BsPlacement = `${'bottom' | 'top' | 'start' | 'end'}${'' | '-start' | '-end'}`;
+export interface ɵPositionInput {
+    anchor: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    popup: {
+        width: number;
+        height: number;
+    };
+    viewport: {
+        width: number;
+        height: number;
+    };
+    placement: BsPlacement;
+    rtl: boolean;
+    gap?: number;
+}
+export interface ɵPosition {
+    x: number;
+    y: number;
+    side: Side;
+    placement: string;
+    center: number;
+    maxWidth: number;
+    maxHeight: number;
+}
+export interface BsOverlayLayer {
+    element: Element;
+    dismiss: () => void;
+    needsFocus?: boolean;
+}
+export declare class BsOverlayStackService {
+    readonly size: import("@angular/core").Signal<number>;
+    readonly topModal: import("@angular/core").Signal<Element | undefined>;
+    add(layer: BsOverlayLayer): () => void;
+    dismissInside(container: Element): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface ɵPopupOptions {
+    anchor: HTMLElement;
+    element: HTMLElement;
+    stack: BsOverlayStackService;
+    placement: () => BsPlacement;
+    gap?: number;
+    onPlaced?: (position: ɵPosition) => void;
+    onEscape: () => void;
+    onPressOutside?: (event: Pick<Event, 'target'>) => void;
+    isSheet?: boolean;
+}
+export type BsTrigger = 'hover' | 'focus' | 'click';
+export type BsTriggers = 'manual' | BsTrigger | `${BsTrigger} ${BsTrigger}` | 'hover focus click';
+export type BsDelay = number | {
+    show?: number;
+    hide?: number;
+};
+export type BsTipContent = string | TemplateRef<unknown> | null | undefined;
+export interface BsTipConfig {
+    placement?: BsPlacement;
+    triggers?: BsTriggers;
+    delay?: BsDelay;
+    animation?: boolean;
+}
+export interface ɵTipKind {
+    name: 'tooltip' | 'popover';
+    component: Type<unknown>;
+    placement: BsPlacement;
+    triggers: BsTriggers;
+    gap: number;
+}
+export declare abstract class ɵTipBase {
+    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly triggers: import("@angular/core").InputSignal<BsTriggers | undefined>;
+    readonly delay: import("@angular/core").InputSignal<BsDelay | undefined>;
+    readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly isOpen: Signal<boolean>;
+    constructor();
+    open(): void;
+    close(): void;
+    toggle(): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵTipBase, never, never, {
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "triggers": {
+            "alias": "triggers";
+            "required": false;
+            "isSignal": true;
+        };
+        "delay": {
+            "alias": "delay";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "shown": "shown";
+        "hidden": "hidden";
+    }, never, never, true, never>;
+}
+export declare abstract class ɵFieldBase<V> implements ControlValueAccessor {
+    abstract readonly value: ReturnType<typeof model<V>>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly size: import("@angular/core").InputSignal<"sm" | "lg" | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly inputId: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string | null>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<string | null>;
+    writeValue(value: V): void;
+    registerOnChange(fn: (value: V) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵFieldBase<any>, never, never, {
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "readonly": {
+            "alias": "readonly";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInvalid": {
+            "alias": "showInvalid";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "inputId": {
+            "alias": "inputId";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledby": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDescribedby": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface BsDialogBehavior {
+    backdrop?: boolean | 'static';
+    keyboard?: boolean;
+    animation?: boolean;
+}
+export type BsBeforeDismiss = (reason: unknown) => boolean | Promise<boolean>;
+export declare abstract class ɵDialogBase<R = unknown> {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly backdrop: import("@angular/core").InputSignalWithTransform<boolean | "static" | undefined, unknown>;
+    readonly keyboard: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly beforeDismiss: import("@angular/core").InputSignal<BsBeforeDismiss | undefined>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly closed: import("@angular/core").OutputEmitterRef<R>;
+    readonly dismissed: import("@angular/core").OutputEmitterRef<unknown>;
+    constructor();
+    close(value: R): void;
+    dismiss(reason?: unknown): Promise<void>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵDialogBase<any>, never, never, {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "backdrop": {
+            "alias": "backdrop";
+            "required": false;
+            "isSignal": true;
+        };
+        "keyboard": {
+            "alias": "keyboard";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+        "beforeDismiss": {
+            "alias": "beforeDismiss";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+        "closed": "closed";
+        "dismissed": "dismissed";
+    }, never, never, true, never>;
+}
+export type BsDismissReason = 'escape' | 'backdrop' | 'swipe';
+export type BsResult<R> = {
+    closed: true;
+    value: R;
+} | {
+    closed: false;
+    reason: unknown;
+};
+export type BsInputs<C> = {
+    [K in keyof C as C[K] extends InputSignalWithTransform<any, infer _> ? K : never]?: C[K] extends InputSignalWithTransform<any, infer W> ? W : never;
+};
+export interface BsOpenOptions<C = unknown> extends BsDialogBehavior {
+    inputs?: BsInputs<C>;
+    ariaLabel?: string;
+    ariaLabelledBy?: string;
+    ariaDescribedBy?: string;
+    injector?: Injector;
+    beforeDismiss?: BsBeforeDismiss;
+}
+export interface ɵActive<R> {
+    close(value: R): void;
+    dismiss(reason?: unknown): void;
+}
+export type ɵActiveTemplate<A> = TemplateRef<{
+    $implicit: A;
+}>;
+export declare class ɵDialogRef<C, R> implements ɵActive<R> {
+    readonly element: HTMLDialogElement;
+    readonly componentInstance: C;
+    readonly result: Promise<BsResult<R>>;
+    constructor(dialog: ɵDialogBase<R>, element: HTMLDialogElement, componentInstance: C, result: Promise<BsResult<R>>);
+    get isOpen(): Signal<boolean>;
+    close(value: R): void;
+    dismiss(reason?: unknown): void;
+}
+export interface ɵOpenerKind {
+    directive: Type<ɵDialogBase>;
+    token: abstract new () => ɵActive<unknown>;
+}
+export declare abstract class ɵDialogOpener {
+    dismissAll(reason?: unknown): void;
+}
+export {};
