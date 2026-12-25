@@ -198,7 +198,7 @@ export abstract class ɵDialogBase<R = unknown> {
     // One that was opened from this one, as a next step, cannot give the focus back to it.
     for (const other of this.others) {
       const isLost = other.returnFocusTo === body || element.contains(other.returnFocusTo);
-      if (isLost && !other.element.contains(returnFocusTo)) other.returnFocusTo = returnFocusTo;
+      if (isLost) other.returnFocusTo = returnFocusTo;
     }
   }
 

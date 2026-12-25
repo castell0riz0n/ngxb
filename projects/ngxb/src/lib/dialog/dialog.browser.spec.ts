@@ -500,6 +500,21 @@ describe('dialog[bsDialog] with others', () => {
     expect(document.activeElement).toBe(el('#opener'));
   });
 
+  it('gives focus back after a next step that comes while the first one fades', async () => {
+    const page = await Page.open(Steps);
+    await page.click('#opener');
+    page.host.first.set(false);
+    await page.settle();
+    // The browser takes the focus away only when it draws.
+    await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
+    page.host.after.set(true);
+    await page.settle();
+    await vi.waitFor(() => expect(el<HTMLDialogElement>('#first').open).toBe(false));
+    await page.press('{Escape}');
+    await vi.waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
+    expect(document.activeElement).toBe(el('#opener'));
+  });
+
   it('takes along what was opened in it', async () => {
     @Component({
       imports: [BsDialog, BsPopover],

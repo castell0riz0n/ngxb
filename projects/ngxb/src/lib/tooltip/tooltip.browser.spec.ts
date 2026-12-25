@@ -490,6 +490,8 @@ describe('[bsTooltip] in', () => {
     await page.settle();
     if (state === 'closing') {
       await vi.waitFor(() => expect(Number(getComputedStyle(tip()!).opacity)).toBeGreaterThan(0.9));
+      // So that it is still fading below, however busy the machine is.
+      tip()!.style.transitionDuration = '20s';
       await page.press('{Escape}');
     }
     expect(document.querySelector('.tooltip')).not.toBeNull();
