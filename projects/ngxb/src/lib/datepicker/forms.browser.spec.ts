@@ -4,6 +4,9 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { userEvent } from 'vitest/browser';
 import { cal, freezeToday, render } from '../../../testing/datepicker';
+import type { BsCalendarInput, BsDateStruct } from './calendars/calendar';
+import { BsCalendarGregorian } from './calendars/gregorian';
+import { BsCalendarJalali } from './calendars/jalali';
 import { BsDatepicker } from './datepicker';
 import type { BsDateRange, BsDayInfo } from './datepicker-base';
 
@@ -149,6 +152,25 @@ describe('datepicker forms', () => {
     }
   });
 
+  it.each(FORMS)('%s: validates again when data inside markDisabled changes', async (_, type) => {
+    const fixture = await render(type);
+    const host = fixture.componentInstance;
+    const holidays = signal<string[]>([]);
+    host.markDisabled.set((_, { value }) => holidays().includes(value));
+    host.write('2026-12-10');
+    await fixture.whenStable();
+    expect(host.errors()).toEqual([]);
+    for (const [dates, errors] of [
+      [['2026-12-10'], ['bsDateDisabled']],
+      [[], []],
+    ]) {
+      holidays.set(dates);
+      await fixture.whenStable();
+      await fixture.whenStable();
+      expect(host.errors()).toEqual(errors);
+    }
+  });
+
   it.each(FORMS)('%s: is touched only when focus leaves the calendar', async (_, type) => {
     const fixture = await render(type);
     const host = fixture.componentInstance;
@@ -187,6 +209,40 @@ describe('datepicker forms', () => {
     await fixture.whenStable();
     changes.mockClear();
     cal.day('2026-12-10').click();
+    await fixture.whenStable();
+    expect(changes.mock.calls).toEqual([['2026-12-10']]);
+  });
+
+  it('validates again when a rule about the date on screen meets another calendar', async () => {
+    @Component({
+      imports: [BsDatepicker, ReactiveFormsModule],
+      template: `<bs-datepicker
+        [formControl]="control"
+        [calendar]="calendar()"
+        [markDisabled]="isFirst"
+      />`,
+    })
+    class RuleHost {
+      readonly control = new FormControl('2026-12-01');
+      readonly calendar = signal<BsCalendarInput>(BsCalendarGregorian);
+      readonly isFirst = (date: BsDateStruct) => date.day === 1;
+    }
+    const fixture = await render(RuleHost);
+    const { control, calendar } = fixture.componentInstance;
+    expect(control.errors).toEqual({ bsDateDisabled: true });
+    calendar.set(BsCalendarJalali);
+    await fixture.whenStable();
+    expect(control.errors).toBeNull();
+  });
+
+  it('emits once when a new value is a disabled day', async () => {
+    const fixture = await render(ReactiveHost);
+    const { control, markDisabled } = fixture.componentInstance;
+    markDisabled.set((_, { value }) => value === '2026-12-10');
+    await fixture.whenStable();
+    const changes = vi.fn();
+    control.valueChanges.subscribe(changes);
+    control.setValue('2026-12-10');
     await fixture.whenStable();
     expect(changes.mock.calls).toEqual([['2026-12-10']]);
   });

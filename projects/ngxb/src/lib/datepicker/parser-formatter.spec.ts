@@ -70,7 +70,7 @@ describe('BsDateParserFormatter', () => {
     'reads back what it writes: %s',
     (pattern) => {
       for (const calendar of [gregorian, jalali, hebrew, new BsCalendarHijri(1)]) {
-        for (const locale of ['en', 'fa', 'ar-SA', 'he', 'fr']) {
+        for (const locale of ['en', 'fa', 'ar-SA', 'he', 'fr', 'bn', 'mr']) {
           for (let jdn = 2461400; jdn < 2461800; jdn += 23) {
             const date = calendar.fromJulianDay(jdn);
             const text = parser.format(date, pattern, { calendar, locale });

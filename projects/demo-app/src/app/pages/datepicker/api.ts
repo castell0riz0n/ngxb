@@ -77,7 +77,11 @@ const TABLES: Table[] = [
     rows: [
       ['navigateTo(date)', 'Both', 'Shows the month of a date.'],
       ['clear()', 'Both', 'Empties the value.'],
-      ['open(), close(), toggle()', 'Popup', 'Opening moves focus into the calendar.'],
+      [
+        'open(), close(), toggle()',
+        'Popup',
+        'Opening moves focus into the calendar. For a button, use toggleElement instead.',
+      ],
       ['isOpen()', 'Popup', 'Signal, true while the popup is open.'],
     ],
   },

@@ -18,7 +18,7 @@ const DIRECTION_MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
 /**
  * Patterns use the tokens `YYYY`, `MM`, `M`, `DD`, `D`, `MMM` (short month name) and `MMMM`
  * (full month name). When reading, `/`, `-`, `.`, `,` and spaces are interchangeable, and
- * Persian and Arabic digits are accepted in every locale.
+ * Persian and Arabic digits are accepted in every locale, beside the locale's own.
  */
 export class BsDatePatternParserFormatter extends BsDateParserFormatter {
   private readonly i18n = inject(BsDatepickerI18n);
@@ -34,7 +34,7 @@ export class BsDatePatternParserFormatter extends BsDateParserFormatter {
   }
 
   parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null {
-    const input = normalize(text);
+    const input = normalize(text, ctx.locale);
     // Month names can depend on the year: Hebrew leap years have two months of Adar.
     const year = Number(/(?<!\d)\d{4}(?!\d)/.exec(input)?.[0] ?? NaN);
     const date = { year, month: NaN, day: NaN };
@@ -74,14 +74,15 @@ export class BsDatePatternParserFormatter extends BsDateParserFormatter {
         token === 'MMMM'
           ? this.i18n.getMonthFullName(i + 1, year, ctx)
           : this.i18n.getMonthShortName(i + 1, year, ctx);
-      return normalize(name).toLowerCase();
+      return normalize(name, ctx.locale).toLowerCase();
     });
   }
 }
 
 /** Plain digits and spaces, without direction marks. */
-function normalize(text: string): string {
-  return text
+function normalize(text: string, locale: string): string {
+  return Array.from({ length: 10 }, (_, digit) => digit)
+    .reduce((result, digit) => result.replaceAll(formatNumber(digit, locale), String(digit)), text)
     .replace(DIRECTION_MARKS, '')
     .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))

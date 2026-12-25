@@ -128,6 +128,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     this.hide(true);
   }
 
+  /** For code. A button needs `toggleElement`: pressing any other one closes the popup first. */
   toggle(): void {
     if (this.isOpen()) this.close();
     else this.open();
@@ -151,7 +152,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     const text = this.input.value;
     const ctx = this.i18nContext();
     const date = this.parser.parse(text, this.pattern(), ctx);
-    if (date) this.write([ctx.calendar.toJulianDay(date)]);
+    const jdn = date && ctx.calendar.toJulianDay(date);
+    if (jdn !== null && this.canStore(jdn)) this.write([jdn]);
     else this.write([], text.trim() ? text : null);
     this.typed.set(text);
   }
@@ -218,7 +220,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     element.showPopover();
     stops.push(
       ɵtrackPosition(
-        this.input,
+        // Around an adorned input, the wrapper has the border.
+        this.input.closest<HTMLElement>('.form-adorn') ?? this.input,
         element,
         () => this.placement() ?? this.config.placement ?? 'bottom-start',
         ({ side }) => element.setAttribute('data-vc-position', side),

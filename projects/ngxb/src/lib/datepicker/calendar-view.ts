@@ -304,8 +304,11 @@ export class CalendarView {
     const [start, step] = search[key];
     let index = start;
     while (choices[index]?.disabled) index += step;
-    if (choices[index]) this.focusedChoice.set(index);
-    this.focusTabStop();
+    if (!choices[index]) return;
+    this.focusedChoice.set(index);
+    this.host
+      .querySelectorAll<HTMLElement>('[data-vc-months-month], [data-vc-years-year]')
+      [index].focus();
   }
 
   protected move(way: 'prev' | 'next'): void {
@@ -352,7 +355,12 @@ export class CalendarView {
       this.showMonth(calendar.getPrev(target, 'm', this.picker.shownMonths() - 1));
     }
     this.focusedDay.set(jdn);
-    this.focusTabStop();
+    // Straight to a day already drawn: a stop at the calendar would be announced at every key.
+    const day = this.host.querySelector<HTMLElement>(
+      `[data-vc-date="${isoDates.toModel(jdn)}"][data-vc-date-month="current"] > button`,
+    );
+    if (day && this.firstMonth() === first) day.focus();
+    else this.focusTabStop();
   }
 
   private limit(jdn: number): number {

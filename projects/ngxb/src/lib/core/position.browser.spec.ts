@@ -81,6 +81,18 @@ describe('ɵtrackPosition', () => {
     expect(popup.scrollTop).toBe(120);
   });
 
+  it('is not disturbed by scrolling inside the popup', async () => {
+    popup.style.height = 'auto';
+    popup.innerHTML = '<div style="height: 3000px"></div>';
+    const placed = vi.fn();
+    stop = ɵtrackPosition(anchor, popup, () => 'bottom-start', placed);
+    await frames(3);
+    placed.mockClear();
+    popup.scrollTop = 120;
+    await frames(3);
+    expect(placed).not.toHaveBeenCalled();
+  });
+
   it('uses the direction of the anchor', () => {
     box.dir = 'rtl';
     stop = ɵtrackPosition(

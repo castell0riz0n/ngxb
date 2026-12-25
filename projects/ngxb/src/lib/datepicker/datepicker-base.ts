@@ -137,6 +137,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   private onChange: (value: V) => void = () => {};
   private onTouched: () => void = () => {};
   private onValidatorChange: () => void = () => {};
+  private readonly hasDisabledDay = computed(() =>
+    this.days().some((d) => this.isMarkedDisabled(d)),
+  );
+  /** What the form last heard about `markDisabled`. */
+  private reportedDisabledDay = false;
 
   /** @internal */
   readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
@@ -152,18 +157,22 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
 
   constructor() {
     const changeDetector = inject(ChangeDetectorRef);
+    const validateAgain = () => {
+      untracked(() => this.onValidatorChange());
+      // Form errors are not signals, so a template that shows them has to be told.
+      changeDetector.markForCheck();
+    };
     let isFirst = true;
     effect(() => {
       this.min();
       this.max();
-      this.markDisabled();
       // The form has just validated the first value; doing it again would emit twice.
-      if (!isFirst) {
-        untracked(() => this.onValidatorChange());
-        // Form errors are not signals, so a template that shows them has to be told.
-        changeDetector.markForCheck();
-      }
+      if (!isFirst) validateAgain();
       isFirst = false;
+    });
+    effect(() => {
+      // Follows the calendar and any signal the rule reads, but not a value just validated.
+      if (this.hasDisabledDay() !== this.reportedDisabledDay) validateAgain();
     });
     if (isDevMode()) {
       effect(() => {
@@ -244,9 +253,9 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
 
   validate(control: AbstractControl): ValidationErrors | null {
     const text = this.invalidText();
+    const days = text === null ? this.readDays(control.value) : [];
+    this.reportedDisabledDay = days.some((day) => this.isMarkedDisabled(day));
     if (text !== null) return { bsDateInvalid: { text } };
-
-    const days = this.readDays(control.value);
     if (!days.length) return null;
     const first = days[0];
     const last = days[days.length - 1];
@@ -257,7 +266,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     if (last > this.max()) {
       errors['bsDateMax'] = { max: this.maxDate(), actual: this.adapter.toModel(last) };
     }
-    if (days.some((day) => this.isMarkedDisabled(day))) errors['bsDateDisabled'] = true;
+    if (this.reportedDisabledDay) errors['bsDateDisabled'] = true;
     return Object.keys(errors).length ? errors : null;
   }
 
@@ -297,6 +306,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     this.value.set(value);
     this.invalidText.set(invalidText);
     this.onChange(value);
+  }
+
+  /** Whether the stored format can hold the day: ISO text, for one, ends at the year 9999. */
+  protected canStore(jdn: number): boolean {
+    return this.toDay(this.adapter.toModel(jdn)) === jdn;
   }
 
   private toDay(value: D | null | undefined): number | null {

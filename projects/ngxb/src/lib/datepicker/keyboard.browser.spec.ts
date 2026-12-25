@@ -70,6 +70,27 @@ describe('datepicker keyboard', () => {
       button.closest('[data-vc-date]')!.getAttribute('data-vc-date'),
     );
 
+  it('moves straight from day to day and from month to month', async () => {
+    await start();
+    await focus('2026-12-10');
+    const visited: string[] = [];
+    const listener = ({ target }: Event) => visited.push((target as HTMLElement).tagName);
+    document.addEventListener('focusin', listener);
+    // Two keys at once: the second must not wait for the first to be drawn.
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+    expect(focused()).toBe('2026-12-18');
+    await fixture.whenStable();
+    expect(stops()).toEqual(['2026-12-18']);
+    cal.button('month').click();
+    await fixture.whenStable();
+    visited.length = 0;
+    await press('{ArrowUp}');
+    document.removeEventListener('focusin', listener);
+    // Stopping at the calendar itself would make a screen reader announce it at every key.
+    expect(visited).toEqual(['BUTTON']);
+    expect(document.activeElement).toBe(cal.months()[7]);
+  });
+
   describe('the single tab stop', () => {
     it('is today, then the selected day, then the focused day', async () => {
       await start();

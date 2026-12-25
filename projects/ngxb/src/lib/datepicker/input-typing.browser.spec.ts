@@ -39,6 +39,15 @@ class Host {
 describe('input[bsDatepicker] text', () => {
   freezeToday();
 
+  it('refuses a year that the stored format cannot hold', async () => {
+    const fixture = await render(Host);
+    const { control } = fixture.componentInstance;
+    await userEvent.fill(field(), '9999/01/01');
+    await fixture.whenStable();
+    expect(control.value).toBeNull();
+    expect(control.errors).toEqual({ bsDateInvalid: { text: '9999/01/01' } });
+  });
+
   it('shows the value in the calendar, locale and format on screen', async () => {
     const fixture = await render(Host);
     const { control, calendar, locale, format } = fixture.componentInstance;

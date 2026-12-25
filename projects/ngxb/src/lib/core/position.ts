@@ -84,18 +84,21 @@ export function ɵtrackPosition(
     onPlaced(position);
   };
   const schedule = () => (frame ||= requestAnimationFrame(place));
+  const onScroll = ({ target }: Event) => {
+    if (!popup.contains(target as Node)) schedule();
+  };
 
   const observer = new ResizeObserver(schedule);
   observer.observe(anchor);
   observer.observe(popup);
-  window.addEventListener('scroll', schedule, { capture: true, passive: true });
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', schedule);
   place();
 
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener('scroll', schedule, { capture: true });
+    window.removeEventListener('scroll', onScroll, { capture: true });
     window.removeEventListener('resize', schedule);
   };
 }

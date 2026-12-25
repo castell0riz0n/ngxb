@@ -123,6 +123,7 @@ describe('input[bsDatepicker] popup', () => {
         readonly wrapper = signal(wrapper);
       }
       const wrapped = TestBed.createComponent(WrapperHost);
+      wrapped.nativeElement.style.padding = '1rem';
       await wrapped.whenStable();
       const input = document.querySelector('input')!;
       const box = () =>
@@ -132,6 +133,15 @@ describe('input[bsDatepicker] popup', () => {
       await wrapped.whenStable();
       expect(popups().length).toBe(1);
       expect(box()).toBe(before);
+      if (wrapper.includes('form-adorn')) {
+        // The border belongs to the wrapper, so the popup lines up with that.
+        await vi.waitFor(() => {
+          const outer = input.parentElement!.getBoundingClientRect();
+          const inner = popup().getBoundingClientRect();
+          expect(inner.top).toBeCloseTo(outer.bottom + 4, 0);
+          expect(inner.left).toBeCloseTo(outer.left, 0);
+        });
+      }
     },
   );
 
@@ -330,19 +340,40 @@ describe('input[bsDatepicker] popup', () => {
   });
 
   it('leaves nothing behind when removed while open', async () => {
-    const add = vi.spyOn(document, 'addEventListener');
-    const remove = vi.spyOn(document, 'removeEventListener');
+    const add = [EventTarget.prototype, window as EventTarget].map((o) =>
+      vi.spyOn(o, 'addEventListener'),
+    );
+    const remove = [EventTarget.prototype, window as EventTarget].map((o) =>
+      vi.spyOn(o, 'removeEventListener'),
+    );
+    const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+    const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
     const errors = vi.spyOn(console, 'error');
     await start();
-    add.mockClear();
-    remove.mockClear();
-    await click(toggle());
-    const added = add.mock.calls.filter(([type]) => type === 'pointerdown').length;
+    vi.clearAllMocks();
+    toggle().click();
+    await settle();
+    /** Listeners on things that outlive the popup, such as `Window scroll`. */
+    const listeners = (spies: typeof add) =>
+      spies.flatMap(({ mock }) =>
+        mock.contexts.flatMap((target, i) =>
+          target === window || target === document || target instanceof MediaQueryList
+            ? [`${(target as object).constructor.name} ${mock.calls[i][0]}`]
+            : [],
+        ),
+      );
+    const added = listeners(add);
     host.shown.set(false);
     await settle();
     expect(popups().length).toBe(0);
-    expect(added).toBeGreaterThan(0);
-    expect(remove.mock.calls.filter(([type]) => type === 'pointerdown').length).toBe(added);
+    expect(added.sort()).toEqual([
+      'HTMLDocument pointerdown',
+      'MediaQueryList change',
+      'Window resize',
+      'Window scroll',
+    ]);
+    expect(listeners(remove).sort()).toEqual(added);
+    expect(new Set(disconnect.mock.contexts)).toEqual(new Set(observe.mock.contexts));
     el('#after').click();
     window.dispatchEvent(new Event('resize'));
     await settle();
