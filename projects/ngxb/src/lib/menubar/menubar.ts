@@ -124,6 +124,23 @@ export class BsMenubar {
 
   constructor() {
     inject<MenuBar<BsMenubarItem>>(MenuBar).itemSelected.subscribe((item) => item?.onSelected());
+    this.ignoreStillMouse();
+  }
+
+  /**
+   * Safari says that the mouse is over what opens under it, though it has not moved. Angular Aria
+   * would move the focus there, away from what someone has just chosen with the keyboard.
+   */
+  private ignoreStillMouse(): void {
+    const { element } = this;
+    let isStill = false;
+    element.addEventListener('keydown', () => (isStill = true), true);
+    element.addEventListener('mouseover', (event) => isStill && event.stopPropagation(), true);
+    element.addEventListener('mousemove', ({ target }) => {
+      if (!isStill) return;
+      isStill = false;
+      target!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    });
   }
 
   protected readTexts(): void {

@@ -155,6 +155,25 @@ describe('[bsMenubar]', () => {
     expect([isOpen('#file-menu'), isOpen('#share-menu')]).toEqual([false, false]);
   });
 
+  it('keeps the focus while the mouse only lies there, until it moves', async () => {
+    const page = await Page.open(Host);
+    // Safari says so when something opens under it.
+    const send = (type: string) =>
+      el('#new').dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 9, clientY: 9 }));
+    el('#file').focus();
+    await press(page, '{ArrowUp}');
+    expect(focused()).toBe('exit');
+    send('mouseover');
+    await page.settle();
+    expect(focused()).toBe('exit');
+    send('mousemove');
+    await page.settle();
+    expect(focused()).toBe('new');
+    el('#exit').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await page.settle();
+    expect(focused()).toBe('exit');
+  });
+
   it('chooses with the keyboard and the mouse alike, once', async () => {
     const page = await Page.open(Host);
     const { log } = page.host;
