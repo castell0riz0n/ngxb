@@ -121,6 +121,20 @@ declare module '@whiteink/ngxb' {
     :host(.disabled) .fill {
       background-color: var(--bs-fg-3);
     }
+    @media (forced-colors: active) {
+      /* Bootstrap sets them once more, on the input. */
+      input {
+        --bs-range-track-bg: transparent;
+        --bs-range-track-fill-bg: transparent;
+        --bs-range-track-disabled-bg: transparent;
+      }
+      .fill {
+        background-color: Highlight;
+      }
+      :host(.disabled) .fill {
+        background-color: GrayText;
+      }
+    }
   `,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BsDualRange), multi: true },

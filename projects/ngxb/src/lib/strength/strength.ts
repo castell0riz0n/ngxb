@@ -7,7 +7,7 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
-import { ɵdefaultLabel, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵdefaultLabel, ɵinjectBsConfig, ɵinjectForcedColors } from '@whiteink/ngxb';
 
 const LEVELS = ['weak', 'fair', 'good', 'strong'] as const;
 export type BsStrengthLevel = (typeof LEVELS)[number];
@@ -97,6 +97,7 @@ export class BsStrength {
   };
 
   constructor() {
+    ɵinjectForcedColors();
     ɵdefaultLabel(() => this.labels.name);
     const { nativeElement } = inject<ElementRef<HTMLElement>>(ElementRef);
     afterRenderEffect(() => {

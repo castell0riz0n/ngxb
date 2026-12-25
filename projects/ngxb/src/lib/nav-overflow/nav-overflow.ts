@@ -14,7 +14,7 @@ import {
   inputBinding,
   signal,
 } from '@angular/core';
-import { BsPlacement, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsPlacement, ɵinjectBsConfig, ɵinjectForcedColors } from '@whiteink/ngxb';
 import { HiddenLink, OverflowItem } from './overflow-item';
 
 export interface BsNavOverflowConfig {
@@ -51,6 +51,7 @@ export class BsNavOverflow {
   private more: ComponentRef<OverflowItem> | null = null;
 
   constructor() {
+    ɵinjectForcedColors();
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       // Simulated browsers, which many apps test with, cannot measure.

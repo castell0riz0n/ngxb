@@ -18,7 +18,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ɵdefaultLabel, ɵinjectBsConfig, ɵtransitionsEnd } from '@whiteink/ngxb';
+import {
+  ɵdefaultLabel,
+  ɵinjectBsConfig,
+  ɵinjectForcedColors,
+  ɵtransitionsEnd,
+} from '@whiteink/ngxb';
 
 export interface BsCarouselLabels {
   /** Names a slide, and the button that leads to it. `n` starts at 1. */
@@ -120,6 +125,7 @@ export class BsCarousel {
   private isDestroyed = false;
 
   constructor() {
+    ɵinjectForcedColors();
     afterRenderEffect(() => {
       const items = this.items();
       const index = this.current();

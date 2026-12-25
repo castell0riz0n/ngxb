@@ -40,7 +40,7 @@ const FAST = 0.5;
 
 /** The styles are in the page for as long as this is, and only once something may be a sheet. */
 @Component({
-  selector: 'ng-component',
+  selector: 'bs-sheet',
   template: '',
   encapsulation: ViewEncapsulation.None,
   styles: `
@@ -119,6 +119,11 @@ const FAST = 0.5;
       content: '';
       background-color: var(--bs-fg-3);
       border-radius: 1rem;
+    }
+    @media (forced-colors: active) {
+      .bs-sheet-handle::before {
+        background-color: CanvasText;
+      }
     }
     .bs-sheet > .popover-arrow {
       display: none;

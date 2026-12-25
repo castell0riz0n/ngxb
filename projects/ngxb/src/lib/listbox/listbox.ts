@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ɵELEMENT_DIRECTIONALITY, ɵsetInput } from '@whiteink/ngxb/aria';
+import { ɵinjectForcedColors } from '@whiteink/ngxb';
 
 /** One option of a list. */
 @Directive({
@@ -93,6 +94,7 @@ export class BsListbox<V> implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   constructor() {
+    ɵinjectForcedColors();
     // Or the first option would be chosen at the start, and every one the arrows pass.
     ɵsetInput(this.aria.selectionMode, 'explicit');
     afterRenderEffect(() => {

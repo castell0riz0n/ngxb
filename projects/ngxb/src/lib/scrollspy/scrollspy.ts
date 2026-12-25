@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { ɵinjectForcedColors } from '@whiteink/ngxb';
 
 /** Scrolling is over when nothing has moved for this long. Safari has no `scrollend` yet. */
 const SETTLED = 100;
@@ -41,6 +42,7 @@ export class BsScrollSpy {
   private jumpTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    ɵinjectForcedColors();
     const { nativeElement } = inject<ElementRef<HTMLElement>>(ElementRef);
     afterRenderEffect(() => {
       this.links().forEach((link) => link.bsScrollSpyLink());

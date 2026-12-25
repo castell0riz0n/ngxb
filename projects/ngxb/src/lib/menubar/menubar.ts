@@ -19,6 +19,7 @@ import {
   ɵbuttonType,
   ɵholdDisplay,
   ɵinjectBsConfig,
+  ɵinjectForcedColors,
   ɵopenPopup,
   ɵoptionalBoolean,
   ɵtransitionsEnd,
@@ -123,6 +124,7 @@ export class BsMenubar {
   private readonly items = contentChildren(BsMenubarItem, { descendants: true });
 
   constructor() {
+    ɵinjectForcedColors();
     inject<MenuBar<BsMenubarItem>>(MenuBar).itemSelected.subscribe((item) => item?.onSelected());
     this.ignoreStillMouse();
   }

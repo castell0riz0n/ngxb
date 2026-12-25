@@ -1,6 +1,7 @@
 import { Grid, GridCell, GridCellWidget, GridRow } from '@angular/aria/grid';
 import { Directive, ElementRef, inject } from '@angular/core';
 import { ɵELEMENT_DIRECTIONALITY, ɵsetInput } from '@whiteink/ngxb/aria';
+import { ɵinjectForcedColors } from '@whiteink/ngxb';
 
 /** A table in which the arrow keys move from cell to cell. */
 @Directive({
@@ -58,6 +59,7 @@ export class BsGridCell {
   protected readonly aria = inject(GridCell);
 
   constructor() {
+    ɵinjectForcedColors();
     const element = inject<ElementRef<HTMLTableCellElement>>(ElementRef).nativeElement;
     if (element.tagName !== 'TH') return;
     ɵsetInput(this.aria.role, element.scope === 'row' ? 'rowheader' : 'columnheader');

@@ -1,4 +1,5 @@
 import { Directive, model } from '@angular/core';
+import { ɵinjectForcedColors } from '@whiteink/ngxb';
 
 /** A button that stays pressed until the next click. */
 @Directive({
@@ -13,4 +14,8 @@ import { Directive, model } from '@angular/core';
 })
 export class BsButtonToggle {
   readonly pressed = model(false);
+
+  constructor() {
+    ɵinjectForcedColors();
+  }
 }

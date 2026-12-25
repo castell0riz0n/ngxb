@@ -16,7 +16,7 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import { BsDirectionality, ɵbuttonType, ɵonHash } from '@whiteink/ngxb';
+import { BsDirectionality, ɵbuttonType, ɵinjectForcedColors, ɵonHash } from '@whiteink/ngxb';
 
 let lastId = 0;
 
@@ -61,6 +61,7 @@ export class BsTabList {
   readonly panels = signal<readonly BsTabPanel[]>([]);
 
   constructor() {
+    ɵinjectForcedColors();
     const { nativeElement } = inject<ElementRef<HTMLElement>>(ElementRef);
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {

@@ -187,6 +187,21 @@ export class BsTreeNode<T = unknown> {
       .chevron {
         background-color: CanvasText;
       }
+      .item[aria-selected='true'] {
+        color: HighlightText;
+        background-color: Highlight;
+        /* Or the browser puts a plate behind the text. */
+        forced-color-adjust: none;
+      }
+      .item[aria-selected='true']:focus-visible {
+        outline-color: HighlightText;
+      }
+      .item[aria-selected='true'] .chevron {
+        background-color: currentcolor;
+      }
+      .item[aria-selected='true'] .check {
+        forced-color-adjust: auto;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .chevron {

@@ -82,6 +82,35 @@ interface Choice {
       font-size: 0.5625rem;
       line-height: 1;
     }
+    @media (forced-colors: active) {
+      [data-vc-arrow]::before {
+        background-color: ButtonText;
+      }
+      [data-vc-date-disabled] [data-vc-date-btn] {
+        color: GrayText;
+      }
+      [data-vc-date-hover] [data-vc-date-btn] {
+        border-block: 2px dashed Highlight;
+      }
+      [data-vc-date-selected='middle'] [data-vc-date-btn] {
+        border-block: 2px solid Highlight;
+      }
+      [data-vc-date-selected]:not([data-vc-date-selected='middle']) [data-vc-date-btn],
+      [data-vc-months-month-selected],
+      [data-vc-years-year-selected] {
+        color: HighlightText;
+        background-color: Highlight;
+        /* Or the browser puts a plate behind the text. */
+        forced-color-adjust: none;
+      }
+      [data-vc-date-selected]:not([data-vc-date-selected='middle'])
+        [data-vc-date-btn]:focus-visible,
+      [data-vc-months-month-selected]:focus-visible,
+      [data-vc-years-year-selected]:focus-visible {
+        outline: 2px solid HighlightText;
+        outline-offset: -4px;
+      }
+    }
   `,
   host: { 'data-vc': 'calendar', tabindex: '-1' },
 })

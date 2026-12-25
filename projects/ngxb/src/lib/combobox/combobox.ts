@@ -27,9 +27,10 @@ import {
   BsSheetOnMobile,
   ɵholdDisplay,
   ɵinjectBsConfig,
+  ɵinjectForcedColors,
   ɵinjectSheetMode,
-  ɵopenPopup,
   ɵonFormReset,
+  ɵopenPopup,
   ɵsheetAttribute,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
@@ -429,6 +430,7 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   private run = 0;
 
   constructor() {
+    ɵinjectForcedColors();
     afterRenderEffect(() => {
       const isOpen = this.isOpen();
       const isDisabled = this.isDisabled();

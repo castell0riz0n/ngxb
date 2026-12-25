@@ -10,6 +10,7 @@ import {
   model,
   untracked,
 } from '@angular/core';
+import { ɵinjectForcedColors } from '@whiteink/ngxb';
 
 /** The steps of something longer. Goes on an element with the class `stepper`. */
 @Directive({ selector: '[bsStepper]', exportAs: 'bsStepper' })
@@ -24,8 +25,13 @@ export class BsStepper {
     forwardRef(() => BsStep),
     { descendants: true },
   );
+
   readonly isFirst = computed(() => this.find(this.active(), -1) < 0);
   readonly isLast = computed(() => this.find(this.active(), 1) < 0);
+
+  constructor() {
+    ɵinjectForcedColors();
+  }
 
   /** Goes on to the next step that is not disabled. Tells whether it could. */
   next(): boolean {
