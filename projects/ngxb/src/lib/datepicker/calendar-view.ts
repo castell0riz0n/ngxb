@@ -1,8 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { BsDateIsoAdapter } from './adapters/date-adapters';
-import type { BsDateStruct } from './calendars/calendar';
+import { BsDateStruct, mod } from './calendars/calendar';
 import { BsDatepickerBase } from './datepicker-base';
 import { BsDatepickerI18n } from './i18n';
+import { moveByKey } from './key-movement';
 import { buildMonth, DayCell } from './month-grid';
 import { hoverState, selectedState } from './selection';
 
@@ -21,6 +30,8 @@ interface Day extends DayCell {
 
 /** A month or a year to choose. */
 interface Choice {
+  /** Its place in the grid. */
+  index: number;
   /** Its first day, as a Julian Day Number. */
   start: number;
   text: string;
@@ -44,12 +55,16 @@ interface Choice {
 export class CalendarView {
   protected readonly picker = inject(BsDatepickerBase);
   private readonly i18n = inject(BsDatepickerI18n);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The month or year grid that replaces the days of one column. */
   protected readonly grid = signal<{ kind: 'months' | 'years'; column: number } | null>(null);
   private readonly firstYear = signal(0);
   /** The day under the pointer or with focus, for the preview of a range. */
   private readonly hovered = signal<number | null>(null);
+  private readonly focusedDay = signal<number | null>(null);
+  private readonly focusedChoice = signal<number | null>(null);
 
   private readonly firstMonth = computed<BsDateStruct>(() => ({
     ...this.picker.cal().fromJulianDay(this.picker.visibleDay()),
@@ -98,6 +113,7 @@ export class CalendarView {
       return rows(MONTH_COLUMNS, calendar.getMonths(year), (i) => {
         const start = calendar.toJulianDay({ year, month: i + 1, day: 1 });
         return {
+          index: i,
           start,
           text: this.i18n.getMonthShortName(i + 1, year, ctx),
           label: this.i18n.getMonthFullName(i + 1, year, ctx),
@@ -112,6 +128,7 @@ export class CalendarView {
       const first = calendar.toJulianDay({ year: other, month: 1, day: 1 });
       const next = calendar.toJulianDay({ year: other + 1, month: 1, day: 1 });
       return {
+        index: i,
         start: calendar.toJulianDay(calendar.getNext({ year, month, day: 1 }, 'y', other - year)),
         text,
         label: text,
@@ -119,6 +136,25 @@ export class CalendarView {
         disabled: this.isOutsideLimits(first, next - 1),
       };
     });
+  });
+
+  /** The one day that Tab reaches: focused, else selected, else today, else the first available. */
+  protected readonly tabStop = computed(() => {
+    const days = this.months()
+      .flatMap((month) => month.weeks.flat())
+      .filter((day) => day.month === 'current');
+    const isShown = (jdn: number | null) => days.some((day) => day.jdn === jdn);
+    const wanted = [this.focusedDay(), ...this.picker.selection().days, this.picker.today()];
+    return wanted.find(isShown) ?? (days.find((day) => !day.disabled) ?? days[0]).jdn;
+  });
+
+  /** The one month or year that Tab reaches, by its place in the grid. */
+  protected readonly choiceStop = computed(() => {
+    const choices = this.choices().flat();
+    const isAvailable = (index: number | null) => index !== null && !choices[index]?.disabled;
+    const current = choices.findIndex((choice) => choice.current);
+    const wanted = [this.focusedChoice(), current === -1 ? null : current];
+    return wanted.find(isAvailable) ?? choices.findIndex((choice) => !choice.disabled);
   });
 
   /** What each arrow moves to, or `null` where it would leave the limits. */
@@ -163,6 +199,74 @@ export class CalendarView {
     this.hovered.set(day.jdn);
   }
 
+  protected onDayFocus(day: Day): void {
+    this.hover(day);
+    this.focusedDay.set(day.jdn);
+  }
+
+  protected choose(day: Day): void {
+    this.focusedDay.set(day.jdn);
+    this.picker.chooseDay(day.jdn);
+    // The month may have changed, and with it the day of the button that has focus.
+    if (this.host.contains(document.activeElement)) this.focusTabStop();
+  }
+
+  /** Moves focus to the tab stop of the grid on screen, once it is drawn. */
+  focusTabStop(): void {
+    afterNextRender(
+      () => this.host.querySelector<HTMLElement>('[role="gridcell"] > [tabindex="0"]')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected onDayKey(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const from = this.focusedDay() ?? this.tabStop();
+    const target = moveByKey(this.picker.cal(), from, event.key, {
+      shift: event.shiftKey,
+      rtl: this.isRtl(),
+      firstDayOfWeek: this.picker.weekStart(),
+    });
+    if (target === null) return;
+    event.preventDefault();
+    this.focusDay(this.limit(target));
+  }
+
+  protected onChoiceKey(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const { key } = event;
+    const isYears = this.grid()?.kind === 'years';
+    const columns = isYears ? YEAR_COLUMNS : MONTH_COLUMNS;
+    if (isYears && (key === 'PageUp' || key === 'PageDown')) {
+      event.preventDefault();
+      const way = key === 'PageUp' ? 'prev' : 'next';
+      if (this.arrows()[way].enabled) this.move(way);
+      this.focusTabStop();
+      return;
+    }
+
+    const choices = this.choices().flat();
+    const from = this.choiceStop();
+    const rowStart = from - mod(from, columns);
+    const forward = this.isRtl() ? -1 : 1;
+    // Where the search for an available choice starts, and which way it goes.
+    const search: Record<string, [start: number, step: number]> = {
+      ArrowRight: [from + forward, forward],
+      ArrowLeft: [from - forward, -forward],
+      ArrowDown: [from + columns, columns],
+      ArrowUp: [from - columns, -columns],
+      Home: [rowStart, 1],
+      End: [Math.min(rowStart + columns, choices.length) - 1, -1],
+    };
+    if (!(key in search)) return;
+    event.preventDefault();
+    const [start, step] = search[key];
+    let index = start;
+    while (choices[index]?.disabled) index += step;
+    if (choices[index]) this.focusedChoice.set(index);
+    this.focusTabStop();
+  }
+
   protected move(way: 'prev' | 'next'): void {
     const step = way === 'next' ? 1 : -1;
     if (this.grid()?.kind === 'years') {
@@ -170,20 +274,52 @@ export class CalendarView {
     } else {
       this.showMonth(this.picker.cal().getNext(this.firstMonth(), 'm', step));
     }
+    // An arrow that has just been hidden would lose focus to nowhere.
+    if (!this.arrows()[way].enabled) this.focusTabStop();
   }
 
   protected toggleGrid(kind: 'months' | 'years', column: number): void {
     const open = this.grid();
     this.firstYear.set(this.months()[column].year - Math.floor(YEARS_SHOWN / 2));
+    this.focusedChoice.set(null);
     this.grid.set(open?.kind === kind && open.column === column ? null : { kind, column });
+    this.focusTabStop();
   }
 
   /** Shows the chosen month in the column whose heading was used. */
   protected pick(choice: Choice): void {
     const calendar = this.picker.cal();
     const column = this.grid()?.column ?? 0;
+    const { year, month } = calendar.fromJulianDay(choice.start);
+    const { day } = calendar.fromJulianDay(this.tabStop());
+    const target = { year, month, day: Math.min(day, calendar.getDaysInMonth(year, month)) };
     this.grid.set(null);
-    this.showMonth(calendar.getPrev(calendar.fromJulianDay(choice.start), 'm', column));
+    this.showMonth(calendar.getPrev({ year, month, day: 1 }, 'm', column));
+    this.focusDay(this.limit(calendar.toJulianDay(target)));
+  }
+
+  /** Focuses a day, moving the months shown only as far as needed. */
+  private focusDay(jdn: number): void {
+    const calendar = this.picker.cal();
+    const first = this.firstMonth();
+    const last = calendar.getNext(first, 'm', this.picker.shownMonths() - 1);
+    const target = { ...calendar.fromJulianDay(jdn), day: 1 };
+    const start = calendar.toJulianDay(target);
+    if (start < calendar.toJulianDay(first)) {
+      this.showMonth(target);
+    } else if (start > calendar.toJulianDay(last)) {
+      this.showMonth(calendar.getPrev(target, 'm', this.picker.shownMonths() - 1));
+    }
+    this.focusedDay.set(jdn);
+    this.focusTabStop();
+  }
+
+  private limit(jdn: number): number {
+    return Math.max(this.picker.min(), Math.min(jdn, this.picker.max()));
+  }
+
+  private isRtl(): boolean {
+    return getComputedStyle(this.host).direction === 'rtl';
   }
 
   private showMonth(date: BsDateStruct): void {

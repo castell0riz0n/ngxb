@@ -72,10 +72,15 @@
       <div data-vc="wrapper">
         @switch (open) {
           @case ('months') {
-            <div data-vc="months" role="grid" [attr.aria-label]="picker.labels.chooseMonth">
+            <div
+              data-vc="months"
+              role="grid"
+              [attr.aria-label]="picker.labels.chooseMonth"
+              (keydown)="onChoiceKey($event)"
+            >
               @for (row of choices(); track $index) {
                 <div data-vc-months="row" role="row">
-                  @for (choice of row; track choice.start) {
+                  @for (choice of row; track choice.index) {
                     <div
                       data-vc-months="cell"
                       role="gridcell"
@@ -84,6 +89,7 @@
                       <button
                         type="button"
                         data-vc-months-month
+                        [attr.tabindex]="choice.index === choiceStop() ? 0 : -1"
                         [attr.data-vc-months-month-selected]="choice.current ? '' : null"
                         [attr.aria-label]="choice.label"
                         [disabled]="choice.disabled"
@@ -98,14 +104,20 @@
             </div>
           }
           @case ('years') {
-            <div data-vc="years" role="grid" [attr.aria-label]="picker.labels.chooseYear">
+            <div
+              data-vc="years"
+              role="grid"
+              [attr.aria-label]="picker.labels.chooseYear"
+              (keydown)="onChoiceKey($event)"
+            >
               @for (row of choices(); track $index) {
                 <div data-vc-years="row" role="row">
-                  @for (choice of row; track choice.start) {
+                  @for (choice of row; track choice.index) {
                     <div data-vc-years="cell" role="gridcell" [attr.aria-selected]="choice.current">
                       <button
                         type="button"
                         data-vc-years-year
+                        [attr.tabindex]="choice.index === choiceStop() ? 0 : -1"
                         [attr.data-vc-years-year-selected]="choice.current ? '' : null"
                         [disabled]="choice.disabled"
                         (click)="pick(choice)"
@@ -132,7 +144,7 @@
                   </div>
                 }
               </div>
-              <div data-vc="dates" role="rowgroup">
+              <div data-vc="dates" role="rowgroup" (keydown)="onDayKey($event)">
                 <!-- Tracked by position, so focus stays in the grid when the month changes. -->
                 @for (week of shown.weeks; track $index) {
                   <div data-vc-dates="row" role="row">
@@ -152,12 +164,15 @@
                           <button
                             type="button"
                             data-vc-date-btn
+                            [attr.tabindex]="
+                              day.month === 'current' && day.jdn === tabStop() ? 0 : -1
+                            "
                             [attr.aria-label]="day.label"
                             [attr.aria-disabled]="day.disabled || null"
                             [attr.aria-current]="day.jdn === picker.today() ? 'date' : null"
-                            (click)="picker.chooseDay(day.jdn)"
+                            (click)="choose(day)"
                             (mouseenter)="hover(day)"
-                            (focus)="hover(day)"
+                            (focus)="onDayFocus(day)"
                           >
                             {{ day.text }}
                           </button>
