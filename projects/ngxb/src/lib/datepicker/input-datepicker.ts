@@ -111,6 +111,9 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
       if (popup) button?.setAttribute('aria-controls', popup.id);
       else button?.removeAttribute('aria-controls');
     });
+    effect(() => {
+      if (this.isOpen() && (this.isDisabled() || this.readonly())) untracked(() => this.close());
+    });
     inject(DestroyRef).onDestroy(() => {
       this.popup()?.stop();
       this.popup()?.ref.destroy();
@@ -198,6 +201,9 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     element.popover = 'manual';
     element.role = 'dialog';
     element.ariaLabel = this.getName();
+    // Wins over the label above, as it does on the input.
+    const labelledBy = this.input.getAttribute('aria-labelledby');
+    if (labelledBy) element.setAttribute('aria-labelledby', labelledBy);
     element.setAttribute('data-vc-input', '');
     // Bootstrap: an extra element in an input group must not change the corners beside it.
     element.classList.add('input-group-ignore');

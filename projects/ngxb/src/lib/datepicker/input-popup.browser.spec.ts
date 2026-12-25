@@ -412,6 +412,53 @@ describe('input[bsDatepicker] popup', () => {
     expect(host.control.value).toBe('2026-12-10');
   });
 
+  it('takes its name from aria-labelledby, like the input', async () => {
+    @Component({
+      imports: [BsInputDatepicker],
+      template: `
+        <h2 id="trip">Trip</h2>
+        <span id="day">departure</span>
+        <label>Label <input bsDatepicker aria-labelledby="trip day" /></label>
+      `,
+    })
+    class LabelledHost {}
+    const labelled = TestBed.createComponent(LabelledHost);
+    await labelled.whenStable();
+    document.querySelector('input')!.focus();
+    await labelled.whenStable();
+    const dialog = page.getByRole('dialog', { name: 'Trip departure', exact: true });
+    expect(dialog.query()).toBe(popup());
+  });
+
+  it.each<[string, (host: Host) => void]>([
+    ['read-only', (h) => h.readonly.set(true)],
+    ['disabled', (h) => h.control.disable()],
+  ])('closes when the field becomes %s, without choosing anything', async (_, change) => {
+    await start((h) => h.control.setValue('2026-12-10'));
+    await click(toggle());
+    expect(document.activeElement).toBe(cal.day('2026-12-10'));
+    change(host);
+    await settle();
+    expect(el('output').textContent).toBe('false');
+    expect(document.activeElement).toBe(toggle());
+    await gone();
+    expect(host.control.value).toBe('2026-12-10');
+  });
+
+  it('opens on focus again after it was disabled while open', async () => {
+    await start((h) => h.showOnFocus.set(true));
+    await click(field());
+    host.control.disable();
+    await settle();
+    await gone();
+    host.control.enable();
+    await settle();
+    el('#before').focus();
+    field().focus();
+    await settle();
+    expect(popups().length).toBe(1);
+  });
+
   it('does not open when disabled or read-only', async () => {
     await start((h) => h.control.disable());
     await click(toggle());
