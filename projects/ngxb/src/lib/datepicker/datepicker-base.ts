@@ -140,8 +140,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   private readonly hasDisabledDay = computed(() =>
     this.days().some((d) => this.isMarkedDisabled(d)),
   );
-  /** What the form last heard about `markDisabled`. */
-  private reportedDisabledDay = false;
+  /** The days the form last validated, and whether `markDisabled` refused one of them. */
+  private validated = { days: '', isDisabled: false };
 
   /** @internal */
   readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
@@ -171,8 +171,13 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
       isFirst = false;
     });
     effect(() => {
-      // Follows the calendar and any signal the rule reads, but not a value just validated.
-      if (this.hasDisabledDay() !== this.reportedDisabledDay) validateAgain();
+      // Follows the calendar and any signal the rule reads. A form may take a new value later, on
+      // blur for example, and validates it then.
+      const isDisabled = this.hasDisabledDay();
+      const { validated } = this;
+      if (validated.days === this.days().join() && validated.isDisabled !== isDisabled) {
+        validateAgain();
+      }
     });
     if (isDevMode()) {
       effect(() => {
@@ -254,7 +259,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   validate(control: AbstractControl): ValidationErrors | null {
     const text = this.invalidText();
     const days = text === null ? this.readDays(control.value) : [];
-    this.reportedDisabledDay = days.some((day) => this.isMarkedDisabled(day));
+    const isDisabled = days.some((day) => this.isMarkedDisabled(day));
+    this.validated = { days: days.join(), isDisabled };
     if (text !== null) return { bsDateInvalid: { text } };
     if (!days.length) return null;
     const first = days[0];
@@ -266,7 +272,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     if (last > this.max()) {
       errors['bsDateMax'] = { max: this.maxDate(), actual: this.adapter.toModel(last) };
     }
-    if (this.reportedDisabledDay) errors['bsDateDisabled'] = true;
+    if (isDisabled) errors['bsDateDisabled'] = true;
     return Object.keys(errors).length ? errors : null;
   }
 

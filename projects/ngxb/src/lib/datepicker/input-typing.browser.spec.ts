@@ -39,6 +39,29 @@ class Host {
 describe('input[bsDatepicker] text', () => {
   freezeToday();
 
+  it('waits for blur when the form asks for that, also with a disabled day', async () => {
+    @Component({
+      imports: [BsInputDatepicker, ReactiveFormsModule],
+      template: `<input bsDatepicker [formControl]="control" [markDisabled]="rule" />
+        <button id="after">After</button>`,
+    })
+    class BlurHost {
+      readonly control = new FormControl<string | null>(null, { updateOn: 'blur' });
+      readonly rule = () => true;
+    }
+    const fixture = await render(BlurHost);
+    const { control } = fixture.componentInstance;
+    const changes = vi.fn();
+    control.valueChanges.subscribe(changes);
+    await userEvent.fill(field(), '2026/12/10');
+    await fixture.whenStable();
+    expect(changes).not.toHaveBeenCalled();
+    after().focus();
+    await fixture.whenStable();
+    expect(changes.mock.calls).toEqual([['2026-12-10']]);
+    expect(control.errors).toEqual({ bsDateDisabled: true });
+  });
+
   it('refuses a year that the stored format cannot hold', async () => {
     const fixture = await render(Host);
     const { control } = fixture.componentInstance;

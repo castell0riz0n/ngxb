@@ -81,12 +81,13 @@ describe('datepicker keyboard', () => {
     expect(focused()).toBe('2026-12-18');
     await fixture.whenStable();
     expect(stops()).toEqual(['2026-12-18']);
+    // Stopping at the calendar itself would make a screen reader announce it at every key.
+    expect(visited).toEqual(['BUTTON', 'BUTTON']);
     cal.button('month').click();
     await fixture.whenStable();
     visited.length = 0;
     await press('{ArrowUp}');
     document.removeEventListener('focusin', listener);
-    // Stopping at the calendar itself would make a screen reader announce it at every key.
     expect(visited).toEqual(['BUTTON']);
     expect(document.activeElement).toBe(cal.months()[7]);
   });
