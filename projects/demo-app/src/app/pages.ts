@@ -30,6 +30,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/menu/page').then((module) => module.PAGE),
   },
   {
+    id: 'menubar',
+    title: 'Menubar',
+    load: () => import('./pages/menubar/page').then((module) => module.PAGE),
+  },
+  {
     id: 'tooltip',
     title: 'Tooltip',
     load: () => import('./pages/tooltip/page').then((module) => module.PAGE),

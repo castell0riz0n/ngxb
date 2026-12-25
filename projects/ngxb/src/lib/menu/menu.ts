@@ -17,6 +17,7 @@ import {
 import {
   BsOverlayStackService,
   BsPlacement,
+  ɵaddMenuBack,
   ɵinjectBsConfig,
   ɵopenPopup,
   ɵoptionalBoolean,
@@ -108,7 +109,9 @@ export class BsMenu {
     const { parent } = this;
     this.isSubmenu = parent !== null;
     if (parent) {
-      afterNextRender(() => this.addBackButton());
+      afterNextRender(() => {
+        this.backButton = ɵaddMenuBack(this.element, () => this.open.set(false));
+      });
       effect(() => {
         if (!parent.open()) untracked(() => this.open.set(false));
       });
@@ -295,20 +298,6 @@ export class BsMenu {
 
   private owns(node: Node): boolean {
     return this.element.contains(node) || !!this.toggleElement()?.contains(node);
-  }
-
-  /** Bootstrap's CSS shows it only where the submenu takes the place of its parent. */
-  private addBackButton(): void {
-    const { element, document } = this;
-    const row = document.createElement(element.matches('ul, ol, menu') ? 'li' : 'div');
-    const button = document.createElement('button');
-    row.className = 'menu-back';
-    button.className = 'menu-item';
-    button.type = 'button';
-    button.addEventListener('click', () => this.open.set(false));
-    row.append(button);
-    element.prepend(row);
-    this.backButton = button;
   }
 }
 
