@@ -5,6 +5,7 @@ import { ChoicesExample } from './examples/choices';
 import { FormExample } from './examples/form';
 import { SplitButtonExample } from './examples/split-button';
 import { ShortcutsExample } from './examples/shortcuts';
+import { SheetExample } from './examples/sheet';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
@@ -49,5 +50,12 @@ export const EXAMPLES: Example[] = [
     text: 'The app listens for the keys. aria-keyshortcuts tells screen readers about them.',
     component: ShortcutsExample,
     source: SOURCES['shortcuts'],
+  },
+  {
+    id: 'sheet',
+    title: 'A sheet on a phone',
+    text: 'In a window under 768px it comes up from the bottom. A swipe down, Escape or a press on the page closes it.',
+    component: SheetExample,
+    source: SOURCES['sheet'],
   },
 ];

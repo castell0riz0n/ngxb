@@ -57,6 +57,12 @@ export const API: ApiTable[] = [
       ['toggleElement', 'HTMLElement', 'none', 'A button that opens and closes the popup.'],
       ['showOnFocus', 'boolean', 'true', 'Opens the popup when the input gets focus.'],
       [
+        'sheetOnMobile',
+        "boolean | 'auto'",
+        "'auto'",
+        'The calendar takes the place of the keyboard. Below the width of mobileSheet.breakpoint it opens as a sheet at the bottom. With auto, only if mobileSheet.enabled is set.',
+      ],
+      [
         'placement',
         'BsPlacement',
         "'bottom-start'",

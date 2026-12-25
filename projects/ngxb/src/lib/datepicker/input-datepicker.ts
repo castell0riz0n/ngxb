@@ -18,8 +18,11 @@ import {
 import {
   BsOverlayStackService,
   BsPlacement,
+  BsSheetOnMobile,
+  ɵinjectSheetMode,
   ɵopenPopup,
   ɵoptionalBoolean,
+  ɵsheetAttribute,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
 import { CalendarView } from './calendar-view';
@@ -49,6 +52,8 @@ let lastId = 0;
     '[value]': 'text()',
     '[disabled]': 'isDisabled()',
     '[readOnly]': 'readonly() || mode() !== "single"',
+    // The sheet would share a small window with the keyboard.
+    '[attr.inputmode]': 'isSheet() ? "none" : null',
     '[attr.aria-haspopup]': 'opensOnFocus() ? "dialog" : null',
     '[attr.aria-controls]': 'opensOnFocus() ? popupId() : null',
     '(input)': 'onInput()',
@@ -63,6 +68,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   /** A button that opens and closes the popup. Its ARIA attributes are set here. */
   readonly toggleElement = input<HTMLElement>();
   readonly placement = input<BsPlacement>();
+  /** Whether it opens as a sheet at the bottom of a small window. */
+  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
   readonly showOnFocus = input(undefined, { transform: ɵoptionalBoolean });
   /** Pattern for the text, such as `YYYY/MM/DD`. */
   readonly format = input<string>();
@@ -75,6 +82,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   private readonly parser = inject(BsDateParserFormatter);
   private readonly stack = inject(BsOverlayStackService);
 
+  protected readonly isSheet = ɵinjectSheetMode(this.sheetOnMobile);
   private readonly popup = signal<OpenPopup | null>(null);
   private closing: ComponentRef<CalendarView> | null = null;
   /** Whether focus is in the input, the popup or the linked button. */
@@ -233,17 +241,21 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
       listen(element, 'focusout', (event) => this.onFocusOut(event)),
     ];
     ref.changeDetectorRef.detectChanges();
+    const isSheet = this.isSheet();
     stops.push(
       ɵopenPopup({
         // Around an adorned input, the wrapper has the border.
         anchor: this.input.closest<HTMLElement>('.form-adorn') ?? this.input,
         element,
         stack: this.stack,
+        isSheet,
         placement: () => this.placement() ?? this.config.placement ?? 'bottom-start',
         onPlaced: ({ side }) => element.setAttribute('data-vc-position', side),
         onEscape: () => this.close(),
         onPressOutside: ({ target }) => {
           if (this.owns(target as Node)) return;
+          // The press does nothing else, so focus has to go back.
+          if (isSheet) return this.close();
           // Closing removes the focused day, and browsers do not report that as losing focus.
           if (element.contains(this.document.activeElement)) this.leave();
           else this.hide(false);
@@ -258,7 +270,7 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
       returnFocusTo: options.returnFocusTo,
       stop: () => stops.forEach((stop) => stop()),
     });
-    if (options.moveFocus) ref.instance.focusTabStop();
+    if (options.moveFocus || isSheet) ref.instance.focusTabStop();
   }
 
   private hide(returnFocus: boolean): void {

@@ -1,5 +1,6 @@
 import { BsOverlayStackService } from './overlay-stack';
 import { BsPlacement, ɵPosition, ɵtrackPosition } from './position';
+import { ɵclearSheet, ɵopenSheet } from './sheet';
 
 export interface ɵPopupOptions {
   anchor: HTMLElement;
@@ -11,7 +12,9 @@ export interface ɵPopupOptions {
   onPlaced?: (position: ɵPosition) => void;
   onEscape: () => void;
   /** The mouse or a finger went down outside the popup. */
-  onPressOutside?: (event: PointerEvent) => void;
+  onPressOutside?: (event: Pick<Event, 'target'>) => void;
+  /** At the bottom of the window, whatever the placement. */
+  isSheet?: boolean;
 }
 
 /**
@@ -21,6 +24,21 @@ export interface ɵPopupOptions {
 export function ɵopenPopup(options: ɵPopupOptions): () => void {
   const { anchor, element, stack, placement, gap, onEscape, onPressOutside } = options;
   const document = element.ownerDocument;
+  ɵclearSheet(element);
+  // Bootstrap puts some in the flow of the page on small windows, where nothing can cover them.
+  const isInFlow = getComputedStyle(element).position === 'static';
+  if (options.isSheet && !isInFlow) {
+    const leaveStack = stack.add({ element, dismiss: onEscape });
+    const closeSheet = ɵopenSheet(element, {
+      onDismiss: onEscape,
+      // Even a press on what it belongs to, which is behind the backdrop.
+      onPressOutside: () => onPressOutside?.({ target: document }),
+    });
+    return () => {
+      leaveStack();
+      closeSheet();
+    };
+  }
   const onPress = (event: PointerEvent) => {
     if (!element.contains(event.target as Node)) onPressOutside?.(event);
   };
@@ -29,8 +47,7 @@ export function ɵopenPopup(options: ɵPopupOptions): () => void {
     () => document.removeEventListener('pointerdown', onPress),
     stack.add({ element, dismiss: onEscape }),
   ];
-  // Bootstrap puts some in the flow of the page on small windows, where nothing can cover them.
-  if (getComputedStyle(element).position !== 'static') {
+  if (!isInFlow) {
     if (!element.matches(':popover-open')) element.showPopover();
     stops.push(ɵtrackPosition(anchor, element, placement, options.onPlaced ?? (() => {}), gap));
   }

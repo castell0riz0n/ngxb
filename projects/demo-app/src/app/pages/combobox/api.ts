@@ -56,6 +56,12 @@ export const API: ApiTable[] = [
       ['maxChips', 'number', 'none', 'How many chips to show. One more tells how many are left.'],
       ['placeholder', 'string', "''", 'Shown while there is no value.'],
       ['placement', 'BsPlacement', "'bottom-start'", 'Side of the list. It flips if needed.'],
+      [
+        'sheetOnMobile',
+        "boolean | 'auto'",
+        "'auto'",
+        'The search is then in the sheet. Below the width of mobileSheet.breakpoint it opens as a sheet at the bottom. With auto, only if mobileSheet.enabled is set.',
+      ],
       ['size', "'sm' | 'lg'", 'none', 'Does not apply with multiple.'],
       ['disabled', 'boolean', 'false', 'A form sets it itself.'],
       ['showInvalid', 'boolean', 'false', 'Draws the red border.'],

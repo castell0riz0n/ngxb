@@ -164,6 +164,7 @@ export abstract class ɵTipBase {
         stack: this.stack,
         placement: () => this.placement() ?? this.config.placement ?? placement,
         gap,
+        isSheet: this.opensSheet(),
         onPlaced: (position) => this.point(element, position),
         onEscape: () => this.close(),
         onPressOutside: ({ target }) => {
@@ -206,6 +207,10 @@ export abstract class ɵTipBase {
 
   /** The inputs of the component. */
   protected abstract getBindings(): Binding[];
+
+  protected opensSheet(): boolean {
+    return false;
+  }
 
   /** Whether a press outside closes it. */
   protected closesOutside(): boolean {

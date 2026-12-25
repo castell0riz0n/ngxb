@@ -1,0 +1,143 @@
+import { Component, signal } from '@angular/core';
+import { page as browser } from 'vitest/browser';
+import { expectAccessible } from '../../../testing/a11y';
+import { el, Page } from '../../../testing/dom';
+import { BsCombobox } from './public-api';
+
+@Component({
+  imports: [BsCombobox],
+  template: `
+    <h1>Text</h1>
+    <form (submit)="$event.preventDefault(); submits.push(1)">
+      <label for="plain">Plain</label>
+      <bs-combobox inputId="plain" sheetOnMobile [options]="cities" [(value)]="plain" />
+      <label for="many">Many</label>
+      <bs-combobox inputId="many" sheetOnMobile multiple [options]="cities" [(value)]="many" />
+      <label for="text">Text</label>
+      <bs-autocomplete inputId="text" sheetOnMobile [options]="cities" [(value)]="text" />
+      <label for="tags">Tags</label>
+      <bs-tags-input inputId="tags" sheetOnMobile [(value)]="tags" />
+      <label for="custom">Custom</label>
+      <bs-combobox
+        inputId="custom"
+        sheetOnMobile
+        allowCustom
+        [options]="cities"
+        [(value)]="custom"
+      />
+      <button id="submit" class="btn-outline">Send</button>
+    </form>
+  `,
+})
+class Host {
+  readonly cities = ['Tehran', 'Berlin', 'Shiraz'];
+  readonly plain = signal<string | null>(null);
+  readonly many = signal<string[]>(['Berlin']);
+  readonly text = signal('Rome');
+  readonly tags = signal<string[]>([]);
+  readonly custom = signal<string | null>(null);
+  readonly submits: number[] = [];
+}
+
+const control = (id: string) => el(`#${id}`);
+const sheet = () => document.querySelector<HTMLElement>('.menu.show');
+const field = () => el<HTMLInputElement>('.menu.show .combobox-search-input');
+const options = () =>
+  [...sheet()!.querySelectorAll('[role=option]')].map((option) => option.textContent!.trim());
+
+async function open(id: string): Promise<Page<Host>> {
+  const page = await Page.open(Host);
+  await page.click(`#${id}`);
+  await vi.waitFor(() =>
+    expect(sheet()!.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight, 0),
+  );
+  expect(sheet()!.classList).toContain('bs-sheet');
+  expect(sheet()!.getBoundingClientRect().width).toBe(document.documentElement.clientWidth);
+  return page;
+}
+
+describe('a combobox as a sheet', () => {
+  beforeEach(() => browser.viewport(390, 700));
+  afterEach(() => document.documentElement.removeAttribute('data-bs-theme'));
+
+  it('keeps focus on a button without a search', async () => {
+    const page = await open('plain');
+    expect(document.activeElement).toBe(control('plain'));
+    await page.press('{ArrowDown}');
+    await page.press('{Enter}');
+    expect(page.host.plain()).toBe('Tehran');
+    expect(sheet()).toBeNull();
+  });
+
+  it('puts the search into the sheet, and gives focus back', async () => {
+    const page = await open('many');
+    expect(control('many').localName).toBe('button');
+    expect(document.activeElement).toBe(field());
+    await page.press('sh');
+    expect(options()).toEqual(['Shiraz']);
+    await page.press('{ArrowDown}');
+    await page.press('{Enter}');
+    expect(page.host.many()).toEqual(['Berlin', 'Shiraz']);
+    await page.press('{Enter}');
+    expect(page.host.submits).toEqual([]);
+    const { left, top } = el('h1').getBoundingClientRect();
+    await page.clickAt(left + 5, top + 5);
+    expect(sheet()).toBeNull();
+    expect(document.activeElement).toBe(control('many'));
+  });
+
+  it('shows a free text in the sheet, to go on with it', async () => {
+    const page = await open('text');
+    expect(field().value).toBe('Rome');
+    await page.press('{End} 2');
+    expect(page.host.text()).toBe('Rome 2');
+    expect(sheet()!.textContent).not.toContain('No results');
+    await page.press('{Enter}');
+    expect(sheet()).toBeNull();
+    expect(control('text').textContent!.trim()).toBe('Rome 2');
+    expect(page.host.text()).toBe('Rome 2');
+    // Also without a change.
+    await page.click('#text');
+    await page.press('{Enter}');
+    expect(sheet()).toBeNull();
+    expect(page.host.submits).toEqual([]);
+  });
+
+  it('takes tags', async () => {
+    const page = await open('tags');
+    await page.press('a{Enter}');
+    await page.press('b{Enter}');
+    expect(page.host.tags()).toEqual(['a', 'b']);
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('keeps a text of your own after a press outside, but not after Escape', async () => {
+    const page = await open('custom');
+    await page.press('Rome');
+    await page.press('{Escape}');
+    expect(page.host.custom()).toBeNull();
+    await page.click('#custom');
+    await page.press('Rome');
+    await page.clickAt(5, 5);
+    expect(page.host.custom()).toBe('Rome');
+    expect(sheet()).toBeNull();
+  });
+
+  it('stays what it is while the window changes', async () => {
+    const page = await open('many');
+    await browser.viewport(1000, 700);
+    await page.settle();
+    expect(sheet()!.classList).toContain('bs-sheet');
+    expect(document.activeElement).toBe(field());
+    await page.press('{Escape}');
+    expect(control('many').localName).toBe('input');
+    await page.click('#many');
+    expect(sheet()!.classList).not.toContain('bs-sheet');
+  });
+
+  it.each(['light', 'dark'])('has no problems that axe can find, %s', async (theme) => {
+    document.documentElement.dataset['bsTheme'] = theme;
+    await open('many');
+    await expectAccessible();
+  });
+});

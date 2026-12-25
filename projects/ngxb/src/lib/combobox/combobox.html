@@ -225,7 +225,7 @@
   <!-- Only options may be in a listbox, so the status says these. -->
   @if (shown.isLoading) {
     <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
-  } @else if (!shown.lines.length) {
+  } @else if (!shown.lines.length && !allowCustom()) {
     <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
   }
 </ng-template>

@@ -9,6 +9,7 @@ import {
   provideEnvironmentInitializer,
   Provider,
 } from '@angular/core';
+import type { BsMobileSheetConfig } from '../core/sheet';
 
 export type BsDirection = 'ltr' | 'rtl';
 
@@ -16,6 +17,7 @@ export type BsDirection = 'ltr' | 'rtl';
 export interface BsConfig {
   /** Written to `<html dir>` once at startup. Only read at the app root. */
   direction?: BsDirection;
+  mobileSheet?: BsMobileSheetConfig;
 }
 
 const BS_CONFIG = new InjectionToken<BsConfig>('BS_CONFIG');

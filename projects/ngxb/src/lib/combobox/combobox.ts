@@ -24,9 +24,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
   BsOverlayStackService,
   BsPlacement,
+  BsSheetOnMobile,
   ɵholdDisplay,
   ɵinjectBsConfig,
+  ɵinjectSheetMode,
   ɵopenPopup,
+  ɵsheetAttribute,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
 import { BsHighlight } from './highlight';
@@ -212,6 +215,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   readonly size = input<'sm' | 'lg'>();
   readonly placeholder = input('');
   readonly placement = input<BsPlacement>();
+  /** Whether it opens as a sheet at the bottom of a small window. The search is then in there. */
+  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
   /** For the `for` of a label. */
   readonly inputId = input(`bs-combobox-${++lastId}`);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
@@ -238,11 +243,23 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
 
   private readonly disabledByForm = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
+  private readonly isSmall = ɵinjectSheetMode(this.sheetOnMobile);
+  /** Does not change while it is open. */
+  private readonly isSheet = linkedSignal<{ isSmall: boolean; isWanted: boolean }, boolean>({
+    source: () => ({ isSmall: this.isSmall(), isWanted: this.isWanted() }),
+    computation: (now, previous) => (now.isWanted && previous ? previous.value : now.isSmall),
+  });
+  private readonly hasPopupSearch = computed(() => this.isSheet() || this.searchIn() === 'popup');
   protected readonly isEditable = computed(
-    () => this.searchIn() === 'control' && (this.search() || this.multiple() || this.allowCustom()),
+    () => !this.hasPopupSearch() && (this.search() || this.multiple() || this.allowCustom()),
   );
   protected readonly hasSearchField = computed(
-    () => this.searchIn() === 'popup' && (this.search() || this.allowCustom()),
+    () =>
+      this.hasPopupSearch() &&
+      (this.search() ||
+        this.allowCustom() ||
+        // In a sheet: what someone could type into the control elsewhere.
+        (this.multiple() && this.searchIn() === 'control')),
   );
   protected readonly hasChips = computed(
     () => this.multiple() && (this.isEditable() || !this.triggerTemplate()),
@@ -319,7 +336,9 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   protected readonly text = computed(
     () =>
       this.query() ??
-      (this.multiple() || this.hasSearchField() ? '' : (this.chosen()[0]?.label ?? '')),
+      (this.multiple() || (this.hasSearchField() && !this.isText())
+        ? ''
+        : (this.chosen()[0]?.label ?? '')),
   );
   private readonly matches = computed(() => {
     const query = this.query();
@@ -395,7 +414,7 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   protected readonly status = computed(() => {
     if (!this.isOpen()) return this.message();
     if (this.loading()) return this.labels.loading;
-    if (!this.matches().length) return this.labels.noResults;
+    if (!this.matches().length && !this.allowCustom()) return this.labels.noResults;
     return this.isFull() ? this.labels.full(this.maxItems()!) : this.message();
   });
   /** The text of the label, which also names the options. */
@@ -564,7 +583,9 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
       const text = this.query()?.trim();
       if (active) this.choose(active);
       else if (this.allowCustom() && text) this.addText(text);
-      else return;
+      // In the menu it must not submit the form.
+      else if (!this.hasSearchField()) return;
+      else if (this.isText()) this.close();
     } else {
       const isAtStart = input.selectionStart === 0 && input.selectionEnd === 0;
       if (isAtStart && !this.hasSearchField()) this.enterChips(event);
@@ -608,11 +629,16 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
     // Switching to another window also takes focus away, but the page still remembers it.
     const target = (relatedTarget as Node | null) ?? this.document.activeElement;
     if (this.host.contains(target)) return;
-    const text = this.query()?.trim();
-    if (text && this.allowCustom() && !this.multiple()) this.addText(text);
+    this.keepText();
     this.setQuery(null);
     this.close();
     this.onTouched();
+  }
+
+  /** Leaving is as good as Enter for a text that may be the value. */
+  private keepText(): void {
+    const text = this.query()?.trim();
+    if (text && this.allowCustom() && !this.multiple()) this.addText(text);
   }
 
   private addText(text: string): void {
@@ -676,7 +702,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
     this.labelText.set(labels?.[0]?.textContent?.trim() || null);
     const element = this.menu().nativeElement;
     const anchor = (this.box() ?? this.control()!).nativeElement;
-    const fit = () => (element.style.minWidth = `${anchor.offsetWidth}px`);
+    const isSheet = this.isSheet();
+    const fit = () => (element.style.minWidth = isSheet ? '' : `${anchor.offsetWidth}px`);
     element.inert = false;
     element.style.display = '';
     element.classList.add('show');
@@ -687,10 +714,13 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
       stack: this.stack,
       placement: () => this.placement() ?? this.config.placement ?? 'bottom-start',
       gap: 2,
+      isSheet,
       onPlaced: fit,
       onEscape: () => this.close(),
       onPressOutside: ({ target }) => {
-        if (!this.host.contains(target as Node)) this.close();
+        if (this.host.contains(target as Node)) return;
+        this.keepText();
+        this.close();
       },
     });
     this.searchField()?.nativeElement.focus({ preventScroll: true });

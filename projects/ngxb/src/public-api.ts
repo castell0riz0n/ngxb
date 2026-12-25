@@ -9,6 +9,7 @@ export * from './lib/core/digits';
 export * from './lib/core/own-attributes';
 export * from './lib/core/transition';
 export * from './lib/core/scroll-lock';
+export * from './lib/core/sheet';
 export * from './lib/core/dialog-base';
 export * from './lib/core/dialog-opener';
 export * from './lib/core/menu-back';

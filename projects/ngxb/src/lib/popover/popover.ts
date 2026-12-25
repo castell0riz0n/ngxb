@@ -14,10 +14,13 @@ import {
   TemplateRef,
 } from '@angular/core';
 import {
+  BsSheetOnMobile,
   BsTipConfig,
   BsTipContent,
   ɵinjectBsConfig,
+  ɵinjectSheetMode,
   ɵoptionalBoolean,
+  ɵsheetAttribute,
   ɵTipBase,
   ɵTipKind,
 } from '@whiteink/ngxb';
@@ -77,6 +80,9 @@ export class BsPopover extends ɵTipBase {
   /** Not `disabled`, which would take that away from a button. */
   readonly disablePopover = input(false, { transform: booleanAttribute });
   readonly autoClose = input(undefined, { transform: ɵoptionalBoolean });
+  /** Whether one that opens with a click does so as a sheet at the bottom of a small window. */
+  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>(false, { transform: ɵsheetAttribute });
+  private readonly isSheet = ɵinjectSheetMode(this.sheetOnMobile);
 
   protected readonly kind: ɵTipKind = {
     name: 'popover',
@@ -93,6 +99,11 @@ export class BsPopover extends ɵTipBase {
 
   protected getBindings() {
     return [inputBinding('content', this.bsPopover), inputBinding('title', this.popoverTitle)];
+  }
+
+  /** One that follows the mouse or the focus would hide what it is about. */
+  protected override opensSheet(): boolean {
+    return this.isSheet() && this.has('click') && !this.has('hover') && !this.has('focus');
   }
 
   protected override closesOutside(): boolean {

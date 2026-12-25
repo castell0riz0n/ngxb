@@ -130,6 +130,16 @@ export const appConfig: ApplicationConfig = {
 
 The other components have a section there too, with their defaults and texts. They are in the API tab of each component in the demo.
 
+## Sheets on phones
+
+Menus, comboboxes, selects and datepickers can open as a sheet at the bottom of a small window:
+
+```ts
+provideBsConfig({ mobileSheet: { enabled: true, breakpoint: 'md' } });
+```
+
+Each of them, and also a popover that opens with a click, has the input `sheetOnMobile` to decide for itself.
+
 ## What is stored
 
 By default a date is a Gregorian ISO string such as `'2026-12-25'`. To store something else, provide another adapter:

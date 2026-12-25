@@ -20,8 +20,11 @@ import {
   BsPlacement,
   ɵaddMenuBack,
   ɵinjectBsConfig,
+  ɵinjectSheetMode,
   ɵopenPopup,
   ɵoptionalBoolean,
+  ɵsheetAttribute,
+  type BsSheetOnMobile,
   ɵholdDisplay,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
@@ -78,6 +81,8 @@ export class BsMenu {
   readonly autoClose = input(undefined, { transform: autoCloseAttribute });
   /** What the menu stands beside, if not its button. */
   readonly anchor = input<HTMLElement>();
+  /** Whether it opens as a sheet at the bottom of a small window. */
+  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
 
   /** Fully visible. */
   readonly shown = output();
@@ -95,6 +100,7 @@ export class BsMenu {
   private readonly document = inject(DOCUMENT);
   private readonly stack = inject(BsOverlayStackService);
   private readonly config = ɵinjectBsConfig().menu ?? {};
+  private readonly isSheet = ɵinjectSheetMode(this.sheetOnMobile);
   private readonly parent = inject(BsMenu, { optional: true, skipSelf: true });
   /** The submenu that was opened last. */
   private child: BsMenu | null = null;
@@ -195,6 +201,9 @@ export class BsMenu {
     element.inert = false;
     element.style.display = '';
     this.mark(true);
+    // Submenus take their parent's place in it.
+    const isSheet = this.isSheet() && !parent;
+    if (!parent) element.toggleAttribute('data-bs-menu-stacked', isSheet);
     // Still closing from when the window was larger.
     if (element.matches(':popover-open') && getComputedStyle(element).position !== 'fixed') {
       element.hidePopover();
@@ -203,6 +212,7 @@ export class BsMenu {
       anchor: this.anchor() ?? this.toggleElement() ?? element.parentElement!,
       element,
       stack: this.stack,
+      isSheet,
       placement: () => this.placement() ?? this.defaultPlacement(),
       gap: parent ? 0 : 2,
       onPlaced: ({ placement }) => element.setAttribute('data-bs-placement', placement),

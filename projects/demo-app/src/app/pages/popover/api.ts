@@ -15,6 +15,12 @@ export const API: ApiTable[] = [
         'The title, which also names it for screen readers. Without a title or contents, nothing shows.',
       ],
       [
+        'sheetOnMobile',
+        "boolean | 'auto'",
+        'false',
+        'Below the width of mobileSheet.breakpoint it opens as a sheet at the bottom. Only one that opens with a click and nothing else.',
+      ],
+      [
         'placement',
         'BsPlacement',
         "'end'",
