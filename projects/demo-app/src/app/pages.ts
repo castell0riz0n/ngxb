@@ -198,6 +198,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/scrollspy/page').then((module) => module.PAGE),
       },
       {
+        id: 'pagination',
+        title: 'Pagination',
+        load: () => import('./pages/pagination/page').then((module) => module.PAGE),
+      },
+      {
         id: 'nav-overflow',
         title: 'Nav overflow',
         load: () => import('./pages/nav-overflow/page').then((module) => module.PAGE),

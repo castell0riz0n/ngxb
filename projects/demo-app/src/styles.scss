@@ -42,6 +42,12 @@
 [dir='rtl'] .form-control-caret {
   --bs-control-select-bg-position: left 0.75rem center;
 }
+// It is also dark there when only the system is dark.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) .form-control-caret {
+    background-image: var(--bs-control-select-bg-dark);
+  }
+}
 
 // The texts are English in either direction, so their full stops belong on the right.
 :is(p, td, .invalid-feedback):dir(rtl) {

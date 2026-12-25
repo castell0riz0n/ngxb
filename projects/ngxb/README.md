@@ -37,6 +37,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/tab`            | Several contents in one place, with a tab for each                                                                          |
 | `@whiteink/ngxb/tags-input`     | `<bs-tags-input>`: several short texts as chips                                                                             |
 | `@whiteink/ngxb/toast`          | Short messages that slide into a corner of the window, also over dialogs. With kinds, actions and swipes                    |
+| `@whiteink/ngxb/pagination`     | `bs-pagination`: the pages of a long list, the number of items on each, and which are shown                                 |
 | `@whiteink/ngxb/toolbar`        | A row of controls that is one stop of the Tab key                                                                           |
 | `@whiteink/ngxb/tooltip`        | A short text beside an element while the mouse or focus is on it                                                            |
 | `@whiteink/ngxb/tree`           | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand                                           |

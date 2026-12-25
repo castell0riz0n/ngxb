@@ -44,6 +44,7 @@
     "./nav-overflow": "./src/lib/nav-overflow/public-api.ts",
     "./number-input": "./src/lib/number-input/public-api.ts",
     "./otp-input": "./src/lib/otp-input/public-api.ts",
+    "./pagination": "./src/lib/pagination/public-api.ts",
     "./password-input": "./src/lib/password-input/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",
     "./range": "./src/lib/range/public-api.ts",

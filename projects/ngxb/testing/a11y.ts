@@ -1,8 +1,8 @@
 import axe from 'axe-core';
 
-/** Bootstrap's own white on its primary blue is 3.56:1, for buttons and selected days alike. */
+/** Bootstrap's own primary blue with white is 3.56:1, for buttons, selected days and links alike. */
 const isBootstrapPrimary = (data?: { fgColor?: string; bgColor?: string }) =>
-  data?.fgColor === '#ffffff' && data.bgColor === '#0087fe';
+  [data?.fgColor, data?.bgColor].sort().join() === '#0087fe,#ffffff';
 
 /** Fails when axe finds a problem on the page. */
 export async function expectAccessible(disabledRules: string[] = []): Promise<void> {
