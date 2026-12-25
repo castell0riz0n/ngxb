@@ -84,4 +84,9 @@ export const PAGES: PageLink[] = [
     title: 'Carousel',
     load: () => import('./pages/carousel/page').then((module) => module.PAGE),
   },
+  {
+    id: 'scrollspy',
+    title: 'Scrollspy',
+    load: () => import('./pages/scrollspy/page').then((module) => module.PAGE),
+  },
 ];
