@@ -37,6 +37,7 @@
     "./listbox": "./src/lib/listbox/public-api.ts",
     "./menu": "./src/lib/menu/public-api.ts",
     "./menubar": "./src/lib/menubar/public-api.ts",
+    "./money-input": "./src/lib/money-input/public-api.ts",
     "./multiselect": "./src/lib/multiselect/public-api.ts",
     "./nav-overflow": "./src/lib/nav-overflow/public-api.ts",
     "./number-input": "./src/lib/number-input/public-api.ts",

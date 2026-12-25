@@ -1,0 +1,56 @@
+<bs-number-input
+  [inputId]="inputId()"
+  [value]="amount()"
+  [min]="min()"
+  [max]="max()"
+  [step]="step()"
+  [decimals]="mostDecimals()"
+  [allowDecimal]="allowDecimal()"
+  [fixedDecimals]="fixedDecimals()"
+  [allowNegative]="allowNegative()"
+  [locale]="locale()"
+  [numerals]="numerals()"
+  [showSteppers]="showSteppers()"
+  [clearable]="clearable()"
+  [disabled]="isDisabled()"
+  [readonly]="readonly()"
+  [showInvalid]="showInvalid()"
+  [size]="size()"
+  [placeholder]="placeholder()"
+  [aria-label]="ariaLabel()"
+  [aria-labelledby]="ariaLabelledby()"
+  [aria-describedby]="describedBy()"
+  (valueChange)="onAmount($event)"
+  (focusout)="onTouched()"
+>
+  <ng-container ngProjectAs="[bsFieldStart]">
+    @if (currencyPlacement() === 'start') {
+      <ng-container [ngTemplateOutlet]="unit" />
+    }
+  </ng-container>
+  <ng-container ngProjectAs="[bsFieldEnd]">
+    @if (currencyPlacement() === 'end') {
+      <ng-container [ngTemplateOutlet]="unit" />
+    }
+  </ng-container>
+</bs-number-input>
+<ng-template #unit>
+  @if (currencies(); as codes) {
+    <select
+      class="form-ghost"
+      [attr.aria-label]="labels.currency"
+      [disabled]="isDisabled() || readonly()"
+      (change)="onCurrency($event)"
+    >
+      @for (code of codes; track code) {
+        <option [value]="code" [selected]="code === this.code()">{{ textOf(code) }}</option>
+      }
+    </select>
+  } @else {
+    <span class="form-adorn-text" [id]="unitId()"
+      ><ng-content select="[bsMoneyIcon]">{{ text() }}</ng-content></span
+    >
+  }
+</ng-template>
+<!-- Such as the amount in words. -->
+<ng-content />

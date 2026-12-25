@@ -19,6 +19,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/listbox`      | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`      | The menus of a program, side by side                                                                                        |
+| `@whiteink/ngxb/money-input`  | `<bs-money-input>` and `input[bsMoneyInput]`: an amount in one currency or in one that people choose                        |
 | `@whiteink/ngxb/multiselect`  | `<bs-multiselect>`: several values from a list with check boxes                                                             |
 | `@whiteink/ngxb/nav-overflow` | A nav that moves what does not fit into a menu                                                                              |
 | `@whiteink/ngxb/number-input` | `<bs-number-input>` and `input[bsNumberInput]`: a number with the groups, signs and digits of a language, and steps         |
