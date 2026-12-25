@@ -32,8 +32,8 @@ export declare class BsAlertDismiss {
 export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-avatar
-export type BsAvatarSize = 'xs' | 'sm' | 'lg' | 'xl';
-export type BsAvatarStatus = 'online' | 'offline' | 'busy' | 'away';
+export type BsAvatarSize = 'lg' | 'sm' | 'xl' | 'xs';
+export type BsAvatarStatus = 'away' | 'busy' | 'offline' | 'online';
 export interface BsAvatarLabels extends Record<BsAvatarStatus, string> {
     more: (count: number) => string;
 }
@@ -46,7 +46,7 @@ declare module '@whiteink/ngxb' {
     }
 }
 export declare class BsAvatar {
-    readonly src: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly src: import("@angular/core").InputSignal<null | string | undefined>;
     readonly name: import("@angular/core").InputSignal<string>;
     readonly size: import("@angular/core").InputSignal<BsAvatarSize | undefined>;
     readonly status: import("@angular/core").InputSignal<BsAvatarStatus | null | undefined>;
@@ -99,7 +99,7 @@ export declare class BsAvatarGroup {
 }
 
 // whiteink-ngxb-bottom-sheet
-export type BsBottomSheetSnap = 'auto' | 'half' | 'full';
+export type BsBottomSheetSnap = 'auto' | 'full' | 'half';
 export interface BsBottomSheetConfig extends BsDialogBehavior {
     snap?: BsBottomSheetSnap;
     handle?: boolean;
@@ -156,7 +156,7 @@ export declare class BsBottomSheetTag<R = any> implements BsActiveBottomSheet<R>
     readonly open: import("@angular/core").ModelSignal<boolean>;
     readonly snap: import("@angular/core").InputSignal<BsBottomSheetSnap | undefined>;
     readonly handle: import("@angular/core").InputSignal<unknown>;
-    readonly backdrop: import("@angular/core").InputSignal<boolean | "static" | undefined>;
+    readonly backdrop: import("@angular/core").InputSignal<"static" | boolean | undefined>;
     readonly keyboard: import("@angular/core").InputSignal<unknown>;
     readonly animation: import("@angular/core").InputSignal<unknown>;
     readonly beforeDismiss: import("@angular/core").InputSignal<BsBeforeDismiss | undefined>;
@@ -488,7 +488,7 @@ interface Row<T> extends Choice {
     option?: T;
 }
 interface Group<T> {
-    name: string | null;
+    name: null | string;
     start: number;
     rows: Row<T>[];
 }
@@ -502,9 +502,9 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
     readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly allowCustom: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly maxItems: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
-    readonly filter: import("@angular/core").InputSignal<false | ((option: T, query: string) => boolean) | undefined>;
+    readonly filter: import("@angular/core").InputSignal<((option: T, query: string) => boolean) | false | undefined>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly searchIn: import("@angular/core").InputSignal<"popup" | "control">;
+    readonly searchIn: import("@angular/core").InputSignal<"control" | "popup">;
     readonly groupBy: import("@angular/core").InputSignal<((option: T) => string) | undefined>;
     readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly selectAll: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -512,14 +512,14 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
     readonly maxChips: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly size: import("@angular/core").InputSignal<"sm" | "lg" | undefined>;
+    readonly size: import("@angular/core").InputSignal<"lg" | "sm" | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
-    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly inputId: import("@angular/core").InputSignal<string>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
-    readonly ariaLabelledby: import("@angular/core").InputSignal<string | null>;
-    readonly ariaDescribedby: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<null | string>;
     readonly searchChange: import("@angular/core").OutputEmitterRef<string>;
     readonly isOpen: import("@angular/core").Signal<boolean>;
     constructor();
@@ -701,11 +701,11 @@ interface BsDateStruct {
     month: number;
     day: number;
 }
-type BsPeriod = 'y' | 'm' | 'd';
+type BsPeriod = 'd' | 'm' | 'y';
 export declare abstract class BsCalendar {
     abstract readonly id: string;
     abstract readonly defaultDir: BsDirection;
-    readonly intlId: string | null;
+    readonly intlId: null | string;
     abstract getMonths(year: number): number;
     abstract getDaysInMonth(year: number, month: number): number;
     abstract toJulianDay(date: BsDateStruct): number;
@@ -720,11 +720,11 @@ export declare abstract class BsCalendar {
     toGregorian(date: BsDateStruct): Date;
     fromGregorian(date: Date): BsDateStruct;
 }
-type BsCalendarInput = BsCalendar | (new () => BsCalendar);
+type BsCalendarInput = (new () => BsCalendar) | BsCalendar;
 export declare class BsCalendarGregorian extends BsCalendar {
     readonly id: string;
     readonly defaultDir: BsDirection;
-    readonly intlId: string | null;
+    readonly intlId: null | string;
     getMonths(): number;
     getDaysInMonth(year: number, month: number): number;
     toJulianDay({ year, month, day }: BsDateStruct): number;
@@ -733,7 +733,7 @@ export declare class BsCalendarGregorian extends BsCalendar {
 export declare class BsCalendarJalali extends BsCalendar {
     readonly id: string;
     readonly defaultDir: BsDirection;
-    readonly intlId: string | null;
+    readonly intlId: null | string;
     getFirstDayOfWeek(): number;
     getMonths(): number;
     getDaysInMonth(year: number, month: number): number;
@@ -743,8 +743,8 @@ export declare class BsCalendarJalali extends BsCalendar {
 export declare class BsCalendarHijri extends BsCalendar {
     readonly id: string;
     readonly defaultDir: BsDirection;
-    readonly intlId: string | null;
-    constructor(offset?: -2 | -1 | 0 | 1 | 2);
+    readonly intlId: null | string;
+    constructor(offset?: -1 | -2 | 0 | 1 | 2);
     getFirstDayOfWeek(): number;
     getMonths(): number;
     getDaysInMonth(year: number, month: number): number;
@@ -754,7 +754,7 @@ export declare class BsCalendarHijri extends BsCalendar {
 export declare class BsCalendarHebrew extends BsCalendar {
     readonly id: string;
     readonly defaultDir: BsDirection;
-    readonly intlId: string | null;
+    readonly intlId: null | string;
     getFirstDayOfWeek(): number;
     getMonths(year: number): number;
     getDaysInMonth(year: number, month: number): number;
@@ -762,13 +762,13 @@ export declare class BsCalendarHebrew extends BsCalendar {
     fromJulianDay(jdn: number): BsDateStruct;
 }
 export declare abstract class BsDateAdapter<D> {
-    abstract fromModel(value: D | null): number | null;
+    abstract fromModel(value: D | null): null | number;
     abstract toModel(jdn: number): D;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDateCalendarStringAdapter extends BsDateAdapter<string> {
     constructor(calendar: BsCalendarInput);
-    fromModel(value: string | null): number | null;
+    fromModel(value: null | string): null | number;
     toModel(jdn: number): string;
 }
 export declare class BsDateIsoAdapter extends BsDateCalendarStringAdapter {
@@ -776,27 +776,27 @@ export declare class BsDateIsoAdapter extends BsDateCalendarStringAdapter {
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDateNativeAdapter extends BsDateAdapter<Date> {
-    fromModel(value: Date | null): number | null;
+    fromModel(value: Date | null): null | number;
     toModel(jdn: number): Date;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDateTimestampAdapter extends BsDateAdapter<number> {
-    fromModel(value: number | null): number | null;
+    fromModel(value: null | number): null | number;
     toModel(jdn: number): number;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDateStructAdapter extends BsDateAdapter<BsDateStruct> {
     constructor(calendar: BsCalendarInput);
-    fromModel(value: BsDateStruct | null): number | null;
+    fromModel(value: BsDateStruct | null): null | number;
     toModel(jdn: number): BsDateStruct;
 }
 interface BsI18nContext {
     calendar: BsCalendar;
     locale: string;
 }
-type BsNumerals = 'latn' | 'arab' | 'arabext';
+type BsNumerals = 'arab' | 'arabext' | 'latn';
 export declare abstract class BsDatepickerI18n {
-    abstract getWeekdayLabel(weekday: number, width: 'short' | 'narrow' | 'long', ctx: BsI18nContext): string;
+    abstract getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', ctx: BsI18nContext): string;
     abstract getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
     abstract getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
     abstract getDayNumerals(date: BsDateStruct, ctx: BsI18nContext): string;
@@ -804,7 +804,7 @@ export declare abstract class BsDatepickerI18n {
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
-    getWeekdayLabel(weekday: number, width: 'short' | 'narrow' | 'long', { locale }: BsI18nContext): string;
+    getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', { locale }: BsI18nContext): string;
     getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
     getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
     getDayNumerals(date: BsDateStruct, { locale }: BsI18nContext): string;
@@ -827,7 +827,7 @@ interface BsDatepickerConfig {
     numerals?: BsNumerals;
     firstDayOfWeek?: number;
     displayMonths?: number;
-    outsideDays?: 'visible' | 'hidden';
+    outsideDays?: 'hidden' | 'visible';
     secondaryCalendar?: BsCalendarInput;
     secondaryLocale?: string;
     placement?: BsPlacement;
@@ -850,10 +850,10 @@ export declare class BsDatePatternParserFormatter extends BsDateParserFormatter 
     parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
-type BsDatepickerMode = 'single' | 'range' | 'multiple';
+type BsDatepickerMode = 'multiple' | 'range' | 'single';
 interface Selection {
     days: readonly number[];
-    pending: number | null;
+    pending: null | number;
 }
 export interface BsDayContext<D = unknown> {
     $implicit: BsDateStruct;
@@ -866,7 +866,7 @@ export interface BsDayContext<D = unknown> {
     outside: boolean;
     inRange: boolean;
     secondary: BsDateStruct | null;
-    note: string | null;
+    note: null | string;
 }
 export declare class BsDayTemplate {
     static ngTemplateContextGuard(_: BsDayTemplate, context: unknown): context is BsDayContext;
@@ -887,10 +887,10 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly minDate: import("@angular/core").InputSignal<D | null | undefined>;
     readonly maxDate: import("@angular/core").InputSignal<D | null | undefined>;
     readonly markDisabled: import("@angular/core").InputSignal<((date: BsDateStruct, info: BsDayInfo<D>) => boolean) | null | undefined>;
-    readonly dayNote: import("@angular/core").InputSignal<((date: BsDateStruct, info: BsDayInfo<D>) => string | null | undefined) | null | undefined>;
+    readonly dayNote: import("@angular/core").InputSignal<((date: BsDateStruct, info: BsDayInfo<D>) => null | string | undefined) | null | undefined>;
     readonly firstDayOfWeek: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly displayMonths: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
-    readonly outsideDays: import("@angular/core").InputSignal<"visible" | "hidden" | undefined>;
+    readonly outsideDays: import("@angular/core").InputSignal<"hidden" | "visible" | undefined>;
     readonly secondaryCalendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
     readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
     readonly dayTemplate: import("@angular/core").InputSignal<TemplateRef<BsDayContext<D>> | null | undefined>;
@@ -1007,7 +1007,7 @@ export declare class BsDatepicker<V, D> extends BsDatepickerBase<V, D> {
 }
 export declare class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     readonly toggleElement: import("@angular/core").InputSignal<HTMLElement | undefined>;
-    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly showOnFocus: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly format: import("@angular/core").InputSignal<string | undefined>;
@@ -1057,8 +1057,8 @@ export declare class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
 export type { BsCalendarInput, BsDateRange, BsDateStruct, BsDatepickerConfig, BsDatepickerLabels, BsDatepickerMode, BsDayInfo, BsI18nContext, BsNumerals, BsPeriod };
 
 // whiteink-ngxb-dialog
-export type BsDialogSize = 'sm' | 'lg' | 'xl' | '2xl';
-export type BsDialogFullscreen = boolean | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type BsDialogSize = '2xl' | 'lg' | 'sm' | 'xl';
+export type BsDialogFullscreen = '2xl' | 'lg' | 'md' | 'sm' | 'xl' | boolean;
 export interface BsDialogConfig extends BsDialogBehavior {
     size?: BsDialogSize;
     fullscreen?: BsDialogFullscreen;
@@ -1076,7 +1076,7 @@ export declare abstract class BsActiveDialog<R = unknown> {
 }
 export declare class BsDialog<R = any> extends ɵDialogBase<R> implements BsActiveDialog<R> {
     readonly size: import("@angular/core").InputSignal<BsDialogSize | undefined>;
-    readonly fullscreen: import("@angular/core").InputSignalWithTransform<boolean | "sm" | "md" | "lg" | "xl" | "2xl" | undefined, unknown>;
+    readonly fullscreen: import("@angular/core").InputSignalWithTransform<"2xl" | "lg" | "md" | "sm" | "xl" | boolean | undefined, unknown>;
     readonly scrollable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile | undefined, unknown>;
     readonly modal: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1145,8 +1145,8 @@ export declare class BsDialogService extends ɵDialogOpener {
 export type { BsDialogOptions, BsDialogRef };
 
 // whiteink-ngxb-drawer
-export type BsDrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
-export type BsDrawerBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type BsDrawerPlacement = 'bottom' | 'end' | 'start' | 'top';
+export type BsDrawerBreakpoint = '2xl' | 'lg' | 'md' | 'sm' | 'xl';
 export interface BsDrawerConfig extends BsDialogBehavior {
     placement?: BsDrawerPlacement;
     scroll?: boolean;
@@ -1306,12 +1306,12 @@ export declare class BsListboxOption<V> {
     ]>;
 }
 export declare class BsListbox<V> implements ControlValueAccessor {
-    readonly value: import("@angular/core").ModelSignal<V | readonly V[] | null>;
+    readonly value: import("@angular/core").ModelSignal<V | null | readonly V[]>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
-    writeValue(value: V | readonly V[] | null): void;
-    registerOnChange(onChange: (value: V | readonly V[] | null) => void): void;
+    writeValue(value: V | null | readonly V[]): void;
+    registerOnChange(onChange: (value: V | null | readonly V[]) => void): void;
     registerOnTouched(onTouched: () => void): void;
     setDisabledState(isDisabled: boolean): void;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsListbox<any>, "[bsListbox]", [
@@ -1355,12 +1355,12 @@ export declare class BsMask implements ControlValueAccessor, Validator {
     readonly text: import("@angular/core").Signal<string>;
     readonly isComplete: import("@angular/core").Signal<boolean>;
     constructor();
-    writeValue(value: string | null): void;
+    writeValue(value: null | string): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
     registerOnValidatorChange(fn: () => void): void;
     setDisabledState(isDisabled: boolean): void;
-    validate({ value }: AbstractControl<string | null>): ValidationErrors | null;
+    validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsMask, "input[bsMask]", [
         "bsMask"
     ], {
@@ -1391,11 +1391,11 @@ export declare class ɵMask {
 }
 
 // whiteink-ngxb-menu
-export type BsMenuAutoClose = boolean | 'inside' | 'outside';
+export type BsMenuAutoClose = 'inside' | 'outside' | boolean;
 export interface BsMenuConfig {
     placement?: BsPlacement;
     autoClose?: BsMenuAutoClose;
-    submenuTrigger?: 'hover' | 'click';
+    submenuTrigger?: 'click' | 'hover';
     backLabel?: string;
 }
 declare module '@whiteink/ngxb' {
@@ -1405,7 +1405,7 @@ declare module '@whiteink/ngxb' {
 }
 export declare class BsMenu {
     readonly open: import("@angular/core").ModelSignal<boolean>;
-    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
     readonly autoClose: import("@angular/core").InputSignalWithTransform<BsMenuAutoClose | undefined, unknown>;
     readonly anchor: import("@angular/core").InputSignal<HTMLElement | undefined>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
@@ -1471,7 +1471,7 @@ export declare class BsMenuToggle {
     }, {}, never, never, true, never>;
 }
 export declare class BsMenuCheck {
-    readonly checked: import("@angular/core").ModelSignal<boolean | "">;
+    readonly checked: import("@angular/core").ModelSignal<"" | boolean>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenuCheck, "button[bsMenuCheck]", never, {
         "checked": {
             "alias": "bsMenuCheck";
@@ -1563,7 +1563,7 @@ export declare class BsMenubar {
     ]>;
 }
 export declare class BsMenubarMenu {
-    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
     readonly aria: Menu<BsMenubarItem>;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsMenubarMenu, "[bsMenubarMenu]", [
@@ -1606,10 +1606,10 @@ declare module '@whiteink/ngxb' {
     }
 }
 export interface BsMoney {
-    amount: number | null;
+    amount: null | number;
     currency: string;
 }
-export type BsCurrencyDisplay = 'symbol' | 'code';
+export type BsCurrencyDisplay = 'code' | 'symbol';
 export declare class BsMoneyInput extends BsNumberInput {
     readonly currency: import("@angular/core").InputSignal<string>;
     readonly symbol: import("@angular/core").Signal<string>;
@@ -1627,11 +1627,11 @@ export declare class BsCurrencySymbol implements PipeTransform {
     transform(currency: string, locale?: string): string;
     static ɵpipe: i0.ɵɵPipeDeclaration<BsCurrencySymbol, "bsCurrencySymbol", true>;
 }
-export declare class BsMoneyField<V extends number | BsMoney | null = number | BsMoney | null> extends ɵNumberFieldBase<V> {
+export declare class BsMoneyField<V extends BsMoney | null | number = BsMoney | null | number> extends ɵNumberFieldBase<V> {
     readonly currency: import("@angular/core").ModelSignal<string | undefined>;
     readonly currencies: import("@angular/core").InputSignal<readonly string[] | undefined>;
     readonly currencyDisplay: import("@angular/core").InputSignal<BsCurrencyDisplay>;
-    readonly currencyPlacement: import("@angular/core").InputSignal<"start" | "end">;
+    readonly currencyPlacement: import("@angular/core").InputSignal<"end" | "start">;
     readonly fixedDecimals: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly allowNegative: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
@@ -1691,7 +1691,7 @@ declare module '@whiteink/ngxb' {
 }
 export declare class BsNavOverflow {
     readonly moreText: import("@angular/core").InputSignal<string | undefined>;
-    readonly menuPlacement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end">;
+    readonly menuPlacement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start">;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsNavOverflow, "[bsNavOverflow]", never, {
         "moreText": {
@@ -1708,12 +1708,12 @@ export declare class BsNavOverflow {
 }
 
 // whiteink-ngxb-number-input
-export type BsNumerals = 'latn' | 'arab' | 'arabext';
+export type BsNumerals = 'arab' | 'arabext' | 'latn';
 export declare class ɵNumberFormat {
     constructor(locale: string, numerals?: BsNumerals);
-    parse(text: string, isPasted?: boolean): string | null;
+    parse(text: string, isPasted?: boolean): null | string;
     format(plain: string, minDecimals?: number): string;
-    write(value: number | null | undefined, decimals: number): string;
+    write(value: null | number | undefined, decimals: number): string;
     round(plain: string, decimals: number): string;
     count(text: string, end: number): number;
     place(text: string, count: number): number;
@@ -1788,7 +1788,7 @@ export declare abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implem
         "value": "valueChange";
     }, never, never, true, never>;
 }
-export declare class BsNumberField extends ɵNumberFieldBase<number | null> {
+export declare class BsNumberField extends ɵNumberFieldBase<null | number> {
     readonly fixedDecimals: InputSignalWithTransform<boolean, unknown>;
     readonly allowNegative: InputSignalWithTransform<boolean, unknown>;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsNumberField, "bs-number-input", [
@@ -1831,7 +1831,7 @@ export interface ɵNumberDefaults {
     allowNegative: boolean;
 }
 export declare class BsNumberInput implements ControlValueAccessor, Validator {
-    readonly value: import("@angular/core").ModelSignal<number | null>;
+    readonly value: import("@angular/core").ModelSignal<null | number>;
     readonly min: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly max: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly step: import("@angular/core").InputSignalWithTransform<number, unknown>;
@@ -1847,12 +1847,12 @@ export declare class BsNumberInput implements ControlValueAccessor, Validator {
     readonly canDecrease: Signal<boolean>;
     readonly stepText: Signal<string>;
     constructor();
-    writeValue(value: number | null): void;
-    registerOnChange(fn: (value: number | null) => void): void;
+    writeValue(value: null | number): void;
+    registerOnChange(fn: (value: null | number) => void): void;
     registerOnTouched(fn: () => void): void;
     registerOnValidatorChange(fn: () => void): void;
     setDisabledState(isDisabled: boolean): void;
-    validate({ value }: AbstractControl<number | null>): ValidationErrors | null;
+    validate({ value }: AbstractControl<null | number>): ValidationErrors | null;
     stepBy(steps: number): void;
     clear(): void;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsNumberInput, "input[bsNumberInput]", [
@@ -1941,10 +1941,10 @@ export declare class BsOtpInput implements ControlValueAccessor {
     readonly length: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly groups: import("@angular/core").InputSignal<readonly number[]>;
     readonly mask: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly characters: import("@angular/core").InputSignal<"numeric" | "alphanumeric" | "alpha">;
+    readonly characters: import("@angular/core").InputSignal<"alpha" | "alphanumeric" | "numeric">;
     readonly completed: import("@angular/core").OutputEmitterRef<string>;
     constructor();
-    writeValue(value: string | null): void;
+    writeValue(value: null | string): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(isDisabled: boolean): void;
@@ -2028,7 +2028,7 @@ export interface BsPasswordRule {
     test: (password: string) => boolean;
 }
 export declare class BsPasswordRules {
-    readonly password: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly password: import("@angular/core").InputSignal<null | string | undefined>;
     readonly rules: import("@angular/core").InputSignal<readonly BsPasswordRule[]>;
     readonly isMet: import("@angular/core").Signal<boolean>;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsPasswordRules, "bs-password-rules", never, {
@@ -2111,23 +2111,23 @@ declare module '@whiteink/ngxb' {
     }
 }
 export declare class BsDualRange implements ControlValueAccessor {
-    readonly value: import("@angular/core").ModelSignal<readonly [
+    readonly value: import("@angular/core").ModelSignal<null | readonly [
         number,
         number
-    ] | null>;
+    ]>;
     readonly min: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly step: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly minGap: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly bubble: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly formatter: import("@angular/core").InputSignal<((value: number) => string) | undefined>;
-    readonly list: import("@angular/core").InputSignal<string | null>;
+    readonly list: import("@angular/core").InputSignal<null | string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
-    writeValue(value: readonly [
+    writeValue(value: null | readonly [
         number,
         number
-    ] | null): void;
+    ]): void;
     registerOnChange(fn: (value: readonly [
         number,
         number
@@ -2191,7 +2191,7 @@ export declare class BsRange extends RangeValueAccessor {
     readonly formatter: import("@angular/core").InputSignal<((value: number) => string) | undefined>;
     constructor();
     writeValue(value: unknown): void;
-    registerOnChange(fn: (value: number | null) => void): void;
+    registerOnChange(fn: (value: null | number) => void): void;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsRange, "input[type=range][bsRange]", never, {
         "bubble": {
             "alias": "bubble";
@@ -2209,8 +2209,8 @@ export declare class BsRange extends RangeValueAccessor {
 // whiteink-ngxb-scrollspy
 export declare class BsScrollSpy {
     readonly topMargin: import("@angular/core").InputSignal<string>;
-    readonly activeChange: import("@angular/core").OutputEmitterRef<string | null>;
-    readonly active: import("@angular/core").Signal<string | null>;
+    readonly activeChange: import("@angular/core").OutputEmitterRef<null | string>;
+    readonly active: import("@angular/core").Signal<null | string>;
     constructor();
     refresh(): void;
     add(link: BsScrollSpyLink): void;
@@ -2248,7 +2248,7 @@ export declare class BsSearchField extends ɵFieldBase<string> {
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly searchChange: import("@angular/core").OutputEmitterRef<string>;
     constructor();
-    writeValue(value: string | null): void;
+    writeValue(value: null | string): void;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsSearchField, "bs-search-input", [
         "bsSearchField"
     ], {
@@ -2400,10 +2400,10 @@ declare module '@whiteink/ngxb' {
     }
 }
 export declare class BsStrength {
-    readonly bsStrength: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly bsStrength: import("@angular/core").InputSignal<null | string | undefined>;
     readonly minLength: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly scorer: import("@angular/core").InputSignal<((password: string) => BsStrengthLevel) | undefined>;
-    readonly level: import("@angular/core").Signal<"strong" | "weak" | "fair" | "good" | null>;
+    readonly level: import("@angular/core").Signal<"fair" | "good" | "strong" | "weak" | null>;
     readonly message: import("@angular/core").Signal<string>;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsStrength, "[bsStrength]", [
@@ -2431,7 +2431,7 @@ export {};
 // whiteink-ngxb-tab
 export declare class BsTabList {
     readonly active: import("@angular/core").ModelSignal<string | undefined>;
-    readonly activation: import("@angular/core").InputSignal<"manual" | "automatic">;
+    readonly activation: import("@angular/core").InputSignal<"automatic" | "manual">;
     readonly tabs: Signal<readonly BsTab[]>;
     readonly current: Signal<string | undefined>;
     readonly tabStop: Signal<BsTab>;
@@ -2521,7 +2521,7 @@ export interface BsToastBehavior {
     delay?: number;
     animation?: boolean;
 }
-export type BsToastPlacement = `${'top' | 'bottom'}-${'start' | 'center' | 'end'}`;
+export type BsToastPlacement = `${'bottom' | 'top'}-${'center' | 'end' | 'start'}`;
 export interface BsToastConfig extends BsToastBehavior {
     placement?: BsToastPlacement;
     closeLabel?: string;
@@ -2536,7 +2536,7 @@ export declare class BsToast {
     readonly autohide: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly delay: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
-    readonly politeness: import("@angular/core").InputSignal<"polite" | "assertive">;
+    readonly politeness: import("@angular/core").InputSignal<"assertive" | "polite">;
     readonly shown: import("@angular/core").OutputEmitterRef<void>;
     readonly hidden: import("@angular/core").OutputEmitterRef<void>;
     constructor();
@@ -2580,7 +2580,7 @@ export declare class BsToastDismiss {
 }
 export interface BsToastOptions extends BsToastBehavior {
     header?: string;
-    politeness?: 'polite' | 'assertive';
+    politeness?: 'assertive' | 'polite';
     toastClass?: string;
     injector?: Injector;
 }
@@ -2590,9 +2590,9 @@ export declare class BsToastRef {
     constructor(toast: BsToast, hidden: Promise<void>);
     hide(): void;
 }
-export type BsToastContent = string | TemplateRef<{
+export type BsToastContent = TemplateRef<{
     $implicit: BsToastRef;
-}> | Type<unknown>;
+}> | Type<unknown> | string;
 export declare class BsToastService {
     readonly toasts: Signal<readonly BsToastRef[]>;
     constructor();
@@ -2700,8 +2700,8 @@ export declare class BsTree<T, V = T> {
     readonly nodeLabel: import("@angular/core").InputSignal<(node: T) => string>;
     readonly nodeValue: import("@angular/core").InputSignal<(node: T) => V>;
     readonly nodeDisabled: import("@angular/core").InputSignal<(node: T) => boolean>;
-    readonly nodeChildren: import("@angular/core").InputSignal<(node: T) => readonly T[] | null | undefined>;
-    readonly loadChildren: import("@angular/core").InputSignal<((node: T) => readonly T[] | Promise<readonly T[]>) | undefined>;
+    readonly nodeChildren: import("@angular/core").InputSignal<(node: T) => null | readonly T[] | undefined>;
+    readonly loadChildren: import("@angular/core").InputSignal<((node: T) => Promise<readonly T[]> | readonly T[]) | undefined>;
     readonly hasChildren: import("@angular/core").InputSignal<(node: T) => boolean>;
     readonly checkboxes: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").ModelSignal<readonly V[]>;
@@ -2785,14 +2785,14 @@ export declare class BsTree<T, V = T> {
 }
 
 // whiteink-ngxb
-export type BsBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type BsBreakpoint = '2xl' | 'lg' | 'md' | 'sm' | 'xl';
 export interface BsMobileSheetConfig {
     enabled?: boolean;
     breakpoint?: BsBreakpoint;
 }
-export type BsSheetOnMobile = boolean | 'auto';
+export type BsSheetOnMobile = 'auto' | boolean;
 export interface ɵDragOptions {
-    onEnd: (swipe: 'up' | 'down' | null, distance: number) => void;
+    onEnd: (swipe: 'down' | 'up' | null, distance: number) => void;
     onMove?: (distance: number) => void;
 }
 export interface ɵSheetOptions {
@@ -2812,8 +2812,8 @@ export declare class BsDirectionality {
     setDir(dir: BsDirection): void;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
-type Side = 'top' | 'bottom' | 'left' | 'right';
-export type BsPlacement = `${'bottom' | 'top' | 'start' | 'end'}${'' | '-start' | '-end'}`;
+type Side = 'bottom' | 'left' | 'right' | 'top';
+export type BsPlacement = `${'bottom' | 'end' | 'start' | 'top'}${'' | '-end' | '-start'}`;
 export interface ɵPositionInput {
     anchor: {
         x: number;
@@ -2865,13 +2865,13 @@ export interface ɵPopupOptions {
     onPressOutside?: (event: Pick<Event, 'target'>) => void;
     isSheet?: boolean;
 }
-export type BsTrigger = 'hover' | 'focus' | 'click';
-export type BsTriggers = 'manual' | BsTrigger | `${BsTrigger} ${BsTrigger}` | 'hover focus click';
+export type BsTrigger = 'click' | 'focus' | 'hover';
+export type BsTriggers = 'hover focus click' | 'manual' | BsTrigger | `${BsTrigger} ${BsTrigger}`;
 export type BsDelay = number | {
     show?: number;
     hide?: number;
 };
-export type BsTipContent = string | TemplateRef<unknown> | null | undefined;
+export type BsTipContent = TemplateRef<unknown> | null | string | undefined;
 export interface BsTipConfig {
     placement?: BsPlacement;
     triggers?: BsTriggers;
@@ -2879,14 +2879,14 @@ export interface BsTipConfig {
     animation?: boolean;
 }
 export interface ɵTipKind {
-    name: 'tooltip' | 'popover';
+    name: 'popover' | 'tooltip';
     component: Type<unknown>;
     placement: BsPlacement;
     triggers: BsTriggers;
     gap: number;
 }
 export declare abstract class ɵTipBase {
-    readonly placement: import("@angular/core").InputSignal<"start" | "top" | "bottom" | "end" | "start-start" | "start-end" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "end-start" | "end-end" | undefined>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
     readonly triggers: import("@angular/core").InputSignal<BsTriggers | undefined>;
     readonly delay: import("@angular/core").InputSignal<BsDelay | undefined>;
     readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
@@ -2928,12 +2928,12 @@ export declare abstract class ɵFieldBase<V> implements ControlValueAccessor {
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly size: import("@angular/core").InputSignal<"sm" | "lg" | undefined>;
+    readonly size: import("@angular/core").InputSignal<"lg" | "sm" | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly inputId: import("@angular/core").InputSignal<string>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
-    readonly ariaLabelledby: import("@angular/core").InputSignal<string | null>;
-    readonly ariaDescribedby: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<null | string>;
     writeValue(value: V): void;
     registerOnChange(fn: (value: V) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -2987,14 +2987,14 @@ export declare abstract class ɵFieldBase<V> implements ControlValueAccessor {
     }, {}, never, never, true, never>;
 }
 export interface BsDialogBehavior {
-    backdrop?: boolean | 'static';
+    backdrop?: 'static' | boolean;
     keyboard?: boolean;
     animation?: boolean;
 }
-export type BsBeforeDismiss = (reason: unknown) => boolean | Promise<boolean>;
+export type BsBeforeDismiss = (reason: unknown) => Promise<boolean> | boolean;
 export declare abstract class ɵDialogBase<R = unknown> {
     readonly open: import("@angular/core").ModelSignal<boolean>;
-    readonly backdrop: import("@angular/core").InputSignalWithTransform<boolean | "static" | undefined, unknown>;
+    readonly backdrop: import("@angular/core").InputSignalWithTransform<"static" | boolean | undefined, unknown>;
     readonly keyboard: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly animation: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly beforeDismiss: import("@angular/core").InputSignal<BsBeforeDismiss | undefined>;
@@ -3039,13 +3039,13 @@ export declare abstract class ɵDialogBase<R = unknown> {
         "dismissed": "dismissed";
     }, never, never, true, never>;
 }
-export type BsDismissReason = 'escape' | 'backdrop' | 'swipe';
+export type BsDismissReason = 'backdrop' | 'escape' | 'swipe';
 export type BsResult<R> = {
-    closed: true;
-    value: R;
-} | {
     closed: false;
     reason: unknown;
+} | {
+    closed: true;
+    value: R;
 };
 export type BsInputs<C> = {
     [K in keyof C as C[K] extends InputSignalWithTransform<any, infer _> ? K : never]?: C[K] extends InputSignalWithTransform<any, infer W> ? W : never;

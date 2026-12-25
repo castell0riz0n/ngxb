@@ -22,6 +22,19 @@ const isInternal = (statement) =>
   (ts.isVariableStatement(statement) &&
     statement.declarationList.declarations.every(({ name }) => name.text.startsWith('ɵ')));
 
+/** TypeScript writes `'a' | 'b'` in another order from one build to the next. */
+const withSortedUnions = (context) => (file) => {
+  const visit = (node) => {
+    const next = ts.visitEachChild(node, visit, context);
+    if (!ts.isUnionTypeNode(next)) return next;
+    const textOf = (type) => printer.printNode(ts.EmitHint.Unspecified, type, file);
+    const types = next.types.map((type) => [textOf(type), type]);
+    types.sort(([a], [b]) => (a < b ? -1 : 1));
+    return context.factory.createUnionTypeNode(types.map(([, type]) => type));
+  };
+  return ts.visitNode(file, visit);
+};
+
 const withoutPrivate = (context) => (file) => {
   const { factory } = context;
   const statements = file.statements
@@ -47,7 +60,7 @@ const text = entries
   .map((path) => {
     const source = readFileSync(path, 'utf8');
     const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
-    const { transformed } = ts.transform(file, [withoutPrivate]);
+    const { transformed } = ts.transform(file, [withoutPrivate, withSortedUnions]);
     return `// ${basename(path, '.d.ts')}\n${printer.printFile(transformed[0])}`;
   })
   .join('\n');
