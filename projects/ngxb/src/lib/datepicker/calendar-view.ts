@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DOCUMENT,
   effect,
   ElementRef,
   inject,
@@ -87,6 +88,7 @@ interface Choice {
 export class CalendarView {
   protected readonly picker = inject(BsDatepickerBase);
   private readonly i18n = inject(BsDatepickerI18n);
+  private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -231,7 +233,7 @@ export class CalendarView {
     effect(() => {
       const count = this.picker.shownMonths();
       // Drawing fewer or more months replaces buttons, which may include the one with focus.
-      if (count !== shown && this.host.contains(document.activeElement)) this.focusTabStop();
+      if (count !== shown && this.host.contains(this.document.activeElement)) this.focusTabStop();
       shown = count;
     });
   }
@@ -273,13 +275,13 @@ export class CalendarView {
     this.focusedDay.set(day.jdn);
     this.picker.chooseDay(day.jdn);
     // The month may have changed, and with it the day of the button that has focus.
-    if (this.host.contains(document.activeElement)) this.focusTabStop();
+    if (this.host.contains(this.document.activeElement)) this.focusTabStop();
   }
 
   /** Moves focus to the tab stop of the grid on screen, once it is drawn. */
   focusTabStop(): void {
     // Drawing may remove the focused button. Without this, focus would seem to leave the calendar.
-    if (this.host.contains(document.activeElement)) this.host.focus({ preventScroll: true });
+    if (this.host.contains(this.document.activeElement)) this.host.focus({ preventScroll: true });
     afterNextRender(
       () => this.host.querySelector<HTMLElement>('[role="gridcell"] > [tabindex="0"]')?.focus(),
       { injector: this.injector },

@@ -104,6 +104,12 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "server": {
+              "server": "projects/demo-app/src/main.server.ts",
+              "outputMode": "static",
+              "outputPath": "dist/demo-app-server",
+              "optimization": false
             }
           },
           "defaultConfiguration": "production"

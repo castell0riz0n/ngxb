@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ApplicationRef,
   Binding,
@@ -12,6 +12,7 @@ import {
   input,
   inputBinding,
   InputSignalWithTransform,
+  PLATFORM_ID,
   reflectComponentType,
   Signal,
   signal,
@@ -114,6 +115,7 @@ export abstract class ɵDialogOpener {
   protected abstract readonly kind: ɵOpenerKind;
   private readonly app = inject(ApplicationRef);
   private readonly document = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly refs = signal<readonly ɵDialogRef<unknown, unknown>[]>([]);
 
   /** In the order they were opened. */
@@ -139,7 +141,8 @@ export abstract class ɵDialogOpener {
       'aria-labelledby': options.ariaLabelledBy,
       'aria-describedby': options.ariaDescribedBy,
     });
-    this.document.body.append(element);
+    // What a server left there, the app in the browser would not know of.
+    if (this.isBrowser) this.document.body.append(element);
 
     const { backdrop, keyboard, animation, beforeDismiss } = options;
     const component = createComponent<unknown>(isTemplate ? TemplateHost : content, {

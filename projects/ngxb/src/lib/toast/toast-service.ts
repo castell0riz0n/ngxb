@@ -122,7 +122,8 @@ export class BsToastService {
   );
 
   constructor() {
-    // Outside the topmost modal dialog, nothing can be pressed or is read to anyone.
+    // Outside the topmost modal dialog, nothing can be pressed or is read to anyone. A server puts
+    // it nowhere: the app in the browser would not know of it, and show a toast of its own.
     afterRenderEffect(() => {
       const container = this.container();
       const parent = this.stack.topModal() ?? this.document.body;
@@ -139,7 +140,7 @@ export class BsToastService {
   show(content: BsToastContent, options: BsToastOptions = {}): BsToastRef {
     const { header, injector, toastClass = '', politeness = 'polite' } = options;
     const element = this.document.createElement('div');
-    this.ensureContainer().append(element);
+    this.ensureContainer().appendChild(element);
     const component = createComponent(ToastContents, {
       hostElement: element,
       environmentInjector: this.app.injector,
@@ -209,7 +210,6 @@ export class BsToastService {
       background: 'none',
       maxHeight: '100%',
     });
-    this.document.body.append(container);
     this.container.set(container);
     return container;
   }
