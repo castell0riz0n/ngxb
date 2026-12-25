@@ -25,7 +25,6 @@ export class Page<T> {
   }
 
   static async open<T>(type: Type<T>, setup: (host: T) => void = () => {}): Promise<Page<T>> {
-    await parkMouse();
     const page = new Page(TestBed.createComponent(type));
     setup(page.host);
     await page.settle();

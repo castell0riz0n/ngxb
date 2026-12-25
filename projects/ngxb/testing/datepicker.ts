@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Type } from '@angular/core';
-import { parkMouse } from './dom';
 
 /** Friday 25 December 2026, 4 Dey 1405. */
 export const TODAY = '2026-12-25';
@@ -15,7 +14,6 @@ export function freezeToday(): void {
 }
 
 export async function render<T>(host: Type<T>): Promise<ComponentFixture<T>> {
-  await parkMouse();
   const fixture = TestBed.createComponent(host);
   await fixture.whenStable();
   return fixture;

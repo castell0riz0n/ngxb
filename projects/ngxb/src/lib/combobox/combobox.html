@@ -1,0 +1,183 @@
+@if (isEditable()) {
+  <div
+    #anchor
+    [class]="multiple() ? 'combobox-control' : 'combobox'"
+    (mousedown)="onControlPress($event)"
+    (click)="onControlClick($event)"
+  >
+    @if (multiple()) {
+      @for (choice of chosen(); track choice.value) {
+        <span
+          #chip
+          class="chip"
+          role="group"
+          tabindex="-1"
+          [class.disabled]="isDisabled() || choice.isDisabled"
+          [attr.aria-label]="choice.label"
+          (focusin)="close()"
+          (keydown)="onChipKeydown($event, choice, $index)"
+        >
+          <span>{{ choice.label }}</span>
+          <button
+            type="button"
+            class="chip-dismiss"
+            [disabled]="isDisabled() || choice.isDisabled"
+            [attr.aria-label]="labels.remove(choice.label)"
+            (click)="remove(choice, control)"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m4 4 8 8m0-8-8 8" />
+            </svg>
+          </button>
+        </span>
+      }
+    }
+    <input
+      #control
+      class="combobox-input"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-haspopup="listbox"
+      [class.form-ghost]="multiple()"
+      [class.form-control]="!multiple()"
+      [class.form-control-sm]="!multiple() && size() === 'sm'"
+      [class.form-control-lg]="!multiple() && size() === 'lg'"
+      [class.is-invalid]="showInvalid()"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [value]="text()"
+      [disabled]="isDisabled()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-labelledby]="ariaLabelledby()"
+      [attr.aria-describedby]="ariaDescribedby()"
+      [attr.aria-invalid]="showInvalid() || null"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="menuId()"
+      [attr.aria-activedescendant]="activeId()"
+      (input)="onInput($event)"
+      (compositionend)="onInput($event)"
+      (keydown)="onInputKeydown($event)"
+    />
+  </div>
+} @else {
+  <button
+    #anchor
+    #control
+    class="form-control combobox-toggle"
+    type="button"
+    role="combobox"
+    aria-haspopup="listbox"
+    [class.show]="isOpen()"
+    [class.form-control-sm]="size() === 'sm'"
+    [class.form-control-lg]="size() === 'lg'"
+    [class.is-invalid]="showInvalid()"
+    [id]="inputId()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-describedby]="ariaDescribedby()"
+    [attr.aria-invalid]="showInvalid() || null"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="menuId()"
+    [attr.aria-activedescendant]="activeId()"
+    (mousedown)="onControlPress($event)"
+    (click)="onButtonClick($event)"
+    (keydown)="onButtonKeydown($event)"
+  >
+    <span class="combobox-value" [class.combobox-placeholder]="!chosen().length">{{
+      chosen()[0]?.label ?? placeholder()
+    }}</span>
+    <svg
+      class="combobox-caret"
+      width="10"
+      height="16"
+      viewBox="0 0 10 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m1 6 4 4 4-4" />
+    </svg>
+  </button>
+}
+
+<!-- Bootstrap's styles need it right after the control. A press in it must not take focus. -->
+<div
+  #menu
+  class="menu"
+  popover="manual"
+  role="listbox"
+  [id]="menuId()"
+  [attr.aria-label]="ariaLabel() ?? labelText()"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-multiselectable]="multiple() || null"
+  [attr.aria-busy]="loading() || null"
+  (mousedown)="$event.preventDefault()"
+>
+  @if (isDrawn()) {
+    @let shown = rows();
+    @for (row of shown.matches; track row.value) {
+      @let selected = isChosen(row.value);
+      <div
+        class="menu-item"
+        role="option"
+        [id]="menuId() + '-' + $index"
+        [class.active]="$index === activeIndex()"
+        [class.selected]="selected"
+        [class.disabled]="isBlocked(row)"
+        [attr.aria-selected]="selected"
+        [attr.aria-disabled]="isBlocked(row)"
+        (click)="choose(row)"
+      >
+        @if (optionTemplate(); as option) {
+          <ng-container
+            [ngTemplateOutlet]="option.template"
+            [ngTemplateOutletContext]="{
+              $implicit: row.option,
+              selected,
+              active: $index === activeIndex(),
+              query: shown.query,
+            }"
+          />
+        } @else {
+          <span>{{ row.label }}</span>
+        }
+        <svg
+          class="menu-item-check"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m2 7 4 5 8-8" />
+        </svg>
+      </div>
+    }
+    <!-- Only options may be in a listbox, so the status says these. -->
+    @if (shown.isLoading) {
+      <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
+    } @else if (!shown.matches.length) {
+      <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
+    }
+  }
+</div>
+<span class="visually-hidden" role="status">{{ status() }}</span>
