@@ -20,6 +20,7 @@ export const API: ApiTable[] = [
         '*bsTabContent',
         'On contents inside a panel. They are made when the panel first shows, and then stay.',
       ],
+      ['id', 'Of a tab and of a panel, which point at each other. Made up, unless you give one.'],
     ],
   },
   {

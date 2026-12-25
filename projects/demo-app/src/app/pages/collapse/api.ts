@@ -14,6 +14,7 @@ export const API: ApiTable[] = [
         'false',
         'Slides to the side. Give what is inside a width of its own.',
       ],
+      ['id', 'string', 'made up', 'The buttons point at it. Give one of your own if you like.'],
     ],
   },
   {

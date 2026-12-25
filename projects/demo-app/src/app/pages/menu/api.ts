@@ -21,6 +21,7 @@ export const API: ApiTable[] = [
         'Which presses close it: all, none, only inside or only outside. Escape always does. Not for submenus.',
       ],
       ['anchor', 'HTMLElement', 'its button', 'What the menu stands beside.'],
+      ['id', 'string', 'made up', 'The buttons point at it. Give one of your own if you like.'],
     ],
   },
   {
