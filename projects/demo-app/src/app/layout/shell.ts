@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import type { BsDirection } from '@whiteink/ngxb';
+import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import type { Locale } from '../core/labels';
 import { CALENDARS, DemoSettings, Theme } from '../core/settings';
 import { PAGES } from '../pages';
@@ -8,7 +9,7 @@ import { PAGES } from '../pages';
 /** Header with the settings, list of components, and the current page. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [BsDrawer, BsDrawerDismiss, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <a class="visually-hidden-focusable" href="#main" (click)="skip($event, main)">
       Skip to content
@@ -68,19 +69,36 @@ import { PAGES } from '../pages';
     </header>
     <div class="body">
       <nav aria-label="Components">
-        <ul class="nav flex-column">
-          @for (page of pages; track page.id) {
-            <li>
-              <a
-                class="nav-link"
-                [routerLink]="'/' + page.id"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >{{ page.title }}</a
-              >
-            </li>
-          }
-        </ul>
+        <button
+          type="button"
+          class="btn-outline theme-secondary components"
+          aria-haspopup="dialog"
+          (click)="listOpen.set(true)"
+        >
+          All components
+        </button>
+        <dialog bsDrawer responsive="lg" aria-label="Components" [(open)]="listOpen">
+          <div class="drawer-header">
+            <h2 class="drawer-title">Components</h2>
+            <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav flex-column">
+              @for (page of pages; track page.id) {
+                <li>
+                  <a
+                    class="nav-link"
+                    [routerLink]="'/' + page.id"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    bsDrawerDismiss
+                    >{{ page.title }}</a
+                  >
+                </li>
+              }
+            </ul>
+          </div>
+        </dialog>
       </nav>
       <main #main id="main" tabindex="-1"><router-outlet /></main>
     </div>
@@ -90,6 +108,8 @@ import { PAGES } from '../pages';
 export class Shell {
   protected readonly settings = inject(DemoSettings);
   protected readonly pages = PAGES;
+  /** On a small screen the list is a drawer. */
+  protected readonly listOpen = signal(false);
   protected readonly calendars = CALENDARS;
   protected readonly names: Record<string, string> = {
     gregorian: 'Gregorian',

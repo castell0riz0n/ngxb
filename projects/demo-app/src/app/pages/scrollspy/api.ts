@@ -30,4 +30,16 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [['bsScrollSpyLink', 'string', 'Required. The id of the section.']],
   },
+  {
+    title: 'CSS variables of .nav',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-nav-link-active-bg, --bs-nav-link-active-color',
+        'The link to the section being read.',
+      ],
+      ['--bs-nav-link-color, --bs-nav-link-hover-color', 'The other links.'],
+    ],
+  },
 ];

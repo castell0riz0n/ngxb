@@ -6,9 +6,13 @@ import { BsButtonToggle } from '@whiteink/ngxb/button';
   imports: [BsButtonToggle],
   template: `
     <div class="btn-group" role="group" aria-label="Meals">
-      <button class="btn-outline" bsButtonToggle [(pressed)]="breakfast">Breakfast</button>
-      <button class="btn-outline" bsButtonToggle [(pressed)]="lunch">Lunch</button>
-      <button class="btn-outline" bsButtonToggle [(pressed)]="dinner">Dinner</button>
+      <button class="btn-outline theme-secondary" bsButtonToggle [(pressed)]="breakfast">
+        Breakfast
+      </button>
+      <button class="btn-outline theme-secondary" bsButtonToggle [(pressed)]="lunch">Lunch</button>
+      <button class="btn-outline theme-secondary" bsButtonToggle [(pressed)]="dinner">
+        Dinner
+      </button>
     </div>
   `,
 })

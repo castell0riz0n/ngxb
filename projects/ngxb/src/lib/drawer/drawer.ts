@@ -82,6 +82,8 @@ export class BsDrawer<R = any> extends ɵDialogBase<R> implements BsActiveDrawer
     super();
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
+      // Not in a simulated browser, such as the one of unit tests.
+      if (typeof ResizeObserver === 'undefined') return;
       // The width of the window decides, or that of a navbar. Either way its own size changes.
       const observer = new ResizeObserver(() => this.inline.set(!this.canShow()));
       observer.observe(this.element);

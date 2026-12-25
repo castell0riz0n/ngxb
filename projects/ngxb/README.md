@@ -24,6 +24,8 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
 | `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |
 
+Chips, steppers and togglers need no directive. The demo has a page about them.
+
 ## Install
 
 The package is not on npm yet. Build it in this repository with `npm run build:lib`, then install the result in your app:
@@ -114,6 +116,8 @@ export const appConfig: ApplicationConfig = {
   ],
 };
 ```
+
+The other components have a section there too, with their defaults and texts. They are in the API tab of each component in the demo.
 
 ## What is stored
 

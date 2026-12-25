@@ -12,7 +12,7 @@ import { BsOtpInput } from '@whiteink/ngxb/otp-input';
         <input id="pin-new" bsOtpInput length="4" autocomplete="off" formControlName="pin" />
       </div>
       <button type="submit" class="btn-solid theme-primary" [disabled]="form.invalid">Save</button>
-      <button type="reset" class="btn-outline ms-2">Clear</button>
+      <button type="reset" class="btn-outline theme-secondary ms-2">Clear</button>
     </form>
   `,
 })

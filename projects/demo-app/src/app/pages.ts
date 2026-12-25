@@ -104,4 +104,9 @@ export const PAGES: PageLink[] = [
     title: 'Password strength',
     load: () => import('./pages/strength/page').then((module) => module.PAGE),
   },
+  {
+    id: 'css-only',
+    title: 'CSS only',
+    load: () => import('./pages/css-only/page').then((module) => module.PAGE),
+  },
 ];

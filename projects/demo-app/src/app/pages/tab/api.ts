@@ -44,4 +44,24 @@ export const API: ApiTable[] = [
       ['tab-pane-instant', 'On a panel, to show it without fading in.'],
     ],
   },
+  {
+    title: 'CSS variables of .nav',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      ['--bs-nav-gap, --bs-nav-link-padding-x, --bs-nav-link-padding-y', 'Space.'],
+      [
+        '--bs-nav-tabs-border-color, --bs-nav-tabs-border-radius, --bs-nav-tabs-link-active-bg, --bs-nav-tabs-link-active-color',
+        'With nav-tabs.',
+      ],
+      [
+        '--bs-nav-pills-bg, --bs-nav-pills-link-active-bg, --bs-nav-pills-link-active-color',
+        'With nav-pills.',
+      ],
+      [
+        '--bs-nav-underline-border-width, --bs-nav-underline-link-active-color',
+        'With nav-underline.',
+      ],
+    ],
+  },
 ];

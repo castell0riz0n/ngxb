@@ -74,4 +74,17 @@ export const API: ApiTable[] = [
       ['labels', 'Partial<BsComboboxLabels>', 'Texts in your language.'],
     ],
   },
+  {
+    title: 'CSS variables',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-combobox-control-padding-x, --bs-combobox-control-padding-y, --bs-combobox-control-gap',
+        'Space in the field, on .combobox-control.',
+      ],
+      ['--bs-combobox-control-chip-height', 'Height of the chips in the field.'],
+      ['--bs-menu-max-height', 'Height of the list before it scrolls, on .menu.'],
+    ],
+  },
 ];

@@ -54,6 +54,12 @@ ul {
   list-style: none;
 }
 
+@media (width >= 1024px) {
+  .components {
+    display: none;
+  }
+}
+
 @media (width < 1024px) {
   .body {
     grid-template-columns: minmax(0, 1fr);

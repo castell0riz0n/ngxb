@@ -35,4 +35,20 @@ export const API: ApiTable[] = [
       ],
     ],
   },
+  {
+    title: 'CSS variables of .strength and .strength-bar',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-strength-height, --bs-strength-gap, --bs-strength-margin-top, --bs-strength-border-radius',
+        'Size, space and corners.',
+      ],
+      ['--bs-strength-bg', 'What is not filled.'],
+      [
+        '--bs-strength-weak-color, --bs-strength-fair-color, --bs-strength-good-color, --bs-strength-strong-color',
+        'The colour of each level.',
+      ],
+    ],
+  },
 ];

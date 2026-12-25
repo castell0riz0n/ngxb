@@ -5,7 +5,9 @@ import { BsButtonToggle } from '@whiteink/ngxb/button';
   selector: 'app-basic-example',
   imports: [BsButtonToggle],
   template: `
-    <button class="btn-outline" bsButtonToggle [(pressed)]="isSaved">Save this trip</button>
+    <button class="btn-outline theme-secondary" bsButtonToggle [(pressed)]="isSaved">
+      Save this trip
+    </button>
     <p class="mt-3 mb-0">{{ isSaved() ? 'It is in your list.' : 'It is not in your list.' }}</p>
   `,
 })

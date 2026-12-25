@@ -8,4 +8,15 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [['pressed', 'boolean', 'Whether it is pressed. Use it with [( )].']],
   },
+  {
+    title: 'CSS variables of a button',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-btn-active-bg, --bs-btn-active-color, --bs-btn-active-border-color',
+        'Colours while pressed.',
+      ],
+    ],
+  },
 ];

@@ -27,8 +27,8 @@ import {
         }
       </div>
       <div>
-        <button class="btn-outline btn-sm" bsCarouselPrev>Previous</button>
-        <button class="btn-outline btn-sm ms-2" bsCarouselNext>Next</button>
+        <button class="btn-outline theme-secondary btn-sm" bsCarouselPrev>Previous</button>
+        <button class="btn-outline theme-secondary btn-sm ms-2" bsCarouselNext>Next</button>
       </div>
     </div>
   `,

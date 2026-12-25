@@ -16,4 +16,14 @@ export const API: ApiTable[] = [
       ],
     ],
   },
+  {
+    title: 'CSS variables of .form-range',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      ['--bs-range-track-height, --bs-range-thumb-width, --bs-range-thumb-height', 'Size.'],
+      ['--bs-range-track-bg, --bs-range-track-fill-bg, --bs-range-thumb-bg', 'Colours.'],
+      ['--bs-range-track-border-radius, --bs-range-thumb-border-radius', 'Corners.'],
+    ],
+  },
 ];

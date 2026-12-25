@@ -17,4 +17,13 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [['moreText', 'string', 'The text of every such button, in your language.']],
   },
+  {
+    title: 'CSS variables of .nav',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      ['--bs-nav-gap, --bs-nav-link-padding-x, --bs-nav-link-padding-y', 'Space.'],
+      ['--bs-nav-link-color, --bs-nav-link-hover-color, --bs-nav-link-active-color', 'Colours.'],
+    ],
+  },
 ];

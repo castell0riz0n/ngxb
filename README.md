@@ -2,7 +2,7 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-The first component is a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. How to use it is in the [library's README](projects/ngxb/README.md).
+There are 19 components, from dialogs and menus to a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. The list, and how to use them, is in the [library's README](projects/ngxb/README.md).
 
 ## What is here
 
@@ -28,8 +28,8 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 
 | Command | What it runs |
 | --- | --- |
-| `npm run test:unit` | Date arithmetic, text and positioning, without a browser |
+| `npm run test:unit` | What needs no browser, such as date arithmetic |
 | `npm run test:browser` | The components in Chromium. Needs `npx playwright install chromium` once |
 | `npm run test:browser -- --browsers firefox --browsers webkit` | The same in Firefox and WebKit. Needs `npx playwright install firefox webkit` once |
-| `npx ng test demo-app --watch=false` | The demo's settings |
+| `npx ng test demo-app --watch=false` | The demo: its settings, and that every page is complete. Needs the built library |
 | `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |

@@ -48,4 +48,25 @@ export const API: ApiTable[] = [
       ['labels', '{ slide(n, total), play, pause }', 'Names for screen readers, in your language.'],
     ],
   },
+  {
+    title: 'CSS variables of .carousel',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-carousel-items, --bs-carousel-items-gap, --bs-carousel-items-peek',
+        'How many slides are in view, the space between them, and how much of the next one shows.',
+      ],
+      ['--bs-carousel-control-icon-width', 'Size of the arrows.'],
+      [
+        '--bs-carousel-indicator-width, --bs-carousel-indicator-height, --bs-carousel-indicator-bg',
+        'The indicators.',
+      ],
+      [
+        '--bs-carousel-indicator-progress-bg',
+        'The time left, on the indicator of a playing carousel.',
+      ],
+      ['--bs-carousel-fade-duration', 'Fading.'],
+    ],
+  },
 ];

@@ -30,4 +30,17 @@ export const API: ApiTable[] = [
       ['completed', 'string', '', 'The code, when someone has entered the last missing character.'],
     ],
   },
+  {
+    title: 'CSS variables of .otp',
+    columns: ['Name', 'Meaning'],
+    codeColumns: 1,
+    rows: [
+      [
+        '--bs-otp-size, --bs-otp-font-size, --bs-otp-gap',
+        'Size of the boxes, and the space between them.',
+      ],
+      ['--bs-otp-slot-bg, --bs-otp-slot-fg, --bs-otp-slot-border-color', 'Colours.'],
+      ['--bs-otp-slot-border-width, --bs-otp-slot-border-radius', 'Borders and corners.'],
+    ],
+  },
 ];
