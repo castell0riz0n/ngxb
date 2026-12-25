@@ -130,6 +130,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/nav-overflow/page').then((module) => module.PAGE),
   },
   {
+    id: 'avatar',
+    title: 'Avatar',
+    load: () => import('./pages/avatar/page').then((module) => module.PAGE),
+  },
+  {
     id: 'carousel',
     title: 'Carousel',
     load: () => import('./pages/carousel/page').then((module) => module.PAGE),

@@ -7,6 +7,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/accordion`      | Titles that open what is below them, on `<details>`                                                                         |
 | `@whiteink/ngxb/alert`          | A message in the page, which may be dismissed                                                                               |
 | `@whiteink/ngxb/autocomplete`   | `<bs-autocomplete>`: a text field that proposes texts                                                                       |
+| `@whiteink/ngxb/avatar`         | `<bs-avatar>` and `<bs-avatar-group>`: a picture or the first letters of a name, with a status                              |
 | `@whiteink/ngxb/bottom-sheet`   | `<bs-bottom-sheet>`, `dialog[bsBottomSheet]` and `BsBottomSheetService`: a panel at the bottom that follows the finger      |
 | `@whiteink/ngxb/button`         | A button that stays pressed                                                                                                 |
 | `@whiteink/ngxb/carousel`       | Slides in a row, with buttons and autoplay                                                                                  |
