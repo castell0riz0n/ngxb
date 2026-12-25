@@ -8,12 +8,13 @@ import {
 } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { ROUTES } from '@angular/router';
-import { BsBottomSheetTag } from '@whiteink/ngxb/bottom-sheet';
+import { BsBottomSheetService, BsBottomSheetTag } from '@whiteink/ngxb/bottom-sheet';
+import { BsCarousel, BsCarouselItem } from '@whiteink/ngxb/carousel';
 import { BsCollapse } from '@whiteink/ngxb/collapse';
 import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsDialog, BsDialogService } from '@whiteink/ngxb/dialog';
-import { BsDrawer } from '@whiteink/ngxb/drawer';
+import { BsDrawer, BsDrawerService } from '@whiteink/ngxb/drawer';
 import { BsMenu, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsToast, BsToastService } from '@whiteink/ngxb/toast';
@@ -38,32 +39,44 @@ class Open {}
 @Component({ template: 'Text' })
 class Content {}
 
-/** The same, for what an app opens with a method. */
+/** The same, for what an app opens or moves with a method. */
 @Component({
-  imports: [BsCombobox, BsInputDatepicker, BsPopover, BsTooltip],
+  imports: [BsCarousel, BsCarouselItem, BsCombobox, BsInputDatepicker, BsPopover, BsTooltip],
   template: `
     <h1>Opened</h1>
     <button type="button" bsTooltip="Text">Tooltip</button>
     <button type="button" bsPopover="Text">Popover</button>
     <input bsDatepicker aria-label="Date" />
     <bs-combobox aria-label="Room" [options]="['Single', 'Double']" />
+    <div class="carousel" bsCarousel aria-label="Rooms">
+      <div class="carousel-inner">
+        <div class="carousel-item" bsCarouselItem>Single</div>
+        <div class="carousel-item" bsCarouselItem>Double</div>
+      </div>
+    </div>
   `,
 })
 class Opened implements AfterViewInit {
   private readonly toasts = inject(BsToastService);
   private readonly dialogs = inject(BsDialogService);
+  private readonly drawers = inject(BsDrawerService);
+  private readonly sheets = inject(BsBottomSheetService);
   private readonly tooltip = viewChild.required(BsTooltip);
   private readonly popover = viewChild.required(BsPopover);
   private readonly datepicker = viewChild.required(BsInputDatepicker);
   private readonly combobox = viewChild.required(BsCombobox);
+  private readonly carousel = viewChild.required(BsCarousel);
 
   ngAfterViewInit(): void {
     this.toasts.show('Text');
     this.dialogs.open(Content, { ariaLabel: 'Dialog' });
+    this.drawers.open(Content, { ariaLabel: 'Drawer' });
+    this.sheets.open(Content, { ariaLabel: 'Sheet' });
     this.tooltip().open();
     this.popover().open();
     this.datepicker().open();
     this.combobox().open();
+    this.carousel().next();
   }
 }
 

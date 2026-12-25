@@ -25,7 +25,7 @@ const drawn = globSync(`${OUTPUT}/*/index.html`).filter((file) => {
   return page.includes('<h1') && !/<(div|dialog)\b/.test(rest);
 });
 // And those in open.ts, with how much is open there. The button of a menu or a list counts too.
-const OPEN = { open: 7, opened: 8 };
+const OPEN = { open: 7, opened: 10 };
 const expected = pages + Object.keys(OPEN).length;
 if (drawn.length !== expected) {
   console.error(`Only ${drawn.length} of ${expected} pages were drawn as they should.`);
@@ -64,8 +64,8 @@ const read = (page) =>
     isOpen,
   );
 
-async function check(id) {
-  const context = await browser.newContext();
+async function check(id, viewport) {
+  const context = await browser.newContext({ viewport });
   try {
     const problems = [];
     const page = await context.newPage();
@@ -86,21 +86,20 @@ async function check(id) {
     if (!summary.includes(' 0 component(s) were skipped')) problems.push(summary);
 
     // Nothing may be there twice, or be missing.
-    let difference;
-    for (const end = Date.now() + 5000; ; await page.waitForTimeout(100)) {
+    const compare = async () => {
       const [actual, wanted] = await Promise.all([read(page), read(alone)]);
       const at = wanted.findIndex((line, index) => line !== actual[index]);
-      const isSame = at < 0 && actual.length === wanted.length;
-      difference = isSame
-        ? null
-        : `Differs from the page without a server: ${actual.at(at)} instead of ${wanted.at(at)}`;
-      if (!difference || Date.now() > end) break;
-    }
-    if (difference) problems.push(difference);
-    if (OPEN[id]) {
+      if (at >= 0 || actual.length !== wanted.length) {
+        return `Differs from the page without a server: ${actual.at(at)} instead of ${wanted.at(at)}`;
+      }
       const count = await page.locator(`:is(${isOpen}):visible`).count();
-      if (count !== OPEN[id]) problems.push(`${count} of ${OPEN[id]} are open`);
-    }
+      return OPEN[id] && count !== OPEN[id] ? `${count} of ${OPEN[id]} are open` : null;
+    };
+    // Before a toast goes by itself, after 5 seconds.
+    const end = Date.now() + 4000;
+    let difference;
+    while ((difference = await compare()) && Date.now() < end) await page.waitForTimeout(100);
+    if (difference) problems.push(difference);
     return problems;
   } catch (error) {
     return [error.message];
@@ -109,20 +108,24 @@ async function check(id) {
   }
 }
 
-const ids = drawn.map((file) => basename(dirname(file)));
+// A server cannot know the width. On a phone, menus and lists are sheets.
+const jobs = drawn.flatMap((file) =>
+  [1280, 390].map((width) => ({ id: basename(dirname(file)), width })),
+);
 let failed = 0;
 // Two at a time, with two tabs each. Many more slow each other down.
 await Promise.all(
   [0, 1].map(async () => {
-    for (let id; (id = ids.shift());) {
-      const problems = await check(id);
+    for (let job; (job = jobs.shift());) {
+      const { id, width } = job;
+      const problems = await check(id, { width, height: 800 });
       if (!problems.length) continue;
       failed++;
-      console.error(`${id}: ${problems.join('\n  ')}`);
+      console.error(`${id}, ${width} pixels wide: ${problems.join('\n  ')}`);
     }
   }),
 );
 await browser.close();
 server.close();
 if (failed) process.exit(1);
-console.log(`The app took over ${drawn.length} pages.`);
+console.log(`The app took over ${drawn.length} pages, each at two widths.`);
