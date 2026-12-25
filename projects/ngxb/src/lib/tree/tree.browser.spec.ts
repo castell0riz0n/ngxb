@@ -79,7 +79,7 @@ class LazyHost {
   readonly errors: string[] = [];
   answer: { resolve(children: string[]): void; reject(error: unknown): void }[] = [];
   readonly hasChildren = (node: string) => node !== 'leaf';
-  readonly load = (node: string) => {
+  load = (node: string): Promise<string[]> => {
     this.asked.push(node);
     return new Promise<string[]>((resolve, reject) => this.answer.push({ resolve, reject }));
   };
@@ -172,6 +172,13 @@ describe('bs-tree', () => {
     expect(page.host.expanded()).toEqual([]);
   });
 
+  it('chooses a leaf with a press on the empty place in front', async () => {
+    const page = await Page.open(Host);
+    await page.click(chevron('music'));
+    expect(page.host.value()).toEqual(['music']);
+    expect(page.host.expanded()).toEqual([]);
+  });
+
   it('chooses several, without opening them', async () => {
     const page = await Page.open(Host, (host) => {
       host.multiple.set(true);
@@ -247,6 +254,20 @@ describe('bs-tree', () => {
     expect(page.host.expanded()).toEqual([]);
     await page.click(chevron('B'));
     expect(page.host.asked).toEqual(['b', 'b']);
+  });
+
+  it('closes the node again when loading fails at once', async () => {
+    const page = await Page.open(LazyHost);
+    page.host.load = (node: string) => {
+      page.host.asked.push(node);
+      throw new Error('No network');
+    };
+    await page.click(chevron('B'));
+    await vi.waitFor(() => expect(page.host.errors).toEqual(['b']));
+    await page.settle();
+    expect(item('B').ariaExpanded).toBe('false');
+    await page.click(chevron('B'));
+    await vi.waitFor(() => expect(page.host.asked).toEqual(['b', 'b']));
   });
 
   it('loads what the app opens, and forgets an answer that comes too late', async () => {

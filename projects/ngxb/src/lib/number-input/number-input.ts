@@ -5,7 +5,6 @@ import {
   DestroyRef,
   Directive,
   DOCUMENT,
-  effect,
   ElementRef,
   forwardRef,
   inject,
@@ -25,7 +24,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵdefaultLabel, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵdefaultLabel, ɵinjectBsConfig, ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
 import { BsNumerals, ɵNumberFormat, ɵtoNumber } from './number-format';
 
 export interface BsNumberInputLabels {
@@ -70,13 +69,17 @@ export interface ɵNumberDefaults {
 const REPEAT_DELAY = 400;
 const REPEAT_INTERVAL = 60;
 
+/** The limit that `allowNegative` sets, too. */
+export const ɵlowestOf = (min: number | undefined, isSigned: boolean): number | undefined =>
+  isSigned ? min : Math.max(min ?? 0, 0);
+
 /** The same errors as from Angular's own `min` and `max`. */
 export function ɵvalidateRange(
-  value: number | null,
+  value: number | null | undefined,
   min: number | undefined,
   max: number | undefined,
 ): ValidationErrors | null {
-  if (value === null) return null;
+  if (value == null) return null;
   if (min !== undefined && value < min) return { min: { min, actual: value } };
   if (max !== undefined && value > max) return { max: { max, actual: value } };
   return null;
@@ -99,6 +102,7 @@ export function ɵvalidateRange(
     autocomplete: 'off',
     '[attr.inputmode]': 'inputMode()',
     '[disabled]': 'isDisabled()',
+    '[readOnly]': 'readonly()',
     '(beforeinput)': 'remember($event)',
     '(input)': 'onInput($event)',
     '(compositionend)': 'onInput()',
@@ -127,6 +131,7 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   readonly locale = input<string>();
   readonly numerals = input<BsNumerals>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly readonly = input(false, { transform: booleanAttribute });
 
   private readonly config = ɵinjectBsConfig().numberInput ?? {};
   private readonly appLocale = inject(LOCALE_ID);
@@ -145,9 +150,7 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   });
   private readonly mostDecimals = computed(() => this.decimals() ?? this.defaults().decimals);
   private readonly isSigned = computed(() => this.allowNegative() ?? this.defaults().allowNegative);
-  private readonly lowest = computed(() =>
-    this.isSigned() ? this.min() : Math.max(this.min() ?? 0, 0),
-  );
+  private readonly lowest = computed(() => ɵlowestOf(this.min(), this.isSigned()));
   /** Phones only have a minus on some of their keyboards. */
   protected readonly inputMode = computed(() =>
     (this.lowest() ?? -1) < 0 ? 'text' : this.mostDecimals() ? 'decimal' : 'numeric',
@@ -156,11 +159,12 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   private readonly disabledByForm = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
   protected readonly isFocused = signal(false);
+  private readonly canStep = computed(() => !this.isDisabled() && !this.readonly());
   readonly canIncrease = computed(
-    () => !this.isDisabled() && (this.value() ?? -Infinity) < (this.max() ?? Infinity),
+    () => this.canStep() && (this.value() ?? -Infinity) < (this.max() ?? Infinity),
   );
   readonly canDecrease = computed(
-    () => !this.isDisabled() && (this.value() ?? Infinity) > (this.lowest() ?? -Infinity),
+    () => this.canStep() && (this.value() ?? Infinity) > (this.lowest() ?? -Infinity),
   );
   private readonly steps = signal('');
   /** The text after the last step, for screen readers: they only read out what someone types. */
@@ -180,11 +184,11 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
       const text = this.text();
       if (this.input.value !== text && !this.isComposing) this.input.value = text;
     });
-    effect(() => {
-      this.lowest();
-      this.max();
-      untracked(() => this.onValidatorChange());
-    });
+    ɵvalidateOnChange(
+      () => [this.lowest(), this.max()],
+      () => this.onValidatorChange(),
+    );
+    ɵonFormReset(() => (this.input.value = this.text()));
   }
 
   private readonly text = computed(() => {
@@ -229,7 +233,7 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   stepBy(steps: number): void {
     untracked(() => {
       const isUp = steps > 0;
-      if (this.input.readOnly || !(isUp ? this.canIncrease() : this.canDecrease())) return;
+      if (!(isUp ? this.canIncrease() : this.canDecrease())) return;
       const [min, max] = [this.lowest() ?? -Infinity, this.max() ?? Infinity];
       const wish = (this.value() ?? 0) + steps * this.step();
       const next = Math.min(max, Math.max(min, wish));
@@ -255,6 +259,11 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
     const { isComposing = false, inputType = '' } = (event ?? {}) as InputEvent;
     this.isComposing = isComposing;
     if (isComposing) return;
+    // What was there before composing was not looked at.
+    if (!event) {
+      const text = this.text();
+      this.before = { text, start: text.length, end: text.length };
+    }
     const { input, before } = this;
     const format = this.format();
     const isPasted = /^insertFrom|^insertReplacement/.test(inputType);
@@ -342,6 +351,7 @@ export class BsNumberStep {
   private readonly labels = { ...ɵNUMBER_LABELS, ...ɵinjectBsConfig().numberInput?.labels };
   private readonly document = inject(DOCUMENT);
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private isWaiting = false;
   protected readonly isUsable = computed(() =>
     this.steps() > 0 ? this.for().canIncrease() : this.for().canDecrease(),
   );
@@ -354,11 +364,14 @@ export class BsNumberStep {
   protected onPress(event: PointerEvent): void {
     if (event.button !== 0) return;
     this.stop();
+    // A finger may be about to scroll. If not, a click follows, or it stays there.
+    this.isWaiting = event.pointerType === 'touch';
     const repeat = () => {
+      this.isWaiting = false;
       this.for().stepBy(this.steps());
       this.timer = setTimeout(repeat, REPEAT_INTERVAL);
     };
-    this.for().stepBy(this.steps());
+    if (!this.isWaiting) this.for().stepBy(this.steps());
     this.timer = setTimeout(repeat, REPEAT_DELAY);
     // A button that gets disabled at the end hears nothing more.
     this.document.addEventListener('pointerup', this.stop);
@@ -367,7 +380,7 @@ export class BsNumberStep {
 
   /** From the keyboard or a screen reader. Any other click has been a press already. */
   protected onClick({ detail }: MouseEvent): void {
-    if (detail === 0) this.for().stepBy(this.steps());
+    if (detail === 0 || this.isWaiting) this.for().stepBy(this.steps());
   }
 
   /** Phones open one when something is held. */

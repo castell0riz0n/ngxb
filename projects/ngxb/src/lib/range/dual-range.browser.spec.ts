@@ -164,6 +164,21 @@ describe('bs-dual-range', () => {
     expect(page.host.value()).toEqual([20, 60]);
   });
 
+  it('shows its value again after a form has been reset', async () => {
+    @Component({
+      imports: [BsDualRange],
+      template: `<form>
+        <bs-dual-range [value]="[20, 30]" />
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class Forms {}
+    const page = await Page.open(Forms);
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(values()).toEqual([20, 30]);
+  });
+
   it('works in forms', async () => {
     @Component({
       imports: [BsDualRange, ReactiveFormsModule, FormField],

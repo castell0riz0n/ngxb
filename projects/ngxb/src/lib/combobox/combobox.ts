@@ -29,6 +29,7 @@ import {
   ɵinjectBsConfig,
   ɵinjectSheetMode,
   ɵopenPopup,
+  ɵonFormReset,
   ɵsheetAttribute,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
@@ -441,6 +442,10 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
     afterRenderEffect(() => {
       const id = this.activeId();
       if (id) this.document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+    });
+    ɵonFormReset(() => {
+      const control = this.control()?.nativeElement;
+      if (control instanceof HTMLInputElement) control.value = this.text();
     });
     inject(DestroyRef).onDestroy(() => {
       this.run++;

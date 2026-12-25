@@ -1,6 +1,15 @@
-import { booleanAttribute, Component, forwardRef, input, model, output } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  ElementRef,
+  forwardRef,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵFieldBase, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵFieldBase, ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import { BsSearchInput, BsSearchInputLabels } from './search-input';
 
 const LABELS: BsSearchInputLabels = { clear: 'Clear', loading: 'Searching' };
@@ -37,6 +46,13 @@ export class BsSearchField extends ɵFieldBase<string> {
   readonly searchChange = output<string>();
 
   protected readonly labels = { ...LABELS, ...ɵinjectBsConfig().searchInput?.labels };
+
+  private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
+
+  constructor() {
+    super();
+    ɵonFormReset(() => (this.control().nativeElement.value = this.value()));
+  }
 
   override writeValue(value: string | null): void {
     super.writeValue(value ?? '');

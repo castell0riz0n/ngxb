@@ -461,6 +461,21 @@ describe('bs-autocomplete', () => {
 });
 
 describe('bs-tags-input', () => {
+  it('shows its value again after a form has been reset', async () => {
+    @Component({
+      imports: [BsCombobox],
+      template: `<form>
+        <bs-autocomplete inputId="text" [options]="['a', 'b']" value="a" />
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class Forms {}
+    const page = await Page.open(Forms);
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(el<HTMLInputElement>('#text').value).toBe('a');
+  });
+
   it('takes any text without options', async () => {
     const page = await Page.open(TagsHost);
     await page.click('input');

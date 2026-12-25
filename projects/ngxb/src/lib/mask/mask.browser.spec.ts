@@ -208,6 +208,21 @@ describe('input[bsMask]', () => {
     expect(input().disabled).toBe(true);
   });
 
+  it('shows its value again after a form has been reset', async () => {
+    @Component({
+      imports: [BsMask],
+      template: `<form>
+        <input id="field" bsMask="00-00" [value]="'1234'" />
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class Forms {}
+    const page = await Page.open(Forms);
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(input().value).toBe('12-34');
+  });
+
   it('works in a signal form', async () => {
     @Component({
       imports: [BsMask, FormField],

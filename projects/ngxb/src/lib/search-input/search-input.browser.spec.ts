@@ -194,6 +194,21 @@ describe('bs-search-input', () => {
     await vi.waitFor(() => expect(page.host.log).toHaveLength(1), { timeout: 200 });
   });
 
+  it('shows its value again after a form has been reset', async () => {
+    @Component({
+      imports: [BsSearchField],
+      template: `<form>
+        <bs-search-input inputId="field" value="a" />
+        <button type="reset">Reset</button>
+      </form>`,
+    })
+    class Forms {}
+    const page = await Page.open(Forms);
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(input().value).toBe('a');
+  });
+
   it('works in forms', async () => {
     @Component({
       imports: [BsSearchField, ReactiveFormsModule, FormField],

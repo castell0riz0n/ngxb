@@ -2,11 +2,13 @@ import { ɵtoPlainDigits } from '@whiteink/ngxb';
 
 export type BsNumerals = 'latn' | 'arab' | 'arabext';
 
-/** Marks that only tell the direction, and spaces, which some languages put between groups. */
-const INVISIBLE = /[\s\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
+/** Marks that only tell the direction. */
+const DIRECTION = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
 const MINUS = /[\u2212\u2012\u2013\ufe63\uff0d]/g;
-/** Around a number that is pasted: `$`, `USD`, `ریال`. */
-const AROUND = /^[\p{L}\p{M}]+|[\p{L}\p{M}]+$/gu;
+/** Around a number that is pasted: `USD`, `ریال`, `Rs.`. */
+const AROUND = /^[\p{L}\p{M}][\p{L}\p{M}.]*|[\p{L}\p{M}][\p{L}\p{M}.]*$/gu;
+/** Where one sign could mean both, this is a group: `1,250`, but not `12,50` or `0,125`. */
+const ONE_GROUP = /^-?[1-9]\d{0,2}[.,]\d{3}$/;
 /** More than these are not exact in JavaScript. */
 const MAX_DIGITS = 15;
 
@@ -52,8 +54,14 @@ export class ɵNumberFormat {
 
   /** The plain text of what was typed or pasted, or null if that is no number. */
   parse(text: string, isPasted = false): string | null {
-    let plain = ɵtoPlainDigits(text).replace(INVISIBLE, '').replace(MINUS, '-');
-    if (isPasted) plain = plain.replace(/\p{Sc}/gu, '').replace(AROUND, '');
+    let plain = ɵtoPlainDigits(text).replace(DIRECTION, '').replace(MINUS, '-');
+    if (isPasted)
+      plain = plain
+        .replace(/\p{Sc}/gu, '')
+        .trim()
+        .replace(AROUND, '');
+    // Some languages put spaces between groups.
+    plain = plain.replace(/\s/g, '');
     // The marks of Persian and Arabic mean the same in every language.
     const isPoint = (sign: string) =>
       sign === '٫' || sign === this.point || (sign === '.' && this.group !== '.');
@@ -63,9 +71,11 @@ export class ɵNumberFormat {
     // Written the way of another language: the last sign is the decimal one.
     const isForeign =
       isPasted &&
-      signs.length > 1 &&
+      signs.length > 0 &&
       isGroup(signs.at(-1)!) &&
-      signs.slice(0, -1).every((sign) => sign === signs[0] && isPoint(sign));
+      (signs.length > 1
+        ? signs.slice(0, -1).every((sign) => sign === signs[0] && isPoint(sign))
+        : /[.,]/.test(signs[0]) && !ONE_GROUP.test(plain));
     plain = [...plain]
       .map((sign) => {
         if (/[\d-]/.test(sign)) return sign;
@@ -111,13 +121,13 @@ export class ɵNumberFormat {
 
   /** How much of the number stands before a place in the text. Groups do not count. */
   count(text: string, end: number): number {
-    return [...ɵtoPlainDigits(text.slice(0, end))].filter((sign) => this.isPart(sign)).length;
+    return [...text.slice(0, end)].filter((sign) => this.isPart(sign)).length;
   }
 
   /** The place in the text after this much of the number. */
   place(text: string, count: number): number {
     let place = 0;
-    for (const sign of ɵtoPlainDigits(text)) {
+    for (const sign of text) {
       if (!count) break;
       place += sign.length;
       if (this.isPart(sign)) count--;
@@ -126,7 +136,7 @@ export class ɵNumberFormat {
   }
 
   private isPart(sign: string): boolean {
-    if (/[\d\u2212-]/.test(sign)) return true;
+    if (/[\p{Nd}\u2212-]/u.test(sign)) return true;
     return sign === this.point || sign === '٫' || (sign === '.' && this.group !== '.');
   }
 }

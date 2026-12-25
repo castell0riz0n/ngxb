@@ -1,7 +1,52 @@
-import { booleanAttribute, computed, Directive, input, model, signal } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectorRef,
+  computed,
+  DestroyRef,
+  Directive,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 
 let lastId = 0;
+
+/**
+ * Draws the value again when the form around this element is reset: the browser empties its
+ * controls after that event, whatever their value is. Call in an injection context.
+ */
+export function ɵonFormReset(redraw: () => void): void {
+  const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const document = inject(DOCUMENT);
+  const onReset = ({ target }: Event) => {
+    const { elements } = target as HTMLFormElement;
+    if ([...elements].some((control) => element.contains(control))) setTimeout(redraw);
+  };
+  document.addEventListener('reset', onReset);
+  inject(DestroyRef).onDestroy(() => document.removeEventListener('reset', onReset));
+}
+
+/** Has a form validate again when what `read` reads has changed. Call in an injection context. */
+export function ɵvalidateOnChange(read: () => void, validate: () => void): void {
+  const changeDetector = inject(ChangeDetectorRef);
+  let isFirst = true;
+  effect(() => {
+    read();
+    // The form has just validated the first value; doing it again would emit twice.
+    if (!isFirst) {
+      untracked(validate);
+      // Its errors are not signals, so a template that shows them has to be told.
+      changeDetector.markForCheck();
+    }
+    isFirst = false;
+  });
+}
 
 /** A component that draws its own `<input>`: what it passes on, and how it talks to a form. */
 @Directive({

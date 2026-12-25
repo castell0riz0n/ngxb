@@ -46,7 +46,7 @@ import { BsMenu, BsMenuAutoClose, BsMenuToggle } from './public-api';
 })
 class Host {
   readonly open = signal(false);
-  readonly sheetOnMobile = signal<BsSheetOnMobile>(true);
+  readonly sheetOnMobile = signal<BsSheetOnMobile | undefined>(true);
   readonly autoClose = signal<BsMenuAutoClose>(true);
   readonly triggers = signal<'click' | 'hover click'>('click');
   readonly log: string[] = [];
@@ -92,6 +92,7 @@ describe('a menu as a sheet', () => {
     [false, undefined, false],
     ['auto', undefined, false],
     ['auto', { enabled: true }, true],
+    [undefined, { enabled: true }, true],
     ['auto', { enabled: true, breakpoint: 'lg' }, true],
     [false, { enabled: true }, false],
   ] as const)('sheetOnMobile %s with %o: %s', async (setting, mobileSheet, expected) => {

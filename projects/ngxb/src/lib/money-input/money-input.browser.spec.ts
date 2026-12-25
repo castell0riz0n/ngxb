@@ -1,6 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
@@ -148,6 +154,69 @@ describe('bs-money-input', () => {
     control.disable();
     await page.settle();
     expect(select.disabled).toBe(true);
+  });
+
+  it('shows the currency that it sends', async () => {
+    const page = await Page.open(Host);
+    const select = el<HTMLSelectElement>('select');
+    page.host.total.setValue({ amount: 50, currency: 'GBP' });
+    await page.settle();
+    expect(select.value).toBe('GBP');
+    await userEvent.selectOptions(select, 'USD');
+    expect(page.host.total.value).toEqual({ amount: 50, currency: 'USD' });
+    await page.settle();
+    expect([...select.options].map(({ value }) => value)).toEqual(['USD', 'EUR', 'IRR']);
+  });
+
+  it('shows the same currency after a form has been reset', async () => {
+    @Component({
+      imports: [BsMoneyField, ReactiveFormsModule],
+      template: `
+        <form [formGroup]="form">
+          <bs-money-input inputId="total" [currencies]="['USD', 'EUR']" formControlName="total" />
+          <button type="reset" class="btn-outline">Reset</button>
+        </form>
+      `,
+    })
+    class Forms {
+      readonly form = new FormGroup({
+        total: new FormControl<BsMoney | null>(null, Validators.required),
+      });
+    }
+    const page = await Page.open(Forms);
+    await userEvent.selectOptions(el('select'), 'EUR');
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    total().focus();
+    await page.press('10');
+    const { value } = page.host.form;
+    expect(value.total).toEqual({ amount: 10, currency: el<HTMLSelectElement>('select').value });
+    // Without an amount, it is as empty as any other field.
+    expect(page.host.form.valid).toBe(true);
+    await userEvent.clear(total());
+    expect(page.host.form.controls.total.errors).toEqual({ required: true });
+  });
+
+  it('is required with ngModel too', async () => {
+    @Component({
+      imports: [BsMoneyField, FormsModule],
+      template: `<bs-money-input
+          [currencies]="['USD', 'EUR']"
+          [required]="required()"
+          [(ngModel)]="value"
+          #model="ngModel"
+        /><output>{{ model.errors?.['required'] }}</output>`,
+    })
+    class Forms {
+      readonly required = signal(true);
+      readonly value = signal<BsMoney | null>({ amount: null, currency: 'EUR' });
+    }
+    const page = await Page.open(Forms);
+    await page.settle();
+    expect(el('output').textContent).toBe('true');
+    page.host.required.set(false);
+    await page.settle();
+    expect(el('output').textContent).toBe('');
   });
 
   it('has a directive for a field of your own', async () => {

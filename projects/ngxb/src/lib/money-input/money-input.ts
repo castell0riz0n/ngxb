@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   Directive,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -11,9 +12,19 @@ import {
   model,
   Pipe,
   PipeTransform,
+  untracked,
+  viewChild,
 } from '@angular/core';
-import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import {
+  AbstractControl,
+  FormControl,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  RequiredValidator,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import { ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import {
   BsNumberField,
   BsNumberInput,
@@ -158,6 +169,8 @@ export class BsMoneyField<
     const own = value !== null && typeof value === 'object' ? value.currency : undefined;
     return own ?? this.currency() ?? this.currencies()?.[0] ?? 'USD';
   });
+  private readonly choice = viewChild<ElementRef<HTMLSelectElement>>('choice');
+  private readonly required = inject(RequiredValidator, { self: true, optional: true });
   private readonly info = computed(() => this.infoOf(this.code()));
   protected readonly text = computed(() => this.textOf(this.code()));
   protected readonly mostDecimals = computed(() => this.decimals() ?? this.info().decimals);
@@ -169,6 +182,29 @@ export class BsMoneyField<
     if (this.currencies()) return own;
     return own ? `${this.unitId()} ${own}` : this.unitId();
   });
+
+  constructor() {
+    super();
+    ɵonFormReset(() => {
+      const select = this.choice()?.nativeElement;
+      if (select) select.value = this.code();
+    });
+  }
+
+  /** A currency without an amount is empty, though not `null`. */
+  override validate(control: AbstractControl<V>): ValidationErrors | null {
+    const { value } = control;
+    if (value === null || untracked(() => this.amountOf(value)) !== null)
+      return super.validate(control);
+    const isRequired =
+      control.hasValidator(Validators.required) || this.required?.validate(new FormControl(null));
+    return isRequired ? { required: true } : null;
+  }
+
+  /** The current one too, or the browser would show another. */
+  protected listOf(codes: readonly string[]): readonly string[] {
+    return codes.includes(this.code()) ? codes : [...codes, this.code()];
+  }
 
   protected textOf(code: string): string {
     return this.currencyDisplay() === 'code' ? code : this.infoOf(code).symbol;

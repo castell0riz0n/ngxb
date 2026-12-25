@@ -33,7 +33,7 @@
     (valueChange)="write($event)"
     (blur)="onTouched()"
   />
-  @if (clearable() && value() !== null && !isDisabled() && !readonly()) {
+  @if (clearable() && value() != null && !isDisabled() && !readonly()) {
     <button
       type="button"
       class="btn-close"

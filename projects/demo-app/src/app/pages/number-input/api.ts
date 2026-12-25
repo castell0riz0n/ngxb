@@ -21,6 +21,7 @@ export const API: ApiTable[] = [
       ['locale', 'string', 'LOCALE_ID', "Such as 'fa-IR'."],
       ['numerals', "'latn' | 'arab' | 'arabext'", 'of the language', 'Which digits to write.'],
       ['disabled', 'boolean', 'false', 'Turns the field off.'],
+      ['readonly', 'boolean', 'false', 'It can be read and copied, but not changed.'],
     ],
   },
   {
@@ -35,7 +36,7 @@ export const API: ApiTable[] = [
       ['size', "'sm' | 'lg'", 'none', 'As the other fields of Bootstrap.'],
       ['showInvalid', 'boolean', 'false', 'Draws the red border.'],
       [
-        'placeholder, readonly, aria-label, aria-labelledby, aria-describedby',
+        'placeholder, aria-label, aria-labelledby, aria-describedby',
         'as on an input',
         'none',
         'Passed on to the input.',

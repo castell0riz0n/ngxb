@@ -12,7 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import { BsRange } from './range';
 
 export interface BsRangeLabels {
@@ -154,10 +154,12 @@ export class BsDualRange implements ControlValueAccessor {
 
   constructor() {
     // The browser cuts a value to the limits, so with new ones it has to be written again.
-    afterRenderEffect(() => {
+    const write = () => {
       const [values] = [this.shown(), this.min(), this.max(), this.step()];
       this.ranges().forEach((range, index) => range.writeValue(values[index]));
-    });
+    };
+    afterRenderEffect(write);
+    ɵonFormReset(write);
   }
 
   writeValue(value: readonly [number, number] | null): void {

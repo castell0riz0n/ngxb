@@ -81,7 +81,7 @@ export class BsTreeNode<T = unknown> {
             <span
               class="toggle"
               [class.chevron]="children"
-              (click)="toggle(item); $event.stopPropagation()"
+              (click)="children && toggle(item, $event)"
             ></span>
           }
           @if (checkboxes()) {
@@ -239,7 +239,9 @@ export class BsTree<T, V = T> {
     return !children && this.loadChildren() && this.hasChildren()(node) ? [] : undefined;
   }
 
-  protected toggle(item: TreeItem<V>): void {
+  /** Opens without choosing. */
+  protected toggle(item: TreeItem<V>, event: Event): void {
+    event.stopPropagation();
     if (!item.disabled() && !this.aria.disabled()) item.expanded.set(!item.expanded());
   }
 
@@ -286,6 +288,8 @@ export class BsTree<T, V = T> {
       });
     keep('loading');
     try {
+      // It has to be drawn as open first, or it would stay so if this fails at once.
+      await null;
       keep(await this.loadChildren()!(node));
     } catch (error) {
       if (this.destroyRef.destroyed) return;

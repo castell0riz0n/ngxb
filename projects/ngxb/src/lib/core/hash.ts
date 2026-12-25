@@ -30,7 +30,11 @@ export function ɵonHash(isMeant: () => boolean, id: () => string, open: () => v
     const { location } = window!;
     const isNamed = () =>
       untracked(() => isMeant() && location.hash !== '' && decode(location.hash.slice(1)) === id());
+    let last: string | undefined;
     const look = () => {
+      // Someone may have closed it since, and then something else in the address changes.
+      if (location.hash === last) return;
+      last = location.hash;
       if (!isNamed()) return;
       open();
       afterNextRender(

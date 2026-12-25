@@ -7,7 +7,12 @@ export const API: ApiTable[] = [
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
-      ['value', 'number | null', 'null', 'Two-way. With currencies it is { amount, currency }.'],
+      [
+        'value',
+        'number | null',
+        'null',
+        'Two-way. With currencies it is { amount, currency }. Without an amount it is empty for Validators.required too; in a signal form, check the amount.',
+      ],
       [
         'currency',
         'string',

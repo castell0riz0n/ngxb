@@ -1,10 +1,11 @@
 import {
   booleanAttribute,
   Component,
+  computed,
   Directive,
-  effect,
   forwardRef,
   input,
+  InputSignalWithTransform,
   model,
   numberAttribute,
   untracked,
@@ -16,11 +17,12 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵFieldBase, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵFieldBase, ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
 import type { BsNumerals } from './number-format';
 import {
   BsNumberInput,
   BsNumberStep,
+  ɵlowestOf,
   ɵNUMBER_LABELS,
   ɵoptionalNumber,
   ɵvalidateRange,
@@ -38,6 +40,7 @@ export abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implements Val
   /** The most digits after the point. */
   readonly decimals = input(undefined, { transform: ɵoptionalNumber });
   readonly allowDecimal = input(true, { transform: booleanAttribute });
+  abstract readonly allowNegative: InputSignalWithTransform<boolean, unknown>;
   /** Such as `'de-DE'`. */
   readonly locale = input<string>();
   readonly numerals = input<BsNumerals>();
@@ -46,15 +49,15 @@ export abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implements Val
   /** A button that empties the field. */
   readonly clearable = input(false, { transform: booleanAttribute });
 
+  private readonly lowest = computed(() => ɵlowestOf(this.min(), this.allowNegative()));
   private onValidatorChange: () => void = () => {};
 
   constructor() {
     super();
-    effect(() => {
-      this.min();
-      this.max();
-      untracked(() => this.onValidatorChange());
-    });
+    ɵvalidateOnChange(
+      () => [this.lowest(), this.max()],
+      () => this.onValidatorChange(),
+    );
   }
 
   registerOnValidatorChange(fn: () => void): void {
@@ -62,7 +65,7 @@ export abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implements Val
   }
 
   validate({ value }: AbstractControl<V>): ValidationErrors | null {
-    return untracked(() => ɵvalidateRange(this.amountOf(value), this.min(), this.max()));
+    return untracked(() => ɵvalidateRange(this.amountOf(value), this.lowest(), this.max()));
   }
 
   protected abstract amountOf(value: V): number | null;

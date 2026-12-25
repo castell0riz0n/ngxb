@@ -37,12 +37,13 @@
 <ng-template #unit>
   @if (currencies(); as codes) {
     <select
+      #choice
       class="form-ghost"
       [attr.aria-label]="labels.currency"
       [disabled]="isDisabled() || readonly()"
       (change)="onCurrency($event)"
     >
-      @for (code of codes; track code) {
+      @for (code of listOf(codes); track code) {
         <option [value]="code" [selected]="code === this.code()">{{ textOf(code) }}</option>
       }
     </select>

@@ -34,6 +34,18 @@ describe('ɵNumberFormat', () => {
     }
   });
 
+  it.each(['bn-BD', 'mr-IN-u-nu-deva', 'my-MM', 'en-u-nu-fullwide', 'en-u-nu-mathsanb'])(
+    'reads back the digits of %s',
+    (locale) => {
+      const format = new ɵNumberFormat(locale);
+      const text = format.format('-9876543210.5');
+      expect(format.parse(text)).toBe('-9876543210.5');
+      expect(format.count(text, text.length)).toBe(13);
+      expect(format.place(text, 13)).toBe(text.length);
+      expect(format.place(text, 2)).toBe(format.format('-9').length);
+    },
+  );
+
   it('fills with zeros', () => {
     expect(en.format('1234', 2)).toBe('1,234.00');
     expect(fa.format('1.5', 2)).toBe('۱٫۵۰');
@@ -62,6 +74,20 @@ describe('ɵNumberFormat', () => {
     [en, '-$5', '-5'],
     [en, 'USD 1,250', '1250'],
     [fa, '۱٬۲۵۰ ریال', '1250'],
+    // The dot belongs to the letters.
+    [en, 'Rs. 1250', '1250'],
+    [en, 'Rs.1,250.50', '1250.50'],
+    [de, '1250 kr.', '1250'],
+    [ar, '1250 د.إ.\u200f', '1250'],
+    [en, 'USD .5', '.5'],
+    // No group is like this, so it is the other language's point.
+    [en, '12,50', '12.50'],
+    [en, '1250,500', '1250.500'],
+    [en, '0,125', '0.125'],
+    [de, '1234.56', '1234.56'],
+    [de, '1.250', '1250'],
+    [en, '1,250', '1250'],
+    [en, '-1,250', '-1250'],
     [en, '007', '7'],
     [en, '12 apples 3', null],
     [en, '1.2.3', null],

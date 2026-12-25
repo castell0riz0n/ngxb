@@ -81,7 +81,9 @@ export class BsPopover extends ɵTipBase {
   readonly disablePopover = input(false, { transform: booleanAttribute });
   readonly autoClose = input(undefined, { transform: ɵoptionalBoolean });
   /** Whether one that opens with a click does so as a sheet at the bottom of a small window. */
-  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>(false, { transform: ɵsheetAttribute });
+  readonly sheetOnMobile = input<BsSheetOnMobile, unknown>(false, {
+    transform: (value) => ɵsheetAttribute(value ?? false),
+  });
   private readonly isSheet = ɵinjectSheetMode(this.sheetOnMobile);
 
   protected readonly kind: ɵTipKind = {

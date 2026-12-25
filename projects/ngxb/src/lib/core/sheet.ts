@@ -31,7 +31,7 @@ export type BsSheetOnMobile = boolean | 'auto';
 
 /** The input `sheetOnMobile`. */
 export const ɵsheetAttribute = (value: unknown): BsSheetOnMobile =>
-  value === 'auto' ? value : booleanAttribute(value);
+  value == null || value === 'auto' ? 'auto' : booleanAttribute(value);
 
 /** Bootstrap's own, for when its styles are not there yet. */
 const WIDTHS = { sm: '576px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' };

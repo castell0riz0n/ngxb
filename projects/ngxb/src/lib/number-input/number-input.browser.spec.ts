@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField, max } from '@angular/forms/signals';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
@@ -27,6 +28,7 @@ import { BsNumberField, BsNumberInput, BsNumberStep } from './public-api';
         [allowNegative]="allowNegative()"
         [locale]="locale()"
         [disabled]="disabled()"
+        [readonly]="readonly()"
       />
       <button id="less" class="btn-outline" [bsNumberStep]="-1" [for]="number">-</button>
       <button id="more" class="btn-outline" [bsNumberStep]="1" [for]="number">+</button>
@@ -45,6 +47,7 @@ class Host {
   readonly allowNegative = signal(true);
   readonly locale = signal('en-US');
   readonly disabled = signal(false);
+  readonly readonly = signal(false);
 }
 
 const input = () => el<HTMLInputElement>('#number');
@@ -209,6 +212,28 @@ describe('input[bsNumberInput]', () => {
     expect(page.host.value()).toBe(12345);
   });
 
+  it('shows its value again when a keyboard composes no number', async () => {
+    const page = await Page.open(Host, (host) => host.value.set(1234));
+    input().focus();
+    const send = (type: string, isComposing: boolean) =>
+      input().dispatchEvent(new InputEvent(type, { isComposing, bubbles: true }));
+    send('beforeinput', true);
+    input().value = '1,234か';
+    send('input', true);
+    input().dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    await page.settle();
+    expect(shown()).toBe('1,234|');
+    expect(page.host.value()).toBe(1234);
+  });
+
+  it('can be typed in the digits of any language', async () => {
+    const page = await open('', (host) => host.locale.set('bn-BD'));
+    await page.press('1250');
+    expect(input().value).toBe('১,২৫০');
+    await page.press('{Backspace}');
+    expect(page.host.value()).toBe(125);
+  });
+
   it('fills with zeros once someone leaves', async () => {
     const page = await open('1.5', (host) => {
       host.fixedDecimals.set(true);
@@ -280,6 +305,42 @@ describe('input[bsNumberInput]', () => {
     expect(page.host.value()).toBe(8);
   });
 
+  it('has no steps while it is read-only', async () => {
+    const page = await Page.open(Host, (host) => {
+      host.value.set(5);
+      host.readonly.set(true);
+    });
+    expect(input().readOnly).toBe(true);
+    for (const id of ['#less', '#more']) {
+      expect(el<HTMLButtonElement>(id).disabled).toBe(true);
+    }
+    input().focus();
+    await page.press('{ArrowUp}');
+    expect(page.host.value()).toBe(5);
+  });
+
+  it('does not step when a finger only scrolls', async () => {
+    const page = await Page.open(Host, (host) => host.value.set(5));
+    const send = (type: string) =>
+      el('#more').dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
+    const click = () =>
+      el('#more').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    send('pointerdown');
+    send('pointercancel');
+    expect(page.host.value()).toBe(5);
+    send('pointerdown');
+    send('pointerup');
+    click();
+    expect(page.host.value()).toBe(6);
+    // Held, it goes on and on, and the click at the end is not one more.
+    send('pointerdown');
+    await vi.waitFor(() => expect(page.host.value()).toBeGreaterThan(7));
+    send('pointerup');
+    const value = page.host.value();
+    click();
+    expect(page.host.value()).toBe(value);
+  });
+
   it('works in a form by itself', async () => {
     @Component({
       imports: [BsNumberInput, ReactiveFormsModule],
@@ -295,10 +356,13 @@ describe('input[bsNumberInput]', () => {
       readonly max = signal(10);
       readonly control = new FormControl<number | null>(5);
     }
-    const page = await Page.open(Forms);
-    const { control } = page.host;
     const seen: (number | null)[] = [];
-    control.valueChanges.subscribe((value) => seen.push(value));
+    const page = await Page.open(Forms, ({ control }) =>
+      control.valueChanges.subscribe((value) => seen.push(value)),
+    );
+    const { control } = page.host;
+    // Nobody has changed anything yet.
+    expect(seen).toEqual([]);
     input().focus();
     await page.press('{End}0.');
     expect(seen).toEqual([50]);
@@ -321,7 +385,9 @@ describe('input[bsNumberInput]', () => {
     page.host.dir.set('rtl');
     await page.settle();
     expect(getComputedStyle(input()).direction).toBe('ltr');
-    expect(getComputedStyle(input()).textAlign).toMatch(/right|end|match-parent/);
+    // Failed once in a full run, with `start`, and never again: the element may tell why.
+    const { textAlign } = getComputedStyle(input());
+    expect(textAlign, input().outerHTML).toMatch(/right|end|match-parent/);
   });
 
   it('asks a phone for the keyboard that has what is needed', async () => {
@@ -406,6 +472,56 @@ describe('bs-number-input', () => {
     await page.press('{End}0');
     expect(page.host.data()).toEqual({ amount: 50 });
     expect(page.host.signalForm.amount().valid()).toBe(false);
+  });
+
+  it('shows its value again after a form has been reset', async () => {
+    @Component({
+      imports: [BsNumberField, BsNumberInput, ReactiveFormsModule],
+      template: `
+        <form [formGroup]="form">
+          <bs-number-input inputId="field" formControlName="amount" />
+          <input id="number" bsNumberInput [value]="7" />
+          <button type="reset" class="btn-outline">Reset</button>
+        </form>
+      `,
+    })
+    class Forms {
+      readonly form = new FormGroup({ amount: new FormControl(5, { nonNullable: true }) });
+    }
+    const page = await Page.open(Forms);
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect([field().value, input().value]).toEqual(['5', '7']);
+    field().focus();
+    await page.press('{End}5');
+    expect(page.host.form.value).toEqual({ amount: 55 });
+    await page.click('[type=reset]');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(field().value).toBe('5');
+  });
+
+  it('shows the errors of a new limit at once, and counts a negative one', async () => {
+    @Component({
+      imports: [BsNumberField, JsonPipe, ReactiveFormsModule],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `
+        <output>{{ control.errors | json }}</output>
+        <bs-number-input [formControl]="control" [max]="max()" [allowNegative]="false" clearable />
+      `,
+    })
+    class Forms {
+      readonly max = signal(10);
+      readonly control = new FormControl<number | null | undefined>(5);
+    }
+    const page = await Page.open(Forms);
+    page.host.max.set(3);
+    await page.settle();
+    expect(JSON.parse(el('output').textContent)).toEqual({ max: { max: 3, actual: 5 } });
+    page.host.control.setValue(-5);
+    expect(page.host.control.errors).toEqual({ min: { min: 0, actual: -5 } });
+    page.host.control.setValue(undefined);
+    await page.settle();
+    expect(document.querySelector('.btn-close')).toBeNull();
   });
 
   it('empties the field with its button', async () => {

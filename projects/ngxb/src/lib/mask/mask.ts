@@ -2,7 +2,6 @@ import {
   afterRenderEffect,
   computed,
   Directive,
-  effect,
   ElementRef,
   forwardRef,
   HostAttributeToken,
@@ -19,6 +18,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
+import { ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
 import { ɵMask } from './mask-format';
 
 /**
@@ -71,10 +71,8 @@ export class BsMask implements ControlValueAccessor, Validator {
       const text = this.text();
       if (this.input.value !== text && !this.isComposing) this.input.value = text;
     });
-    effect(() => {
-      this.mask();
-      untracked(() => this.onValidatorChange());
-    });
+    ɵvalidateOnChange(this.mask, () => this.onValidatorChange());
+    ɵonFormReset(() => (this.input.value = this.text()));
   }
 
   writeValue(value: string | null): void {

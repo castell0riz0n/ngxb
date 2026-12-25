@@ -1,6 +1,12 @@
-/** Turns Persian and Arabic digits into 0 to 9. */
+const isDigit = (code: number) => /\p{Nd}/u.test(String.fromCodePoint(code));
+
+/** Turns the digits of any script, such as Persian and Arabic, into 0 to 9. */
 export function ɵtoPlainDigits(text: string): string {
-  return text
-    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
+  return text.replace(/(?!\d)\p{Nd}/gu, (digit) => {
+    const code = digit.codePointAt(0)!;
+    // Unicode has them from 0 to 9, one set right after another in places.
+    let first = code;
+    while (isDigit(first - 1)) first--;
+    return String((code - first) % 10);
+  });
 }

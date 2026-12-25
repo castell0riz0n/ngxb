@@ -262,6 +262,40 @@ describe('[bsMenubar]', () => {
     await vi.waitFor(() => expect(el('#dialog').matches(':modal')).toBe(false));
   });
 
+  it('gets a submenu later', async () => {
+    @Component({
+      imports: IMPORTS,
+      template: `
+        <div bsMenubar>
+          <div>
+            <button id="file" [bsMenubarItem]="fileMenu">File</button>
+            <div id="file-menu" bsMenubarMenu #fileMenu="bsMenubarMenu">
+              <div class="submenu">
+                <button id="share" [bsMenubarItem]="allowed() ? shareMenu : undefined">
+                  Share
+                </button>
+                <div id="share-menu" bsMenubarMenu #shareMenu="bsMenubarMenu">
+                  <button id="mail" bsMenubarItem>Mail</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+    })
+    class Later {
+      readonly allowed = signal(false);
+    }
+    const page = await Page.open(Later);
+    page.host.allowed.set(true);
+    await page.settle();
+    el('#file').focus();
+    await press(page, '{Enter}{ArrowRight}');
+    expect(isOpen('#share-menu')).toBe(true);
+    expect(document.querySelectorAll('#share-menu .menu-back')).toHaveLength(1);
+    expect(document.querySelectorAll('#file-menu > .menu-back')).toHaveLength(0);
+  });
+
   it('leaves nothing behind when it goes', async () => {
     const page = await Page.open(Host);
     await page.click('#file');

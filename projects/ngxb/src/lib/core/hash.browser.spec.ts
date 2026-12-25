@@ -65,6 +65,19 @@ describe('hash', () => {
     await vi.waitFor(() => expect(state()).toBe('one true false'));
   });
 
+  it('stays closed when something else in the address changes', async () => {
+    goTo('#more');
+    const page = await Page.open(Host);
+    expect(state()).toBe('one true false');
+    page.host.open.set(false);
+    await page.settle();
+    history.pushState({ some: 'state' }, '', '?page=2#more');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await page.settle();
+    expect(state()).toBe('one false false');
+    history.replaceState(null, '', location.pathname);
+  });
+
   it('opens nothing without hash, or for a disabled tab', async () => {
     goTo('#deaf');
     const page = await Page.open(Host);

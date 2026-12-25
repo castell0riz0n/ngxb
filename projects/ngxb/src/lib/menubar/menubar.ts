@@ -154,23 +154,13 @@ export class BsMenubarMenu {
   private readonly stack = inject(BsOverlayStackService);
   private readonly config = ɵinjectBsConfig().menubar ?? {};
   private isShown = false;
+  private hasBack = false;
   /** Changes with every opening and closing, so that a fade can tell that it is over. */
   private run = 0;
   private stop = () => {};
 
   constructor() {
-    const { aria, element } = this;
-    afterNextRender(() => {
-      if (!this.isSubmenu()) return;
-      const back = ɵaddMenuBack(element, () => aria.close());
-      back.setAttribute('role', 'menuitem');
-      back.tabIndex = -1;
-      back.textContent = this.config.backLabel ?? 'Back';
-      // Angular Aria does not know this item, and would choose another one.
-      back.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
-      });
-    });
+    const { aria } = this;
     afterRenderEffect({
       // Before Angular Aria moves focus into it, in `write`.
       earlyRead: () => {
@@ -187,6 +177,18 @@ export class BsMenubarMenu {
     });
   }
 
+  private addBack(): void {
+    this.hasBack = true;
+    const back = ɵaddMenuBack(this.element, () => this.aria.close());
+    back.setAttribute('role', 'menuitem');
+    back.tabIndex = -1;
+    back.textContent = this.config.backLabel ?? 'Back';
+    // Angular Aria does not know this item, and would choose another one.
+    back.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+    });
+  }
+
   private owner(): HTMLElement {
     return (this.aria.parent() as MenuItem<unknown>).element;
   }
@@ -199,6 +201,7 @@ export class BsMenubarMenu {
     const { aria, element } = this;
     const owner = this.owner();
     const isSubmenu = this.isSubmenu();
+    if (isSubmenu && !this.hasBack) this.addBack();
     const hadFocus = this.document.activeElement === owner;
     this.isShown = true;
     this.run++;
