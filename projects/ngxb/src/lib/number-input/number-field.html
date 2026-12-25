@@ -1,0 +1,76 @@
+<div
+  class="form-control form-adorn"
+  [class.form-control-sm]="size() === 'sm'"
+  [class.form-control-lg]="size() === 'lg'"
+  [class.disabled]="isDisabled()"
+  (click)="onClick($event, control)"
+>
+  <ng-content select="[bsFieldStart]" />
+  <input
+    #control
+    #number="bsNumberInput"
+    bsNumberInput
+    type="text"
+    class="form-ghost"
+    [id]="inputId()"
+    [class.is-invalid]="showInvalid()"
+    [value]="value()"
+    [min]="min()"
+    [max]="max()"
+    [step]="step()"
+    [decimals]="allowDecimal() ? decimals() : 0"
+    [fixedDecimals]="fixedDecimals()"
+    [allowNegative]="allowNegative()"
+    [locale]="locale()"
+    [numerals]="numerals()"
+    [disabled]="isDisabled()"
+    [readonly]="readonly()"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-describedby]="ariaDescribedby()"
+    [attr.aria-invalid]="showInvalid() || null"
+    (valueChange)="write($event)"
+    (blur)="onTouched()"
+  />
+  @if (clearable() && value() !== null && !isDisabled() && !readonly()) {
+    <button
+      type="button"
+      class="btn-close"
+      [attr.aria-label]="labels.clear"
+      (mousedown)="$event.preventDefault()"
+      (click)="number.clear()"
+    ></button>
+  }
+  <ng-content select="[bsFieldEnd]" />
+  @if (showSteppers()) {
+    <button class="btn-icon" [bsNumberStep]="-1" [for]="number">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8h10" />
+      </svg>
+    </button>
+    <button class="btn-icon" [bsNumberStep]="1" [for]="number">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8h10M8 3v10" />
+      </svg>
+    </button>
+  }
+  <span class="visually-hidden" role="status">{{ number.stepText() }}</span>
+</div>
+<ng-content />

@@ -145,6 +145,11 @@ export const PAGES: PageLink[] = [
     load: () => import('./pages/otp-input/page').then((module) => module.PAGE),
   },
   {
+    id: 'number-input',
+    title: 'Number input',
+    load: () => import('./pages/number-input/page').then((module) => module.PAGE),
+  },
+  {
     id: 'range',
     title: 'Range',
     load: () => import('./pages/range/page').then((module) => module.PAGE),

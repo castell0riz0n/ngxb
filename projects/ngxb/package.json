@@ -39,6 +39,7 @@
     "./menubar": "./src/lib/menubar/public-api.ts",
     "./multiselect": "./src/lib/multiselect/public-api.ts",
     "./nav-overflow": "./src/lib/nav-overflow/public-api.ts",
+    "./number-input": "./src/lib/number-input/public-api.ts",
     "./otp-input": "./src/lib/otp-input/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",
     "./range": "./src/lib/range/public-api.ts",
