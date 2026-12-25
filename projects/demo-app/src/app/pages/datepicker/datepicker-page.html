@@ -1,0 +1,53 @@
+<h1>Datepicker</h1>
+<p>
+  One date, a range or several dates, in the Gregorian, Jalali, Hijri or Hebrew calendar. The value
+  stays the same whichever calendar is on screen.
+</p>
+
+<div class="nav nav-underline" role="tablist" aria-label="Datepicker" (keydown)="onKey($event)">
+  @for (item of tabs; track item.id) {
+    <button
+      #button
+      type="button"
+      role="tab"
+      class="nav-link"
+      [class.active]="tab() === item.id"
+      [id]="'tab-' + item.id"
+      [attr.aria-selected]="tab() === item.id"
+      [attr.aria-controls]="tab() === item.id ? 'panel' : null"
+      [tabindex]="tab() === item.id ? 0 : -1"
+      (click)="tab.set(item.id)"
+    >
+      {{ item.name }}
+    </button>
+  }
+</div>
+
+<div role="tabpanel" id="panel" [attr.aria-labelledby]="'tab-' + tab()">
+  @switch (tab()) {
+    @case ('examples') {
+      @for (example of examples; track example.id) {
+        <section>
+          <div>
+            <h2 class="h5">{{ example.title }}</h2>
+            <p>{{ example.text }}</p>
+          </div>
+          <div class="live">
+            <ng-container
+              *ngComponentOutlet="example.component; environmentInjector: languageInjector()"
+            />
+          </div>
+        </section>
+      }
+    }
+    @case ('api') {
+      <app-datepicker-api />
+    }
+    @case ('source') {
+      @for (example of examples; track example.id) {
+        <h2 class="h5 mt-5">{{ example.title }}</h2>
+        <app-code-block [code]="example.source" />
+      }
+    }
+  }
+</div>

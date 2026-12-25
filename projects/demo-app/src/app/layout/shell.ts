@@ -1,0 +1,126 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import type { BsDirection } from '@whiteink/ngxb';
+import type { Locale } from '../core/labels';
+import { CALENDARS, DemoSettings, Theme } from '../core/settings';
+
+/** Header with the settings, list of components, and the current page. */
+@Component({
+  selector: 'app-shell',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  template: `
+    <a class="visually-hidden-focusable" href="#main" (click)="skip($event, main)">
+      Skip to content
+    </a>
+    <header>
+      <a class="brand" routerLink="/">NGXB</a>
+      <div class="settings">
+        <label>
+          Calendar
+          <select
+            class="form-control form-control-sm form-control-caret"
+            (change)="setCalendar($event)"
+          >
+            @for (calendar of calendars; track calendar.id) {
+              <option [value]="calendar.id" [selected]="calendar === settings.calendar()">
+                {{ names[calendar.id] }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          Language
+          <select
+            class="form-control form-control-sm form-control-caret"
+            (change)="setLocale($event)"
+          >
+            @for (locale of locales; track locale.id) {
+              <option
+                [value]="locale.id"
+                [lang]="locale.id"
+                [selected]="locale.id === settings.locale()"
+              >
+                {{ locale.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          Direction
+          <select class="form-control form-control-sm form-control-caret" (change)="setDir($event)">
+            <option value="ltr" [selected]="settings.dir() === 'ltr'">Left to right</option>
+            <option value="rtl" [selected]="settings.dir() === 'rtl'">Right to left</option>
+          </select>
+        </label>
+        <label>
+          Theme
+          <select
+            class="form-control form-control-sm form-control-caret"
+            (change)="setTheme($event)"
+          >
+            <option value="auto" [selected]="settings.theme() === 'auto'">Same as system</option>
+            <option value="light" [selected]="settings.theme() === 'light'">Light</option>
+            <option value="dark" [selected]="settings.theme() === 'dark'">Dark</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <div class="body">
+      <nav aria-label="Components">
+        <ul class="nav flex-column">
+          <li>
+            <a
+              class="nav-link"
+              routerLink="/datepicker"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              >Datepicker</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main #main id="main" tabindex="-1"><router-outlet /></main>
+    </div>
+  `,
+  styleUrl: './shell.scss',
+})
+export class Shell {
+  protected readonly settings = inject(DemoSettings);
+  protected readonly calendars = CALENDARS;
+  protected readonly names: Record<string, string> = {
+    gregorian: 'Gregorian',
+    jalali: 'Jalali',
+    hijri: 'Hijri',
+    hebrew: 'Hebrew',
+  };
+  protected readonly locales: { id: Locale; name: string }[] = [
+    { id: 'en', name: 'English' },
+    { id: 'fa', name: 'فارسی' },
+    { id: 'ar', name: 'العربية' },
+    { id: 'he', name: 'עברית' },
+  ];
+
+  // The options above are the only values these controls can have.
+  protected setCalendar(event: Event): void {
+    this.settings.setCalendar(chosen(event));
+  }
+  protected setLocale(event: Event): void {
+    this.settings.locale.set(chosen(event) as Locale);
+  }
+  protected setDir(event: Event): void {
+    this.settings.setDir(chosen(event) as BsDirection);
+  }
+  protected setTheme(event: Event): void {
+    this.settings.theme.set(chosen(event) as Theme);
+  }
+
+  /** With a base address, `#main` alone would lead to the start page. */
+  protected skip(event: Event, main: HTMLElement): void {
+    event.preventDefault();
+    main.focus();
+  }
+}
+
+function chosen(event: Event): string {
+  return (event.target as HTMLSelectElement).value;
+}

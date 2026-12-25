@@ -1,0 +1,20 @@
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: 1rem 2rem;
+  padding-block: 2rem;
+  border-block-end: 1px solid var(--bs-border-color);
+}
+
+.live {
+  // An example with several calendars or months may use the whole width.
+  overflow-x: auto;
+  // Room for focus rings, which would be cut off.
+  padding: 0.25rem;
+}
+
+@media (width < 1024px) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

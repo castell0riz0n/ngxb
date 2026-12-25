@@ -31,6 +31,8 @@
     "@angular/compiler-cli": "^22.3.0",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
+    "bootstrap-icons": "^1.13.2",
+    "highlight.js": "^11.13.0",
     "jsdom": "^31.0.0",
     "playwright": "^1.66.1",
     "prettier": "^3.8.1",

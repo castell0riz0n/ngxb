@@ -1,1 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
+// Fields in the examples are as wide as a date needs, not as wide as the page.
+.live :is(.form-control, .input-group) {
+  max-inline-size: 24rem;
+}
+
+// Colours for the source tab, readable on Bootstrap's light and dark backgrounds.
+.hljs-keyword,
+.hljs-tag,
+.hljs-name {
+  color: light-dark(#a3214b, #ff8fa8);
+}
+.hljs-string,
+.hljs-attr {
+  color: light-dark(#0b5c36, #8fd6a8);
+}
+.hljs-title,
+.hljs-number,
+.hljs-literal,
+.hljs-meta {
+  color: light-dark(#0a4f9e, #8fc1ff);
+}
+.hljs-comment {
+  color: light-dark(#5a636b, #a3adb6);
+}
+
+// Bootstrap keeps the arrow of a select on the right, over right-to-left text.
+[dir='rtl'] .form-control-caret {
+  --bs-control-select-bg-position: left 0.75rem center;
+}
+
+// The texts are English in either direction, so their full stops belong on the right.
+[dir='rtl'] :is(p, td, .invalid-feedback) {
+  text-align: right;
+  unicode-bidi: plaintext;
+}
