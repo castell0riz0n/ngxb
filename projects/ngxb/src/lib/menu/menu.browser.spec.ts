@@ -104,6 +104,7 @@ describe('[bsMenu]', () => {
     await page.click('#toggle');
     expect(page.host.open()).toBe(false);
     await vi.waitFor(() => expect(page.host.log).toEqual(['shown', 'hidden']));
+    expect(getComputedStyle(el('#menu')).display).toBe('none');
     expect(el('#menu').matches(':popover-open')).toBe(false);
     expect(toggle.classList.contains('show')).toBe(false);
   });

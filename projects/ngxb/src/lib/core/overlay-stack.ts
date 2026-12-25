@@ -15,6 +15,10 @@ export class BsOverlayStackService {
   private readonly document = inject(DOCUMENT);
   private readonly layers = signal<readonly BsOverlayLayer[]>([]);
   readonly size = computed(() => this.layers().length);
+  /** The modal dialog that makes everything outside it unusable, if there is one. */
+  readonly topModal = computed(
+    () => [...this.layers()].reverse().find(({ element }) => element.matches(':modal'))?.element,
+  );
 
   /** Puts a layer on top. Returns a function that takes it away. */
   add(layer: BsOverlayLayer): () => void {

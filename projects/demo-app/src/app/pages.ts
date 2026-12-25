@@ -39,4 +39,9 @@ export const PAGES: PageLink[] = [
     title: 'Popover',
     load: () => import('./pages/popover/page').then((module) => module.PAGE),
   },
+  {
+    id: 'toast',
+    title: 'Toast',
+    load: () => import('./pages/toast/page').then((module) => module.PAGE),
+  },
 ];

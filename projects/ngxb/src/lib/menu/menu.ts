@@ -21,6 +21,7 @@ import {
   ɵinjectBsConfig,
   ɵopenPopup,
   ɵoptionalBoolean,
+  ɵholdDisplay,
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
 
@@ -230,8 +231,7 @@ export class BsMenu {
     this.isShown = this.isHovered = false;
     this.stop();
     const isPopup = element.matches(':popover-open');
-    // Firefox and Safari would not wait with this until it has faded out.
-    if (isPopup) element.style.display = getComputedStyle(element).display;
+    const letGo = isPopup ? ɵholdDisplay(element) : () => {};
     this.mark(false);
     // Safari does not focus a button that is clicked, so focus may be nowhere.
     const hadFocus = activeElement === body || element.contains(activeElement);
@@ -240,7 +240,7 @@ export class BsMenu {
     element.inert = true;
     this.afterTransitions(() => {
       if (isPopup) element.hidePopover();
-      element.style.display = '';
+      letGo();
       this.hidden.emit();
     });
   }
