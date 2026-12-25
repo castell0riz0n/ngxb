@@ -1,3 +1,16 @@
+:host {
+  display: block;
+}
+
+.skip:focus {
+  position: fixed;
+  z-index: 20;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--bs-bg-body);
+}
+
 header {
   position: sticky;
   z-index: 10;
@@ -10,6 +23,12 @@ header {
   padding: 0.75rem 1.5rem;
   background: var(--bs-bg-body);
   border-block-end: 1px solid var(--bs-border-color);
+}
+
+.start {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
 .brand {
@@ -31,23 +50,18 @@ label {
   font-size: 0.75rem;
 }
 
-.body {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 2rem;
-  max-inline-size: 80rem;
+main {
   padding: 1.5rem;
-  margin-inline: auto;
+}
+
+main:focus {
+  outline: 0;
 }
 
 h3 {
   // In line with the text of the links, which have a border.
   padding-inline: calc(0.75rem + 1px);
   color: var(--bs-fg-2);
-}
-
-main:focus {
-  outline: 0;
 }
 
 nav .nav {
@@ -60,16 +74,38 @@ ul {
   list-style: none;
 }
 
-@media (width >= 1024px) {
-  .components {
-    display: none;
+// The window stands still. The list and the page scroll by themselves. Not on paper.
+@media screen and (width >= 1024px) {
+  :host {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 16rem minmax(0, 1fr);
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+  header {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  nav,
+  main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  nav {
+    grid-area: 2 / 1;
+    padding: 1.5rem 1rem;
+    scrollbar-gutter: stable;
+    border-inline-end: 1px solid var(--bs-border-color);
+  }
+  main {
+    grid-area: 2 / 2;
+    padding: 1.5rem 2rem;
   }
 }
 
-@media (width < 1024px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+@media (width >= 1024px) {
+  .components {
+    display: none;
   }
 }
 
@@ -84,7 +120,7 @@ ul {
     flex: 1 0 100%;
     grid-template-columns: 1fr 1fr;
   }
-  .body {
+  main {
     padding: 1rem;
   }
 }

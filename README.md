@@ -32,7 +32,7 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | `npm run test:unit` | What needs no browser, such as date arithmetic |
 | `npm run test:browser` | The components in Chromium. Needs `npx playwright install chromium` once |
 | `npm run test:browser -- --browsers firefox --browsers webkit` | The same in Firefox and WebKit. Needs `npx playwright install firefox webkit` once |
-| `npx ng test demo-app --watch=false` | The demo: its settings, and that every page is complete. Needs the built library |
+| `npm run test:demo` | The demo: its settings, that every page is complete, and how its frame scrolls. Needs the built library and Chromium |
 | `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |
 | `npm run check:api` | Compares the public types with `docs/api.txt`. After a change on purpose, add `-- --update` and commit the file with it. Needs the built library |
 | `npm run check:package` | Installs the packed library into a new app outside this folder and builds that, with and without Angular Aria. Needs the built library and the internet |
