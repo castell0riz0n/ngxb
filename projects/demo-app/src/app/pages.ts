@@ -44,4 +44,9 @@ export const PAGES: PageLink[] = [
     title: 'Toast',
     load: () => import('./pages/toast/page').then((module) => module.PAGE),
   },
+  {
+    id: 'alert',
+    title: 'Alert',
+    load: () => import('./pages/alert/page').then((module) => module.PAGE),
+  },
 ];

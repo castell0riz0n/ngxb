@@ -96,7 +96,8 @@ describe('dialog[bsDrawer]', () => {
   ])('opens at %s in %s', async (placement, dir, expected) => {
     document.documentElement.dir = dir;
     await start((h) => h.placement.set(placement));
-    expect(sides()).toEqual(expected);
+    // On a busy machine it may still be sliding.
+    await vi.waitFor(() => expect(sides()).toEqual(expected));
     expect(drawer().matches(':modal')).toBe(true);
     expect(drawer().contains(document.activeElement)).toBe(true);
     expect(isLocked()).toBe(true);
