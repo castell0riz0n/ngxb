@@ -60,6 +60,9 @@ export abstract class ɵDialogBase<R = unknown> {
   protected abstract readonly staticClass: string;
   protected abstract isModal(): boolean;
   protected abstract locksScroll(): boolean;
+  protected canShow(): boolean {
+    return true;
+  }
 
   protected readonly element = inject<ElementRef<HTMLDialogElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
@@ -78,7 +81,8 @@ export abstract class ɵDialogBase<R = unknown> {
     afterRenderEffect(() => {
       const open = this.open();
       untracked(() => {
-        if (open && this.phase !== 'open') this.show();
+        if (open && !this.canShow()) this.open.set(false);
+        else if (open && this.phase !== 'open') this.show();
         else if (!open && this.phase === 'open') this.hide();
       });
     });
@@ -177,6 +181,10 @@ export abstract class ɵDialogBase<R = unknown> {
     });
   }
 
+  protected backdropMode(): boolean | 'static' {
+    return this.backdrop() ?? this.settings.backdrop ?? true;
+  }
+
   private allowsKeyboard(): boolean {
     return this.keyboard() ?? this.settings.keyboard ?? true;
   }
@@ -213,7 +221,7 @@ export abstract class ɵDialogBase<R = unknown> {
     const isPressOutside = this.pressedOutside && event.detail > 0 && this.isOutside(event);
     this.pressedOutside = false;
     if (!isPressOutside || !this.element.matches(':modal')) return;
-    const backdrop = this.backdrop() ?? this.settings.backdrop ?? true;
+    const backdrop = this.backdropMode();
     if (backdrop === 'static') this.bounce();
     else if (backdrop) this.dismiss('backdrop');
   }
@@ -226,7 +234,7 @@ export abstract class ɵDialogBase<R = unknown> {
   }
 
   /** Shows that it stays open. */
-  private bounce(): void {
+  protected bounce(): void {
     if (this.phase !== 'open' || !this.element.matches(':modal')) return;
     this.element.classList.add(this.staticClass);
     ɵtransitionsEnd(this.element).then(() => this.element.classList.remove(this.staticClass));

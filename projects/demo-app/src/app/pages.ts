@@ -19,4 +19,9 @@ export const PAGES: PageLink[] = [
     title: 'Dialog',
     load: () => import('./pages/dialog/page').then((module) => module.PAGE),
   },
+  {
+    id: 'drawer',
+    title: 'Drawer',
+    load: () => import('./pages/drawer/page').then((module) => module.PAGE),
+  },
 ];

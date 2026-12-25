@@ -3,7 +3,7 @@ import type { ApiTable } from '../../shared/api-tables';
 export const API: ApiTable[] = [
   {
     title: 'Inputs',
-    text: 'For dialog[bsDialog]. All but open and beforeDismiss are also options of the service.',
+    text: 'For dialog[bsDialog]. All but open are also options of the service.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
@@ -71,7 +71,7 @@ export const API: ApiTable[] = [
   },
   {
     title: 'Options of open()',
-    text: 'Besides the inputs above, and beforeDismiss.',
+    text: 'Besides the inputs above.',
     columns: ['Name', 'Type', 'Meaning'],
     codeColumns: 2,
     rows: [

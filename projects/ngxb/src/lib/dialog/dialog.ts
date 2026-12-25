@@ -28,14 +28,17 @@ const BREAKPOINTS = ['sm', 'md', 'lg', 'xl', '2xl'] as const;
 const fullscreenAttribute = (value: unknown) =>
   BREAKPOINTS.find((breakpoint) => breakpoint === value) ?? ɵoptionalBoolean(value);
 
-/** A Bootstrap dialog, on a native `<dialog>`. */
+/**
+ * A Bootstrap dialog, on a native `<dialog>`.
+ * A template cannot name the type of the value it closes with, hence `any`.
+ */
 @Directive({
   selector: 'dialog[bsDialog]',
   exportAs: 'bsDialog',
   providers: [{ provide: BsActiveDialog, useExisting: BsDialog }],
   host: { class: 'dialog', '[class]': 'classes()' },
 })
-export class BsDialog<R = unknown> extends ɵDialogBase<R> implements BsActiveDialog<R> {
+export class BsDialog<R = any> extends ɵDialogBase<R> implements BsActiveDialog<R> {
   readonly size = input<BsDialogSize>();
   readonly fullscreen = input(undefined, { transform: fullscreenAttribute });
   readonly scrollable = input(undefined, { transform: ɵoptionalBoolean });
@@ -54,7 +57,7 @@ export class BsDialog<R = unknown> extends ɵDialogBase<R> implements BsActiveDi
       fullscreen &&
         (fullscreen === true ? 'dialog-fullscreen' : `${fullscreen}-down:dialog-fullscreen`),
       (this.scrollable() ?? settings.scrollable) && 'dialog-scrollable',
-      !(this.backdrop() ?? settings.backdrop ?? true) && 'dialog-no-backdrop',
+      !this.backdropMode() && 'dialog-no-backdrop',
       !(this.animation() ?? settings.animation ?? true) && 'dialog-instant',
       !this.modal() && 'dialog-nonmodal',
     ]
