@@ -60,8 +60,8 @@ The tests use WebKit, which is Safari's engine but not Safari. Version 26 or lat
 Go through this once with NVDA and Firefox or Chrome on Windows, and once with VoiceOver and Safari. Use the keyboard only.
 
 - [ ] **Combobox, "A choice from a list".** You hear the name "Room" and that it is closed. After opening it, the arrow keys read each option and which one is selected.
-- [ ] **Combobox, "Search, and options that are objects".** While typing, you hear how many results there are, or that there are none.
-- [ ] **Datepicker, "Inline".** The arrow keys read the whole date, not only the number. You hear which day is selected and which ones cannot be chosen.
+- [ ] **Combobox, "Search, and options that are objects".** The arrow keys read the options. Type `xyz`: you hear that there are no results.
+- [ ] **Datepicker, "Inline".** The arrow keys read the whole date, not only the number. You hear which day is selected. In "Limits and disabled days" you also hear which ones cannot be chosen.
 - [ ] Go to the next month. You hear its name once.
 - [ ] **Menu, "Items to check".** You hear the menu open, whether each item is checked, and the change when you press Space.
 - [ ] **Tree, "Basic".** You hear the level, and whether a node is open or closed. Opening one says so.

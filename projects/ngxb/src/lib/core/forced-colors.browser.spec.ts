@@ -166,6 +166,22 @@ describe.skipIf(server.browser !== 'chromium')('forced colors', () => {
     expect(style('#other-option').color).not.toBe(system('GrayText'));
   });
 
+  it('an option that is chosen and disabled can be read, and tells both', async () => {
+    @Component({
+      imports: [BsListbox, BsListboxOption],
+      template: `
+        <div class="list-group" bsListbox aria-label="Seats" value="a">
+          <div bsListboxOption="a" disabled>A <small class="fg-2">1</small></div>
+        </div>
+      `,
+    })
+    class Host {}
+    await Page.open(Host);
+    const { backgroundColor, color } = style('[role=option]');
+    expect([backgroundColor, color]).toEqual([system('GrayText'), system('Canvas')]);
+    expect(style('[role=option] small').color).toBe(system('Canvas'));
+  });
+
   it('the option of a combobox that Enter would choose, and a disabled one', async () => {
     @Component({
       imports: [BsCombobox],

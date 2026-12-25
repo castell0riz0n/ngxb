@@ -59,6 +59,11 @@ import {
       :is(.list-group-item, .menu-item)[aria-disabled='true'] {
         color: GrayText;
       }
+      .list-group-item[aria-selected='true'][aria-disabled='true'] {
+        color: Canvas;
+        background-color: GrayText;
+        border-color: GrayText;
+      }
       .nav-overflow-menu .menu-item.active {
         outline: 2px solid Highlight;
         outline-offset: -2px;
