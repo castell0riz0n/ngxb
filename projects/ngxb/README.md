@@ -2,41 +2,42 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-| Import from                   | What it has                                                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `@whiteink/ngxb/accordion`    | Titles that open what is below them, on `<details>`                                                                         |
-| `@whiteink/ngxb/alert`        | A message in the page, which may be dismissed                                                                               |
-| `@whiteink/ngxb/autocomplete` | `<bs-autocomplete>`: a text field that proposes texts                                                                       |
-| `@whiteink/ngxb/bottom-sheet` | `<bs-bottom-sheet>`, `dialog[bsBottomSheet]` and `BsBottomSheetService`: a panel at the bottom that follows the finger      |
-| `@whiteink/ngxb/button`       | A button that stays pressed                                                                                                 |
-| `@whiteink/ngxb/carousel`     | Slides in a row, with buttons and autoplay                                                                                  |
-| `@whiteink/ngxb/collapse`     | A part of the page that slides open and closed                                                                              |
-| `@whiteink/ngxb/combobox`     | A choice from a list, with search, chips and values of your own                                                             |
-| `@whiteink/ngxb/datepicker`   | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
-| `@whiteink/ngxb/dialog`       | Dialogs in a template, or opened from code with a typed result                                                              |
-| `@whiteink/ngxb/drawer`       | Panels from a side of the window, also for a navbar that collapses                                                          |
-| `@whiteink/ngxb/grid`         | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
-| `@whiteink/ngxb/listbox`      | A list in the page to choose from                                                                                           |
-| `@whiteink/ngxb/mask`         | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
-| `@whiteink/ngxb/menu`         | Menus and submenus beside a button                                                                                          |
-| `@whiteink/ngxb/menubar`      | The menus of a program, side by side                                                                                        |
-| `@whiteink/ngxb/money-input`  | `<bs-money-input>` and `input[bsMoneyInput]`: an amount in one currency or in one that people choose                        |
-| `@whiteink/ngxb/multiselect`  | `<bs-multiselect>`: several values from a list with check boxes                                                             |
-| `@whiteink/ngxb/nav-overflow` | A nav that moves what does not fit into a menu                                                                              |
-| `@whiteink/ngxb/number-input` | `<bs-number-input>` and `input[bsNumberInput]`: a number with the groups, signs and digits of a language, and steps         |
-| `@whiteink/ngxb/otp-input`    | A field for a code, with a box for each character                                                                           |
-| `@whiteink/ngxb/popover`      | More about an element, beside it, after a click                                                                             |
-| `@whiteink/ngxb/range`        | Fills the track of a range, and shows its value                                                                             |
-| `@whiteink/ngxb/scrollspy`    | Marks the link to the section that is being read                                                                            |
-| `@whiteink/ngxb/search-input` | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
-| `@whiteink/ngxb/select`       | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
-| `@whiteink/ngxb/strength`     | Shows how strong a password is                                                                                              |
-| `@whiteink/ngxb/tab`          | Several contents in one place, with a tab for each                                                                          |
-| `@whiteink/ngxb/tags-input`   | `<bs-tags-input>`: several short texts as chips                                                                             |
-| `@whiteink/ngxb/toast`        | Short messages in a corner of the window, also over dialogs                                                                 |
-| `@whiteink/ngxb/toolbar`      | A row of controls that is one stop of the Tab key                                                                           |
-| `@whiteink/ngxb/tooltip`      | A short text beside an element while the mouse or focus is on it                                                            |
-| `@whiteink/ngxb/tree`         | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand                                           |
+| Import from                     | What it has                                                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@whiteink/ngxb/accordion`      | Titles that open what is below them, on `<details>`                                                                         |
+| `@whiteink/ngxb/alert`          | A message in the page, which may be dismissed                                                                               |
+| `@whiteink/ngxb/autocomplete`   | `<bs-autocomplete>`: a text field that proposes texts                                                                       |
+| `@whiteink/ngxb/bottom-sheet`   | `<bs-bottom-sheet>`, `dialog[bsBottomSheet]` and `BsBottomSheetService`: a panel at the bottom that follows the finger      |
+| `@whiteink/ngxb/button`         | A button that stays pressed                                                                                                 |
+| `@whiteink/ngxb/carousel`       | Slides in a row, with buttons and autoplay                                                                                  |
+| `@whiteink/ngxb/collapse`       | A part of the page that slides open and closed                                                                              |
+| `@whiteink/ngxb/combobox`       | A choice from a list, with search, chips and values of your own                                                             |
+| `@whiteink/ngxb/datepicker`     | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
+| `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |
+| `@whiteink/ngxb/drawer`         | Panels from a side of the window, also for a navbar that collapses                                                          |
+| `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
+| `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
+| `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
+| `@whiteink/ngxb/menu`           | Menus and submenus beside a button                                                                                          |
+| `@whiteink/ngxb/menubar`        | The menus of a program, side by side                                                                                        |
+| `@whiteink/ngxb/money-input`    | `<bs-money-input>` and `input[bsMoneyInput]`: an amount in one currency or in one that people choose                        |
+| `@whiteink/ngxb/multiselect`    | `<bs-multiselect>`: several values from a list with check boxes                                                             |
+| `@whiteink/ngxb/nav-overflow`   | A nav that moves what does not fit into a menu                                                                              |
+| `@whiteink/ngxb/number-input`   | `<bs-number-input>` and `input[bsNumberInput]`: a number with the groups, signs and digits of a language, and steps         |
+| `@whiteink/ngxb/otp-input`      | A field for a code, with a box for each character                                                                           |
+| `@whiteink/ngxb/password-input` | `input[bsPasswordInput]`, a button to show the password, and `<bs-password-rules>`                                          |
+| `@whiteink/ngxb/popover`        | More about an element, beside it, after a click                                                                             |
+| `@whiteink/ngxb/range`          | Fills the track of a range, and shows its value                                                                             |
+| `@whiteink/ngxb/scrollspy`      | Marks the link to the section that is being read                                                                            |
+| `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
+| `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
+| `@whiteink/ngxb/strength`       | Shows how strong a password is                                                                                              |
+| `@whiteink/ngxb/tab`            | Several contents in one place, with a tab for each                                                                          |
+| `@whiteink/ngxb/tags-input`     | `<bs-tags-input>`: several short texts as chips                                                                             |
+| `@whiteink/ngxb/toast`          | Short messages in a corner of the window, also over dialogs                                                                 |
+| `@whiteink/ngxb/toolbar`        | A row of controls that is one stop of the Tab key                                                                           |
+| `@whiteink/ngxb/tooltip`        | A short text beside an element while the mouse or focus is on it                                                            |
+| `@whiteink/ngxb/tree`           | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand                                           |
 
 Chips, steppers and togglers need no directive. The demo has a page about them.
 
