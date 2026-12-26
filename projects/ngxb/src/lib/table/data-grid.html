@@ -203,136 +203,184 @@
       }
     </thead>
     <tbody [class.old]="loading() && rows().length">
-      @for (row of state() === 'error' ? [] : rows(); track rowId()(row); let index = $index) {
-        @let id = rowId()(row);
-        @let isOpen = !!detail() && open().has(id);
-        @let isChosen = selectable() ? chosen().has(id) : null;
-        <tr
-          bsGridRow
-          data-row
-          [class]="classOfRow(row)"
-          [class.odd]="index % 2"
-          [class.table-active]="isChosen"
-          [attr.aria-selected]="isChosen"
-        >
-          @if (selectable()) {
-            <td bsGridCell class="tool" [bsStick]="0">
-              <input
-                type="checkbox"
-                class="check"
-                bsGridCellWidget
-                [attr.aria-label]="labels.selectRow(numberOf(index))"
-                [checked]="isChosen"
-                (change)="toggleRow(row)"
-              />
-            </td>
-          }
-          @if (detail()) {
-            <td bsGridCell class="tool" [bsStick]="selectable() ? 1 : 0">
+      @for (section of state() === 'error' ? [] : sections(); track section.group?.key) {
+        @if (section.group; as group) {
+          <tr bsGridRow class="group">
+            <th bsGridCell scope="row" [bsStick]="0" [colSpan]="groupSpan()">
               <button
                 type="button"
                 bsGridCellWidget
-                class="toggle"
-                [attr.aria-label]="labels.details(numberOf(index))"
-                [attr.aria-expanded]="isOpen"
-                [attr.aria-controls]="isOpen ? uid + index : null"
-                (click)="toggleDetail(row)"
+                class="fold"
+                [attr.aria-expanded]="!closed().has(group.key)"
+                (click)="toggleGroup(group.key)"
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="m6 3 5 5-5 5" />
                 </svg>
+                <span>
+                  @if (groupSlot(); as slot) {
+                    <ng-container
+                      [ngTemplateOutlet]="slot.template"
+                      [ngTemplateOutletContext]="{
+                        $implicit: group.value,
+                        text: group.text,
+                        rows: group.rows,
+                      }"
+                    />
+                  } @else {
+                    {{ labels.group(group.header, group.text, write(group.rows.length)) }}
+                  }
+                </span>
               </button>
-            </td>
-          }
-          @for (column of shown(); track column) {
-            <td
-              bsGridCell
-              [bsStick]="extra() + $index"
-              [class]="column.classOf(row)"
-              [class.number]="column.type() === 'number'"
-              [style.text-align]="column.align()"
-              [style.max-width]="resizable() ? widthOf(column) : null"
-            >
-              @if (isEdited(column, row)) {
-                <div
+            </th>
+            @for (column of shown().slice(groupSpan() - extra()); track column) {
+              <td
+                bsGridCell
+                [bsStick]="groupSpan() + $index"
+                [class.number]="column.type() === 'number'"
+                [style.text-align]="column.align()"
+                [style.max-width]="resizable() ? widthOf(column) : null"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="total"
+                  [ngTemplateOutletContext]="{ column, value: group.sums[column.field()] }"
+                />
+              </td>
+            }
+          </tr>
+        }
+        @for (row of section.rows; track rowId()(row)) {
+          @let index = section.start + $index;
+          @let id = rowId()(row);
+          @let isOpen = !!detail() && open().has(id);
+          @let isChosen = selectable() ? chosen().has(id) : null;
+          <tr
+            bsGridRow
+            data-row
+            [class]="classOfRow(row)"
+            [class.odd]="index % 2"
+            [class.table-active]="isChosen"
+            [attr.aria-selected]="isChosen"
+          >
+            @if (selectable()) {
+              <td bsGridCell class="tool" [bsStick]="0">
+                <input
+                  type="checkbox"
+                  class="check"
                   bsGridCellWidget
-                  bsGridField
-                  widgetType="complex"
-                  role="group"
-                  [attr.aria-label]="column.header()"
-                  (deactivated)="onLeave($event, column, row)"
-                >
-                  <bs-grid-editor
-                    [type]="column.type()"
-                    [label]="column.header()"
-                    [labels]="labels"
-                    [choices]="column.filterOptions()"
-                    [locale]="currentLocale()"
-                    [slot]="column.editCell()"
-                    [row]="row"
-                    [value]="valueOf(column, row)"
-                    (commit)="commit(column, row, $event)"
-                    (cancel)="closeEditor(column, row)"
-                  />
-                </div>
-              } @else if (column.canEdit(row)) {
+                  [attr.aria-label]="labels.selectRow(numberOf(index))"
+                  [checked]="isChosen"
+                  (change)="toggleRow(row)"
+                />
+              </td>
+            }
+            @if (detail()) {
+              <td bsGridCell class="tool" [bsStick]="selectable() ? 1 : 0">
                 <button
                   type="button"
                   bsGridCellWidget
-                  class="edit"
-                  [attr.aria-label]="
-                    isEmpty(column, row) ? labels.emptyCell(column.header()) : null
-                  "
-                  [attr.aria-description]="labels.edit"
-                  (click)="openEditor(column, row)"
-                  (keydown.f2)="openEditor(column, row)"
+                  class="toggle"
+                  [attr.aria-label]="labels.details(numberOf(index))"
+                  [attr.aria-expanded]="isOpen"
+                  [attr.aria-controls]="isOpen ? uid + index : null"
+                  (click)="toggleDetail(row)"
                 >
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m6 3 5 5-5 5" />
+                  </svg>
+                </button>
+              </td>
+            }
+            @for (column of shown(); track column) {
+              <td
+                bsGridCell
+                [bsStick]="extra() + $index"
+                [class]="column.classOf(row)"
+                [class.number]="column.type() === 'number'"
+                [style.text-align]="column.align()"
+                [style.max-width]="resizable() ? widthOf(column) : null"
+              >
+                @if (isEdited(column, row)) {
+                  <div
+                    bsGridCellWidget
+                    bsGridField
+                    widgetType="complex"
+                    role="group"
+                    [attr.aria-label]="column.header()"
+                    (deactivated)="onLeave($event, column, row)"
+                  >
+                    <bs-grid-editor
+                      [type]="column.type()"
+                      [label]="column.header()"
+                      [labels]="labels"
+                      [choices]="column.filterOptions()"
+                      [locale]="currentLocale()"
+                      [slot]="column.editCell()"
+                      [row]="row"
+                      [value]="valueOf(column, row)"
+                      (commit)="commit(column, row, $event)"
+                      (cancel)="closeEditor(column, row)"
+                    />
+                  </div>
+                } @else if (column.canEdit(row)) {
+                  <button
+                    type="button"
+                    bsGridCellWidget
+                    class="edit"
+                    [attr.aria-label]="
+                      isEmpty(column, row) ? labels.emptyCell(column.header()) : null
+                    "
+                    [attr.aria-description]="labels.edit"
+                    (click)="openEditor(column, row)"
+                    (keydown.f2)="openEditor(column, row)"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="cell"
+                      [ngTemplateOutletContext]="{ column, row }"
+                    />
+                  </button>
+                } @else if (column.interactive()) {
+                  <div
+                    bsGridCellWidget
+                    bsGridField
+                    widgetType="complex"
+                    role="group"
+                    [attr.aria-label]="column.header()"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="cell"
+                      [ngTemplateOutletContext]="{ column, row }"
+                    />
+                  </div>
+                } @else {
                   <ng-container
                     [ngTemplateOutlet]="cell"
                     [ngTemplateOutletContext]="{ column, row }"
                   />
-                </button>
-              } @else if (column.interactive()) {
+                }
+              </td>
+            }
+          </tr>
+          @if (isOpen) {
+            <tr bsGridRow>
+              <td bsGridCell [colSpan]="width()">
                 <div
                   bsGridCellWidget
                   bsGridField
                   widgetType="complex"
                   role="group"
-                  [attr.aria-label]="column.header()"
+                  class="details"
+                  [id]="uid + index"
+                  [attr.aria-label]="labels.details(numberOf(index))"
                 >
                   <ng-container
-                    [ngTemplateOutlet]="cell"
-                    [ngTemplateOutletContext]="{ column, row }"
+                    [ngTemplateOutlet]="detail()!.template"
+                    [ngTemplateOutletContext]="{ $implicit: row }"
                   />
                 </div>
-              } @else {
-                <ng-container
-                  [ngTemplateOutlet]="cell"
-                  [ngTemplateOutletContext]="{ column, row }"
-                />
-              }
-            </td>
+              </td>
+            </tr>
           }
-        </tr>
-        @if (isOpen) {
-          <tr bsGridRow>
-            <td bsGridCell [colSpan]="width()">
-              <div
-                bsGridCellWidget
-                bsGridField
-                widgetType="complex"
-                role="group"
-                class="details"
-                [id]="uid + index"
-                [attr.aria-label]="labels.details(numberOf(index))"
-              >
-                <ng-container
-                  [ngTemplateOutlet]="detail()!.template"
-                  [ngTemplateOutletContext]="{ $implicit: row }"
-                />
-              </div>
-            </td>
-          </tr>
         }
       }
       @for (_ of skeletons(); track $index) {
@@ -370,14 +418,10 @@
                   @if (!$index) {
                     <span class="visually-hidden">{{ labels.total }}</span>
                   }
-                  @if (column.footerCell(); as slot) {
-                    <ng-container
-                      [ngTemplateOutlet]="slot.template"
-                      [ngTemplateOutletContext]="{ $implicit: sums()[column.field()] }"
-                    />
-                  } @else {
-                    {{ sumText(column) }}
-                  }
+                  <ng-container
+                    [ngTemplateOutlet]="total"
+                    [ngTemplateOutletContext]="{ column, value: sums()[column.field()] }"
+                  />
                 }
               </td>
             }
@@ -421,7 +465,7 @@
 }
 @if (paginate()) {
   <bs-pagination
-    [summary]="state() === null || state() === 'empty'"
+    [summary]="(state() === null || state() === 'empty') && !hasClosed()"
     [page]="currentPage()"
     [pageSize]="pageSize()"
     [total]="count()"
@@ -449,6 +493,19 @@
     />
   } @else {
     {{ textOf(column, valueOf(column, row)) }}
+  }
+</ng-template>
+
+<ng-template #total let-column="column" let-value="value">
+  @if (value != null) {
+    @if (column.footerCell(); as slot) {
+      <ng-container
+        [ngTemplateOutlet]="slot.template"
+        [ngTemplateOutletContext]="{ $implicit: value }"
+      />
+    } @else {
+      {{ sumText(column, value) }}
+    }
   }
 </ng-template>
 

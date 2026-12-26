@@ -90,6 +90,24 @@ th {
   inset-block-end: 0;
   z-index: 2;
 }
+/* With the padding of the table's own cells. */
+.group > * {
+  --bs-table-bg: var(--ngxb-data-grid-group-bg, var(--bs-bg-1));
+  font-size: inherit;
+  font-weight: var(--bs-font-weight-semibold);
+}
+.fold {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--bs-radius-3);
+}
 tfoot {
   --bs-table-bg: var(--ngxb-data-grid-footer-bg, var(--ngxb-data-grid-bg, var(--bs-bg-body)));
 }
@@ -148,7 +166,7 @@ td {
   vertical-align: middle;
 }
 /* Room for the ring around what has focus, which the box that scrolls would cut off. */
-:is(td, th, [role='group'], .sort, .toggle, .edit):focus-visible {
+:is(td, th, [role='group'], .sort, .toggle, .edit, .fold):focus-visible {
   outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
   outline-offset: calc(-1 * var(--bs-focus-ring-width));
 }
@@ -173,7 +191,7 @@ td {
 }
 @media (prefers-reduced-motion: reduce) {
   .old,
-  .toggle svg {
+  :is(.toggle, .fold) svg {
     transition: none;
   }
 }
@@ -207,20 +225,21 @@ td {
   border: 0;
   border-radius: var(--bs-radius-3);
 }
-.toggle path {
+:is(.toggle, .fold) path {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.toggle svg {
+:is(.toggle, .fold) svg {
+  flex: none;
   transition: rotate 0.15s;
 }
-.toggle:dir(rtl) svg {
+:is(.toggle, .fold):dir(rtl) svg {
   rotate: 180deg;
 }
-.toggle[aria-expanded='true'] svg {
+:is(.toggle, .fold)[aria-expanded='true'] svg {
   rotate: 90deg;
 }
 /* As large as its cell, so that it is easy to hit. */

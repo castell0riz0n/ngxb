@@ -65,7 +65,7 @@ Give the rows to the template for the type of the variable:
 </ng-container>
 ```
 
-`interactive` is for cells with buttons or links: Enter goes into the cell, Escape comes back. Other templates are `bsEditCell`, `bsHeaderCell`, `bsFilterCell`, `bsGridToolbar`, `bsGridEmpty`, `bsGridLoading`, `bsGridError` and `bsRowDetail`, which adds a button that opens a row.
+`interactive` is for cells with buttons or links: Enter goes into the cell, Escape comes back. Other templates are `bsEditCell`, `bsHeaderCell`, `bsFilterCell`, `bsGroupHeader`, `bsGridToolbar`, `bsGridEmpty`, `bsGridLoading`, `bsGridError` and `bsRowDetail`, which adds a button that opens a row.
 
 ## Choose rows, and the look
 
@@ -88,17 +88,26 @@ Give the rows to the template for the type of the variable:
 - `<ng-template [bsEditCell]="items()" let-item let-commit="commit" let-cancel="cancel">` is for a field of your own. It calls `commit(value)` or `cancel()`.
 - The cell is a button, so a `bsCell` of an editable column must not have buttons or links. In it, show `let-value="value"` and not the field of the row, or the new value is not seen while it is saved.
 
+## Groups
+
+`[(groupBy)]="field"` puts the rows with the same value in that field under one head, with the totals of every column that has an `aggregate`. `null` takes the groups away. The grid has no control for it: put buttons or a select into `bsGridToolbar`.
+
+- One level, and only in client mode, because it needs all rows.
+- `<ng-template [bsGroupHeader]="rows()" let-value let-text="text" let-rows="rows">` draws the head. It is inside a button, so no buttons or links in it.
+- `collapseAll()` and `expandAll()` are methods of the grid: get it with `viewChild(BsDataGrid)`. A closed group counts as one line of the page.
+- With `[(view)]`, set `groupBy` there and do not bind it beside it.
+
 ## Totals, widths, order and a view to keep
 
 - `aggregate="sum"` on a column (`sum`, `avg`, `min`, `max`, `count` or a function of the rows) puts a total under it, for all rows that pass the filters and not only for the page. `<ng-template bsFooterCell let-total>` draws it. In server mode the grid does not know all rows: give it `[totals]="{ price: 1234 }"`.
 - `resizable` lets people change widths with the pointer, `reorderable` lets them move columns. Both are also in the menu of a head (right click, long press, Shift+F10), which is the way for the keyboard. `[resizable]="false"` and `minWidth` on a column are for one that must not change.
-- `[(view)]` is all that people set up, in one object that is safe to keep as JSON: `sort`, `filters`, `pageSize`, `density`, `hidden`, `widths`, `order`. Set it again to bring everything back. The grid keeps nothing by itself. Do not bind `sort` or `filters` beside it.
+- `[(view)]` is all that people set up, in one object that is safe to keep as JSON: `sort`, `filters`, `pageSize`, `density`, `hidden`, `widths`, `order`, `groupBy`. Set it again to bring everything back. The grid keeps nothing by itself. Do not bind `sort` or `filters` beside it.
 
 ## Style it
 
 Take the first that is enough. Never write CSS for `td` or `tr` of the grid: its insides are not part of the interface.
 
-1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-footer-bg`, `-edit-color`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
+1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-footer-bg`, `-group-bg`, `-edit-color`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
 2. `appearance`: `elevated` is a card, `minimal` has no lines between rows, `unstyled` has nothing of Bootstrap's table.
 3. Classes: `tableClass`, `headerClass`, `footerClass`, `toolbarClass` and `rowClass` on the grid, `headerClass` and `cellClass` on a column. `rowClass` and `cellClass` also take a function. The classes must come from Bootstrap or a global stylesheet, not from the styles of your component.
 4. Templates, as above.

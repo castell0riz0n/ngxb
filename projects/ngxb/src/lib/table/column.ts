@@ -142,6 +142,30 @@ export class BsRowDetail<T = unknown> {
   }
 }
 
+export interface BsGroupHeaderContext<T = unknown> {
+  /** What the rows have in common. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  $implicit: any;
+  /** The same as the grid writes it. */
+  text: string;
+  /** Those of all pages. */
+  rows: readonly T[];
+}
+
+/** Draws the head of a group. Around it is the button that closes it. */
+@Directive({ selector: 'ng-template[bsGroupHeader]' })
+export class BsGroupHeader<T = unknown> {
+  readonly bsGroupHeader = input<readonly T[] | ''>('');
+  readonly template = inject<TemplateRef<BsGroupHeaderContext<T>>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(
+    _: BsGroupHeader<T>,
+    context: unknown,
+  ): context is BsGroupHeaderContext<T> {
+    return true;
+  }
+}
+
 type EditableOf<T> = boolean | ((row: T) => boolean);
 
 /** A column of `bs-data-grid`. Put it on an `ng-container`. */

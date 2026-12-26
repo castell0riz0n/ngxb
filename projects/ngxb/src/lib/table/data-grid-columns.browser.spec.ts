@@ -295,6 +295,7 @@ describe('the columns of bs-data-grid', () => {
         density: 'comfortable',
         hidden: [],
         widths: { what: '200px' },
+        groupBy: null,
         order: ['what', 'weight', 'price', 'day'],
       });
       await page.click('th button');

@@ -25,6 +25,7 @@ const FIRST: BsGridViewState = {
   hidden: [],
   widths: { item: '11rem' },
   order: [],
+  groupBy: null,
 };
 
 @Component({

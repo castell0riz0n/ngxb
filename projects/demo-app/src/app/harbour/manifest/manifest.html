@@ -40,6 +40,19 @@
         Release {{ toRelease().length }}
       </button>
     </span>
+    <bs-select
+      data-part="select"
+      class="group-by"
+      size="sm"
+      clearable
+      placeholder="Group by"
+      aria-label="Group by"
+      [options]="groups"
+      [optionLabel]="labelOf"
+      [optionValue]="valueOf"
+      [value]="harbour.view()?.groupBy ?? null"
+      (valueChange)="group($event)"
+    />
   </ng-template>
   <ng-container bsColumn="number" header="Number" width="11rem" sticky="start" sortable interactive>
     <ng-template [bsCell]="harbour.cargo()" let-cargo>

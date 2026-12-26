@@ -44,6 +44,18 @@ export const API: ApiTable[] = [
       ['filters', 'Record<string, unknown>', '{}', 'The filter of each field that has one.'],
       ['globalSearch', 'string', "''", 'Looks in all columns. For all five, use [( )].'],
       [
+        '[(groupBy)]',
+        'string | null',
+        'null',
+        'The field whose values make groups, each with its own totals. Not in server mode, where the grid does not know all rows.',
+      ],
+      [
+        'collapseAll(), expandAll()',
+        'void',
+        '',
+        'Methods that close or open all groups. Reach them with #grid="bsDataGrid".',
+      ],
+      [
         'queryChange',
         'BsGridQueryState',
         '',
@@ -178,6 +190,11 @@ export const API: ApiTable[] = [
         'the row, value, commit, cancel',
         'The field of a column that is editable. Call commit(value) or cancel().',
       ],
+      [
+        '[bsGroupHeader]="rows"',
+        'the value, text, rows',
+        'The head of a group, inside the button that closes it.',
+      ],
       ['bsFooterCell', 'the total', 'What stands under a column that has a total.'],
       ['bsFilterCell', '{ value(), set(filter) }', 'The filter of a column.'],
       ['[bsRowDetail]="rows"', 'the row', 'More about a row, under it.'],
@@ -233,6 +250,7 @@ export const API: ApiTable[] = [
         'primary',
         'The frame around a cell to edit, under the mouse.',
       ],
+      ['--ngxb-data-grid-group-bg', '--bs-bg-1', 'The heads of the groups.'],
       ['--ngxb-data-grid-footer-bg', 'as other cells', 'The row with the totals.'],
       ['--ngxb-data-grid-row-stripe-bg', 'none', 'Every other row.'],
       ['--ngxb-data-grid-row-hover-bg', 'none', 'The row under the mouse.'],

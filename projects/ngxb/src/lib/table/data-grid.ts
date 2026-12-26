@@ -15,6 +15,7 @@ import {
   Injector,
   input,
   isDevMode,
+  linkedSignal,
   LOCALE_ID,
   model,
   numberAttribute,
@@ -43,6 +44,7 @@ import {
   BsGridFilterRef,
   BsGridLoading,
   BsGridToolbar,
+  BsGroupHeader,
   BsRowDetail,
 } from './column';
 import { GridEditor } from './grid-editor';
@@ -171,6 +173,8 @@ export class BsDataGrid<T = unknown> {
   /** The filter of each field that has one. */
   readonly filters = model<Readonly<Record<string, unknown>>>({});
   readonly globalSearch = model('');
+  /** The field whose values make groups, with the totals of each. Not in server mode. */
+  readonly groupBy = model<string | null>(null);
 
   /** The ids of the chosen rows, also of those on other pages. */
   readonly selection = model<readonly unknown[]>([]);
@@ -199,6 +203,7 @@ export class BsDataGrid<T = unknown> {
   protected readonly emptySlot = contentChild(BsGridEmpty);
   protected readonly loadingSlot = contentChild(BsGridLoading);
   protected readonly errorSlot = contentChild(BsGridError);
+  protected readonly groupSlot = contentChild<BsGroupHeader<T>>(BsGroupHeader);
   protected readonly detail = contentChild<BsRowDetail<T>>(BsRowDetail);
   private readonly table = viewChild.required<ElementRef<HTMLTableElement>>('table');
 
@@ -253,13 +258,53 @@ export class BsDataGrid<T = unknown> {
     return filterRows(this.data(), this.queryColumns(), query, this.tools());
   });
   /** All rows that pass the filters, in order. */
-  private readonly sorted = computed(() =>
-    this.isServer()
-      ? this.data()
-      : sortRows(this.filtered(), this.queryColumns(), this.sort(), this.tools()),
+  private readonly sorted = computed(() => {
+    if (this.isServer()) return this.data();
+    const field = this.groupColumn()?.field();
+    // The groups are in the order of their column, and what else is sorted is so inside them.
+    const own = this.sort().find((one) => one.field === field);
+    const others = this.sort().filter((one) => one !== own);
+    const sort = field ? [own ?? { field, direction: 'asc' as const }, ...others] : this.sort();
+    return sortRows(this.filtered(), this.queryColumns(), sort, this.tools());
+  });
+  private readonly groupColumn = computed(() =>
+    this.isServer() ? undefined : this.columns().find((one) => one.field() === this.groupBy()),
+  );
+  private readonly groups = computed(() => {
+    const column = this.groupColumn();
+    if (!column) return null;
+    const byText = new Map<string, T[]>();
+    for (const row of this.sorted()) {
+      const text = this.text(column, row);
+      const rows = byText.get(text);
+      if (rows) rows.push(row);
+      else byText.set(text, [row]);
+    }
+    return [...byText].map(([key, rows]): RowGroup<T> => ({
+      key,
+      rows,
+      header: column.header(),
+      value: column.read(rows[0]),
+      text: key || this.labels.noGroup,
+      sums: this.sumsOf(rows),
+    }));
+  });
+  /** The keys of the groups that someone has closed. */
+  protected readonly closed = linkedSignal<string | null, ReadonlySet<string>>({
+    source: this.groupBy,
+    computation: () => new Set(),
+  });
+  protected readonly hasClosed = computed(
+    () => !!this.groups()?.some(({ key }) => this.closed().has(key)),
+  );
+  /** What the pages count: rows, and the heads of closed groups. */
+  private readonly lines = computed(() =>
+    this.groups()?.flatMap((group): { group: RowGroup<T>; row?: T }[] =>
+      this.closed().has(group.key) ? [{ group }] : group.rows.map((row) => ({ group, row })),
+    ),
   );
   protected readonly count = computed(
-    () => (this.isServer() ? this.total() : undefined) ?? this.sorted().length,
+    () => (this.isServer() ? this.total() : undefined) ?? (this.lines() ?? this.sorted()).length,
   );
   /** The page may be one that is no longer there. */
   protected readonly currentPage = computed(() => {
@@ -268,17 +313,33 @@ export class BsDataGrid<T = unknown> {
     const last = Math.max(1, Math.ceil(this.count() / this.pageSize()));
     return Math.min(Math.max(1, this.page()), last);
   });
-  protected readonly rows = computed(() => {
-    if (!this.paginate() || this.isServer()) return this.sorted();
+  private onPage<L>(lines: readonly L[]): readonly L[] {
+    if (!this.paginate() || this.isServer()) return lines;
     const end = this.currentPage() * this.pageSize();
-    return this.sorted().slice(end - this.pageSize(), end);
+    return lines.slice(end - this.pageSize(), end);
+  }
+
+  /** What stands on this page: a part for each group, or one for all rows. */
+  protected readonly sections = computed(() => {
+    const lines = this.lines();
+    if (!lines) return [{ group: null, start: 0, rows: this.onPage(this.sorted()) }];
+    const sections: { group: RowGroup<T>; start: number; rows: T[] }[] = [];
+    this.onPage(lines).forEach((line, start) => {
+      if (sections.at(-1)?.group !== line.group) {
+        sections.push({ group: line.group, start, rows: [] });
+      }
+      if ('row' in line) sections.at(-1)!.rows.push(line.row!);
+    });
+    return sections;
   });
+  protected readonly rows = computed(() => this.sections().flatMap(({ rows }) => rows));
 
   /** What stands in place of the rows. */
   protected readonly state = computed(() => {
-    if (this.loading()) return this.rows().length ? null : 'loading';
+    const isFilled = this.rows().length || this.hasClosed();
+    if (this.loading()) return isFilled ? null : 'loading';
     if (this.error() != null) return 'error';
-    return this.rows().length ? null : 'empty';
+    return isFilled ? null : 'empty';
   });
   protected readonly skeletons = computed(() =>
     this.state() === 'loading' && !this.loadingSlot()
@@ -304,7 +365,10 @@ export class BsDataGrid<T = unknown> {
   protected readonly sums = computed<Readonly<Record<string, unknown>>>(() => {
     const given = this.totals() ?? {};
     if (this.isServer()) return given;
-    const rows = this.filtered();
+    return { ...this.sumsOf(this.filtered()), ...given };
+  });
+
+  private sumsOf(rows: readonly T[]): Readonly<Record<string, unknown>> {
     const { toDay } = this.tools();
     const own = this.shown().flatMap((column) => {
       const kind = column.aggregate();
@@ -312,7 +376,12 @@ export class BsDataGrid<T = unknown> {
       const read = (row: T) => column.read(row);
       return [[column.field(), aggregate(kind, { type: column.type(), read }, rows, toDay)]];
     });
-    return { ...Object.fromEntries(own), ...given };
+    return Object.fromEntries(own);
+  }
+  /** The head of a group goes up to the first column with a total. */
+  protected readonly groupSpan = computed(() => {
+    const first = this.shown().findIndex((column, index) => index && column.aggregate());
+    return first < 0 ? this.width() : this.extra() + first;
   });
   protected readonly hasTotals = computed(
     () => this.state() === null && this.shown().some((column) => this.hasTotal(column)),
@@ -336,6 +405,7 @@ export class BsDataGrid<T = unknown> {
       filters: this.filters(),
       pageSize: this.pageSize(),
       density: this.density(),
+      groupBy: this.groupBy(),
       hidden: columns.filter((column) => column.hidden()).map((column) => column.field()),
       widths: Object.fromEntries(
         columns.flatMap((column) => {
@@ -481,6 +551,9 @@ export class BsDataGrid<T = unknown> {
               'is chosen would be lost.',
           );
         }
+        if (this.isServer() && this.groupBy()) {
+          console.warn('bs-data-grid: `groupBy` needs all rows, and does nothing in server mode.');
+        }
         if (this.rowId() === itself && this.columns().some((column) => column.editable())) {
           console.warn(
             'bs-data-grid: set `rowId`. An edit makes a new object of the row, and the focus would ' +
@@ -534,8 +607,7 @@ export class BsDataGrid<T = unknown> {
     return this.sums()[column.field()] != null;
   }
 
-  protected sumText(column: BsColumn<T>): string {
-    const sum = this.sums()[column.field()];
+  protected sumText(column: BsColumn<T>, sum: unknown): string {
     return typeof sum === 'number' ? this.write(sum) : this.textOf(column, sum);
   }
 
@@ -545,11 +617,12 @@ export class BsDataGrid<T = unknown> {
 
   private restore(view: Partial<BsGridViewState>): void {
     const now = this.viewNow();
-    const { sort, filters, pageSize, density, hidden, widths, order } = view;
+    const { sort, filters, pageSize, density, hidden, widths, order, groupBy } = view;
     if (sort && !isSame(sort, now.sort)) this.sort.set(sort);
     if (filters && !isSame(filters, now.filters)) this.filters.set(filters);
     if (pageSize) this.pageSize.set(pageSize);
     if (density) this.density.set(density);
+    if (groupBy !== undefined) this.groupBy.set(groupBy);
     if (order && !isSame(order, now.order)) this.order.set(order);
     for (const column of this.columns()) {
       if (hidden) column.hidden.set(hidden.includes(column.field()));
@@ -696,6 +769,23 @@ export class BsDataGrid<T = unknown> {
     const options = column.filterOptions();
     if (typeof value === 'number' && !options.length) return this.write(value);
     return textOf({ read: () => value, options }, null);
+  }
+
+  protected toggleGroup(key: string): void {
+    this.closed.update((all) => {
+      const next = new Set(all);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
+  /** Closes all groups, which leaves their heads with the totals. */
+  collapseAll(): void {
+    this.closed.set(new Set(this.groups()?.map(({ key }) => key)));
+  }
+
+  expandAll(): void {
+    this.closed.set(new Set());
   }
 
   /** Which cells have a field now. More than one can: none closes by itself. */
@@ -911,6 +1001,16 @@ const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(
 
 /** The row is known by itself. */
 const itself = (row: unknown) => row;
+
+interface RowGroup<T> {
+  /** The text of the value, by which rows belong together. */
+  key: string;
+  header: string;
+  value: unknown;
+  text: string;
+  rows: readonly T[];
+  sums: Readonly<Record<string, unknown>>;
+}
 
 interface CellPlace {
   id: unknown;

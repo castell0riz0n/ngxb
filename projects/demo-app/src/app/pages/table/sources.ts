@@ -4,6 +4,7 @@ import columnsSource from './examples/columns.ts' with { loader: 'text' };
 import compactSource from './examples/compact.ts' with { loader: 'text' };
 import customSource from './examples/custom.ts' with { loader: 'text' };
 import editingSource from './examples/editing.ts' with { loader: 'text' };
+import groupsSource from './examples/groups.ts' with { loader: 'text' };
 import looksSource from './examples/looks.ts' with { loader: 'text' };
 import serverSource from './examples/server.ts' with { loader: 'text' };
 
@@ -16,4 +17,5 @@ export const SOURCES: Record<string, string> = {
   looks: looksSource,
   columns: columnsSource,
   editing: editingSource,
+  groups: groupsSource,
 };

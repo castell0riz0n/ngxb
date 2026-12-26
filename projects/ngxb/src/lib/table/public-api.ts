@@ -9,6 +9,7 @@ export {
   BsGridLoading,
   BsRowDetail,
   BsGridToolbar,
+  BsGroupHeader,
   BsHeaderCell,
 } from './column';
 export type {
@@ -16,6 +17,7 @@ export type {
   BsEditCellContext,
   BsGridErrorContext,
   BsGridFilterRef,
+  BsGroupHeaderContext,
 } from './column';
 export { BsDataGrid } from './data-grid';
 export type { BsCellEdit, BsCsvOptions } from './data-grid';

@@ -4,6 +4,7 @@ import { ColumnsExample } from './examples/columns';
 import { CompactExample } from './examples/compact';
 import { CustomExample } from './examples/custom';
 import { EditingExample } from './examples/editing';
+import { GroupsExample } from './examples/groups';
 import { LooksExample } from './examples/looks';
 import { ServerExample } from './examples/server';
 import { SOURCES } from './sources';
@@ -50,6 +51,13 @@ export const EXAMPLES: Example[] = [
     text: 'Click a cell, or press Enter or F2 on it. Enter writes, Escape leaves it as it was, and a field stays open when the focus goes elsewhere. The grid never changes your data: it tells what someone wrote, and revert() takes it back when a server says no. Try to empty a name.',
     component: EditingExample,
     source: SOURCES['editing'],
+  },
+  {
+    id: 'groups',
+    title: 'Groups with their totals',
+    text: 'groupBy takes a field, and the rows with the same value there stand under one head. Its button closes them, and the totals stay. What else is sorted is sorted inside the groups. The head of a group is there again when it continues on the next page.',
+    component: GroupsExample,
+    source: SOURCES['groups'],
   },
   {
     id: 'looks',

@@ -38,6 +38,10 @@ export interface BsGridLabels {
   emptyCell: (header: string) => string;
   save: string;
   cancel: string;
+  /** The head of a group, whose number of rows is written as in the grid. */
+  group: (header: string, value: string, count: string) => string;
+  /** The group of the rows that have no value. */
+  noGroup: string;
   /** The head of the row with the totals. */
   total: string;
   /** The name of the menu of a column. */
@@ -102,6 +106,8 @@ export const DEFAULT_LABELS: BsGridLabels = {
   emptyCell: (header) => `${header}, empty`,
   save: 'Save',
   cancel: 'Cancel',
+  group: (header, value, count) => `${header}: ${value} (${count})`,
+  noGroup: 'None',
   total: 'Total',
   columnMenu: (header) => `Column ${header}`,
   moveStart: 'Move towards the start',

@@ -4570,6 +4570,7 @@ interface BsGridViewState {
     density: 'comfortable' | 'compact' | 'spacious';
     hidden: readonly string[];
     widths: Readonly<Record<string, string>>;
+    groupBy: null | string;
     order: readonly string[];
 }
 interface BsCellContext<T = unknown> {
@@ -4662,6 +4663,23 @@ export declare class BsRowDetail<T = unknown> {
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsRowDetail<any>, "ng-template[bsRowDetail]", never, {
         "bsRowDetail": {
             "alias": "bsRowDetail";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+interface BsGroupHeaderContext<T = unknown> {
+    $implicit: any;
+    text: string;
+    rows: readonly T[];
+}
+export declare class BsGroupHeader<T = unknown> {
+    readonly bsGroupHeader: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<BsGroupHeaderContext<T>>;
+    static ngTemplateContextGuard<T>(_: BsGroupHeader<T>, context: unknown): context is BsGroupHeaderContext<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsGroupHeader<any>, "ng-template[bsGroupHeader]", never, {
+        "bsGroupHeader": {
+            "alias": "bsGroupHeader";
             "required": false;
             "isSignal": true;
         };
@@ -4837,6 +4855,8 @@ interface BsGridLabels {
     emptyCell: (header: string) => string;
     save: string;
     cancel: string;
+    group: (header: string, value: string, count: string) => string;
+    noGroup: string;
     total: string;
     columnMenu: (header: string) => string;
     moveStart: string;
@@ -4898,6 +4918,7 @@ export declare class BsDataGrid<T = unknown> {
     readonly sort: import("@angular/core").ModelSignal<readonly BsGridSort[]>;
     readonly filters: import("@angular/core").ModelSignal<Readonly<Record<string, unknown>>>;
     readonly globalSearch: import("@angular/core").ModelSignal<string>;
+    readonly groupBy: import("@angular/core").ModelSignal<null | string>;
     readonly selection: import("@angular/core").ModelSignal<readonly unknown[]>;
     readonly expanded: import("@angular/core").ModelSignal<readonly unknown[]>;
     readonly density: import("@angular/core").ModelSignal<BsGridDensity>;
@@ -4916,6 +4937,8 @@ export declare class BsDataGrid<T = unknown> {
     constructor();
     toCsv({ rows }?: Pick<BsCsvOptions, 'rows'>): string;
     exportCsv({ filename, ...options }?: BsCsvOptions): void;
+    collapseAll(): void;
+    expandAll(): void;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsDataGrid<any>, "bs-data-grid", [
         "bsDataGrid"
     ], {
@@ -5099,6 +5122,11 @@ export declare class BsDataGrid<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "groupBy": {
+            "alias": "groupBy";
+            "required": false;
+            "isSignal": true;
+        };
         "selection": {
             "alias": "selection";
             "required": false;
@@ -5125,6 +5153,7 @@ export declare class BsDataGrid<T = unknown> {
         "sort": "sortChange";
         "filters": "filtersChange";
         "globalSearch": "globalSearchChange";
+        "groupBy": "groupByChange";
         "selection": "selectionChange";
         "expanded": "expandedChange";
         "density": "densityChange";
@@ -5138,6 +5167,7 @@ export declare class BsDataGrid<T = unknown> {
         "emptySlot",
         "loadingSlot",
         "errorSlot",
+        "groupSlot",
         "detail"
     ], never, true, never>;
 }
@@ -5152,11 +5182,19 @@ interface BsCsvOptions {
     rows?: 'all' | 'page' | 'selected';
     filename?: string;
 }
+interface RowGroup<T> {
+    key: string;
+    header: string;
+    value: unknown;
+    text: string;
+    rows: readonly T[];
+    sums: Readonly<Record<string, unknown>>;
+}
 interface SortOrder {
     place: number;
     name: 'ascending' | 'descending';
 }
-export type { BsCellContext, BsCellEdit, BsCsvOptions, BsEditCellContext, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState };
+export type { BsCellContext, BsCellEdit, BsCsvOptions, BsEditCellContext, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState, BsGroupHeaderContext };
 
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };

@@ -151,6 +151,14 @@ describe('The harbour', () => {
     await expect.poll(() => harbour.cargo()[0]).toMatchObject({ number, weight: 120 });
   });
 
+  it('puts the cargo into groups, each with its weight', async () => {
+    const harbour = await open('harbour/manifest');
+    await userEvent.click(page.getByRole('combobox', { name: 'Group by' }));
+    await userEvent.click(page.getByRole('option', { name: 'By ship' }));
+    await expect.element(page.getByRole('button', { name: /^Ship: Aurora Bay/ })).toBeVisible();
+    expect(harbour.view()!.groupBy).toBe('ship');
+  });
+
   it('changes the same call in the plan and in the fields', async () => {
     const harbour = await open('harbour/berths');
     const vesna = () => harbour.calls().find(({ id }) => id === 'vesna')!;

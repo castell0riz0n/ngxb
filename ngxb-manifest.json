@@ -14885,7 +14885,7 @@
     {
       "name": "table",
       "import": "@whiteink/ngxb/table",
-      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, editing, CSV",
+      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV",
       "config": {
         "key": "grid",
         "type": "BsGridConfig"
@@ -15108,6 +15108,13 @@
               "description": "Looks in all columns. For all five, use [( )]."
             },
             {
+              "name": "groupBy",
+              "type": "null | string",
+              "default": "null",
+              "model": true,
+              "description": "The field whose values make groups, with the totals of each. Not in server mode."
+            },
+            {
               "name": "selection",
               "type": "readonly unknown[]",
               "default": "[]",
@@ -15162,6 +15169,15 @@
               "name": "exportCsv",
               "type": "({ filename, ...options }?: BsCsvOptions | undefined) => void",
               "description": "Saves what `toCsv()` writes as a file."
+            },
+            {
+              "name": "collapseAll",
+              "type": "() => void",
+              "description": "Closes all groups, which leaves their heads with the totals."
+            },
+            {
+              "name": "expandAll",
+              "type": "() => void"
             }
           ]
         },
@@ -15357,6 +15373,21 @@
           "selector": "ng-template[bsGridToolbar]"
         },
         {
+          "name": "BsGroupHeader",
+          "kind": "directive",
+          "generics": "T = unknown",
+          "description": "Draws the head of a group. Around it is the button that closes it.",
+          "selector": "ng-template[bsGroupHeader]",
+          "inputs": [
+            {
+              "name": "bsGroupHeader",
+              "type": "\"\" | readonly T[]",
+              "default": "''"
+            }
+          ],
+          "context": "BsGroupHeaderContext<T>"
+        },
+        {
           "name": "BsHeaderCell",
           "kind": "directive",
           "description": "Draws the head of a column. Around it is the button that sorts, if there is one.",
@@ -15417,7 +15448,7 @@
         {
           "name": "BsGridLabels",
           "kind": "interface",
-          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n    /** For screen readers, what pressing a cell does. */\n    edit: string;\n    /** The name of a cell to edit that has no value. */\n    emptyCell: (header: string) => string;\n    save: string;\n    cancel: string;\n    /** The head of the row with the totals. */\n    total: string;\n    /** The name of the menu of a column. */\n    columnMenu: (header: string) => string;\n    moveStart: string;\n    moveEnd: string;\n    narrower: string;\n    wider: string;\n    fit: string;\n    hide: string;\n}"
+          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n    /** For screen readers, what pressing a cell does. */\n    edit: string;\n    /** The name of a cell to edit that has no value. */\n    emptyCell: (header: string) => string;\n    save: string;\n    cancel: string;\n    /** The head of a group, whose number of rows is written as in the grid. */\n    group: (header: string, value: string, count: string) => string;\n    /** The group of the rows that have no value. */\n    noGroup: string;\n    /** The head of the row with the totals. */\n    total: string;\n    /** The name of the menu of a column. */\n    columnMenu: (header: string) => string;\n    moveStart: string;\n    moveEnd: string;\n    narrower: string;\n    wider: string;\n    fit: string;\n    hide: string;\n}"
         },
         {
           "name": "BsGridNumberFilter",
@@ -15445,7 +15476,12 @@
           "name": "BsGridViewState",
           "kind": "interface",
           "description": "How someone has set up the grid. It can be kept as JSON.",
-          "code": "interface BsGridViewState {\n    /** The first one counts most. */\n    sort: readonly BsGridSort[];\n    filters: Readonly<Record<string, unknown>>;\n    pageSize: number;\n    density: 'comfortable' | 'compact' | 'spacious';\n    /** The fields of the columns that are hidden. */\n    hidden: readonly string[];\n    /** The width of each field that has one, such as `'12rem'`. */\n    widths: Readonly<Record<string, string>>;\n    /** All fields, from the start. Those that it does not name come last. */\n    order: readonly string[];\n}"
+          "code": "interface BsGridViewState {\n    /** The first one counts most. */\n    sort: readonly BsGridSort[];\n    filters: Readonly<Record<string, unknown>>;\n    pageSize: number;\n    density: 'comfortable' | 'compact' | 'spacious';\n    /** The fields of the columns that are hidden. */\n    hidden: readonly string[];\n    /** The width of each field that has one, such as `'12rem'`. */\n    widths: Readonly<Record<string, string>>;\n    /** The field whose values make the groups. */\n    groupBy: null | string;\n    /** All fields, from the start. Those that it does not name come last. */\n    order: readonly string[];\n}"
+        },
+        {
+          "name": "BsGroupHeaderContext",
+          "kind": "interface",
+          "code": "interface BsGroupHeaderContext<T = unknown> {\n    /** What the rows have in common. */\n    $implicit: any;\n    /** The same as the grid writes it. */\n    text: string;\n    /** Those of all pages. */\n    rows: readonly T[];\n}"
         },
         {
           "name": "BsGridAggregate",
@@ -15576,6 +15612,18 @@
               "string",
               "''",
               "Looks in all columns. For all five, use [( )]."
+            ],
+            [
+              "[(groupBy)]",
+              "string | null",
+              "null",
+              "The field whose values make groups, each with its own totals. Not in server mode, where the grid does not know all rows."
+            ],
+            [
+              "collapseAll(), expandAll()",
+              "void",
+              "",
+              "Methods that close or open all groups. Reach them with #grid=\"bsDataGrid\"."
             ],
             [
               "queryChange",
@@ -15878,6 +15926,11 @@
               "The field of a column that is editable. Call commit(value) or cancel()."
             ],
             [
+              "[bsGroupHeader]=\"rows\"",
+              "the value, text, rows",
+              "The head of a group, inside the button that closes it."
+            ],
+            [
               "bsFooterCell",
               "the total",
               "What stands under a column that has a total."
@@ -15992,6 +16045,11 @@
               "The frame around a cell to edit, under the mouse."
             ],
             [
+              "--ngxb-data-grid-group-bg",
+              "--bs-bg-1",
+              "The heads of the groups."
+            ],
+            [
               "--ngxb-data-grid-footer-bg",
               "as other cells",
               "The row with the totals."
@@ -16077,13 +16135,19 @@
           "id": "columns",
           "title": "Columns that people arrange, and totals",
           "text": "Pull the end of a head to change its width, or press twice to fit it. A right click, a long press or Shift and F10 on a head opens a menu that does the same, and moves the column. The view is one object: keep it, and the grid is the same after a reload. The totals are of all rows that pass the filters.",
-          "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsColumn,\n  BsDataGrid,\n  BsFooterCell,\n  BsGridToolbar,\n  BsGridViewState,\n} from '@whiteink/ngxb/table';\n\ninterface Order {\n  id: number;\n  item: string;\n  day: string;\n  pieces: number;\n  price: number;\n}\n\nconst ITEMS = ['Rope', 'Lamp', 'Anchor', 'Compass', 'Bell', 'Flag', 'Bucket'];\nconst KEY = 'ngxb-example-view';\nconst FIRST: BsGridViewState = {\n  sort: [],\n  filters: {},\n  pageSize: 5,\n  density: 'comfortable',\n  hidden: [],\n  widths: { item: '11rem' },\n  order: [],\n};\n\n@Component({\n  selector: 'app-columns-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      aria-label=\"Orders\"\n      resizable\n      reorderable\n      showColumns\n      showDensity\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [pageSize]=\"5\"\n      [pageSizeOptions]=\"[5, 10, 30]\"\n      [view]=\"view()\"\n      (viewChange)=\"keep($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" width=\"11rem\" sortable filterable />\n      <ng-container bsColumn=\"day\" header=\"Day\" type=\"date\" sortable />\n      <ng-container\n        bsColumn=\"pieces\"\n        header=\"Pieces\"\n        type=\"number\"\n        sortable\n        filterable\n        aggregate=\"sum\"\n      />\n      <ng-container bsColumn=\"price\" header=\"Price in €\" type=\"number\" sortable [aggregate]=\"worth\">\n        <ng-template bsFooterCell let-total>{{ total.toFixed(2) }} for all pieces</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <button type=\"button\" class=\"btn-outline theme-secondary btn-sm\" (click)=\"reset()\">\n          As at first\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class ColumnsExample {\n  protected readonly orders: Order[] = Array.from({ length: 30 }, (_, index) => ({\n    id: index,\n    item: ITEMS[index % 7],\n    day: `2026-12-${String(1 + ((index * 11) % 28)).padStart(2, '0')}`,\n    pieces: 1 + ((index * 5) % 12),\n    price: 4.5 + ((index * 17) % 60),\n  }));\n  protected readonly byId = (order: Order) => order.id;\n  /** What a total is can also be a function of the rows that pass the filters. */\n  protected readonly worth = (orders: readonly Order[]) =>\n    orders.reduce((sum, { pieces, price }) => sum + pieces * price, 0);\n\n  protected readonly view = signal(this.read());\n\n  protected keep(view: Partial<BsGridViewState> | undefined): void {\n    this.view.set(view);\n    // Your app may also send it to a server.\n    localStorage.setItem(KEY, JSON.stringify(view));\n  }\n\n  protected reset(): void {\n    this.view.set(FIRST);\n  }\n\n  private read(): Partial<BsGridViewState> | undefined {\n    const text = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);\n    return text ? JSON.parse(text) : undefined;\n  }\n}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsColumn,\n  BsDataGrid,\n  BsFooterCell,\n  BsGridToolbar,\n  BsGridViewState,\n} from '@whiteink/ngxb/table';\n\ninterface Order {\n  id: number;\n  item: string;\n  day: string;\n  pieces: number;\n  price: number;\n}\n\nconst ITEMS = ['Rope', 'Lamp', 'Anchor', 'Compass', 'Bell', 'Flag', 'Bucket'];\nconst KEY = 'ngxb-example-view';\nconst FIRST: BsGridViewState = {\n  sort: [],\n  filters: {},\n  pageSize: 5,\n  density: 'comfortable',\n  hidden: [],\n  widths: { item: '11rem' },\n  order: [],\n  groupBy: null,\n};\n\n@Component({\n  selector: 'app-columns-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      aria-label=\"Orders\"\n      resizable\n      reorderable\n      showColumns\n      showDensity\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [pageSize]=\"5\"\n      [pageSizeOptions]=\"[5, 10, 30]\"\n      [view]=\"view()\"\n      (viewChange)=\"keep($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" width=\"11rem\" sortable filterable />\n      <ng-container bsColumn=\"day\" header=\"Day\" type=\"date\" sortable />\n      <ng-container\n        bsColumn=\"pieces\"\n        header=\"Pieces\"\n        type=\"number\"\n        sortable\n        filterable\n        aggregate=\"sum\"\n      />\n      <ng-container bsColumn=\"price\" header=\"Price in €\" type=\"number\" sortable [aggregate]=\"worth\">\n        <ng-template bsFooterCell let-total>{{ total.toFixed(2) }} for all pieces</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <button type=\"button\" class=\"btn-outline theme-secondary btn-sm\" (click)=\"reset()\">\n          As at first\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class ColumnsExample {\n  protected readonly orders: Order[] = Array.from({ length: 30 }, (_, index) => ({\n    id: index,\n    item: ITEMS[index % 7],\n    day: `2026-12-${String(1 + ((index * 11) % 28)).padStart(2, '0')}`,\n    pieces: 1 + ((index * 5) % 12),\n    price: 4.5 + ((index * 17) % 60),\n  }));\n  protected readonly byId = (order: Order) => order.id;\n  /** What a total is can also be a function of the rows that pass the filters. */\n  protected readonly worth = (orders: readonly Order[]) =>\n    orders.reduce((sum, { pieces, price }) => sum + pieces * price, 0);\n\n  protected readonly view = signal(this.read());\n\n  protected keep(view: Partial<BsGridViewState> | undefined): void {\n    this.view.set(view);\n    // Your app may also send it to a server.\n    localStorage.setItem(KEY, JSON.stringify(view));\n  }\n\n  protected reset(): void {\n    this.view.set(FIRST);\n  }\n\n  private read(): Partial<BsGridViewState> | undefined {\n    const text = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);\n    return text ? JSON.parse(text) : undefined;\n  }\n}\n"
         },
         {
           "id": "editing",
           "title": "Edit the cells",
           "text": "Click a cell, or press Enter or F2 on it. Enter writes, Escape leaves it as it was, and a field stays open when the focus goes elsewhere. The grid never changes your data: it tells what someone wrote, and revert() takes it back when a server says no. Try to empty a name.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsCellEdit, BsColumn, BsDataGrid, BsEditCell } from '@whiteink/ngxb/table';\n\ninterface Item {\n  id: number;\n  item: string;\n  shelf: string;\n  pieces: number;\n  checked: string | null;\n  isLocked?: boolean;\n}\n\n@Component({\n  selector: 'app-editing-example',\n  imports: [BsColumn, BsDataGrid, BsEditCell],\n  template: `\n    <bs-data-grid\n      aria-label=\"Stock\"\n      [data]=\"items()\"\n      [rowId]=\"byId\"\n      [paginate]=\"false\"\n      (cellEdit)=\"save($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" sortable [editable]=\"isOpen\" />\n      <ng-container\n        bsColumn=\"shelf\"\n        header=\"Shelf\"\n        type=\"select\"\n        [filterOptions]=\"shelves\"\n        [editable]=\"isOpen\"\n      />\n      <ng-container bsColumn=\"pieces\" header=\"Pieces\" type=\"number\" [editable]=\"isOpen\">\n        <ng-template [bsEditCell]=\"items()\" let-item let-commit=\"commit\" let-cancel=\"cancel\">\n          <div class=\"btn-group btn-group-sm\">\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              aria-label=\"One less\"\n              (click)=\"commit(item.pieces - 1)\"\n            >\n              −\n            </button>\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              aria-label=\"One more\"\n              (click)=\"commit(item.pieces + 1)\"\n            >\n              +\n            </button>\n            <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"cancel()\">\n              Close\n            </button>\n          </div>\n        </ng-template>\n      </ng-container>\n      <ng-container bsColumn=\"checked\" header=\"Counted on\" type=\"date\" [editable]=\"isOpen\" />\n    </bs-data-grid>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ said() }}</p>\n  `,\n})\nexport class EditingExample {\n  protected readonly items = signal<Item[]>([\n    { id: 1, item: 'Rope', shelf: 'a', pieces: 12, checked: '2026-12-01' },\n    { id: 2, item: 'Lamp', shelf: 'b', pieces: 1, checked: null },\n    { id: 3, item: 'Anchor', shelf: 'a', pieces: 3, checked: '2026-11-20', isLocked: true },\n    { id: 4, item: 'Compass', shelf: 'c', pieces: 7, checked: '2026-12-15' },\n  ]);\n  protected readonly shelves = [\n    { value: 'a', label: 'By the door' },\n    { value: 'b', label: 'Under the window' },\n    { value: 'c', label: 'Cellar' },\n  ];\n  protected readonly said = signal('The anchor is locked.');\n  protected readonly byId = (item: Item) => item.id;\n  protected readonly isOpen = (item: Item) => !item.isLocked;\n\n  protected async save({ row, field, value, revert }: BsCellEdit<Item>): Promise<void> {\n    this.said.set('Saving');\n    // Here, your app would ask its server. The cell shows the new value meanwhile.\n    await new Promise((resolve) => setTimeout(resolve, 600));\n    if (value === '' || Number(value) < 0) {\n      revert();\n      this.said.set(`${row.item}: the server does not take this.`);\n      return;\n    }\n    this.items.update((all) =>\n      all.map((one) => (one.id === row.id ? { ...one, [field]: value } : one)),\n    );\n    this.said.set(`${row.item} is saved.`);\n  }\n}\n"
+        },
+        {
+          "id": "groups",
+          "title": "Groups with their totals",
+          "text": "groupBy takes a field, and the rows with the same value there stand under one head. Its button closes them, and the totals stay. What else is sorted is sorted inside the groups. The head of a group is there again when it continues on the next page.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar } from '@whiteink/ngxb/table';\n\ninterface Shift {\n  id: number;\n  name: string;\n  team: string;\n  berth: string;\n  hours: number;\n}\n\nconst NAMES = ['Ines', 'Jonas', 'Karim', 'Lena', 'Mika', 'Nour', 'Olga', 'Pavel'];\nconst TEAMS = ['Crane', 'Mooring', 'Gate'];\n\n@Component({\n  selector: 'app-groups-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      #grid=\"bsDataGrid\"\n      aria-label=\"Shifts\"\n      [data]=\"shifts\"\n      [rowId]=\"byId\"\n      [pageSize]=\"10\"\n      [groupBy]=\"by()\"\n    >\n      <ng-container bsColumn=\"name\" header=\"Name\" sortable />\n      <ng-container bsColumn=\"team\" header=\"Team\" sortable />\n      <ng-container bsColumn=\"berth\" header=\"Berth\" sortable />\n      <ng-container bsColumn=\"hours\" header=\"Hours\" type=\"number\" sortable aggregate=\"sum\">\n        <ng-template bsFooterCell let-total>{{ total }} h</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <div class=\"btn-group btn-group-sm\" role=\"group\" aria-label=\"Group by\">\n          @for (one of choices; track one.field) {\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              [class.active]=\"by() === one.field\"\n              [attr.aria-pressed]=\"by() === one.field\"\n              (click)=\"by.set(one.field)\"\n            >\n              {{ one.text }}\n            </button>\n          }\n        </div>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          [disabled]=\"!by()\"\n          (click)=\"grid.collapseAll()\"\n        >\n          Only the totals\n        </button>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          [disabled]=\"!by()\"\n          (click)=\"grid.expandAll()\"\n        >\n          All rows\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class GroupsExample {\n  protected readonly by = signal<string | null>('team');\n  protected readonly choices = [\n    { field: 'team', text: 'By team' },\n    { field: 'berth', text: 'By berth' },\n    { field: null, text: 'No groups' },\n  ];\n  protected readonly shifts: Shift[] = Array.from({ length: 24 }, (_, index) => ({\n    id: index,\n    name: NAMES[index % 8],\n    team: TEAMS[(index * 5) % 3],\n    berth: ['North', 'Middle', 'South'][(index >> 1) % 3],\n    hours: 4 + ((index * 7) % 5),\n  }));\n  protected readonly byId = (shift: Shift) => shift.id;\n}\n"
         },
         {
           "id": "looks",

@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { BsButton } from '@whiteink/ngxb/button';
 import { BsCopyButton } from '@whiteink/ngxb/copy-button';
 import { BsEmptyState } from '@whiteink/ngxb/empty-state';
+import { BsSelect } from '@whiteink/ngxb/select';
 import {
   BsCell,
   BsCellEdit,
@@ -34,6 +35,7 @@ const CRANE = 500;
     BsGridEmpty,
     BsGridToolbar,
     BsRowDetail,
+    BsSelect,
     CurrencyPipe,
   ],
   templateUrl: './manifest.html',
@@ -53,6 +55,13 @@ export class Manifest {
     Held: 'theme-warning',
     Released: 'theme-success',
   };
+
+  protected readonly groups = [
+    { value: 'ship', label: 'By ship' },
+    { value: 'state', label: 'By state' },
+  ];
+  protected readonly labelOf = ({ label }: { label: string }) => label;
+  protected readonly valueOf = ({ value }: { value: string }) => value;
 
   protected readonly held = computed(
     () => this.harbour.cargo().filter(({ state }) => state === 'Held').length,
@@ -87,6 +96,10 @@ export class Manifest {
     }
     this.harbour.changeCargo(row.number, { [field]: value });
     this.toasts.show(`${row.number} is changed.`, { variant: 'success' });
+  }
+
+  protected group(field: string | null): void {
+    this.harbour.view.update((view) => ({ ...view, groupBy: field }));
   }
 
   protected clear(): void {

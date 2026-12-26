@@ -49,6 +49,8 @@ export interface BsGridViewState {
   hidden: readonly string[];
   /** The width of each field that has one, such as `'12rem'`. */
   widths: Readonly<Record<string, string>>;
+  /** The field whose values make the groups. */
+  groupBy: string | null;
   /** All fields, from the start. Those that it does not name come last. */
   order: readonly string[];
 }
