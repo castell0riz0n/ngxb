@@ -80,6 +80,11 @@
   /* Components of @whiteink/ngxb. */
   --ngxb-scheduler-event-radius: var(--bs-radius-4);
   --ngxb-timeline-grid-color: var(--bs-border-color);
+  --ngxb-data-grid-header-color: var(--bs-fg-2);
+  --ngxb-data-grid-header-font-size: var(--bs-font-size-sm);
+  --ngxb-data-grid-header-font-weight: var(--bs-font-weight-semibold);
+  --ngxb-data-grid-row-hover-bg: light-dark(rgb(10 69 201 / 6%), rgb(122 162 255 / 10%));
+  --ngxb-data-grid-row-selected-bg: light-dark(rgb(10 69 201 / 12%), rgb(122 162 255 / 20%));
 }
 /* Bootstrap sets the variables of a component on the component, so a theme does too. */
 [data-ngxb-theme='signal'] {

@@ -19,14 +19,66 @@
 .scroll {
   min-block-size: 0;
   overflow: auto;
+  border-radius: var(--ngxb-data-grid-radius, 0);
+}
+.elevated {
+  background-color: var(--ngxb-data-grid-bg, var(--bs-bg-body));
+  border-radius: var(--ngxb-data-grid-radius, var(--bs-radius-7));
+  box-shadow: var(--ngxb-data-grid-shadow, var(--bs-box-shadow));
 }
 table {
+  /* Bootstrap sets its own on the table, where a value from further out is not seen. */
+  --bs-table-bg: var(--ngxb-data-grid-bg, var(--bs-bg-body));
+  --bs-table-color: var(--ngxb-data-grid-color, var(--bs-fg-body));
+  --bs-table-border-color: var(--ngxb-data-grid-border-color, var(--bs-border-color));
+  font-size: var(--ngxb-data-grid-font-size, inherit);
   /* Lines between collapsed cells do not stay with a sticky cell. */
   border-collapse: separate;
   border-spacing: 0;
 }
+.table th,
+.table td {
+  --bs-table-cell-padding-x: calc(var(--ngxb-data-grid-cell-padding-x, 0.5rem) * var(--x, 1));
+  --bs-table-cell-padding-y: calc(var(--ngxb-data-grid-cell-padding-y, 0.5rem) * var(--y, 1));
+}
+.compact {
+  --x: 0.5;
+  --y: 0.5;
+}
 .spacious {
-  --bs-table-cell-padding-y: 0.875rem;
+  --y: 1.75;
+}
+thead {
+  --bs-table-bg: var(--ngxb-data-grid-header-bg, var(--ngxb-data-grid-bg, var(--bs-bg-body)));
+  --bs-table-color: var(
+    --ngxb-data-grid-header-color,
+    var(--ngxb-data-grid-color, var(--bs-fg-body))
+  );
+}
+th {
+  font-size: var(--ngxb-data-grid-header-font-size, inherit);
+  font-weight: var(--ngxb-data-grid-header-font-weight, var(--bs-font-weight-bold));
+}
+/* Pictures, since Bootstrap draws the colours of a state with a shadow over them. */
+.table [data-row] > td {
+  background-image:
+    linear-gradient(var(--hover, transparent) 0 0), linear-gradient(var(--stripe, transparent) 0 0);
+}
+.odd {
+  --stripe: var(--ngxb-data-grid-row-stripe-bg, transparent);
+}
+[data-row]:hover {
+  --hover: var(--ngxb-data-grid-row-hover-bg, transparent);
+}
+.table-active {
+  --bs-table-bg-state: var(
+    --ngxb-data-grid-row-selected-bg,
+    color-mix(in srgb, var(--bs-table-active-color) var(--bs-table-active-bg-factor), transparent)
+  );
+}
+:is(.minimal, .elevated) tbody > :last-child > td,
+.minimal tbody > tr > td {
+  border-block-end-width: 0;
 }
 .sticky thead {
   position: sticky;
@@ -85,6 +137,10 @@ td {
 .check {
   display: block;
   margin: 0;
+}
+/* In a row with a theme, Bootstrap would fill an empty box, too. */
+.check:not(:checked, :indeterminate) {
+  background-color: var(--bs-check-bg);
 }
 .toggle {
   display: grid;

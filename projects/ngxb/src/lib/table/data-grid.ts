@@ -20,7 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsAppearance, injectBsAppearance, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { ɵinjectDateText } from '@whiteink/ngxb/datepicker';
 import { BsGrid, BsGridCell, BsGridCellWidget, BsGridRow } from '@whiteink/ngxb/grid';
 import {
@@ -133,6 +133,13 @@ export class BsDataGrid<T = unknown> {
   readonly filterDebounce = input(300, { transform: numberAttribute });
   /** Such as `'de-DE'`. */
   readonly locale = input<string>();
+  readonly appearance = input<BsAppearance>();
+  readonly tableClass = input<string>();
+  /** For the `thead`. */
+  readonly headerClass = input<string>();
+  readonly toolbarClass = input<string>();
+  /** For all rows, or a function that gives the classes of one. */
+  readonly rowClass = input<string | ((row: T) => string)>();
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
@@ -168,7 +175,8 @@ export class BsDataGrid<T = unknown> {
   protected readonly detail = contentChild<BsRowDetail<T>>(BsRowDetail);
   private readonly table = viewChild.required<ElementRef<HTMLTableElement>>('table');
 
-  private readonly config = ɵinjectBsConfig().grid ?? {};
+  protected readonly config = ɵinjectBsConfig().grid ?? {};
+  protected readonly look = injectBsAppearance(this.appearance, 'grid');
   protected readonly labels = { ...DEFAULT_LABELS, ...this.config.labels };
   private readonly appLocale = inject(LOCALE_ID);
   private readonly document = inject(DOCUMENT);
@@ -393,6 +401,11 @@ export class BsDataGrid<T = unknown> {
     // The day as someone sees it, and not what it is in London at that moment.
     const isDay = column.type() === 'date' && typeof value !== 'string';
     return column.exportValue()?.(row) ?? (isDay ? this.dates.toIso(value) : value);
+  }
+
+  protected classOfRow(row: T): string {
+    const classes = this.rowClass() ?? this.config.rowClass ?? '';
+    return typeof classes === 'function' ? classes(row) : classes;
   }
 
   protected write(value: number): string {

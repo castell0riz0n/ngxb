@@ -1,3 +1,4 @@
+import type { BsAppearance } from '@whiteink/ngxb';
 import type { BsGridNumberOperator } from './query';
 
 /** How much room the rows have. */
@@ -37,6 +38,12 @@ export interface BsGridConfig {
   /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
   locale?: string;
   labels?: Partial<BsGridLabels>;
+  /** Default `'default'`. */
+  appearance?: BsAppearance;
+  tableClass?: string;
+  headerClass?: string;
+  toolbarClass?: string;
+  rowClass?: string;
 }
 
 declare module '@whiteink/ngxb' {

@@ -2,6 +2,7 @@ import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { CompactExample } from './examples/compact';
 import { CustomExample } from './examples/custom';
+import { LooksExample } from './examples/looks';
 import { ServerExample } from './examples/server';
 import { SOURCES } from './sources';
 
@@ -33,5 +34,12 @@ export const EXAMPLES: Example[] = [
     text: 'The head and the first column stay in view. For that, the grid needs a height of its own. The file has all rows, in the order on screen.',
     component: CompactExample,
     source: SOURCES['compact'],
+  },
+  {
+    id: 'looks',
+    title: 'Make it yours',
+    text: 'Three looks of the same rows. Variables change colours and room, appearance changes the frame, and rowClass and cellClass take a function: long stays are bold, and too long ones have the colours of a warning. Never let a colour alone say something that matters.',
+    component: LooksExample,
+    source: SOURCES['looks'],
   },
 ];

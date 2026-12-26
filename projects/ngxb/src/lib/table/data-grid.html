@@ -1,5 +1,5 @@
 @if (toolbar() || showSearch() || showColumns() || showDensity() || showExport()) {
-  <div class="toolbar">
+  <div class="toolbar" [class]="toolbarClass() ?? config.toolbarClass">
     @if (toolbar(); as toolbar) {
       <ng-container [ngTemplateOutlet]="toolbar.template" />
     }
@@ -55,6 +55,7 @@
 }
 <div
   class="scroll"
+  [class]="look()"
   [style.scroll-padding-block-start.px]="stickyHeader() ? sizes().head : null"
   [style.--view.px]="sizes().view"
 >
@@ -62,7 +63,9 @@
     #table
     bsGrid
     class="mb-0"
-    [class.table-sm]="density() === 'compact'"
+    [class]="tableClass() ?? config.tableClass"
+    [class.table]="look() !== 'unstyled'"
+    [class.compact]="density() === 'compact'"
     [class.spacious]="density() === 'spacious'"
     [class.sticky]="stickyHeader()"
     [attr.aria-busy]="loading() || null"
@@ -76,7 +79,7 @@
     (keydown.pagedown)="moveBy(10, $event)"
     (keydown.pageup)="moveBy(-10, $event)"
   >
-    <thead>
+    <thead [class]="headerClass() ?? config.headerClass">
       <tr bsGridRow>
         @if (selectable()) {
           <td bsGridCell class="tool" [bsStick]="0">
@@ -101,7 +104,9 @@
             bsGridCell
             [bsStick]="extra() + index"
             scope="col"
+            [class]="column.headerClass()"
             [class.number]="column.type() === 'number'"
+            [style.text-align]="column.align()"
             [style.width]="column.width()"
             [style.min-width]="column.width()"
             [attr.aria-sort]="orders()[column.field()]?.name"
@@ -183,7 +188,14 @@
         @let id = rowId()(row);
         @let isOpen = !!detail() && open().has(id);
         @let isChosen = selectable() ? chosen().has(id) : null;
-        <tr bsGridRow data-row [class.table-active]="isChosen" [attr.aria-selected]="isChosen">
+        <tr
+          bsGridRow
+          data-row
+          [class]="classOfRow(row)"
+          [class.odd]="index % 2"
+          [class.table-active]="isChosen"
+          [attr.aria-selected]="isChosen"
+        >
           @if (selectable()) {
             <td bsGridCell class="tool" [bsStick]="0">
               <input
@@ -214,7 +226,13 @@
             </td>
           }
           @for (column of shown(); track column) {
-            <td bsGridCell [bsStick]="extra() + $index" [class.number]="column.type() === 'number'">
+            <td
+              bsGridCell
+              [bsStick]="extra() + $index"
+              [class]="column.classOf(row)"
+              [class.number]="column.type() === 'number'"
+              [style.text-align]="column.align()"
+            >
               @if (column.interactive()) {
                 <div
                   bsGridCellWidget

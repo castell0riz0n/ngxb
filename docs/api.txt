@@ -4552,11 +4552,15 @@ export declare class BsColumn<T = unknown> {
     readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly exportValue: import("@angular/core").InputSignal<((row: T) => string) | undefined>;
     readonly sticky: import("@angular/core").InputSignal<"end" | "start" | null>;
-    readonly width: import("@angular/core").InputSignal<string | undefined>;
+    readonly width: import("@angular/core").ModelSignal<string | undefined>;
+    readonly align: import("@angular/core").InputSignal<"center" | "end" | "start" | undefined>;
+    readonly headerClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly cellClass: import("@angular/core").InputSignal<((row: T, value: unknown) => string) | string | undefined>;
     readonly hidden: import("@angular/core").ModelSignal<boolean>;
     readonly cell: Signal<BsCell<any> | undefined>;
     readonly headerCell: Signal<BsHeaderCell | undefined>;
     readonly filterCell: Signal<BsFilterCell | undefined>;
+    classOf(row: T): string;
     read(row: T): unknown;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsColumn<any>, "[bsColumn]", [
         "bsColumn"
@@ -4621,12 +4625,28 @@ export declare class BsColumn<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "align": {
+            "alias": "align";
+            "required": false;
+            "isSignal": true;
+        };
+        "headerClass": {
+            "alias": "headerClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "cellClass": {
+            "alias": "cellClass";
+            "required": false;
+            "isSignal": true;
+        };
         "hidden": {
             "alias": "hidden";
             "required": false;
             "isSignal": true;
         };
     }, {
+        "width": "widthChange";
         "hidden": "hiddenChange";
     }, [
         "cell",
@@ -4660,6 +4680,11 @@ interface BsGridLabels {
 interface BsGridConfig {
     locale?: string;
     labels?: Partial<BsGridLabels>;
+    appearance?: BsAppearance;
+    tableClass?: string;
+    headerClass?: string;
+    toolbarClass?: string;
+    rowClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -4687,6 +4712,11 @@ export declare class BsDataGrid<T = unknown> {
     readonly stickyHeader: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly filterDebounce: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
+    readonly tableClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly headerClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly toolbarClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly rowClass: import("@angular/core").InputSignal<((row: T) => string) | string | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
     readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
     readonly page: import("@angular/core").ModelSignal<number>;
@@ -4810,6 +4840,31 @@ export declare class BsDataGrid<T = unknown> {
         };
         "locale": {
             "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "appearance": {
+            "alias": "appearance";
+            "required": false;
+            "isSignal": true;
+        };
+        "tableClass": {
+            "alias": "tableClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "headerClass": {
+            "alias": "headerClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "toolbarClass": {
+            "alias": "toolbarClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "rowClass": {
+            "alias": "rowClass";
             "required": false;
             "isSignal": true;
         };

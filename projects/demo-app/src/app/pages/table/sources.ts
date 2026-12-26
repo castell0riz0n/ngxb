@@ -2,6 +2,7 @@
 import basicSource from './examples/basic.ts' with { loader: 'text' };
 import compactSource from './examples/compact.ts' with { loader: 'text' };
 import customSource from './examples/custom.ts' with { loader: 'text' };
+import looksSource from './examples/looks.ts' with { loader: 'text' };
 import serverSource from './examples/server.ts' with { loader: 'text' };
 
 /** The files of the examples that run on the page, as text. */
@@ -10,4 +11,5 @@ export const SOURCES: Record<string, string> = {
   server: serverSource,
   custom: customSource,
   compact: compactSource,
+  looks: looksSource,
 };

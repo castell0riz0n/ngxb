@@ -511,9 +511,9 @@ Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsDataGrid` | `bs-data-grid` | `data*` `rowId` `mode` `total` `loading` `error` `selectable` `enableSorting` `enableHeaderFilters` `multiSort` `paginate` `pageSizeOptions` `goToPage` `showSearch` `showColumns` `showDensity` `showExport` `stickyHeader` `filterDebounce` `locale` `aria-label` `aria-labelledby` `page↔` `pageSize↔` `sort↔` `filters↔` `globalSearch↔` `selection↔` `expanded↔` `density↔` | `queryChange` `retry` |
+| `BsDataGrid` | `bs-data-grid` | `data*` `rowId` `mode` `total` `loading` `error` `selectable` `enableSorting` `enableHeaderFilters` `multiSort` `paginate` `pageSizeOptions` `goToPage` `showSearch` `showColumns` `showDensity` `showExport` `stickyHeader` `filterDebounce` `locale` `appearance` `tableClass` `headerClass` `toolbarClass` `rowClass` `aria-label` `aria-labelledby` `page↔` `pageSize↔` `sort↔` `filters↔` `globalSearch↔` `selection↔` `expanded↔` `density↔` | `queryChange` `retry` |
 | `BsCell` | `ng-template[bsCell]` | `bsCell` |  |
-| `BsColumn` | `[bsColumn]` | `bsColumn*` `header` `type` `value` `sortable` `filterable` `filterOptions` `compare` `interactive` `exportValue` `sticky` `width` `hidden↔` |  |
+| `BsColumn` | `[bsColumn]` | `bsColumn*` `header` `type` `value` `sortable` `filterable` `filterOptions` `compare` `interactive` `exportValue` `sticky` `width↔` `align` `headerClass` `cellClass` `hidden↔` |  |
 | `BsFilterCell` | `ng-template[bsFilterCell]` |  |  |
 | `BsGridEmpty` | `ng-template[bsGridEmpty]` |  |  |
 | `BsGridError` | `ng-template[bsGridError]` |  |  |

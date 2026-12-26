@@ -72,4 +72,36 @@ Give the rows to the template for the type of the variable:
 - `selectable="multiple"` or `"single"` with `[(selection)]`: a list of row ids. It stays when the page changes.
 - `sticky="start"` or `"end"` on a column and `stickyHeader` on the grid keep them in view. For the head, the grid needs a height.
 - `showColumns`, `showDensity` and `showExport` add tools over the table. `exportCsv()` saves the rows; in server mode only those that are loaded.
+- `align="center"` on a column, and `[(width)]`.
+
+## Style it
+
+Take the first that is enough. Never write CSS for `td` or `tr` of the grid: its insides are not part of the interface.
+
+1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
+2. `appearance`: `elevated` is a card, `minimal` has no lines between rows, `unstyled` has nothing of Bootstrap's table.
+3. Classes: `tableClass`, `headerClass`, `toolbarClass` and `rowClass` on the grid, `headerClass` and `cellClass` on a column. `rowClass` and `cellClass` also take a function. The classes must come from Bootstrap or a global stylesheet, not from the styles of your component.
+4. Templates, as above.
+
+```ts
+import { provideBsConfig } from '@whiteink/ngxb';
+import '@whiteink/ngxb/table';
+
+interface Booking {
+  late: boolean;
+}
+
+/** `[rowClass]="late"` */
+export const late = (booking: Booking) => (booking.late ? 'theme-danger' : '');
+/** `[cellClass]="owed"` */
+export const owed = (_: Booking, value: unknown) => (Number(value) < 0 ? 'fg-danger' : '');
+
+/** For all grids of the app. */
+export const looks = provideBsConfig({ grid: { appearance: 'elevated', headerClass: 'text-nowrap' } });
+```
+
+A colour must not be the only thing that says something: write it in a cell, too.
+
+## Other languages
+
 - `labels` for other languages are in `provideBsConfig({ grid: { labels: { … } } })`.

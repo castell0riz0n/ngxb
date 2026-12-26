@@ -158,7 +158,7 @@ The other components have a section there too, with their defaults and texts. Th
 
 ## Change how it looks
 
-From the least to the most work: CSS variables, which begin with `--bs-` and `--ngxb-`; classes for the parts, such as `panelClass` and `itemClass`; templates; and `appearance="unstyled"` on alerts, countdowns and floating buttons, which leaves only what makes them work. The settings take the classes and the appearance, too. An input or a template wins over `provideBsScopedConfig`, which wins over `provideBsConfig`, and all of them win over CSS. The page Customization of the demo shows each of them.
+From the least to the most work: CSS variables, which begin with `--bs-` and `--ngxb-`; classes for the parts, such as `panelClass` and `itemClass`; templates; and `appearance="unstyled"` on alerts, countdowns, floating buttons and data grids, which leaves only what makes them work. The settings take the classes and the appearance, too. An input or a template wins over `provideBsScopedConfig`, which wins over `provideBsConfig`, and all of them win over CSS. The page Customization of the demo shows each of them, and the page Data grid has a guide for tables, with classes by row and by value.
 
 ## Sheets on phones
 

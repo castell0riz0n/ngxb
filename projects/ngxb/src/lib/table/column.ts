@@ -128,7 +128,12 @@ export class BsColumn<T = unknown> {
   /** The side at which it stays in view when the table scrolls. */
   readonly sticky = input<'start' | 'end' | null>(null);
   /** Such as `'12rem'`. */
-  readonly width = input<string>();
+  readonly width = model<string>();
+  /** Default is `end` for numbers and `start` for all others. */
+  readonly align = input<'start' | 'center' | 'end'>();
+  readonly headerClass = input<string>();
+  /** For all cells, or a function that gives the classes of one. */
+  readonly cellClass = input<string | ((row: T, value: unknown) => string)>();
   readonly hidden = model(false);
 
   /** @internal */
@@ -137,6 +142,12 @@ export class BsColumn<T = unknown> {
   readonly headerCell = contentChild(BsHeaderCell);
   /** @internal */
   readonly filterCell = contentChild(BsFilterCell);
+
+  /** @internal */
+  classOf(row: T): string {
+    const classes = this.cellClass() ?? '';
+    return typeof classes === 'function' ? classes(row, this.read(row)) : classes;
+  }
 
   /** @internal */
   read(row: T): unknown {

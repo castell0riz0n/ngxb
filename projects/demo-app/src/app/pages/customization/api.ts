@@ -24,6 +24,14 @@ export const API: ApiTable[] = [
         '',
         '--ngxb-scheduler-*',
       ],
+      [
+        'bs-data-grid',
+        'grid',
+        'tableClass, headerClass, toolbarClass, rowClass; on a column headerClass, cellClass',
+        'bsCell, bsHeaderCell, bsFilterCell, bsRowDetail, bsGridToolbar, bsGridEmpty',
+        'Yes',
+        '--ngxb-data-grid-*',
+      ],
       ['bs-timeline', 'timeline', 'itemClass', 'bsTimelineItem', '', '--ngxb-timeline-*'],
       [
         'bs-countdown',
