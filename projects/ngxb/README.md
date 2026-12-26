@@ -2,6 +2,8 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all.
 
+Two invented apps show what you can make of them. In the [harbour](https://castell0riz0n.github.io/ngxb/harbour) nothing looks like Bootstrap: turn on Inspect there and click anything, and you get its import, its markup and all that you can change. The [school](https://castell0riz0n.github.io/ngxb/school) uses every part. For tables, see the harbour's [cargo manifest](https://castell0riz0n.github.io/ngxb/harbour/manifest) and the [page of the data grid](https://castell0riz0n.github.io/ngxb/table): groups, totals, rows that are edited in place, views that are kept, and CSV.
+
 | Import from                     | What it has                                                                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@whiteink/ngxb/accordion`      | Titles that open what is below them, on `<details>`                                                                         |
