@@ -10492,6 +10492,678 @@
       ]
     },
     {
+      "name": "scheduler",
+      "import": "@whiteink/ngxb/scheduler",
+      "description": "`<bs-scheduler>`: events in a month, a week or a day, in the four calendars, to move, resize and drop",
+      "config": {
+        "key": "scheduler",
+        "type": "BsSchedulerConfig"
+      },
+      "exports": [
+        {
+          "name": "BsScheduler",
+          "kind": "component",
+          "generics": "T = unknown, D = unknown",
+          "description": "Events in a month, a week or a day, in any of the four calendars.",
+          "selector": "bs-scheduler",
+          "exportAs": "bsScheduler",
+          "inputs": [
+            {
+              "name": "events",
+              "type": "readonly BsSchedulerEvent<T>[]",
+              "default": "[]",
+              "description": "Each with id, title, start and end as Date, and allDay, color, category, resourceId, editable or data. The end is not part of the event."
+            },
+            {
+              "name": "view",
+              "type": "BsSchedulerView",
+              "default": "'month'",
+              "model": true,
+              "description": "A model, for [(view)]."
+            },
+            {
+              "name": "date",
+              "type": "D | null",
+              "default": "null",
+              "model": true,
+              "description": "A day in what is shown, as `BsDateAdapter` stores it. Default: today."
+            },
+            {
+              "name": "views",
+              "type": "readonly BsSchedulerView[]",
+              "default": "['month', 'week', 'day']",
+              "description": "The buttons at the top."
+            },
+            {
+              "name": "resources",
+              "type": "readonly BsSchedulerResource[]",
+              "default": "[]",
+              "description": "The columns of the day view. Events of no column are not in it."
+            },
+            {
+              "name": "calendar",
+              "type": "BsCalendarInput | undefined",
+              "description": "One of the four calendars. Default: from the settings."
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "Also decides the digits. Default: from the settings."
+            },
+            {
+              "name": "firstDayOfWeek",
+              "type": "number | undefined",
+              "description": "1 = Monday … 7 = Sunday. Default: the calendar's."
+            },
+            {
+              "name": "secondaryCalendar",
+              "type": "BsCalendarInput | undefined",
+              "description": "Shows a small second number for each day. Default: from the settings."
+            },
+            {
+              "name": "secondaryLocale",
+              "type": "string | undefined",
+              "description": "For the second number.",
+              "default": "'en'"
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether events can be moved and resized."
+            },
+            {
+              "name": "selectable",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether a drag over empty places chooses them."
+            },
+            {
+              "name": "slotMinutes",
+              "type": "number",
+              "default": "30",
+              "description": "The length of an empty place."
+            },
+            {
+              "name": "snapMinutes",
+              "type": "number",
+              "default": "15",
+              "description": "The steps in which events move."
+            },
+            {
+              "name": "startHour",
+              "type": "number",
+              "default": "0",
+              "description": "The first hour of a day."
+            },
+            {
+              "name": "endHour",
+              "type": "number",
+              "default": "24",
+              "description": "The hour at which a day ends."
+            },
+            {
+              "name": "scrollHour",
+              "type": "number",
+              "default": "8",
+              "description": "The first hour in sight."
+            },
+            {
+              "name": "maxEvents",
+              "type": "number",
+              "default": "3",
+              "description": "The rows of events in a day of the month. The others are behind a button."
+            },
+            {
+              "name": "fullscreen",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Whether it covers the window."
+            },
+            {
+              "name": "showFullscreen",
+              "type": "boolean",
+              "default": "false",
+              "description": "Shows a button for that."
+            },
+            {
+              "name": "eventMenu",
+              "type": "BsContextMenuContent<BsSchedulerEvent<T>> | null | undefined",
+              "description": "A menu after a right click or a long press on an event."
+            },
+            {
+              "name": "slotMenu",
+              "type": "BsContextMenuContent<BsSchedulerSlot> | null | undefined",
+              "description": "The same for empty places."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "eventClick",
+              "type": "BsSchedulerClick<T>"
+            },
+            {
+              "name": "eventDoubleClick",
+              "type": "BsSchedulerClick<T>"
+            },
+            {
+              "name": "slotClick",
+              "type": "BsSchedulerSlot"
+            },
+            {
+              "name": "slotDoubleClick",
+              "type": "BsSchedulerSlot"
+            },
+            {
+              "name": "rangeSelect",
+              "type": "BsSchedulerSlot",
+              "description": "Several places, by a drag or with Shift and the arrow keys."
+            },
+            {
+              "name": "eventDrop",
+              "type": "BsSchedulerChange<T>"
+            },
+            {
+              "name": "eventResize",
+              "type": "BsSchedulerChange<T>"
+            },
+            {
+              "name": "externalDrop",
+              "type": "BsSchedulerExternalDrop",
+              "description": "A `[bsSchedulerItem]` was let go here."
+            },
+            {
+              "name": "rangeChange",
+              "type": "BsSchedulerRange",
+              "description": "What is shown, at first and whenever that changes."
+            }
+          ],
+          "members": [
+            {
+              "name": "move",
+              "type": "(by: number) => void",
+              "description": "Goes some months, weeks or days on, or back."
+            },
+            {
+              "name": "goToToday",
+              "type": "() => void"
+            }
+          ],
+          "content": [
+            "[bsSchedulerActions]"
+          ]
+        },
+        {
+          "name": "BsSchedulerDayTemplate",
+          "kind": "directive",
+          "description": "More in the day cells of a month, below the number.",
+          "selector": "ng-template[bsSchedulerDay]",
+          "context": "BsSchedulerDayContext"
+        },
+        {
+          "name": "BsSchedulerEventTemplate",
+          "kind": "directive",
+          "generics": "T",
+          "description": "The contents of an event: `<ng-template [bsSchedulerEvent]=\"events()\" let-event>`.",
+          "selector": "ng-template[bsSchedulerEvent]",
+          "inputs": [
+            {
+              "name": "bsSchedulerEvent",
+              "type": "\"\" | readonly BsSchedulerEvent<T>[]",
+              "default": "''",
+              "description": "Only for the type."
+            }
+          ],
+          "context": "BsSchedulerEventContext<T>"
+        },
+        {
+          "name": "BsSchedulerItem",
+          "kind": "directive",
+          "description": "Something outside a scheduler, such as a task in a list, that can be dragged onto it.",
+          "selector": "[bsSchedulerItem]",
+          "inputs": [
+            {
+              "name": "bsSchedulerItem",
+              "type": "BsSchedulerExternalItem<unknown>",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "BsSchedulerToolbarTemplate",
+          "kind": "directive",
+          "description": "In place of the toolbar.",
+          "selector": "ng-template[bsSchedulerToolbar]",
+          "context": "BsSchedulerToolbarContext"
+        },
+        {
+          "name": "BsSchedulerChange",
+          "kind": "interface",
+          "description": "An event was moved or resized. The scheduler shows it there until `events` changes.",
+          "code": "interface BsSchedulerChange<T = unknown> {\n    event: BsSchedulerEvent<T>;\n    oldStart: Date;\n    oldEnd: Date;\n    newStart: Date;\n    newEnd: Date;\n    oldResourceId?: BsSchedulerId;\n    newResourceId?: BsSchedulerId;\n    /** Puts it back, such as after an error of the server. Does nothing once `events` has changed. */\n    revert(): void;\n}"
+        },
+        {
+          "name": "BsSchedulerClick",
+          "kind": "interface",
+          "code": "interface BsSchedulerClick<T = unknown> {\n    event: BsSchedulerEvent<T>;\n    originalEvent: Event;\n}"
+        },
+        {
+          "name": "BsSchedulerConfig",
+          "kind": "interface",
+          "description": "Calendar, language, digits and the first day of the week come from `datepicker`.",
+          "code": "interface BsSchedulerConfig {\n    labels?: Partial<BsSchedulerLabels>;\n}"
+        },
+        {
+          "name": "BsSchedulerDayContext",
+          "kind": "interface",
+          "code": "interface BsSchedulerDayContext {\n    $implicit: Date;\n    /** Of the month before or after. */\n    outside: boolean;\n    today: boolean;\n}"
+        },
+        {
+          "name": "BsSchedulerEvent",
+          "kind": "interface",
+          "description": "Something that happens. Times are those of the clock on the wall, in the user's own zone.",
+          "code": "interface BsSchedulerEvent<T = unknown> {\n    /** Must not change, and belong to this event only. */\n    id: BsSchedulerId;\n    title: string;\n    start: Date;\n    /** The first moment after it. For whole days, midnight after the last one. */\n    end: Date;\n    allDay?: boolean;\n    /** A colour of Bootstrap such as `success`, or any of CSS. Default `primary`. */\n    color?: string;\n    /** Shown below the title where there is room. */\n    category?: string;\n    /** Which column of the day view it belongs to, if there are `resources`. */\n    resourceId?: BsSchedulerId;\n    /** Whether it can be moved and resized. Default: what `editable` of the scheduler says. */\n    editable?: boolean;\n    /** Anything of your own. */\n    data?: T;\n}"
+        },
+        {
+          "name": "BsSchedulerEventContext",
+          "kind": "interface",
+          "code": "interface BsSchedulerEventContext<T> {\n    $implicit: BsSchedulerEvent<T>;\n    /** Such as `10:00 – 11:30`. Empty for whole days. */\n    time: string;\n    view: BsSchedulerView;\n}"
+        },
+        {
+          "name": "BsSchedulerExternalDrop",
+          "kind": "interface",
+          "code": "interface BsSchedulerExternalDrop extends BsSchedulerSlot {\n    item: BsSchedulerExternalItem;\n}"
+        },
+        {
+          "name": "BsSchedulerExternalItem",
+          "kind": "interface",
+          "description": "Something outside that can be dragged in.",
+          "code": "interface BsSchedulerExternalItem<T = unknown> {\n    title: string;\n    /** Default 60. */\n    minutes?: number;\n    data?: T;\n}"
+        },
+        {
+          "name": "BsSchedulerLabels",
+          "kind": "interface",
+          "description": "Interface text that the browser cannot supply.",
+          "code": "interface BsSchedulerLabels {\n    today: string;\n    previous: string;\n    next: string;\n    views: string;\n    month: string;\n    week: string;\n    day: string;\n    allDay: string;\n    fullscreen: string;\n    /** For the events of a day that do not fit. */\n    more: (count: string) => string;\n    /** Read out after the keyboard has moved or resized an event. */\n    moved: (title: string, when: string) => string;\n}"
+        },
+        {
+          "name": "BsSchedulerRange",
+          "kind": "interface",
+          "description": "What is on the screen, for loading events.",
+          "code": "interface BsSchedulerRange {\n    start: Date;\n    end: Date;\n    view: BsSchedulerView;\n}"
+        },
+        {
+          "name": "BsSchedulerResource",
+          "kind": "interface",
+          "description": "A column of the day view, such as a room.",
+          "code": "interface BsSchedulerResource {\n    id: BsSchedulerId;\n    title: string;\n}"
+        },
+        {
+          "name": "BsSchedulerSlot",
+          "kind": "interface",
+          "description": "An empty place, or several.",
+          "code": "interface BsSchedulerSlot {\n    start: Date;\n    end: Date;\n    /** Whole days. */\n    allDay: boolean;\n    resourceId?: BsSchedulerId;\n}"
+        },
+        {
+          "name": "BsSchedulerToolbarContext",
+          "kind": "interface",
+          "code": "interface BsSchedulerToolbarContext {\n    $implicit: Pick<BsScheduler, 'fullscreen' | 'goToToday' | 'move' | 'view'>;\n    title: string;\n}"
+        },
+        {
+          "name": "BsSchedulerId",
+          "kind": "type",
+          "code": "type BsSchedulerId = number | string;"
+        },
+        {
+          "name": "BsSchedulerView",
+          "kind": "type",
+          "code": "type BsSchedulerView = 'day' | 'month' | 'week';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Inputs",
+          "text": "For <bs-scheduler>. An aria-label names it. Its height is 44rem, unless you set block-size.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "events",
+              "readonly BsSchedulerEvent<T>[]",
+              "[]",
+              "Each with id, title, start and end as Date, and allDay, color, category, resourceId, editable or data. The end is not part of the event."
+            ],
+            [
+              "view",
+              "'month' | 'week' | 'day'",
+              "'month'",
+              "A model, for [(view)]."
+            ],
+            [
+              "date",
+              "D | null",
+              "null",
+              "A model: a day in what is shown, stored as for a datepicker. Null is today."
+            ],
+            [
+              "views",
+              "readonly BsSchedulerView[]",
+              "all three",
+              "The buttons at the top."
+            ],
+            [
+              "resources",
+              "readonly BsSchedulerResource[]",
+              "[]",
+              "The columns of the day view, with id and title."
+            ],
+            [
+              "calendar",
+              "BsCalendarInput",
+              "from the settings",
+              "One of the four calendars."
+            ],
+            [
+              "locale",
+              "string",
+              "from the settings",
+              "Also decides the digits."
+            ],
+            [
+              "firstDayOfWeek",
+              "number",
+              "the calendar's",
+              "1 is Monday, 7 is Sunday."
+            ],
+            [
+              "secondaryCalendar",
+              "BsCalendarInput",
+              "from the settings",
+              "A small second number."
+            ],
+            [
+              "secondaryLocale",
+              "string",
+              "'en'",
+              "For the second number."
+            ],
+            [
+              "editable",
+              "boolean",
+              "true",
+              "Whether events can be moved and resized."
+            ],
+            [
+              "selectable",
+              "boolean",
+              "true",
+              "Whether several empty places can be chosen."
+            ],
+            [
+              "slotMinutes",
+              "number",
+              "30",
+              "The length of an empty place."
+            ],
+            [
+              "snapMinutes",
+              "number",
+              "15",
+              "The steps in which events move."
+            ],
+            [
+              "startHour",
+              "number",
+              "0",
+              "The first hour of a day."
+            ],
+            [
+              "endHour",
+              "number",
+              "24",
+              "The hour at which a day ends."
+            ],
+            [
+              "scrollHour",
+              "number",
+              "8",
+              "The first hour in sight."
+            ],
+            [
+              "maxEvents",
+              "number",
+              "3",
+              "Rows in a day of the month. The others are behind a button."
+            ],
+            [
+              "fullscreen",
+              "boolean",
+              "false",
+              "A model: whether it covers the window. Escape ends it."
+            ],
+            [
+              "showFullscreen",
+              "boolean",
+              "false",
+              "Shows a button for that."
+            ],
+            [
+              "eventMenu",
+              "BsContextMenuContent<BsSchedulerEvent<T>> | null",
+              "none",
+              "A context menu for events, as items, a function or a template."
+            ],
+            [
+              "slotMenu",
+              "BsContextMenuContent<BsSchedulerSlot> | null",
+              "none",
+              "For empty places."
+            ]
+          ]
+        },
+        {
+          "title": "Outputs",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "eventClick",
+              "BsSchedulerClick<T>",
+              "Also after Enter: { event, originalEvent }."
+            ],
+            [
+              "eventDoubleClick",
+              "BsSchedulerClick<T>",
+              "After two clicks, each of which is also told."
+            ],
+            [
+              "slotClick",
+              "BsSchedulerSlot",
+              "An empty place: { start, end, allDay, resourceId }."
+            ],
+            [
+              "slotDoubleClick",
+              "BsSchedulerSlot",
+              "After two clicks."
+            ],
+            [
+              "rangeSelect",
+              "BsSchedulerSlot",
+              "Several places, after a drag or Shift, arrows, Enter."
+            ],
+            [
+              "eventDrop",
+              "BsSchedulerChange<T>",
+              "It is already shown there. { event, oldStart, oldEnd, newStart, newEnd, oldResourceId, newResourceId, revert }: change your events, or call revert()."
+            ],
+            [
+              "eventResize",
+              "BsSchedulerChange<T>",
+              "The same, for a new end."
+            ],
+            [
+              "externalDrop",
+              "BsSchedulerExternalDrop",
+              "A slot, with the item of [bsSchedulerItem]."
+            ],
+            [
+              "rangeChange",
+              "BsSchedulerRange",
+              "What is shown: { start, end, view }, to load events."
+            ]
+          ]
+        },
+        {
+          "title": "Around it",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "[bsSchedulerItem]",
+              "On an element outside: what is dragged in, { title, minutes, data }. Offer another way for the keyboard."
+            ],
+            [
+              "ng-template[bsSchedulerEvent]",
+              "The contents of events: let-event, let-time, let-view."
+            ],
+            [
+              "ng-template[bsSchedulerDay]",
+              "More in the days of a month: let-date, let-outside, let-today."
+            ],
+            [
+              "ng-template[bsSchedulerToolbar]",
+              "In place of the toolbar: let-scheduler, let-title."
+            ],
+            [
+              "[bsSchedulerActions]",
+              "More buttons in the toolbar."
+            ],
+            [
+              "move(by)",
+              "Goes some months, weeks or days on, or back."
+            ],
+            [
+              "goToToday()",
+              "Shows today."
+            ],
+            [
+              "--ngxb-scheduler-hour-height",
+              "The height of an hour: 3rem."
+            ],
+            [
+              "--ngxb-scheduler-event-radius",
+              "The corners of events."
+            ]
+          ]
+        },
+        {
+          "title": "Settings",
+          "text": "For provideBsConfig({ scheduler: { labels } }).",
+          "columns": [
+            "Name",
+            "Default"
+          ],
+          "rows": [
+            [
+              "today, previous, next, views",
+              "'Today', 'Previous', 'Next', 'View'"
+            ],
+            [
+              "month, week, day, allDay",
+              "'Month', 'Week', 'Day', 'All day'"
+            ],
+            [
+              "fullscreen",
+              "'Full screen'"
+            ],
+            [
+              "more",
+              "(count) => `+${count} more`"
+            ],
+            [
+              "moved",
+              "(title, when) => `${title}: ${when}`"
+            ]
+          ]
+        },
+        {
+          "title": "Keyboard",
+          "columns": [
+            "Keys",
+            "What they do"
+          ],
+          "rows": [
+            [
+              "Arrow keys",
+              "On a day or an hour: go to the next one. With Shift: choose several."
+            ],
+            [
+              "Enter, Space",
+              "Click the event or the empty place, or finish the choice."
+            ],
+            [
+              "Page Up, Page Down",
+              "The month, week or day before or after."
+            ],
+            [
+              "Alt + arrow keys",
+              "On an event: move it by a step, a day, a week or a column."
+            ],
+            [
+              "Alt + Shift + arrow keys",
+              "On an event: make it longer or shorter."
+            ],
+            [
+              "Escape",
+              "Gives up a drag, or leaves the full screen."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Everything together",
+          "text": "Click an empty place to add an event, or drag over several. Drag events, or their end. A right click shows more.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsContextMenuItem } from '@whiteink/ngxb/context-menu';\nimport { BsDialogService } from '@whiteink/ngxb/dialog';\nimport {\n  BsScheduler,\n  BsSchedulerChange,\n  BsSchedulerEvent,\n  BsSchedulerSlot,\n  BsSchedulerView,\n} from '@whiteink/ngxb/scheduler';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsScheduler],\n  template: `\n    <bs-scheduler\n      aria-label=\"My calendar\"\n      showFullscreen\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n      [events]=\"events()\"\n      [eventMenu]=\"eventMenu\"\n      [slotMenu]=\"slotMenu\"\n      [(view)]=\"view\"\n      [(date)]=\"date\"\n      (slotClick)=\"add($event)\"\n      (rangeSelect)=\"add($event)\"\n      (eventClick)=\"last.set($event.event.title + ' was clicked.')\"\n      (eventDrop)=\"change($event)\"\n      (eventResize)=\"change($event)\"\n    />\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ last() }}</p>\n  `,\n})\nexport class BasicExample {\n  private readonly dialogs = inject(BsDialogService);\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly view = signal<BsSchedulerView>('month');\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly last = signal('');\n  private count = 0;\n\n  protected readonly events = signal<BsSchedulerEvent[]>([\n    {\n      id: 'standup',\n      title: 'Meeting',\n      start: new Date(2026, 11, 15, 9),\n      end: new Date(2026, 11, 15, 10, 30),\n      category: 'Team',\n    },\n    {\n      id: 'lunch',\n      title: 'Lunch with Sara',\n      start: new Date(2026, 11, 15, 10),\n      end: new Date(2026, 11, 15, 11, 30),\n      color: 'success',\n    },\n    {\n      id: 'fair',\n      title: 'Book fair',\n      start: new Date(2026, 11, 16),\n      end: new Date(2026, 11, 19),\n      allDay: true,\n      color: 'warning',\n    },\n    {\n      id: 'holiday',\n      title: 'Office closed (fixed)',\n      start: new Date(2026, 11, 25),\n      end: new Date(2026, 11, 26),\n      allDay: true,\n      color: 'danger',\n      editable: false,\n    },\n  ]);\n\n  protected readonly eventMenu: BsContextMenuItem<BsSchedulerEvent>[] = [\n    { label: 'Duplicate', icon: 'bi bi-copy', action: (event) => this.insert(event, event.title) },\n    {\n      label: 'Colour',\n      icon: 'bi bi-palette',\n      items: ['primary', 'success', 'warning', 'danger'].map((color) => ({\n        label: color[0].toUpperCase() + color.slice(1),\n        action: ({ id }) => this.update(id, { color }),\n      })),\n    },\n    { type: 'divider' },\n    {\n      label: 'Delete',\n      icon: 'bi bi-trash',\n      danger: true,\n      action: ({ id }) => this.events.update((all) => all.filter((event) => event.id !== id)),\n    },\n  ];\n  protected readonly slotMenu: BsContextMenuItem<BsSchedulerSlot>[] = [\n    { label: 'New event here', icon: 'bi bi-plus-lg', action: (slot) => this.add(slot) },\n  ];\n\n  protected async add(slot: BsSchedulerSlot): Promise<void> {\n    const isSure = await this.dialogs.confirm({\n      title: 'Add an event?',\n      message: slot.start.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),\n      confirmText: 'Add',\n    });\n    if (isSure) this.insert(slot, 'New event');\n  }\n\n  protected change({ event, newStart, newEnd }: BsSchedulerChange): void {\n    this.update(event.id, { start: newStart, end: newEnd });\n  }\n\n  private insert(from: BsSchedulerSlot | BsSchedulerEvent, title: string): void {\n    this.events.update((all) => [...all, { ...from, id: `new-${++this.count}`, title }]);\n  }\n\n  private update(id: BsSchedulerEvent['id'], change: Partial<BsSchedulerEvent>): void {\n    this.events.update((all) =>\n      all.map((event) => (event.id === id ? { ...event, ...change } : event)),\n    );\n  }\n}\n"
+        },
+        {
+          "id": "calendars",
+          "title": "Four calendars",
+          "text": "The same events, with the days of a second calendar beside those of the first.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport {\n  BsCalendarGregorian,\n  BsCalendarHebrew,\n  BsCalendarHijri,\n  BsCalendarJalali,\n} from '@whiteink/ngxb/datepicker';\nimport { BsScheduler, BsSchedulerEvent } from '@whiteink/ngxb/scheduler';\n\nconst GREGORIAN = new BsCalendarGregorian();\nconst JALALI = new BsCalendarJalali();\n\n@Component({\n  selector: 'app-calendars-example',\n  imports: [BsScheduler],\n  template: `\n    <bs-scheduler\n      aria-label=\"Holidays\"\n      [dir]=\"chosen().calendar.defaultDir\"\n      [calendar]=\"chosen().calendar\"\n      [locale]=\"chosen().locale\"\n      [secondaryCalendar]=\"chosen().second\"\n      [events]=\"events\"\n      [(date)]=\"date\"\n    >\n      <div bsSchedulerActions class=\"btn-group\" role=\"group\" aria-label=\"Calendar\">\n        @for (item of calendars; track item.name) {\n          <button\n            type=\"button\"\n            class=\"btn-outline theme-secondary btn-sm\"\n            [class.active]=\"item === chosen()\"\n            [attr.aria-pressed]=\"item === chosen()\"\n            (click)=\"name.set(item.name)\"\n          >\n            {{ item.name }}\n          </button>\n        }\n      </div>\n    </bs-scheduler>\n  `,\n})\nexport class CalendarsExample {\n  protected readonly calendars = [\n    { name: 'Jalali', calendar: JALALI, locale: 'fa', second: GREGORIAN },\n    { name: 'Gregorian', calendar: GREGORIAN, locale: 'en', second: JALALI },\n    { name: 'Hijri', calendar: new BsCalendarHijri(), locale: 'ar', second: GREGORIAN },\n    { name: 'Hebrew', calendar: new BsCalendarHebrew(), locale: 'he', second: GREGORIAN },\n  ];\n  protected readonly name = signal('Jalali');\n  protected readonly chosen = computed(() =>\n    this.calendars.find(({ name }) => name === this.name())!,\n  );\n  protected readonly date = signal<string | null>('2026-12-21');\n  protected readonly events: BsSchedulerEvent[] = [\n    {\n      id: 1,\n      title: 'یلدا',\n      start: new Date(2026, 11, 21, 19),\n      end: new Date(2026, 11, 21, 23, 30),\n      color: 'danger',\n    },\n    {\n      id: 2,\n      title: 'Christmas',\n      start: new Date(2026, 11, 25),\n      end: new Date(2026, 11, 27),\n      allDay: true,\n      color: 'success',\n    },\n  ];\n}\n"
+        },
+        {
+          "id": "resources",
+          "title": "Rooms",
+          "text": "The day view has a column for each room, and events move between them.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsScheduler, BsSchedulerChange, BsSchedulerEvent } from '@whiteink/ngxb/scheduler';\nimport { BsToastService } from '@whiteink/ngxb/toast';\n\n@Component({\n  selector: 'app-resources-example',\n  imports: [BsScheduler],\n  template: `\n    <bs-scheduler\n      aria-label=\"Rooms\"\n      view=\"day\"\n      startHour=\"8\"\n      endHour=\"18\"\n      [views]=\"['day']\"\n      [calendar]=\"calendar()\"\n      [resources]=\"rooms\"\n      [events]=\"events()\"\n      [(date)]=\"date\"\n      (eventDrop)=\"move($event)\"\n    />\n  `,\n})\nexport class ResourcesExample {\n  private readonly toasts = inject(BsToastService);\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly rooms = [\n    { id: 'garden', title: 'Garden room' },\n    { id: 'tower', title: 'Tower room' },\n    { id: 'cellar', title: 'Cellar (full)' },\n  ];\n  protected readonly events = signal<BsSchedulerEvent[]>([\n    {\n      id: 1,\n      title: 'Choir',\n      start: new Date(2026, 11, 15, 10),\n      end: new Date(2026, 11, 15, 12),\n      resourceId: 'garden',\n    },\n    {\n      id: 2,\n      title: 'Chess',\n      start: new Date(2026, 11, 15, 11),\n      end: new Date(2026, 11, 15, 13),\n      resourceId: 'tower',\n      color: 'success',\n    },\n  ]);\n\n  protected move({ event, newStart, newEnd, newResourceId, revert }: BsSchedulerChange): void {\n    if (newResourceId === 'cellar') {\n      revert();\n      this.toasts.show('Nobody else fits into the cellar.', { variant: 'warning' });\n      return;\n    }\n    this.events.update((events) =>\n      events.map((other) =>\n        other === event\n          ? { ...event, start: newStart, end: newEnd, resourceId: newResourceId }\n          : other,\n      ),\n    );\n  }\n}\n"
+        },
+        {
+          "id": "outside",
+          "title": "Put in from outside",
+          "text": "Drag a task onto a day or an hour. With the keyboard: choose the task, then a place.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport {\n  BsScheduler,\n  BsSchedulerChange,\n  BsSchedulerEvent,\n  BsSchedulerExternalItem,\n  BsSchedulerItem,\n  BsSchedulerSlot,\n} from '@whiteink/ngxb/scheduler';\n\n@Component({\n  selector: 'app-outside-example',\n  imports: [BsScheduler, BsSchedulerItem],\n  template: `\n    <div class=\"d-flex gap-2 mb-3\" role=\"group\" aria-label=\"Tasks\">\n      @for (task of tasks(); track task.title) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          [bsSchedulerItem]=\"task\"\n          [class.active]=\"task === chosen()\"\n          [attr.aria-pressed]=\"task === chosen()\"\n          (click)=\"chosen.set(task === chosen() ? null : task)\"\n        >\n          {{ task.title }}\n        </button>\n      } @empty {\n        <span>Every task has its place.</span>\n      }\n    </div>\n    <bs-scheduler\n      aria-label=\"Tasks\"\n      view=\"week\"\n      [calendar]=\"calendar()\"\n      [events]=\"events()\"\n      [(date)]=\"date\"\n      (externalDrop)=\"put($event.item, $event)\"\n      (slotClick)=\"putChosen($event)\"\n      (eventDrop)=\"move($event)\"\n      (eventResize)=\"move($event)\"\n    />\n  `,\n})\nexport class OutsideExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly chosen = signal<BsSchedulerExternalItem | null>(null);\n  protected readonly tasks = signal<BsSchedulerExternalItem[]>([\n    { title: 'Write the report', minutes: 120 },\n    { title: 'Call the bank', minutes: 30 },\n  ]);\n  protected readonly events = signal<BsSchedulerEvent[]>([]);\n\n  protected put(item: BsSchedulerExternalItem, slot: BsSchedulerSlot): void {\n    this.tasks.update((tasks) => tasks.filter((task) => task !== item));\n    this.events.update((events) => [...events, { ...slot, id: item.title, title: item.title }]);\n  }\n\n  protected putChosen(slot: BsSchedulerSlot): void {\n    const item = this.chosen();\n    if (!item) return;\n    const minutes = item.minutes ?? 60;\n    const end = slot.allDay ? slot.end : new Date(slot.start.getTime() + minutes * 60_000);\n    this.put(item, { ...slot, end });\n    this.chosen.set(null);\n  }\n\n  protected move({ event, newStart, newEnd }: BsSchedulerChange): void {\n    this.events.update((events) =>\n      events.map((other) => (other === event ? { ...event, start: newStart, end: newEnd } : other)),\n    );\n  }\n}\n"
+        },
+        {
+          "id": "template",
+          "title": "Templates, only to read",
+          "text": "Events and days with contents of their own. Nothing can be moved.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport {\n  BsScheduler,\n  BsSchedulerDayTemplate,\n  BsSchedulerEvent,\n  BsSchedulerEventTemplate,\n} from '@whiteink/ngxb/scheduler';\n\n@Component({\n  selector: 'app-template-example',\n  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerEventTemplate],\n  template: `\n    <bs-scheduler\n      aria-label=\"Matches\"\n      [calendar]=\"calendar()\"\n      [editable]=\"false\"\n      [selectable]=\"false\"\n      [events]=\"events\"\n      [(date)]=\"date\"\n    >\n      <ng-template [bsSchedulerEvent]=\"events\" let-event let-time=\"time\">\n        <i class=\"bi bi-trophy\" aria-hidden=\"true\"></i>\n        {{ time }} {{ event.title }} ({{ event.data?.place }})\n      </ng-template>\n      <ng-template bsSchedulerDay let-day>\n        @if (day.getDay() === 0) {\n          <span class=\"ms-auto\">closed</span>\n        }\n      </ng-template>\n    </bs-scheduler>\n  `,\n})\nexport class TemplateExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly events: BsSchedulerEvent<{ place: string }>[] = [\n    {\n      id: 1,\n      title: 'Blue – Red',\n      start: new Date(2026, 11, 12, 18),\n      end: new Date(2026, 11, 12, 20),\n      data: { place: 'home' },\n    },\n    {\n      id: 2,\n      title: 'Green – Blue',\n      start: new Date(2026, 11, 19, 16),\n      end: new Date(2026, 11, 19, 18),\n      color: 'success',\n      data: { place: 'away' },\n    },\n  ];\n}\n"
+        }
+      ]
+    },
+    {
       "name": "scrollspy",
       "import": "@whiteink/ngxb/scrollspy",
       "description": "Marks the link to the section that is being read",

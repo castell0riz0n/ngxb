@@ -28,6 +28,12 @@ export const SECTIONS: Section[] = [
     load: () => import('./timetable/timetable').then((module) => module.Timetable),
   },
   {
+    id: 'school/calendar',
+    title: 'Calendar',
+    description: 'What happens at the school, by the month, the week or the day.',
+    load: () => import('./calendar/calendar').then((module) => module.SchoolCalendar),
+  },
+  {
     id: 'school/enrol',
     title: 'Enrol',
     description: 'A form in four steps, with dates, money, files, a password and a code.',

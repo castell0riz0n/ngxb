@@ -76,6 +76,7 @@
     "./progress": "./src/lib/progress/public-api.ts",
     "./range": "./src/lib/range/public-api.ts",
     "./rating": "./src/lib/rating/public-api.ts",
+    "./scheduler": "./src/lib/scheduler/public-api.ts",
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./search-input": "./src/lib/search-input/public-api.ts",
     "./select": "./src/lib/select/public-api.ts",

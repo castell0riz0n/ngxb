@@ -261,6 +261,12 @@ function withoutDemo(path) {
         const all = new Set([...names.split(', '), 'BsCalendarGregorian']);
         return `import { ${[...all].sort().join(', ')} } from '@whiteink/ngxb/datepicker';`;
       })
+      // An example that needs nothing else of the datepicker has no line for it.
+      .replace(/^import .+ from '@angular\/core';\n/m, (line) =>
+        text.includes('DemoSettings).calendar') && !text.includes('@whiteink/ngxb/datepicker')
+          ? `${line}import { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\n`
+          : line,
+      )
       .replace(
         'inject(DemoSettings).calendar;',
         'signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale="fa".',

@@ -1,0 +1,287 @@
+@if (toolbar(); as template) {
+  <ng-container
+    [ngTemplateOutlet]="template"
+    [ngTemplateOutletContext]="{ $implicit: this, title: title() }"
+  />
+} @else {
+  <div class="toolbar">
+    <button type="button" class="btn-outline theme-secondary btn-sm" (click)="goToToday()">
+      {{ labels.today }}
+    </button>
+    <div class="btn-group">
+      @for (step of steps; track step.by) {
+        <button
+          type="button"
+          class="btn-outline theme-secondary btn-sm"
+          [attr.aria-label]="step.label"
+          (click)="move(step.by)"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" class="arrow" aria-hidden="true">
+            <path fill="none" stroke="currentcolor" stroke-width="2" [attr.d]="step.path" />
+          </svg>
+        </button>
+      }
+    </div>
+    <div class="title" aria-live="polite">{{ title() }}</div>
+    <ng-content select="[bsSchedulerActions]" />
+    @if (views().length > 1) {
+      <div class="btn-group" role="group" [attr.aria-label]="labels.views">
+        @for (name of views(); track name) {
+          <button
+            type="button"
+            class="btn-outline theme-secondary btn-sm"
+            [class.active]="name === view()"
+            [attr.aria-pressed]="name === view()"
+            (click)="view.set(name)"
+          >
+            {{ labels[name] }}
+          </button>
+        }
+      </div>
+    }
+    @if (showFullscreen()) {
+      <button
+        type="button"
+        class="btn-outline theme-secondary btn-sm"
+        [class.active]="fullscreen()"
+        [attr.aria-label]="labels.fullscreen"
+        [attr.aria-pressed]="fullscreen()"
+        (click)="fullscreen.set(!fullscreen())"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentcolor"
+            stroke-width="2"
+            d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"
+          />
+        </svg>
+      </button>
+    }
+  </div>
+}
+
+<ng-template #eventTemplate let-item let-style="style" let-part="part">
+  <div
+    class="event {{ part.kind }}"
+    role="button"
+    tabindex="0"
+    [style]="style"
+    [style.--bs-scheduler-color]="colorOf(item.event)"
+    [class.starts]="part.isStart"
+    [class.ends]="part.isEnd"
+    [class.dragging]="draft()?.id === item.event.id"
+    [class.movable]="canMove(item)"
+    [attr.data-event]="item.event.id"
+    [attr.aria-keyshortcuts]="canMove(item) ? 'Alt+ArrowUp Alt+Shift+ArrowDown' : null"
+    [bsContextMenu]="eventMenu()"
+    [bsContextMenuData]="item.event"
+    [bsContextMenuLabel]="item.event.title"
+    (click)="onEventClick($event, item)"
+    (dblclick)="onEventDoubleClick($event, item)"
+    (keydown)="onEventKey($event, item)"
+    (pointerdown)="onEventPress($event, item)"
+  >
+    <span class="visually-hidden">{{ labelOf(item) }}</span>
+    <span class="contents" aria-hidden="true">
+      @if (eventContent(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="{ $implicit: item.event, time: timeOf(item), view: view() }"
+        />
+      } @else {
+        @if (part.kind !== 'bar') {
+          <span class="time">{{ timeOf(item) }}</span>
+        }
+        <span class="name">{{ item.event.title }}</span>
+        @if (part.kind === 'block' && item.event.category) {
+          <span class="category">{{ item.event.category }}</span>
+        }
+      }
+    </span>
+    @if (part.isEnd && part.kind !== 'listed' && canMove(item)) {
+      <span class="handle" data-handle></span>
+    }
+  </div>
+</ng-template>
+
+<!-- A slot is what a menu for empty places gets, whether of a day or of an hour. -->
+<div
+  class="view"
+  [bsContextMenu]="slotMenu()"
+  [bsContextMenuDataAt]="slotAtPoint"
+  (click)="onSlotClick($event, false)"
+  (dblclick)="onSlotClick($event, true)"
+  (pointerdown)="onSlotPress($event)"
+>
+  @if (view() === 'month') {
+    <div class="names" aria-hidden="true">
+      @for (name of weekdays(); track name.long) {
+        <span>{{ name.short }}</span>
+      }
+    </div>
+    <div class="month" role="group" [attr.aria-label]="title()">
+      @for (week of weeks(); track week.cells[0].jdn) {
+        <div class="week" [style.--rows]="maxEvents() + 1">
+          @for (cell of week.cells; track cell.jdn) {
+            <div
+              class="cell"
+              role="button"
+              [tabindex]="cell.jdn === cursorDay() ? 0 : -1"
+              [class.outside]="cell.isOutside"
+              [class.today]="cell.jdn === today()"
+              [class.chosen]="isChosen(cell.jdn)"
+              [attr.data-day]="cell.jdn"
+              [attr.aria-label]="cell.label"
+              [attr.aria-current]="cell.jdn === today() ? 'date' : null"
+              (focus)="cursor.set({ jdn: cell.jdn, minute: 0, column: 0 })"
+              (keydown)="onSlotKey($event)"
+            >
+              <span class="number">{{ cell.text }}</span>
+              @if (cell.secondary) {
+                <span class="secondary">{{ cell.secondary }}</span>
+              }
+              @if (dayContent(); as template) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{
+                    $implicit: cell.date,
+                    outside: cell.isOutside,
+                    today: cell.jdn === today(),
+                  }"
+                />
+              }
+            </div>
+          }
+          <div class="bars" [style.--columns]="7">
+            @for (bar of week.bars; track bar.key) {
+              <ng-container
+                [ngTemplateOutlet]="eventTemplate"
+                [ngTemplateOutletContext]="{ $implicit: bar.item, style: bar.style, part: bar }"
+              />
+            }
+            @for (more of week.more; track more.jdn) {
+              <!-- The popover opens beside the button, in here. -->
+              <div [style.grid-area]="more.area">
+                <button
+                  type="button"
+                  class="more"
+                  triggers="click"
+                  [bsPopover]="list"
+                  [popoverTitle]="more.label"
+                >
+                  {{ more.text }}<span class="visually-hidden">, {{ more.label }}</span>
+                </button>
+              </div>
+              <ng-template #list>
+                @for (item of more.items; track item.event.id) {
+                  <ng-container
+                    [ngTemplateOutlet]="eventTemplate"
+                    [ngTemplateOutletContext]="{
+                      $implicit: item,
+                      style: '',
+                      part: { kind: 'listed', isStart: true, isEnd: true },
+                    }"
+                  />
+                }
+              </ng-template>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="scroller" #scroller [style.--columns]="columns().length">
+      <div class="head">
+        <div class="line">
+          <span class="side"></span>
+          @for (column of columns(); track $index) {
+            @if (view() === 'week') {
+              <button
+                type="button"
+                class="day-name"
+                [class.today]="column.jdn === today()"
+                [disabled]="!views().includes('day')"
+                (click)="openDay(column.jdn)"
+              >
+                <span class="visually-hidden">{{ column.label }}</span>
+                <span aria-hidden="true">{{ column.name }}</span>
+                <span class="number" aria-hidden="true">{{ column.text }}</span>
+                @if (column.secondary) {
+                  <span class="secondary" aria-hidden="true">{{ column.secondary }}</span>
+                }
+              </button>
+            } @else {
+              <span class="day-name">
+                {{ column.name }}
+                @if (!column.resourceId && column.secondary) {
+                  <span class="secondary">{{ column.secondary }}</span>
+                }
+              </span>
+            }
+          }
+        </div>
+        <div class="line all-day">
+          <span class="side">{{ labels.allDay }}</span>
+          <div class="area">
+            @for (column of columns(); track $index) {
+              <div
+                class="cell"
+                [class.chosen]="isChosen(column.jdn, column.resourceId)"
+                [attr.data-day]="column.jdn"
+                [attr.data-column]="$index"
+              ></div>
+            }
+            <div class="bars">
+              @for (bar of allDayBars(); track bar.key) {
+                <ng-container
+                  [ngTemplateOutlet]="eventTemplate"
+                  [ngTemplateOutletContext]="{ $implicit: bar.item, style: bar.style, part: bar }"
+                />
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="line hours" [style.--hours]="endHour() - startHour()">
+        <div class="side" aria-hidden="true">
+          @for (hour of hours(); track hour.top) {
+            <span [style.inset-block-start.%]="hour.top">{{ hour.text }}</span>
+          }
+        </div>
+        <div class="area" role="group" [attr.aria-label]="title()" [style.--slots]="slotCount()">
+          @for (column of columns(); track $index) {
+            <div
+              class="column"
+              [class.today]="column.jdn === today()"
+              [attr.data-day]="column.jdn"
+              [attr.data-column]="$index"
+              data-hours
+            ></div>
+          }
+          @for (part of chosenParts(); track $index) {
+            <div class="chosen" [style]="part"></div>
+          }
+          @for (block of blocks(); track block.key) {
+            <ng-container
+              [ngTemplateOutlet]="eventTemplate"
+              [ngTemplateOutletContext]="{ $implicit: block.item, style: block.style, part: block }"
+            />
+          }
+          @if (nowStyle(); as style) {
+            <div class="now" [style]="style"></div>
+          }
+          <div
+            class="cursor"
+            role="button"
+            tabindex="0"
+            [style]="cursorStyle()"
+            [attr.aria-label]="cursorLabel()"
+            (keydown)="onSlotKey($event)"
+          ></div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+<div class="visually-hidden" aria-live="assertive">{{ announcement() }}</div>

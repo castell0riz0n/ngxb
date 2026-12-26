@@ -371,6 +371,20 @@ Settings: `provideBsConfig({ rating: … })`, a `BsRatingConfig`.
 | `BsRating` | `bs-rating` | `value↔` `max` `step` `readonly` `disabled` `clearable` `aria-label` `aria-labelledby` |  |
 | `BsRatingIcon` | `ng-template[bsRatingIcon]` |  |  |
 
+## @whiteink/ngxb/scheduler
+
+`<bs-scheduler>`: events in a month, a week or a day, in the four calendars, to move, resize and drop.
+
+Settings: `provideBsConfig({ scheduler: … })`, a `BsSchedulerConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsScheduler` | `bs-scheduler` | `events` `view↔` `date↔` `views` `resources` `calendar` `locale` `firstDayOfWeek` `secondaryCalendar` `secondaryLocale` `editable` `selectable` `slotMinutes` `snapMinutes` `startHour` `endHour` `scrollHour` `maxEvents` `fullscreen↔` `showFullscreen` `eventMenu` `slotMenu` | `eventClick` `eventDoubleClick` `slotClick` `slotDoubleClick` `rangeSelect` `eventDrop` `eventResize` `externalDrop` `rangeChange` |
+| `BsSchedulerDayTemplate` | `ng-template[bsSchedulerDay]` |  |  |
+| `BsSchedulerEventTemplate` | `ng-template[bsSchedulerEvent]` | `bsSchedulerEvent` |  |
+| `BsSchedulerItem` | `[bsSchedulerItem]` | `bsSchedulerItem*` |  |
+| `BsSchedulerToolbarTemplate` | `ng-template[bsSchedulerToolbar]` |  |  |
+
 ## @whiteink/ngxb/scrollspy
 
 Marks the link to the section that is being read.

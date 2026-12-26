@@ -16,3 +16,10 @@ export type { BsDateRange, BsDayInfo } from './datepicker-base';
 export * from './input-datepicker';
 export * from './day-template';
 export * from './date-text';
+export {
+  resolveCalendar as ɵresolveCalendar,
+  dateToJulianDay as ɵdateToJulianDay,
+  julianDayToDate as ɵjulianDayToDate,
+} from './calendars/calendar';
+export { buildMonth as ɵbuildMonth } from './month-grid';
+export { formatNumber as ɵformatNumber, withNumerals as ɵwithNumerals } from './i18n';

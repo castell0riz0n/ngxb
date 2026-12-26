@@ -838,6 +838,8 @@ interface BsDateStruct {
     day: number;
 }
 type BsPeriod = 'd' | 'm' | 'y';
+declare function dateToJulianDay(date: Date): number;
+declare function julianDayToDate(jdn: number): Date;
 export declare abstract class BsCalendar {
     abstract readonly id: string;
     abstract readonly defaultDir: BsDirection;
@@ -857,6 +859,7 @@ export declare abstract class BsCalendar {
     fromGregorian(date: Date): BsDateStruct;
 }
 type BsCalendarInput = (new () => BsCalendar) | BsCalendar;
+declare function resolveCalendar(input: BsCalendarInput): BsCalendar;
 export declare class BsCalendarGregorian extends BsCalendar {
     readonly id: string;
     readonly defaultDir: BsDirection;
@@ -947,6 +950,8 @@ export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
     getYearNumerals(year: number, { locale }: BsI18nContext): string;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
+declare function formatNumber(value: number, locale: string, minimumDigits?: number): string;
+declare function withNumerals(locale: string, numerals: BsNumerals | undefined): string;
 interface BsDatepickerLabels {
     calendar: string;
     previousMonth: string;
@@ -1195,7 +1200,19 @@ export interface ɵDateText {
     write: (value: unknown) => string;
     toIso: (value: unknown) => string;
 }
-export type { BsCalendarInput, BsDateRange, BsDateStruct, BsDatepickerConfig, BsDatepickerLabels, BsDatepickerMode, BsDayInfo, BsI18nContext, BsNumerals, BsPeriod };
+interface DayCell {
+    jdn: number;
+    date: BsDateStruct;
+    month: 'current' | 'next' | 'prev';
+}
+interface MonthGrid {
+    year: number;
+    month: number;
+    weekdays: number[];
+    weeks: DayCell[][];
+}
+declare function buildMonth(calendar: BsCalendar, year: number, month: number, firstDayOfWeek: number): MonthGrid;
+export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, withNumerals as ɵwithNumerals };
 
 // whiteink-ngxb-dialog
 export type BsDialogSize = '2xl' | 'lg' | 'sm' | 'xl';
@@ -2978,6 +2995,318 @@ export declare class BsRating implements ControlValueAccessor {
         "icon"
     ], never, true, never>;
 }
+
+// whiteink-ngxb-scheduler
+type BsSchedulerView = 'day' | 'month' | 'week';
+type BsSchedulerId = number | string;
+interface BsSchedulerEvent<T = unknown> {
+    id: BsSchedulerId;
+    title: string;
+    start: Date;
+    end: Date;
+    allDay?: boolean;
+    color?: string;
+    category?: string;
+    resourceId?: BsSchedulerId;
+    editable?: boolean;
+    data?: T;
+}
+interface BsSchedulerResource {
+    id: BsSchedulerId;
+    title: string;
+}
+interface BsSchedulerSlot {
+    start: Date;
+    end: Date;
+    allDay: boolean;
+    resourceId?: BsSchedulerId;
+}
+interface BsSchedulerClick<T = unknown> {
+    event: BsSchedulerEvent<T>;
+    originalEvent: Event;
+}
+interface BsSchedulerChange<T = unknown> {
+    event: BsSchedulerEvent<T>;
+    oldStart: Date;
+    oldEnd: Date;
+    newStart: Date;
+    newEnd: Date;
+    oldResourceId?: BsSchedulerId;
+    newResourceId?: BsSchedulerId;
+    revert(): void;
+}
+interface BsSchedulerRange {
+    start: Date;
+    end: Date;
+    view: BsSchedulerView;
+}
+interface BsSchedulerExternalItem<T = unknown> {
+    title: string;
+    minutes?: number;
+    data?: T;
+}
+interface BsSchedulerExternalDrop extends BsSchedulerSlot {
+    item: BsSchedulerExternalItem;
+}
+interface BsSchedulerPlaced<T = unknown> {
+    event: BsSchedulerEvent<T>;
+    start: number;
+    end: number;
+    resourceId?: BsSchedulerId;
+}
+interface Place {
+    id: BsSchedulerId;
+    start: number;
+    end: number;
+    resourceId?: BsSchedulerId;
+}
+interface Cursor {
+    jdn: number;
+    minute: number;
+    column: number;
+}
+export interface BsSchedulerEventContext<T> {
+    $implicit: BsSchedulerEvent<T>;
+    time: string;
+    view: BsSchedulerView;
+}
+export declare class BsSchedulerEventTemplate<T> {
+    readonly events: import("@angular/core").InputSignal<"" | readonly BsSchedulerEvent<T>[]>;
+    readonly template: TemplateRef<BsSchedulerEventContext<T>>;
+    static ngTemplateContextGuard<T>(_: BsSchedulerEventTemplate<T>, context: unknown): context is BsSchedulerEventContext<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerEventTemplate<any>, "ng-template[bsSchedulerEvent]", never, {
+        "events": {
+            "alias": "bsSchedulerEvent";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface BsSchedulerDayContext {
+    $implicit: Date;
+    outside: boolean;
+    today: boolean;
+}
+export declare class BsSchedulerDayTemplate {
+    readonly template: TemplateRef<BsSchedulerDayContext>;
+    static ngTemplateContextGuard(_: BsSchedulerDayTemplate, context: unknown): context is BsSchedulerDayContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerDayTemplate, "ng-template[bsSchedulerDay]", never, {}, {}, never, never, true, never>;
+}
+export interface BsSchedulerToolbarContext {
+    $implicit: Pick<BsScheduler, 'fullscreen' | 'goToToday' | 'move' | 'view'>;
+    title: string;
+}
+export declare class BsSchedulerToolbarTemplate {
+    readonly template: TemplateRef<BsSchedulerToolbarContext>;
+    static ngTemplateContextGuard(_: BsSchedulerToolbarTemplate, context: unknown): context is BsSchedulerToolbarContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerToolbarTemplate, "ng-template[bsSchedulerToolbar]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsScheduler<T = unknown, D = unknown> {
+    readonly events: import("@angular/core").InputSignal<readonly BsSchedulerEvent<T>[]>;
+    readonly view: import("@angular/core").ModelSignal<BsSchedulerView>;
+    readonly date: import("@angular/core").ModelSignal<D | null>;
+    readonly views: import("@angular/core").InputSignal<readonly BsSchedulerView[]>;
+    readonly resources: import("@angular/core").InputSignal<readonly BsSchedulerResource[]>;
+    readonly calendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly firstDayOfWeek: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly secondaryCalendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
+    readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selectable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly slotMinutes: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly snapMinutes: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly startHour: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly endHour: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly scrollHour: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly maxEvents: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly fullscreen: import("@angular/core").ModelSignal<boolean>;
+    readonly showFullscreen: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly eventMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsSchedulerEvent<T>> | null | undefined>;
+    readonly slotMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsSchedulerSlot> | null | undefined>;
+    readonly eventClick: import("@angular/core").OutputEmitterRef<BsSchedulerClick<T>>;
+    readonly eventDoubleClick: import("@angular/core").OutputEmitterRef<BsSchedulerClick<T>>;
+    readonly slotClick: import("@angular/core").OutputEmitterRef<BsSchedulerSlot>;
+    readonly slotDoubleClick: import("@angular/core").OutputEmitterRef<BsSchedulerSlot>;
+    readonly rangeSelect: import("@angular/core").OutputEmitterRef<BsSchedulerSlot>;
+    readonly eventDrop: import("@angular/core").OutputEmitterRef<BsSchedulerChange<T>>;
+    readonly eventResize: import("@angular/core").OutputEmitterRef<BsSchedulerChange<T>>;
+    readonly externalDrop: import("@angular/core").OutputEmitterRef<BsSchedulerExternalDrop>;
+    readonly rangeChange: import("@angular/core").OutputEmitterRef<BsSchedulerRange>;
+    constructor();
+    move(by: number): void;
+    goToToday(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsScheduler<any, any>, "bs-scheduler", [
+        "bsScheduler"
+    ], {
+        "events": {
+            "alias": "events";
+            "required": false;
+            "isSignal": true;
+        };
+        "view": {
+            "alias": "view";
+            "required": false;
+            "isSignal": true;
+        };
+        "date": {
+            "alias": "date";
+            "required": false;
+            "isSignal": true;
+        };
+        "views": {
+            "alias": "views";
+            "required": false;
+            "isSignal": true;
+        };
+        "resources": {
+            "alias": "resources";
+            "required": false;
+            "isSignal": true;
+        };
+        "calendar": {
+            "alias": "calendar";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "firstDayOfWeek": {
+            "alias": "firstDayOfWeek";
+            "required": false;
+            "isSignal": true;
+        };
+        "secondaryCalendar": {
+            "alias": "secondaryCalendar";
+            "required": false;
+            "isSignal": true;
+        };
+        "secondaryLocale": {
+            "alias": "secondaryLocale";
+            "required": false;
+            "isSignal": true;
+        };
+        "editable": {
+            "alias": "editable";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectable": {
+            "alias": "selectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "slotMinutes": {
+            "alias": "slotMinutes";
+            "required": false;
+            "isSignal": true;
+        };
+        "snapMinutes": {
+            "alias": "snapMinutes";
+            "required": false;
+            "isSignal": true;
+        };
+        "startHour": {
+            "alias": "startHour";
+            "required": false;
+            "isSignal": true;
+        };
+        "endHour": {
+            "alias": "endHour";
+            "required": false;
+            "isSignal": true;
+        };
+        "scrollHour": {
+            "alias": "scrollHour";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxEvents": {
+            "alias": "maxEvents";
+            "required": false;
+            "isSignal": true;
+        };
+        "fullscreen": {
+            "alias": "fullscreen";
+            "required": false;
+            "isSignal": true;
+        };
+        "showFullscreen": {
+            "alias": "showFullscreen";
+            "required": false;
+            "isSignal": true;
+        };
+        "eventMenu": {
+            "alias": "eventMenu";
+            "required": false;
+            "isSignal": true;
+        };
+        "slotMenu": {
+            "alias": "slotMenu";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "view": "viewChange";
+        "date": "dateChange";
+        "fullscreen": "fullscreenChange";
+        "eventClick": "eventClick";
+        "eventDoubleClick": "eventDoubleClick";
+        "slotClick": "slotClick";
+        "slotDoubleClick": "slotDoubleClick";
+        "rangeSelect": "rangeSelect";
+        "eventDrop": "eventDrop";
+        "eventResize": "eventResize";
+        "externalDrop": "externalDrop";
+        "rangeChange": "rangeChange";
+    }, [
+        "eventDirective",
+        "dayDirective",
+        "toolbarDirective"
+    ], [
+        "[bsSchedulerActions]"
+    ], true, never>;
+}
+export interface ɵDropTarget {
+    preview(point: PointerEvent | null, item: BsSchedulerExternalItem): void;
+    receive(point: PointerEvent, item: BsSchedulerExternalItem): void;
+}
+export declare class BsSchedulerItem {
+    readonly item: import("@angular/core").InputSignal<BsSchedulerExternalItem<unknown>>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerItem, "[bsSchedulerItem]", never, {
+        "item": {
+            "alias": "bsSchedulerItem";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+interface BsSchedulerLabels {
+    today: string;
+    previous: string;
+    next: string;
+    views: string;
+    month: string;
+    week: string;
+    day: string;
+    allDay: string;
+    fullscreen: string;
+    more: (count: string) => string;
+    moved: (title: string, when: string) => string;
+}
+interface BsSchedulerConfig {
+    labels?: Partial<BsSchedulerLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        scheduler?: BsSchedulerConfig;
+    }
+}
+export type { BsSchedulerChange, BsSchedulerClick, BsSchedulerConfig, BsSchedulerEvent, BsSchedulerExternalDrop, BsSchedulerExternalItem, BsSchedulerId, BsSchedulerLabels, BsSchedulerRange, BsSchedulerResource, BsSchedulerSlot, BsSchedulerView };
 
 // whiteink-ngxb-scrollspy
 export declare class BsScrollSpy {
