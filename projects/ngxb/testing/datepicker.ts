@@ -13,8 +13,12 @@ export function freezeToday(): void {
   });
 }
 
-export async function render<T>(host: Type<T>): Promise<ComponentFixture<T>> {
+export async function render<T>(
+  host: Type<T>,
+  setup: (host: T) => void = () => {},
+): Promise<ComponentFixture<T>> {
   const fixture = TestBed.createComponent(host);
+  setup(fixture.componentInstance);
   await fixture.whenStable();
   return fixture;
 }

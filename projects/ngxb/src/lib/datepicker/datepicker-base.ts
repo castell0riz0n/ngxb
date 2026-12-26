@@ -26,7 +26,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
@@ -49,6 +49,7 @@ export interface BsDayInfo<D> {
 /** What decides which month is shown, until the user moves to another. */
 interface ViewSource {
   selected: number | undefined;
+  today: number;
   calendar: BsCalendar;
   min: number;
   max: number;
@@ -157,16 +158,21 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** The days the form last validated, and whether `markDisabled` refused one of them. */
   private validated = { days: '', isDisabled: false };
 
+  private readonly clock = ɵinjectClock({ ticks: false });
   /** @internal */
-  readonly today = linkedSignal(() => this.cal().toJulianDay(this.cal().getToday()));
+  readonly today = linkedSignal(() =>
+    this.cal().toJulianDay(this.cal().fromGregorian(this.clock.today())),
+  );
   /**
    * A day in the first month shown. Follows a value set from outside, keeps a selected day in view
-   * when the calendar changes, and moves inside limits that arrive later.
+   * when the calendar changes, and moves inside limits that arrive later. Without a selected day it
+   * goes along when a browser has another today than the server.
    * @internal
    */
   readonly visibleDay = linkedSignal<ViewSource, number>({
     source: () => ({
       selected: this.days()[0],
+      today: this.today(),
       calendar: this.cal(),
       min: this.min(),
       max: this.max(),
@@ -179,6 +185,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
         if (selected !== before.selected) return selected ?? day;
         if (selected !== undefined && this.isMonthShown(selected, day, before.calendar)) {
           return this.isMonthShown(selected, day, now.calendar) ? day : selected;
+        }
+        // The month of a server's today, which nobody has left.
+        const isInitial = day === Math.max(before.min, Math.min(before.today, before.max));
+        if (selected === undefined && now.today !== before.today && isInitial) {
+          return this.getInitialDay();
         }
         const isSameLimits = now.min === before.min && now.max === before.max;
         return isSameLimits ? day : Math.max(now.min, Math.min(day, now.max));

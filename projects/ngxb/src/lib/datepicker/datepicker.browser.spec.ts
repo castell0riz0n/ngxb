@@ -1,4 +1,11 @@
-import { Component, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  makeStateKey,
+  signal,
+  TransferState,
+  viewChild,
+} from '@angular/core';
 import { provideBsConfig, provideBsScopedConfig } from '@whiteink/ngxb';
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
@@ -74,8 +81,49 @@ class MultipleHost {
   readonly value = signal<string[]>([]);
 }
 
+@Component({
+  imports: [BsDatepicker],
+  template: `
+    <bs-datepicker #picker [(value)]="value" locale="en" />
+    {{ note(picker.today()) }}
+  `,
+})
+class ServerHost implements AfterViewInit {
+  readonly value = signal<string | null>(null);
+  readonly picker = viewChild.required<BsDatepicker<string, string>>('picker');
+  goTo: string | null = null;
+  readonly seen: number[] = [];
+  note(today: number): void {
+    this.seen.push(today);
+  }
+  ngAfterViewInit(): void {
+    if (this.goTo) this.picker().navigateTo(this.goTo);
+  }
+}
+
 describe('<bs-datepicker>', () => {
   freezeToday();
+
+  describe('after a server on another day', () => {
+    beforeEach(() =>
+      TestBed.inject(TransferState).set(makeStateKey<number[]>('ngxb-today'), [2026, 10, 30]),
+    );
+
+    it('begins with the day of the server, then shows its own today and month', async () => {
+      const { seen } = (await render(ServerHost)).componentInstance;
+      expect(seen[seen.length - 1] - seen[0]).toBe(25);
+      expect(cal.heading()).toBe('December 2026');
+      expect(cal.marked('data-vc-date-today')).toEqual(['2026-12-25']);
+    });
+
+    it.each([
+      ['a selected day', (host: ServerHost) => host.value.set('2026-11-12')],
+      ['where the app went', (host: ServerHost) => (host.goTo = '2026-11-12')],
+    ])('stays at %s', async (_, setup) => {
+      await render(ServerHost, setup);
+      expect(cal.heading()).toBe('November 2026');
+    });
+  });
 
   describe('what it shows', () => {
     it('renders the current month with today marked', async () => {

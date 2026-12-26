@@ -8,6 +8,7 @@ Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new m
 - New: `@whiteink/ngxb/scheduler`, a calendar of events by the month, the week or the day. Events can be moved and resized with the mouse, a finger or the keyboard, and `revert()` puts them back.
 - New: `@whiteink/ngxb/timeline`, items in lanes along the time, across or down, from quarters of an hour to months, or as a list of what happened. `dependsOn` draws lines from item to item.
 - New: `@whiteink/ngxb/themes/theme-slate-indigo.css`, a theme for `<html data-ngxb-theme="slate-indigo">`, light and dark. The demo has a studio to make your own.
+- Datepicker: a page from a server in another time zone, or drawn on an earlier day, now begins with the server's today and then changes to the day of the browser.
 - `bsNavOverflow`: the button for more links no longer sticks out by a part of a pixel, which let a phone scroll sideways.
 
 ## 0.1.0, 2026-12-26
