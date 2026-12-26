@@ -946,6 +946,7 @@ export class BsTimeline<T = unknown> {
       const scroller = this.scroller()?.nativeElement;
       if (!scroller || !this.hasLines()) return;
       this.lanes();
+      if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => this.resized.update((count) => count + 1));
       for (const element of [scroller, ...scroller.children]) observer.observe(element);
       onCleanup(() => observer.disconnect());
