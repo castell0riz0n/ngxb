@@ -244,14 +244,14 @@ describe('[bsButton]', () => {
     expect(save().disabled).toBe(false);
     save().focus();
     await page.settle();
-    expect(save().ariaDescription).toBe('First choose a day');
+    expect(save().getAttribute('aria-description')).toBe('First choose a day');
     expect(document.querySelector('.tooltip')?.textContent?.trim()).toBe('First choose a day');
     save().click();
     expect(page.host.clicks()).toBe(0);
 
     page.host.disabled.set(false);
     await page.settle();
-    expect(save().ariaDescription).toBeNull();
+    expect(save().getAttribute('aria-description')).toBeNull();
     expect(document.querySelector('.tooltip.show')).toBeNull();
     page.host.reason.set(null);
     page.host.reachable.set(true);
@@ -282,6 +282,18 @@ describe('[bsButton]', () => {
     expect([a.spinner(), a.iconPosition()]).toEqual(['grow', 'end']);
     expect(b.spinner()).toBe('dots');
   });
+
+  it.each([null, 'First choose a day'])(
+    'is accessible while it is disabled: %s',
+    async (reason) => {
+      await Page.open(Host, (host) => {
+        host.disabled.set(true);
+        host.reason.set(reason);
+      });
+      if (reason) save().focus();
+      await expectAccessible();
+    },
+  );
 
   it.each(['idle', 'busy', 'success', 'error'] as const)('is accessible: %s', async (state) => {
     await Page.open(Host, (host) => {

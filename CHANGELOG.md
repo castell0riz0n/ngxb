@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new minor version may change what exists.
 
+## Not released yet
+
+- Button: `[bsButton]` shows that it is busy, done or failed. `action` takes a function with a promise or an observable, `disabledReason` says why it cannot be used, and nothing moves meanwhile.
+
 ## 0.2.0, 2026-12-26
 
 - New: `@whiteink/ngxb/context-menu`, a menu at the mouse after a right click or a long press, with `[bsContextMenu]` or `BsContextMenuService`.
