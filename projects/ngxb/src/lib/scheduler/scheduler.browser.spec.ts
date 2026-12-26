@@ -145,8 +145,9 @@ describe('scheduler', () => {
     expect(el('.title').textContent).toBe('December 2026');
     expect(document.querySelectorAll('[data-hours]').length).toBe(7);
     expect(eventAt(1).textContent).toContain('9:00 – 10:00');
-    expect(eventAt(1).querySelector('.visually-hidden')?.textContent).toBe(
-      'Lesson, School, Tuesday 22 December 2026, 9:00 – 10:00',
+    expect(eventAt(1).querySelector('.visually-hidden')?.textContent).toMatch(
+      // Firefox writes 09:00.
+      /^Lesson, School, Tuesday 22 December 2026, 0?9:00 – 10:00$/,
     );
     expect(host.shown).toEqual([{ start: at(21), end: at(28), view: 'week' }]);
     // The bar covers three of seven days.
@@ -346,7 +347,7 @@ describe('scheduler', () => {
   it('goes over the hours with the keyboard', async () => {
     const page = await Page.open(Host);
     el('.cursor').focus();
-    expect(el('.cursor').ariaLabel).toBe('Tuesday 22 December 2026, 8:00');
+    expect(el('.cursor').ariaLabel).toMatch(/^Tuesday 22 December 2026, 0?8:00$/);
     await page.press('{ArrowDown}');
     await page.press('{ArrowLeft}');
     await page.press('{Enter}');
@@ -461,7 +462,7 @@ describe('scheduler', () => {
 
   it('takes a template for events', async () => {
     await Page.open(Host, (host) => host.hasTemplate.set(true));
-    expect(eventAt(1).querySelector('.own')?.textContent).toBe('Lesson 9:00 – 10:00');
+    expect(eventAt(1).querySelector('.own')?.textContent).toMatch(/^Lesson 0?9:00 – 10:00$/);
   });
 
   it.each(['month', 'week', 'day'] as const)('is accessible: %s', async (view) => {
