@@ -57,6 +57,10 @@ describe('pages', () => {
     // Only for the library itself.
     const inside = ['aria'];
     expect(entries.filter((entry) => !ids.includes(entry))).toEqual(inside);
-    expect(ids.filter((id) => !entries.includes(id))).toEqual(['playground', 'css-only']);
+    expect(ids.filter((id) => !entries.includes(id))).toEqual([
+      'playground',
+      'utilities',
+      'css-only',
+    ]);
   });
 });
