@@ -1,0 +1,110 @@
+<h1>Manifest</h1>
+<p class="lead-in">
+  {{ held() }} of {{ harbour.cargo().length }} consignments are held. Choose some and release them,
+  or open a row to see why.
+</p>
+
+<bs-data-grid
+  data-part="table"
+  aria-label="Cargo"
+  selectable="multiple"
+  showSearch
+  showColumns
+  showDensity
+  showExport
+  stickyHeader
+  [data]="harbour.cargo()"
+  [rowId]="byNumber"
+  [rowClass]="heldRow"
+  [(selection)]="chosen"
+  [(density)]="harbour.density"
+  [(filters)]="filters"
+  [(globalSearch)]="search"
+>
+  <ng-template bsGridToolbar>
+    <span data-part="toast">
+      <button
+        type="button"
+        class="btn-solid theme-primary btn-sm"
+        data-part="button"
+        bsButton
+        busyText="Telling customs"
+        focusableWhenDisabled
+        disabledReason="Choose something that is held first."
+        [disabled]="!toRelease().length"
+        [action]="() => release()"
+      >
+        Release {{ toRelease().length }}
+      </button>
+    </span>
+  </ng-template>
+  <ng-container bsColumn="number" header="Number" width="11rem" sticky="start" sortable interactive>
+    <ng-template [bsCell]="harbour.cargo()" let-cargo>
+      <span class="number" data-part="copy-button">
+        {{ cargo.number }}
+        <bs-copy-button size="xs" [text]="cargo.number" [aria-label]="'Copy ' + cargo.number" />
+      </span>
+    </ng-template>
+  </ng-container>
+  <ng-container bsColumn="goods" header="Goods" cellClass="fw-semibold" sortable filterable />
+  <ng-container
+    bsColumn="state"
+    header="State"
+    type="multiselect"
+    width="11rem"
+    sortable
+    filterable
+    [filterOptions]="states"
+  >
+    <ng-template [bsCell]="harbour.cargo()" let-cargo>
+      <span class="badge" [class]="themes[cargo.state]">{{ cargo.state }}</span>
+    </ng-template>
+  </ng-container>
+  <ng-container
+    bsColumn="ship"
+    header="Ship"
+    sortable
+    filterable
+    type="select"
+    [filterOptions]="ships"
+  />
+  <ng-container
+    bsColumn="weight"
+    header="Tonnes"
+    type="number"
+    width="9rem"
+    sortable
+    filterable
+    [cellClass]="heavy"
+  />
+  <ng-container bsColumn="value" header="Value" type="number" width="10rem" sortable>
+    <ng-template [bsCell]="harbour.cargo()" let-cargo>
+      {{ cargo.value | currency: 'EUR' : 'symbol' : '1.0-0' }}
+    </ng-template>
+  </ng-container>
+  <ng-container bsColumn="due" header="Leaves by" type="date" width="10rem" sortable />
+  <ng-container bsColumn="receiver" header="Receiver" sortable [(hidden)]="noReceiver" />
+
+  <ng-template [bsRowDetail]="harbour.cargo()" let-cargo>
+    <p class="mb-0">
+      {{ cargo.reason ?? 'Nothing stands in the way.' }} It goes to {{ cargo.receiver }}, and has to
+      leave the quay by {{ cargo.due }}.
+    </p>
+  </ng-template>
+  <ng-template bsGridEmpty>
+    <bs-empty-state
+      data-part="empty-state"
+      title="No cargo like this"
+      description="Try fewer filters."
+      headingLevel="2"
+      compact
+    >
+      <i bsEmptyIcon class="bi bi-box-seam" aria-hidden="true"></i>
+      <ng-container ngProjectAs="[bsEmptyActions]">
+        <button type="button" class="btn-outline theme-secondary btn-sm" (click)="clear()">
+          Show all cargo
+        </button>
+      </ng-container>
+    </bs-empty-state>
+  </ng-template>
+</bs-data-grid>

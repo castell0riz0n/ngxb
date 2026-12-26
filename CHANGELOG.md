@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 
 - New: `@whiteink/ngxb/themes/theme-signal.css`, a second theme, for `<html data-ngxb-theme="signal">`.
 - New: `@whiteink/ngxb/themes/focus-fill.css`, for `<html data-ngxb-focus="fill">`. It shows what has the keyboard with a filled colour in place of an outline, with every theme.
+- Demo: a harbour office at `/harbour`, in the theme Signal. Its Inspect mode shows how each part of a page is made, and what can be changed about it.
 - Data grid: it can be styled. `--ngxb-data-grid-*` variables for colours, room, stripes and the row under the mouse; `appearance`; `tableClass`, `headerClass`, `toolbarClass` and `rowClass`, and on a column `headerClass`, `cellClass` and `align`. `rowClass` and `cellClass` also take a function. The `width` of a column can be read back with `[(width)]`.
 - Fixed: `theme-slate-indigo.css` on a part of the page left links, check boxes, fields and the focus ring in the colours of Bootstrap.
 

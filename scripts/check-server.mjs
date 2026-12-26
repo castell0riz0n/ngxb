@@ -38,7 +38,7 @@ if (status || /error|warning/i.test(text)) {
   console.error(text);
   process.exit(1);
 }
-const pages = ['pages.ts', 'school/sections.ts'].flatMap((file) =>
+const pages = ['pages.ts', 'school/sections.ts', 'harbour/sections.ts'].flatMap((file) =>
   readFileSync(`projects/demo-app/src/app/${file}`, 'utf8').match(/^ +id: '/gm),
 ).length;
 // With a heading, and nothing beside the app that would stay when it starts in the browser.

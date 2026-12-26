@@ -187,8 +187,14 @@ ul {
   }
 }
 
+// The list has the same links.
+@media (width < 900px) {
+  .places {
+    display: none;
+  }
+}
+
 @media (width < 768px) {
-  .places,
   .version,
   .name {
     display: none;

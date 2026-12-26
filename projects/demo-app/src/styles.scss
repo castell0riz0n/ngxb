@@ -60,3 +60,29 @@
   text-align: right;
   unicode-bidi: plaintext;
 }
+
+// Marks what can be inspected in the harbour. The parts are in many components, so this is here.
+.inspecting [data-part] {
+  position: relative;
+  cursor: help;
+  outline: 1.5px dashed var(--bs-primary-fg) !important;
+  outline-offset: 3px;
+  * {
+    cursor: help;
+  }
+  &:not(button, dialog)::after {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: calc(100% + 3px);
+    inset-inline-end: -4px;
+    padding-inline: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.125rem;
+    color: var(--bs-primary-contrast);
+    white-space: nowrap;
+    content: attr(data-part);
+    background: var(--bs-primary-bg);
+    border-radius: 0.25rem;
+  }
+}

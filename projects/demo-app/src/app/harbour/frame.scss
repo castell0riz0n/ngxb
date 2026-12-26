@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  margin-block-end: 1.25rem;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.note {
+  max-inline-size: 60ch;
+  margin: 0.25rem 0 0;
+  font-size: var(--bs-font-size-sm);
+  color: var(--bs-fg-2);
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.hint {
+  min-block-size: 1.5rem;
+  margin-block: 0.75rem;
+  color: var(--bs-primary-fg);
+}
+
+.section {
+  min-block-size: 24rem;
+}
+
+.parts {
+  padding-block-start: 1.5rem;
+  margin-block-start: 3rem;
+  border-block-start: 1px solid var(--bs-border-color);
+  h2 {
+    font-size: 1rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+}
+
+.look {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  // As in the display settings.
+  > label {
+    display: grid;
+    grid-template-columns: 5rem 10rem;
+    align-items: center;
+  }
+  h3 {
+    margin: 1rem 0 0;
+    font-size: 1rem;
+  }
+}

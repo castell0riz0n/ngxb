@@ -61,6 +61,7 @@ export class Shell {
   private readonly place = signal('');
   protected readonly isStudio = computed(() => this.place() === 'theme-studio');
   protected readonly isSchool = computed(() => this.place() === 'school');
+  protected readonly isHarbour = computed(() => this.place() === 'harbour');
   protected readonly isComponent = computed(() => PAGES.some(({ id }) => id === this.place()));
 
   constructor() {

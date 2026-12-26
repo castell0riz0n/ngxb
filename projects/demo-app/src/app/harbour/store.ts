@@ -1,0 +1,53 @@
+import { computed, inject, Service, signal } from '@angular/core';
+import type { BsAppearance } from '@whiteink/ngxb';
+import type { BsGridDensity } from '@whiteink/ngxb/table';
+import { DemoSettings } from '../core/settings';
+import { CARGO, Cargo, SHIPS, Ship } from './data';
+
+/** The data of the harbour, and how it looks. It forgets everything with the page. */
+@Service()
+export class Harbour {
+  private readonly settings = inject(DemoSettings);
+  readonly ships = signal(SHIPS);
+  readonly cargo = signal(CARGO);
+  readonly appearance = signal<BsAppearance>('default');
+  readonly density = signal<BsGridDensity>('comfortable');
+
+  /** What an app needs to look as this one does now. */
+  readonly code = computed(() => {
+    const { preset, focus } = this.settings.look();
+    const attributes = [
+      preset !== 'none' && `data-ngxb-theme="${preset}"`,
+      focus !== 'ring' && `data-ngxb-focus="${focus}"`,
+      this.settings.theme() !== 'auto' && `data-bs-theme="${this.settings.theme()}"`,
+      this.settings.dir() === 'rtl' && 'dir="rtl"',
+    ].filter(Boolean);
+    const styles = [
+      preset !== 'none' && `@whiteink/ngxb/themes/theme-${preset}.css`,
+      focus !== 'ring' && `@whiteink/ngxb/themes/focus-${focus}.css`,
+    ].filter(Boolean);
+    return [
+      `<!-- index.html -->\n<html${attributes.map((one) => ` ${one}`).join('')}>`,
+      styles.length && `/* styles.css */\n${styles.map((one) => `@import '${one}';`).join('\n')}`,
+      this.appearance() !== 'default' &&
+        `// app.config.ts\nprovideBsConfig({ appearance: '${this.appearance()}' })`,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  });
+
+  change(id: string, change: Partial<Ship>): void {
+    this.ships.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
+  }
+
+  release(numbers: readonly unknown[]): void {
+    this.cargo.update((all) =>
+      all.map((one): Cargo =>
+        numbers.includes(one.number) ? { ...one, state: 'Released', reason: undefined } : one,
+      ),
+    );
+  }
+}
+
+/** There is no server here, so this only takes as long as one. */
+export const server = (ms = 700) => new Promise<void>((resolve) => setTimeout(resolve, ms));

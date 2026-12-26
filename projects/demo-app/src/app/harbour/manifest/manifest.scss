@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.lead-in {
+  max-inline-size: 60ch;
+  color: var(--bs-fg-2);
+}
+
+bs-data-grid {
+  max-block-size: 44rem;
+}
+
+.number {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}

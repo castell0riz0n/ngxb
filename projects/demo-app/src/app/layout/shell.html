@@ -15,7 +15,7 @@
     <app-mark />
     NGXB
   </a>
-  <a class="version" [href]="links.changelog" [attr.aria-label]="'Version ' + version">
+  <a class="version" dir="ltr" [href]="links.changelog" [attr.aria-label]="'Version ' + version">
     {{ version }}
   </a>
   <nav class="places" aria-label="Site">
@@ -27,6 +27,9 @@
     >
     <a routerLink="/school" [class.current]="isSchool()" [attr.aria-current]="isSchool() || null"
       >School demo</a
+    >
+    <a routerLink="/harbour" [class.current]="isHarbour()" [attr.aria-current]="isHarbour() || null"
+      >Harbour demo</a
     >
     <a
       routerLink="/theme-studio"
@@ -76,6 +79,7 @@
           [(value)]="search"
         />
         <a class="nav-link school" routerLink="/school" bsDrawerDismiss>School demo</a>
+        <a class="nav-link school" routerLink="/harbour" bsDrawerDismiss>Harbour demo</a>
         <a class="nav-link school" routerLink="/theme-studio" bsDrawerDismiss>Theme studio</a>
         @for (group of groups(); track group.title) {
           <h3 class="h6" [id]="'group-' + $index">{{ group.title }}</h3>

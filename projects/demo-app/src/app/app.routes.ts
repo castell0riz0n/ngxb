@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { SECTIONS as HARBOUR } from './harbour/sections';
 import { PAGES, WITHOUT_ENTRY } from './pages';
 import { SECTIONS } from './school/sections';
 
@@ -22,6 +23,17 @@ export const routes: Routes = [
       pathMatch: 'full' as const,
       title: `${title}, school demo · NGXB`,
       loadComponent: load,
+    })),
+  },
+  {
+    path: 'harbour',
+    loadComponent: () => import('./harbour/frame').then((module) => module.HarbourFrame),
+    children: HARBOUR.map(({ id, title, load }) => ({
+      path: id.replace(/^harbour\/?/, ''),
+      pathMatch: 'full' as const,
+      title: `${title}, harbour demo · NGXB`,
+      loadComponent: load,
+      data: { place: id },
     })),
   },
   ...PAGES.map(({ id, title, load }) => ({

@@ -5,6 +5,7 @@ import { BsDatepicker } from '@whiteink/ngxb/datepicker';
 import { CALENDARS, DemoSettings } from '../core/settings';
 import { ANGULAR, BOOTSTRAP, LINKS } from '../layout/links';
 import { GROUPS, PAGES, WITHOUT_ENTRY } from '../pages';
+import { SECTIONS as HARBOUR } from '../harbour/sections';
 import { SECTIONS } from '../school/sections';
 import { CodeBlock } from '../shared/code-block';
 import { printed, SHEETS } from './sheets';
@@ -22,6 +23,7 @@ export class Home {
   protected readonly bootstrap = BOOTSTRAP;
   protected readonly groups = GROUPS;
   protected readonly school = SECTIONS;
+  protected readonly harbour = HARBOUR;
   protected readonly count = PAGES.length - WITHOUT_ENTRY.length;
 
   protected readonly date = signal<string | null>(today());

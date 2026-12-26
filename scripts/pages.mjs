@@ -20,11 +20,13 @@ const pages = [
     const entry = entries.find(({ name }) => name === id);
     return { id, title, text: entry && `${entry.description.replaceAll('`', '')}.` };
   }),
-  ...[
-    ...read('school/sections.ts').matchAll(
-      /^ +id: '(.+)',\n +title: '(.+)',\n +description: '(.+)',$/gm,
-    ),
-  ].map(([, id, title, text]) => ({ id, title: `${title}, school demo`, text })),
+  ...['school', 'harbour'].flatMap((demo) =>
+    [
+      ...read(`${demo}/sections.ts`).matchAll(
+        /^ +id: '(.+)',\n +title: '(.+)',\n +description: '(.+)',$/gm,
+      ),
+    ].map(([, id, title, text]) => ({ id, title: `${title}, ${demo} demo`, text })),
+  ),
 ];
 
 const escape = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);

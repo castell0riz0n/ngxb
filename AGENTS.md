@@ -9,6 +9,7 @@
 | `projects/ngxb/src/lib/<name>` | One entry point each: `@whiteink/ngxb/<name>`, with its tests |
 | `projects/ngxb/src/lib/core` | What the entry points share. Its names begin with `ɵ` and are not public |
 | `projects/demo-app/src/app/pages/<name>` | The page of the demo: examples, API tables |
+| `projects/demo-app/src/app/harbour` | The harbour demo. `data-part` marks each entry point that a page uses, for its Inspect mode |
 | `skills` | How to use the library, for AI agents |
 | `tools/mcp-server` | The same as an MCP server |
 

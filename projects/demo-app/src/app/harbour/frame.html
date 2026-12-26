@@ -1,0 +1,106 @@
+<div class="head">
+  <div>
+    <p class="name">Kestrel Quay</p>
+    <p class="note">
+      A demo made with these components. The harbour is invented, and nothing leaves your browser.
+    </p>
+  </div>
+  <div class="tools">
+    <button
+      class="btn-outline theme-secondary"
+      bsButtonToggle
+      [pressed]="isInspecting()"
+      (pressedChange)="isInspecting.set($event)"
+    >
+      <i class="bi bi-search" aria-hidden="true"></i> Inspect
+    </button>
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      aria-haspopup="dialog"
+      (click)="isLookOpen.set(true)"
+    >
+      <i class="bi bi-palette" aria-hidden="true"></i> Look
+    </button>
+  </div>
+</div>
+
+<nav aria-label="Harbour">
+  <ul class="nav nav-pills">
+    @for (section of sections; track section.id) {
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          [routerLink]="'/' + section.id"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="matching"
+          ariaCurrentWhenActive="page"
+          >{{ section.title }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>
+
+<p class="hint" role="status">
+  @if (isInspecting()) {
+    Click a marked part to see how it is made. With the keyboard, choose one from the list below the
+    page.
+  }
+</p>
+
+<div class="section" [class.inspecting]="isInspecting()"><router-outlet /></div>
+
+<section class="parts" aria-labelledby="parts-title">
+  <h2 id="parts-title">Parts on this page</h2>
+  <ul>
+    @for (part of parts(); track part.id) {
+      <li>
+        <button
+          type="button"
+          class="btn-outline theme-secondary btn-sm"
+          aria-haspopup="dialog"
+          (click)="shown.set(part.id)"
+        >
+          {{ part.title }}
+        </button>
+      </li>
+    }
+  </ul>
+</section>
+
+<app-part-drawer [place]="section().id" [(part)]="shown" />
+
+<dialog bsDrawer placement="end" aria-labelledby="look-title" [(open)]="isLookOpen">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="look-title">Look</h2>
+    <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
+  </div>
+  <div class="drawer-body look">
+    <app-display-settings />
+    <label>
+      Appearance
+      <select
+        class="form-control form-control-sm form-control-caret"
+        (change)="harbour.appearance.set($any($event.target).value)"
+      >
+        @for (one of appearances; track one) {
+          <option [value]="one" [selected]="one === harbour.appearance()">{{ one }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Table rows
+      <select
+        class="form-control form-control-sm form-control-caret"
+        (change)="harbour.density.set($any($event.target).value)"
+      >
+        @for (one of densities; track one) {
+          <option [value]="one" [selected]="one === harbour.density()">{{ one }}</option>
+        }
+      </select>
+    </label>
+    <h3>For your app</h3>
+    <app-code-block [code]="harbour.code()" />
+  </div>
+</dialog>

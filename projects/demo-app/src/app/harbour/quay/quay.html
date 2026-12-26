@@ -1,0 +1,165 @@
+<h1>Quay today</h1>
+<p class="lead-in">
+  {{ short().length ? short().join(' and ') : 'No ship' }}
+  {{ short().length > 1 ? 'have' : 'has' }} less than a metre of water under the keel at
+  {{ clock(time()) }}. Move the time to see when that changes.
+</p>
+
+<div class="view" tabindex="0" role="region" aria-label="The quay from the water">
+  <div class="quay" [style.--water]="water()">
+    <div class="wall" aria-hidden="true">
+      @for (metre of metres; track metre) {
+        <span [style.inset-inline-start.%]="(100 * metre) / quay">{{ metre }} m</span>
+      }
+    </div>
+    @for (ship of harbour.ships(); track ship.id) {
+      <button
+        type="button"
+        class="ship"
+        aria-haspopup="dialog"
+        [class.shallow]="keel(ship) < enough"
+        [style.inset-inline-start.%]="(100 * ship.at) / quay"
+        [style.inline-size.%]="(100 * ship.length) / quay"
+        [style.--draught]="ship.draught"
+        (click)="show(ship)"
+      >
+        <span class="bridge" aria-hidden="true"></span>
+        <span class="hull">
+          <strong>{{ ship.name }}</strong>
+          <span>
+            @if (keel(ship) < enough) {
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            }
+            {{ keel(ship) < 0 ? 'aground' : keel(ship).toFixed(1) + ' m under keel' }}
+          </span>
+        </span>
+      </button>
+    }
+    <div class="water" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="time">
+  <label for="time">Time</label>
+  <div data-part="range">
+    <input
+      type="range"
+      id="time"
+      class="form-range"
+      bsRange
+      min="0"
+      max="1430"
+      step="10"
+      [formatter]="clock"
+      [value]="time()"
+      (input)="time.set(+$any($event.target).value)"
+    />
+  </div>
+  <output for="time" dir="ltr">{{ clock(time()) }}, water {{ height() }} m</output>
+  <button
+    type="button"
+    class="btn-outline theme-secondary btn-sm"
+    [disabled]="time() === now"
+    (click)="time.set(now)"
+  >
+    Now
+  </button>
+</div>
+
+<div class="columns">
+  <section aria-labelledby="alongside">
+    <h2 id="alongside">Alongside</h2>
+    <ul class="ships">
+      @for (ship of harbour.ships(); track ship.id) {
+        <li>
+          <div class="who">
+            <h3>{{ ship.name }}</h3>
+            <p>{{ ship.cargo }}, leaves at {{ ship.leaves }}</p>
+          </div>
+          <div class="agent" data-part="avatar">
+            <bs-avatar size="sm" [name]="ship.agent" alt="" />
+            {{ ship.agent }}
+          </div>
+          <div class="work" data-part="progress">
+            <bs-progress
+              label="end"
+              [aria-label]="'Work done on ' + ship.name"
+              [value]="ship.done"
+            />
+          </div>
+          <div class="clear" data-part="toast">
+            <button
+              class="btn-solid theme-primary btn-sm"
+              data-part="button"
+              bsButton
+              busyText="Asking the pilot"
+              focusableWhenDisabled
+              [disabled]="ship.cleared"
+              [action]="() => clear(ship)"
+            >
+              <!-- One element, since the button lays out what is in it one by one. -->
+              <span>
+                @if (ship.cleared) {
+                  Cleared<span class="visually-hidden">, {{ ship.name }}</span>
+                } @else {
+                  Clear<span class="visually-hidden"> {{ ship.name }}</span> to leave
+                }
+              </span>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="side">
+    <section aria-labelledby="high-water">
+      <h2 id="high-water">High water</h2>
+      <p>At {{ clock(highWater) }} it stands {{ highest }} m high. Deep ships leave around then.</p>
+      <bs-countdown
+        data-part="countdown"
+        aria-label="Until high water"
+        layout="cards"
+        format="HH:mm:ss"
+        [duration]="untilHigh"
+      />
+    </section>
+
+    <section aria-labelledby="warnings">
+      <h2 id="warnings">Warnings</h2>
+      <div class="alert theme-warning" bsAlert role="note" data-part="alert">
+        <div>
+          <strong>Wind from the north-west, 14 m/s after 16:00.</strong>
+          The big crane stops then.
+        </div>
+        <button type="button" class="btn-close ms-auto" aria-label="Close" bsAlertDismiss></button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog bsDrawer data-part="drawer" placement="end" aria-labelledby="ship-title" [(open)]="isShown">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="ship-title">{{ shown().name }}</h2>
+    <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
+  </div>
+  <div class="drawer-body">
+    <dl>
+      <dt>IMO number</dt>
+      <dd>{{ shown().imo }}</dd>
+      <dt>Flag</dt>
+      <dd>{{ shown().flag }}</dd>
+      <dt>Length</dt>
+      <dd>{{ shown().length }} m, from metre {{ shown().at }}</dd>
+      <dt>Draught</dt>
+      <dd>{{ shown().draught }} m</dd>
+      <dt>Agent</dt>
+      <dd>{{ shown().agent }}</dd>
+      <dt>Cargo</dt>
+      <dd>{{ shown().cargo }}, {{ shown().done }}% done</dd>
+    </dl>
+    <a class="btn-outline theme-secondary" routerLink="/harbour/manifest" bsDrawerDismiss
+      >See all cargo</a
+    >
+  </div>
+</dialog>

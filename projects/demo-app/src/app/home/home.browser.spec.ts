@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../../ngxb/testing/a11y';
 import { appConfig } from '../app.config';
 import { DemoSettings } from '../core/settings';
+import { SECTIONS } from '../harbour/sections';
 
 /** Until what was done is drawn, however busy the computer is. */
 async function settle() {
@@ -51,6 +52,14 @@ describe('Home', () => {
       ['', '/students', '/timetable', '/calendar', '/enrol', '/handbook'].map(
         (path) => `/school${path}`,
       ),
+    );
+  });
+
+  it('leads to each page of the harbour', async () => {
+    const home = await open(1280);
+    const links = [...home.querySelectorAll('[aria-labelledby=harbour] dt a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      SECTIONS.map(({ id }) => `/${id}`),
     );
   });
 

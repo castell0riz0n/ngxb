@@ -1,0 +1,77 @@
+import { CurrencyPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { BsButton } from '@whiteink/ngxb/button';
+import { BsCopyButton } from '@whiteink/ngxb/copy-button';
+import { BsEmptyState } from '@whiteink/ngxb/empty-state';
+import {
+  BsCell,
+  BsColumn,
+  BsDataGrid,
+  BsGridEmpty,
+  BsGridToolbar,
+  BsRowDetail,
+} from '@whiteink/ngxb/table';
+import { BsToastService } from '@whiteink/ngxb/toast';
+import { Cargo, CargoState, SHIPS, STATES } from '../data';
+import { Harbour, server } from '../store';
+
+/** All that is on the ships and on the quay. */
+@Component({
+  selector: 'app-harbour-manifest',
+  imports: [
+    BsButton,
+    BsCell,
+    BsColumn,
+    BsCopyButton,
+    BsDataGrid,
+    BsEmptyState,
+    BsGridEmpty,
+    BsGridToolbar,
+    BsRowDetail,
+    CurrencyPipe,
+  ],
+  templateUrl: './manifest.html',
+  styleUrl: './manifest.scss',
+})
+export class Manifest {
+  private readonly toasts = inject(BsToastService);
+  protected readonly harbour = inject(Harbour);
+  protected readonly chosen = signal<readonly unknown[]>([]);
+  protected readonly filters = signal<Record<string, unknown>>({});
+  protected readonly search = signal('');
+  protected readonly noReceiver = signal(true);
+  protected readonly states = STATES.map((value) => ({ value, label: value }));
+  protected readonly ships = SHIPS.map(({ name }) => ({ value: name, label: name }));
+  protected readonly themes: Record<CargoState, string> = {
+    'On board': 'theme-secondary',
+    Landed: 'theme-primary',
+    Held: 'theme-warning',
+    Released: 'theme-success',
+  };
+
+  protected readonly held = computed(
+    () => this.harbour.cargo().filter(({ state }) => state === 'Held').length,
+  );
+  protected readonly toRelease = computed(() =>
+    this.harbour
+      .cargo()
+      .filter(({ number, state }) => state === 'Held' && this.chosen().includes(number)),
+  );
+
+  protected readonly byNumber = (cargo: Cargo) => cargo.number;
+  protected readonly heldRow = (cargo: Cargo) => (cargo.state === 'Held' ? 'theme-warning' : '');
+  protected readonly heavy = (_: Cargo, weight: unknown) => (Number(weight) > 200 ? 'fw-bold' : '');
+
+  protected async release(): Promise<void> {
+    const numbers = this.toRelease().map(({ number }) => number);
+    await server();
+    this.harbour.release(numbers);
+    this.chosen.set([]);
+    this.toasts.show(`Released ${numbers.join(', ')}.`, { variant: 'success' });
+  }
+
+  protected clear(): void {
+    this.filters.set({});
+    this.search.set('');
+  }
+}
