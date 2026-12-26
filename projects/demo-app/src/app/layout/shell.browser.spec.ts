@@ -149,6 +149,16 @@ describe('Shell in a browser', () => {
     await expect.element(link).toHaveAttribute('aria-current', 'true');
   });
 
+  it('finds a page by what someone needs, with the keyboard', async () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    await open('/menu', 1280);
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await expect.element(page.getByRole('combobox', { name: 'Commands' })).toHaveFocus();
+    await userEvent.keyboard('snackbar{Enter}');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/toast'));
+    vi.restoreAllMocks();
+  });
+
   it('finds a component by a part of its name', async () => {
     await open('/menu', 1280);
     const names = () =>
@@ -182,7 +192,7 @@ describe('Shell in a browser', () => {
       const parts = [...document.querySelectorAll('header :is(a, button)')].filter(
         (part) => part.checkVisibility() && !part.matches('.skip'),
       );
-      expect(parts.length).toBe(5);
+      expect(parts.length).toBe(6);
       const middles = parts.map((part) => {
         const { top, bottom, left, right } = part.getBoundingClientRect();
         expect(left).toBeGreaterThanOrEqual(0);
@@ -197,7 +207,7 @@ describe('Shell in a browser', () => {
       expect(root.scrollHeight).toBeGreaterThan(window.innerHeight);
       expect(root.scrollWidth).toBe(window.innerWidth);
       await userEvent.click(el('header button[aria-haspopup=dialog]'));
-      const drawer = el<HTMLDialogElement>('dialog');
+      const drawer = el<HTMLDialogElement>('nav dialog');
       await vi.waitFor(() => {
         const { left, right } = drawer.getBoundingClientRect();
         expect(dir === 'ltr' ? left : window.innerWidth - right).toBeCloseTo(16, 0);

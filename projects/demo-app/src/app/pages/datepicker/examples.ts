@@ -8,6 +8,7 @@ import { RangeExample } from './examples/range';
 import { TwoMonthsExample } from './examples/two-months';
 import { MultipleExample } from './examples/multiple';
 import { DayTemplateExample } from './examples/day-template';
+import { FooterExample } from './examples/footer';
 import { SecondCalendarExample } from './examples/second-calendar';
 import { FourCalendarsExample } from './examples/four-calendars';
 import { ReactiveFormExample } from './examples/reactive-form';
@@ -77,6 +78,13 @@ export const EXAMPLES: Example[] = [
     text: 'Holidays and prices, matched by the stored date so they hold in every calendar.',
     component: DayTemplateExample,
     source: SOURCES['day-template'],
+  },
+  {
+    id: 'footer',
+    title: 'Buttons below the days',
+    text: 'A template for whatever helps to choose. Today and Clear are there for it to call.',
+    component: FooterExample,
+    source: SOURCES['footer'],
   },
   {
     id: 'second-calendar',

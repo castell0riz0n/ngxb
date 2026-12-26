@@ -225,9 +225,24 @@
   }
   <!-- Only options may be in a listbox, so the status says these. -->
   @if (shown.isLoading) {
-    <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
+    <div class="combobox-no-results" aria-hidden="true">
+      @if (loadingTemplate(); as custom) {
+        <ng-container [ngTemplateOutlet]="custom.template" />
+      } @else {
+        {{ labels.loading }}
+      }
+    </div>
   } @else if (!shown.lines.length && !allowCustom()) {
-    <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
+    <div class="combobox-no-results" aria-hidden="true">
+      @if (emptyTemplate(); as custom) {
+        <ng-container
+          [ngTemplateOutlet]="custom.template"
+          [ngTemplateOutletContext]="{ $implicit: shown.query }"
+        />
+      } @else {
+        {{ labels.noResults }}
+      }
+    </div>
   }
 </ng-template>
 <ng-template #options let-group>

@@ -66,7 +66,11 @@ export const API: ApiTable[] = [
       ['eventDoubleClick', 'BsSchedulerClick<T>', 'After two clicks, each of which is also told.'],
       ['slotClick', 'BsSchedulerSlot', 'An empty place: { start, end, allDay, resourceId }.'],
       ['slotDoubleClick', 'BsSchedulerSlot', 'After two clicks.'],
-      ['rangeSelect', 'BsSchedulerSlot', 'Several places, after a drag or Shift, arrows, Enter.'],
+      [
+        'rangeSelect',
+        'BsSchedulerSlot',
+        'Several places, after a drag with the mouse or Shift, arrows, Enter. A finger scrolls instead, and its tap is a slotClick.',
+      ],
       [
         'eventDrop',
         'BsSchedulerChange<T>',
@@ -101,6 +105,9 @@ export const API: ApiTable[] = [
       ['goToToday()', 'Shows today.'],
       ['--ngxb-scheduler-hour-height', 'The height of an hour: 3rem.'],
       ['--ngxb-scheduler-event-radius', 'The corners of events.'],
+      ['--ngxb-scheduler-grid-color', 'The lines.'],
+      ['--ngxb-scheduler-today-bg, --ngxb-scheduler-now-color', 'Today, and the line of now.'],
+      ['--ngxb-scheduler-selected-bg', 'What a drag over empty places chooses.'],
     ],
   },
   {

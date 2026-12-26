@@ -87,15 +87,16 @@ import { BsHourCycle, LAST_MINUTE, toMinutes, toValue } from './time-text';
       }
       <span class="visually-hidden" role="status">{{ time().stepText() }}</span>
     </div>
-    <div #menu="bsMenu" #list bsMenu [anchor]="field">
+    <div #menu="bsMenu" #list bsMenu [anchor]="field" [class]="panelClass()">
       <!-- A list for each field would be long. -->
       @if (menu.open()) {
         @for (option of options(); track option) {
           <button
             type="button"
             class="menu-item"
-            [class.active]="option === value()"
-            [attr.aria-current]="option === value() || null"
+            [class]="itemClass()"
+            [class.active]="option === chosen()"
+            [attr.aria-current]="option === chosen() || null"
             (click)="write(option); onTouched()"
           >
             <bdi class="font-tabular-nums">{{ textOf(option) }}</bdi>
@@ -141,7 +142,12 @@ export class BsTimeField extends ɵFieldBase<string | null> implements Validator
   /** The button with the list of times. */
   readonly showList = input(true, { transform: booleanAttribute });
 
-  protected readonly label = ɵinjectBsConfig().timeInput?.labels?.choose ?? 'Choose a time';
+  private readonly config = ɵinjectBsConfig().timeInput ?? {};
+  /** Classes for the list that opens. */
+  readonly panelClass = input(this.config.panelClass ?? '');
+  /** Classes for each time in it. */
+  readonly itemClass = input(this.config.itemClass ?? '');
+  protected readonly label = this.config.labels?.choose ?? 'Choose a time';
   private readonly drawn = viewChild(BsTimeInput);
   protected readonly time = viewChild.required(BsTimeInput);
   private readonly menu = viewChild.required(BsMenu);
@@ -158,6 +164,12 @@ export class BsTimeField extends ɵFieldBase<string | null> implements Validator
     return Array.from({ length }, (_, index) => toValue(first + index * step));
   });
 
+  /** As the list writes it: the value may have seconds. */
+  protected readonly chosen = computed(() => {
+    const minutes = toMinutes(this.value());
+    return minutes === null ? null : toValue(minutes);
+  });
+
   constructor() {
     super();
     ɵvalidateOnChange(
@@ -170,6 +182,12 @@ export class BsTimeField extends ɵFieldBase<string | null> implements Validator
         if (this.menu().open()) untracked(() => this.focusNearest());
       },
     });
+  }
+
+  override writeValue(value: string | null): void {
+    super.writeValue(value);
+    // A wrong text is none for the form, and so stays when that says none, too.
+    this.drawn()?.writeValue(value);
   }
 
   registerOnValidatorChange(fn: () => void): void {
@@ -196,7 +214,7 @@ export class BsTimeField extends ɵFieldBase<string | null> implements Validator
 
   /** The chosen time, or the last one before it. */
   private focusNearest(): void {
-    const value = this.value() ?? '';
+    const value = this.chosen() ?? '';
     const index = this.options().filter((option) => option <= value).length - 1;
     const items = this.list().nativeElement.querySelectorAll<HTMLElement>('.menu-item');
     items[Math.max(0, index)]?.focus();

@@ -1,6 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
-import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import {
+  IsActiveMatchOptions,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { BsAvatar } from '@whiteink/ngxb/avatar';
+import { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsMenu, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { BsNavOverflow } from '@whiteink/ngxb/nav-overflow';
@@ -15,6 +22,7 @@ import { School, server } from './store';
   selector: 'app-school',
   imports: [
     BsAvatar,
+    BsCommandPalette,
     BsDrawer,
     BsDrawerDismiss,
     BsMenu,
@@ -30,6 +38,7 @@ import { School, server } from './store';
   styleUrl: './frame.scss',
 })
 export class Frame {
+  private readonly router = inject(Router);
   private readonly toasts = inject(BsToastService);
   private readonly spinner = inject(BsSpinnerService);
   protected readonly school = inject(School);
@@ -61,6 +70,37 @@ export class Frame {
       day: '2026-12-15',
       isNew: false,
     },
+  ]);
+  protected readonly commandsOpen = signal(false);
+  protected readonly commands = computed<BsCommand[]>(() => [
+    {
+      id: 'notices',
+      label: 'Notices',
+      iconClass: 'bi bi-bell',
+      action: () => this.noticesOpen.set(true),
+    },
+    {
+      id: 'reset',
+      label: 'Bring the sample data back',
+      keywords: ['reset', 'undo'],
+      iconClass: 'bi bi-arrow-counterclockwise',
+      action: () => this.reset(),
+    },
+    ...SECTIONS.map(({ id, title, description }) => ({
+      id,
+      label: title,
+      group: 'Pages',
+      keywords: [description],
+      action: () => this.router.navigateByUrl(`/${id}`),
+    })),
+    ...this.school.students().map(({ number, name, group }) => ({
+      id: number,
+      label: name,
+      group: 'Students',
+      keywords: [number, group],
+      hint: group,
+      action: () => this.router.navigate(['/school/students'], { queryParams: { find: name } }),
+    })),
   ]);
   protected readonly newNotices = () => this.notices().filter(({ isNew }) => isNew).length;
 

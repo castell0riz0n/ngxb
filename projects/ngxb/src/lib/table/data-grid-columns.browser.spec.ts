@@ -1,4 +1,6 @@
 import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BsDateAdapter, BsDateNativeAdapter } from '@whiteink/ngxb/datepicker';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
@@ -50,7 +52,9 @@ interface Crate {
         >
           <ng-template bsFooterCell let-value>up to € {{ value }}</ng-template>
         </ng-container>
-        <ng-container bsColumn="day" header="Day" type="date" [aggregate]="last()" />
+        @if (hasDay()) {
+          <ng-container bsColumn="day" header="Day" type="date" [aggregate]="last()" />
+        }
       </bs-data-grid>
     </div>
   `,
@@ -64,6 +68,7 @@ class Host {
   readonly mode = signal<'client' | 'server'>('client');
   readonly totals = signal<Record<string, unknown> | undefined>(undefined);
   readonly isSummed = signal(false);
+  readonly hasDay = signal(true);
   readonly last = signal<'max' | 'count' | 'avg' | null>(null);
   readonly sticky = signal(false);
   readonly resizable = signal(false);
@@ -283,6 +288,51 @@ describe('the columns of bs-data-grid', () => {
       page.host.view.set({ ...page.host.view(), hidden: [], order: [] });
       await page.settle();
       expect(names()).toEqual(['What', 'Weight', 'Price', 'Day']);
+    });
+
+    it('waits for columns that come later, and remembers those that go', async () => {
+      const saved = { hidden: ['price'], widths: { day: '222px' }, order: ['day', 'what'] };
+      const page = await Page.open(Host, (host) => {
+        host.hasDay.set(false);
+        host.view.set(saved);
+      });
+      expect(names()).toEqual(['What', 'Weight']);
+      expect(page.host.view()).toMatchObject({
+        ...saved,
+        order: ['day', 'what', 'weight', 'price'],
+      });
+      page.host.hasDay.set(true);
+      await page.settle();
+      expect(names()).toEqual(['Day', 'What', 'Weight']);
+      expect(heads()[0].style.width).toBe('222px');
+      page.host.view.update((view) => ({ ...view, hidden: ['day'] }));
+      await page.settle();
+      expect(names()).toEqual(['What', 'Weight', 'Price']);
+      page.host.hasDay.set(false);
+      await page.settle();
+      page.host.hasDay.set(true);
+      await page.settle();
+      expect(names()).toEqual(['What', 'Weight', 'Price']);
+      expect(page.host.view()!.widths).toEqual({ day: '222px' });
+    });
+
+    it('brings back a filter for dates that JSON has made a text', async () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: BsDateAdapter, useClass: BsDateNativeAdapter }],
+      });
+      const filters = { day: { start: new Date(2026, 11, 10), end: new Date(2026, 11, 31) } };
+      const page = await Page.open(Host, (host) => {
+        host.data.update((all) =>
+          all.map((one) => ({ ...one, day: (one.day && new Date(`${one.day}T12:00`)) as never })),
+        );
+        host.view.set(JSON.parse(JSON.stringify({ filters })));
+      });
+      expect(
+        [...document.querySelectorAll('[data-row] td:first-child')].map((td) =>
+          td.textContent!.trim(),
+        ),
+      ).toEqual(['Pine']);
+      expect(page.host.view()!.filters).toEqual(filters);
     });
 
     it('tells of what someone changes, and at first how it is', async () => {

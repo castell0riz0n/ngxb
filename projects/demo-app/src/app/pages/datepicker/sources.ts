@@ -8,6 +8,7 @@ import range from './examples/range.ts' with { loader: 'text' };
 import twoMonths from './examples/two-months.ts' with { loader: 'text' };
 import multiple from './examples/multiple.ts' with { loader: 'text' };
 import dayTemplate from './examples/day-template.ts' with { loader: 'text' };
+import footer from './examples/footer.ts' with { loader: 'text' };
 import secondCalendar from './examples/second-calendar.ts' with { loader: 'text' };
 import fourCalendars from './examples/four-calendars.ts' with { loader: 'text' };
 import reactiveForm from './examples/reactive-form.ts' with { loader: 'text' };
@@ -24,6 +25,7 @@ export const SOURCES: Record<string, string> = {
   'two-months': twoMonths,
   multiple: multiple,
   'day-template': dayTemplate,
+  footer: footer,
   'second-calendar': secondCalendar,
   'four-calendars': fourCalendars,
   'reactive-form': reactiveForm,

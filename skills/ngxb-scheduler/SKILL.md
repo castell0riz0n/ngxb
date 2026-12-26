@@ -62,6 +62,8 @@ export class Plan {
 - `[editable]="false"` is for all, `editable: false` on an event is for that one.
 - The timeline shows its buttons for today, before and after with `showNavigation`. Bind `[(date)]` to know where people are.
 - `dependsOn` of a timeline's item takes the ids of those before it, and draws lines from them. It only shows them: moving one does not move the others.
+- `ng-template[bsTimelineItem]` draws an item, and `[bsTimelineLane]` the name of a lane.
+- `(rangeSelect)` of the scheduler needs a mouse or a keyboard: a finger scrolls, and its tap is a `(slotClick)`. Let people choose the end in a form.
 - `[weekendDays]` of the timeline sets the shaded days, 1 for Monday to 7 for Sunday. Without it they are guessed from the first day of the week.
 - `(rangeChange)` of the scheduler tells which days are shown, also at first. Load events there.
 

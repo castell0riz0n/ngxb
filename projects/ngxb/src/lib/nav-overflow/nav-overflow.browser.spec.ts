@@ -329,4 +329,17 @@ describe('bsNavOverflow', () => {
       'nav-overflow-item',
     ]);
   });
+
+  it('has classes of the app on the menu and its links', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideBsConfig({ navOverflow: { panelClass: 'my-menu', itemClass: 'my-link' } }),
+      ],
+    });
+    await Page.open(Host, (host) => host.width.set(250));
+    const links = [...document.querySelectorAll('.nav-overflow-menu.my-menu .menu-item')];
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((link) => link.matches('.my-link'))).toBe(true);
+  });
 });

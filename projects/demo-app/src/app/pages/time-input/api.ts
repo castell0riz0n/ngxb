@@ -37,6 +37,7 @@ export const API: ApiTable[] = [
     codeColumns: 3,
     rows: [
       ['showList', 'boolean', 'true', 'The button with the list of times from minTime to maxTime.'],
+      ['panelClass, itemClass', 'string', '', 'Classes for the list, and for each time in it.'],
       ['inputId', 'string', 'made up', 'For the for of a label.'],
       ['size', "'sm' | 'lg'", 'none', 'As the other fields of Bootstrap.'],
       ['showInvalid', 'boolean', 'false', 'Draws the red border.'],

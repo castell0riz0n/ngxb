@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { BsCountdown } from '@whiteink/ngxb/countdown';
 
 @Component({
@@ -13,6 +13,7 @@ import { BsCountdown } from '@whiteink/ngxb/countdown';
       [duration]="{ minutes: 5 }"
       [autoStart]="false"
       [thresholds]="{ warning: '50%', danger: '10%' }"
+      (finished)="end.set($event.expiredWhileOffline ? ' It ended while you were away.' : '')"
     />
     <div class="d-flex flex-wrap gap-2">
       @if (countdown.status() === 'running') {
@@ -31,7 +32,9 @@ import { BsCountdown } from '@whiteink/ngxb/countdown';
         Stop
       </button>
     </div>
-    <p class="mt-3 mb-0">It is {{ countdown.status() }}.</p>
+    <p class="mt-3 mb-0">It is {{ countdown.status() }}.{{ end() }}</p>
   `,
 })
-export class BasicExample {}
+export class BasicExample {
+  protected readonly end = signal('');
+}

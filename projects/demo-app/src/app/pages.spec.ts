@@ -8,6 +8,7 @@ import library from '../../../ngxb/package.json';
 import { routes } from './app.routes';
 import { LINKS } from './layout/links';
 import { PAGES, WITHOUT_ENTRY } from './pages';
+import { WORDS } from './pages-words';
 
 const classesOf = (text: string) =>
   new Set([...text.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, name]) => name.replaceAll('\\', '')));
@@ -52,6 +53,10 @@ describe('pages', () => {
     expect(from?.querySelector('a')?.href).toBe(entry && `${LINKS.source}/${id}`);
     expect(element.querySelectorAll('[role=tabpanel] > section').length).toBe(examples.length);
     expect(handleError).not.toHaveBeenCalled();
+  });
+
+  it('can be found by other words', () => {
+    expect(Object.keys(WORDS).sort()).toEqual(PAGES.map(({ id }) => id).sort());
   });
 
   it('covers every entry point of the library', () => {

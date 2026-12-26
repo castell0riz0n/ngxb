@@ -11,6 +11,8 @@ export class Harbour {
   readonly ships = signal(SHIPS);
   readonly cargo = signal(CARGO);
   readonly calls = signal(CALLS);
+  /** Those that are still at sea, in the order in which the pilot fetches them. */
+  readonly queue = signal<readonly Call[]>(CALLS.slice(3));
   /** The call that is open beside the plan. */
   readonly call = signal('vesna');
   readonly appearance = signal<BsAppearance>('default');
@@ -52,6 +54,18 @@ export class Harbour {
 
   changeCall(id: string, change: Partial<Call>): void {
     this.calls.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
+  }
+
+  /** Gives what brings it back. */
+  cancelCall(id: string): () => void {
+    const [calls, queue] = [this.calls(), this.queue()];
+    const isOther = (call: Call) => call.id !== id;
+    this.calls.set(calls.filter(isOther));
+    this.queue.set(queue.filter(isOther));
+    return () => {
+      this.calls.set(calls);
+      this.queue.set(queue);
+    };
   }
 
   changeCargo(number: string, change: Partial<Cargo>): void {

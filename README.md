@@ -6,6 +6,8 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 
 The components go from dialogs and menus to fields for numbers and money, and a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all. The list, and how to use them, is in the [library's README](projects/ngxb/README.md).
 
+Two invented apps show what you can make of them. In the [harbour](https://castell0riz0n.github.io/ngxb/harbour) nothing looks like Bootstrap: turn on Inspect there and click anything, and you get its import, its markup and all that you can change. The [school](https://castell0riz0n.github.io/ngxb/school) uses every part. For tables, see the harbour's [cargo manifest](https://castell0riz0n.github.io/ngxb/harbour/manifest) and the [page of the data grid](https://castell0riz0n.github.io/ngxb/table): groups, totals, rows that are edited in place, views that are kept, and CSV.
+
 ```bash
 npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```

@@ -28,11 +28,18 @@ export interface HiddenLink {
       </span>
       <span class="nav-overflow-text">{{ moreText() }}</span>
     </button>
-    <div class="nav-overflow-menu" bsMenu #menu="bsMenu" [placement]="placement()">
+    <div
+      class="nav-overflow-menu"
+      bsMenu
+      #menu="bsMenu"
+      [class]="panelClass()"
+      [placement]="placement()"
+    >
       @for (link of links(); track link.element) {
         @if (link.href !== null) {
           <a
             class="menu-item"
+            [class]="itemClass()"
             [href]="link.href"
             [class.active]="link.isActive"
             [class.disabled]="link.isDisabled"
@@ -46,6 +53,7 @@ export interface HiddenLink {
           <button
             type="button"
             class="menu-item"
+            [class]="itemClass()"
             [class.active]="link.isActive"
             [attr.aria-current]="link.current"
             [disabled]="link.isDisabled"
@@ -63,6 +71,8 @@ export class OverflowItem {
   readonly links = input.required<readonly HiddenLink[]>();
   readonly moreText = input.required<string>();
   readonly placement = input.required<BsPlacement>();
+  readonly panelClass = input.required<string>();
+  readonly itemClass = input.required<string>();
   readonly menu = viewChild.required(BsMenu);
 
   /** Presses the link in the nav, so that its router link or listener does the work. */

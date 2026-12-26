@@ -94,7 +94,7 @@ export const API: ApiTable[] = [
     ],
   },
   {
-    title: 'ng-template[bsOptionGroup], ng-template[bsComboboxTrigger], [bsHighlight]',
+    title: 'Other templates, and [bsHighlight]',
     columns: ['Name', 'Gets', 'Meaning'],
     codeColumns: 2,
     rows: [
@@ -104,6 +104,12 @@ export const API: ApiTable[] = [
         '$implicit: T[]',
         'Draws the chosen options in the button, in place of the text or the chips. Write [bsComboboxTrigger]="options" to give the variable its type.',
       ],
+      [
+        'bsComboboxEmpty',
+        '$implicit: string',
+        'Stands in the menu when nothing is found, and gets what was typed. Only to look at: screen readers read out labels.noResults.',
+      ],
+      ['bsComboboxLoading', '', 'The same while it is loading, with labels.loading.'],
       [
         '[bsHighlight]',
         'the text, and [query]',

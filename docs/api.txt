@@ -44,7 +44,7 @@ export declare class BsAlertDismiss {
 // whiteink-ngxb-aria
 
 // whiteink-ngxb-autocomplete
-export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
+export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-avatar
 export type BsAvatarSize = 'lg' | 'sm' | 'xl' | 'xs';
@@ -593,6 +593,19 @@ export declare class BsComboboxTrigger<T = unknown> {
         };
     }, {}, never, never, true, never>;
 }
+export declare class BsComboboxEmpty {
+    readonly template: TemplateRef<{
+        $implicit: string;
+    }>;
+    static ngTemplateContextGuard(_: BsComboboxEmpty, context: unknown): context is {
+        $implicit: string;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsComboboxEmpty, "ng-template[bsComboboxEmpty]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsComboboxLoading {
+    readonly template: TemplateRef<any>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsComboboxLoading, "ng-template[bsComboboxLoading]", never, {}, {}, never, never, true, never>;
+}
 export interface BsComboboxLabels {
     remove: (label: string) => string;
     removed: (label: string) => string;
@@ -822,6 +835,8 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
     }, [
         "optionTemplate",
         "groupTemplate",
+        "emptyTemplate",
+        "loadingTemplate",
         "triggerTemplate"
     ], never, true, never>;
 }
@@ -842,6 +857,102 @@ export declare class BsHighlight {
     }, {}, never, never, true, never>;
 }
 export {};
+
+// whiteink-ngxb-command
+export interface BsCommand {
+    id: string;
+    label: string;
+    group?: string;
+    keywords?: readonly string[];
+    hint?: string;
+    iconClass?: string;
+    disabled?: boolean;
+    action?: () => void;
+}
+export interface BsCommandLabels {
+    title: string;
+    placeholder: string;
+    noResults: string;
+    loading: string;
+    results: (count: number) => string;
+}
+export interface BsCommandConfig {
+    shortcut?: string;
+    labels?: Partial<BsCommandLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        command?: BsCommandConfig;
+    }
+}
+export interface BsCommandItemContext {
+    $implicit: BsCommand;
+    active: boolean;
+    query: string;
+}
+export declare class BsCommandItem {
+    readonly template: TemplateRef<BsCommandItemContext>;
+    static ngTemplateContextGuard(_: BsCommandItem, context: unknown): context is BsCommandItemContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCommandItem, "ng-template[bsCommandItem]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCommandPalette {
+    readonly commands: import("@angular/core").InputSignal<readonly BsCommand[]>;
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly query: import("@angular/core").ModelSignal<string>;
+    readonly shortcut: import("@angular/core").InputSignal<string | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly filtered: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly run: import("@angular/core").OutputEmitterRef<BsCommand>;
+    readonly shortcutLabel: import("@angular/core").Signal<string>;
+    readonly ariaShortcut: import("@angular/core").Signal<null | string>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCommandPalette, "bs-command", [
+        "bsCommand"
+    ], {
+        "commands": {
+            "alias": "commands";
+            "required": true;
+            "isSignal": true;
+        };
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "query": {
+            "alias": "query";
+            "required": false;
+            "isSignal": true;
+        };
+        "shortcut": {
+            "alias": "shortcut";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+        "filtered": {
+            "alias": "filtered";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "query": "queryChange";
+        "run": "run";
+    }, [
+        "item"
+    ], never, true, never>;
+}
 
 // whiteink-ngxb-context-menu
 interface BsContextMenuItem<T = unknown> {
@@ -1498,6 +1609,16 @@ export declare class BsDayTemplate {
     static ngTemplateContextGuard(_: BsDayTemplate, context: unknown): context is BsDayContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsDayTemplate, "ng-template[bsDay]", never, {}, {}, never, never, true, never>;
 }
+export interface BsCalendarFooterContext {
+    $implicit: {
+        chooseToday(): void;
+        clear(): void;
+    };
+}
+export declare class BsCalendarFooter {
+    static ngTemplateContextGuard(_: BsCalendarFooter, context: unknown): context is BsCalendarFooterContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCalendarFooter, "ng-template[bsCalendarFooter]", never, {}, {}, never, never, true, never>;
+}
 interface BsDateRange<D> {
     start: D;
     end: D;
@@ -1520,6 +1641,7 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly secondaryCalendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
     readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
     readonly dayTemplate: import("@angular/core").InputSignal<TemplateRef<BsDayContext<D>> | null | undefined>;
+    readonly footerTemplate: import("@angular/core").InputSignal<TemplateRef<BsCalendarFooterContext> | null | undefined>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").ModelSignal<V>;
     readonly labels: BsDatepickerLabels;
@@ -1533,6 +1655,7 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly max: import("@angular/core").Signal<number>;
     readonly selection: import("@angular/core").Signal<Selection>;
     readonly isDisabled: import("@angular/core").Signal<boolean>;
+    readonly invalidText: import("@angular/core").WritableSignal<null | string>;
     readonly today: import("@angular/core").WritableSignal<number>;
     readonly visibleDay: import("@angular/core").WritableSignal<number>;
     constructor();
@@ -1611,6 +1734,11 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
         };
         "dayTemplate": {
             "alias": "dayTemplate";
+            "required": false;
+            "isSignal": true;
+        };
+        "footerTemplate": {
+            "alias": "footerTemplate";
             "required": false;
             "isSignal": true;
         };
@@ -2859,11 +2987,13 @@ export declare class BsMoneyField<V extends BsMoney | null | number = BsMoney | 
 }
 
 // whiteink-ngxb-multiselect
-export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsMultiselect, BsOption, type BsOptionContext, BsOptionGroup };
+export { type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsComboboxTrigger, BsHighlight, BsMultiselect, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-nav-overflow
 export interface BsNavOverflowConfig {
     moreText?: string;
+    panelClass?: string;
+    itemClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -2873,6 +3003,8 @@ declare module '@whiteink/ngxb' {
 export declare class BsNavOverflow {
     readonly moreText: import("@angular/core").InputSignal<string | undefined>;
     readonly menuPlacement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start">;
+    readonly panelClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly itemClass: import("@angular/core").InputSignal<string | undefined>;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsNavOverflow, "[bsNavOverflow]", never, {
         "moreText": {
@@ -2882,6 +3014,16 @@ export declare class BsNavOverflow {
         };
         "menuPlacement": {
             "alias": "menuPlacement";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
             "required": false;
             "isSignal": true;
         };
@@ -4130,7 +4272,7 @@ export declare class BsSearchInput {
 }
 
 // whiteink-ngxb-select
-export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
+export { type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
 
 // whiteink-ngxb-skeleton
 export type BsSkeletonShape = 'card' | 'circle' | 'rect' | 'text';
@@ -4185,6 +4327,106 @@ export declare class BsSkeletonRow {
         };
     }, {}, never, never, true, never>;
 }
+
+// whiteink-ngxb-sortable
+interface BsSortableLabels {
+    handle: (name: string) => string;
+    instructions: string;
+    grabbed: (name: string, place: number, total: number) => string;
+    moved: (name: string, place: number, total: number) => string;
+    dropped: (name: string, place: number, total: number) => string;
+    cancelled: (name: string, place: number, total: number) => string;
+}
+interface BsSortableConfig {
+    labels?: Partial<BsSortableLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        sortable?: BsSortableConfig;
+    }
+}
+interface BsSortableMove<T> {
+    item: T;
+    from: number;
+    to: number;
+    revert: () => void;
+}
+export declare class BsSortableItem<T = unknown> {
+    readonly bsSortableItem: import("@angular/core").InputSignal<T>;
+    readonly element: HTMLElement;
+    handle?: HTMLButtonElement;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortableItem<any>, "[bsSortableItem]", never, {
+        "bsSortableItem": {
+            "alias": "bsSortableItem";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsSortableHandle {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortableHandle, "button[bsSortableHandle]", never, {
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsSortable<T = unknown> {
+    readonly bsSortable: import("@angular/core").ModelSignal<readonly T[]>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly itemLabel: import("@angular/core").InputSignal<(item: T) => string>;
+    readonly moved: import("@angular/core").OutputEmitterRef<BsSortableMove<T>>;
+    readonly labels: {
+        handle: (name: string) => string;
+        instructions: string;
+        grabbed: (name: string, place: number, total: number) => string;
+        moved: (name: string, place: number, total: number) => string;
+        dropped: (name: string, place: number, total: number) => string;
+        cancelled: (name: string, place: number, total: number) => string;
+    };
+    readonly instructionsId: string;
+    readonly grabbed: import("@angular/core").WritableSignal<T | null>;
+    readonly active: import("@angular/core").Signal<T | null>;
+    constructor();
+    nameOf(item: T): string;
+    onHandleClick({ bsSortableItem, handle }: BsSortableItem<T>): void;
+    onKeydown(event: KeyboardEvent): void;
+    onBlur(): void;
+    onPress(down: PointerEvent, moving: BsSortableItem<T>): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortable<any>, "[bsSortable]", [
+        "bsSortable"
+    ], {
+        "bsSortable": {
+            "alias": "bsSortable";
+            "required": true;
+            "isSignal": true;
+        };
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemLabel": {
+            "alias": "itemLabel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsSortable": "bsSortableChange";
+        "moved": "moved";
+    }, [
+        "items"
+    ], never, true, never>;
+}
+export type { BsSortableConfig, BsSortableLabels, BsSortableMove };
 
 // whiteink-ngxb-sparkline
 export declare class BsSparkline {
@@ -5197,7 +5439,7 @@ interface SortOrder {
 export type { BsCellContext, BsCellEdit, BsCsvOptions, BsEditCellContext, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState, BsGroupHeaderContext };
 
 // whiteink-ngxb-tags-input
-export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
+export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
 
 // whiteink-ngxb-time-input
 type BsHourCycle = 'h12' | 'h23';
@@ -5208,6 +5450,8 @@ export interface BsTimeInputConfig {
     locale?: string;
     hourCycle?: BsHourCycle;
     step?: number;
+    panelClass?: string;
+    itemClass?: string;
     labels?: Partial<BsTimeInputLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -5291,7 +5535,10 @@ export declare class BsTimeField extends ɵFieldBase<null | string> implements V
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
     readonly hourCycle: import("@angular/core").InputSignal<BsHourCycle | undefined>;
     readonly showList: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly itemClass: import("@angular/core").InputSignal<string>;
     constructor();
+    writeValue(value: null | string): void;
     registerOnValidatorChange(fn: () => void): void;
     validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsTimeField, "bs-time-input", [
@@ -5329,6 +5576,16 @@ export declare class BsTimeField extends ɵFieldBase<null | string> implements V
         };
         "showList": {
             "alias": "showList";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
             "required": false;
             "isSignal": true;
         };
@@ -5429,6 +5686,15 @@ export declare class BsTimelineItemTemplate<T = unknown> {
         $implicit: BsTimelineItem<T>;
     };
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimelineItemTemplate<any>, "ng-template[bsTimelineItem]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsTimelineLaneTemplate {
+    readonly template: TemplateRef<{
+        $implicit: BsTimelineLane;
+    }>;
+    static ngTemplateContextGuard(_: BsTimelineLaneTemplate, context: unknown): context is {
+        $implicit: BsTimelineLane;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimelineLaneTemplate, "ng-template[bsTimelineLane]", never, {}, {}, never, never, true, never>;
 }
 interface Times {
     start: number;
@@ -5559,7 +5825,8 @@ export declare class BsTimeline<T = unknown> {
         "itemDrop": "itemDrop";
         "itemResize": "itemResize";
     }, [
-        "template"
+        "template",
+        "laneTemplate"
     ], never, true, never>;
 }
 export type { BsTimelineScale };
@@ -6196,5 +6463,9 @@ export declare abstract class ɵDialogOpener {
 export interface ɵDragHandlers {
     onMove: (event: PointerEvent) => void;
     onEnd: (isDone: boolean, event?: PointerEvent) => void;
+}
+export interface ɵShortcut {
+    aria: Signal<null | string>;
+    label: Signal<string>;
 }
 export {};

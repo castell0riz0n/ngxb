@@ -1,4 +1,12 @@
-import { afterNextRender, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { BsAvatar } from '@whiteink/ngxb/avatar';
 import { BsBottomSheetDismiss, BsBottomSheetTag } from '@whiteink/ngxb/bottom-sheet';
 import { BsButtonToggle } from '@whiteink/ngxb/button';
@@ -51,7 +59,9 @@ export class Students {
   protected readonly feeStates = ['Due', 'Paid'];
   protected readonly average = average;
 
-  protected readonly search = signal('');
+  /** From the address, as `?find=Nora`. */
+  readonly find = input<string>();
+  protected readonly search = linkedSignal(() => this.find() ?? '');
   protected readonly group = signal<string | null>(null);
   protected readonly clubs = signal<string[]>([]);
   protected readonly fees = signal<string | null>(null);

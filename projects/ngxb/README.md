@@ -2,6 +2,8 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all.
 
+Two invented apps show what you can make of them. In the [harbour](https://castell0riz0n.github.io/ngxb/harbour) nothing looks like Bootstrap: turn on Inspect there and click anything, and you get its import, its markup and all that you can change. The [school](https://castell0riz0n.github.io/ngxb/school) uses every part. For tables, see the harbour's [cargo manifest](https://castell0riz0n.github.io/ngxb/harbour/manifest) and the [page of the data grid](https://castell0riz0n.github.io/ngxb/table): groups, totals, rows that are edited in place, views that are kept, and CSV.
+
 | Import from                     | What it has                                                                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@whiteink/ngxb/accordion`      | Titles that open what is below them, on `<details>`                                                                         |
@@ -13,6 +15,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/carousel`       | Slides in a row, with buttons and autoplay                                                                                  |
 | `@whiteink/ngxb/collapse`       | A part of the page that slides open and closed                                                                              |
 | `@whiteink/ngxb/combobox`       | A choice from a list, with search, chips and values of your own                                                             |
+| `@whiteink/ngxb/command`        | `<bs-command>`: a palette of all that an app can do, opened with a shortcut and searched by typing                          |
 | `@whiteink/ngxb/context-menu`   | `[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger    |
 | `@whiteink/ngxb/copy-button`    | `[bsCopy]` and `bs-copy-button`: copy a text to the clipboard, and say that it is copied                                    |
 | `@whiteink/ngxb/countdown`      | `<bs-countdown>` and `BsCountdownService`: time that runs out, in any time zone, also after the page is loaded again        |
@@ -43,6 +46,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
 | `@whiteink/ngxb/skeleton`       | `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading                                  |
+| `@whiteink/ngxb/sortable`       | `[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard   |
 | `@whiteink/ngxb/sparkline`     | `<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text                                        |
 | `@whiteink/ngxb/spinner`        | A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on                                  |
 | `@whiteink/ngxb/splitter`      | `<bs-splitter>`: two parts beside or above each other, with a bar that people pull to share the room                        |

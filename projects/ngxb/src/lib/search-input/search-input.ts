@@ -1,11 +1,9 @@
 import {
   afterEveryRender,
-  afterNextRender,
   computed,
   DestroyRef,
   Directive,
   DOCUMENT,
-  effect,
   ElementRef,
   inject,
   input,
@@ -13,7 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵinjectShortcut } from '@whiteink/ngxb';
 
 export interface BsSearchInputLabels {
   /** The button that empties the field. */
@@ -60,30 +58,21 @@ export class BsSearchInput {
   private readonly document = inject(DOCUMENT);
   private readonly text = signal('');
   readonly isEmpty = computed(() => !this.text());
-  private readonly isApple = signal(false);
-  private readonly keys = computed(() => {
-    const keys = this.shortcut()?.split('+').filter(Boolean) ?? [];
-    return keys.map((key) => (key === 'Control' && this.isApple() ? 'Meta' : key));
+  private readonly keys = ɵinjectShortcut(this.shortcut, (event) => {
+    // Behind a dialog it cannot be used, and a hidden one cannot take the focus.
+    this.input.focus();
+    if (this.document.activeElement !== this.input) return;
+    event.preventDefault();
+    this.input.select();
   });
-  protected readonly ariaShortcut = computed(() => this.keys().join('+') || null);
+  protected readonly ariaShortcut = this.keys.aria;
   /** For a `<kbd>` beside the field. */
-  readonly shortcutLabel = computed(() =>
-    this.isApple()
-      ? this.keys()
-          .map((key) => ({ Meta: '⌘', Shift: '⇧', Alt: '⌥' })[key] ?? key)
-          .join('')
-      : this.keys()
-          .map((key) => (key === 'Control' ? 'Ctrl' : key))
-          .join('+'),
-  );
+  readonly shortcutLabel = this.keys.label;
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private last = '';
 
   constructor() {
-    afterNextRender(() => {
-      this.isApple.set(/Mac|iPhone|iPad/.test(navigator.platform));
-    });
     // The app and its forms set the text in their own ways.
     afterEveryRender({
       earlyRead: () => {
@@ -92,11 +81,6 @@ export class BsSearchInput {
         if (value !== this.text() && !this.timer) this.last = value;
         this.text.set(value);
       },
-    });
-    effect((onCleanup) => {
-      if (!this.keys().length) return;
-      this.document.addEventListener('keydown', this.onShortcut);
-      onCleanup(() => this.document.removeEventListener('keydown', this.onShortcut));
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
@@ -134,29 +118,4 @@ export class BsSearchInput {
     this.last = value;
     this.searchChange.emit(value);
   }
-
-  private readonly onShortcut = (event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.isComposing) return;
-    const keys = this.keys();
-    const key = keys.at(-1)!;
-    const isHeld = (name: string) => keys.slice(0, -1).includes(name);
-    if (event.ctrlKey !== isHeld('Control') || event.metaKey !== isHeld('Meta')) return;
-    if (event.altKey !== isHeld('Alt')) return;
-    const isLatin = (name: string) => /^[a-z]$/i.test(name);
-    // The letter of the key, where the keyboard has those of another language.
-    const isLetter =
-      isLatin(key) && !isLatin(event.key) && event.code === `Key${key.toUpperCase()}`;
-    if (event.key.toLowerCase() !== key.toLowerCase() && !isLetter) return;
-    // Other signs may need Shift on some keyboards.
-    if ((isLatin(key) || keys.length > 1) && event.shiftKey !== isHeld('Shift')) return;
-    // Also where that is inside of a web component.
-    const target = event.composedPath()[0] as HTMLElement;
-    const isPlain = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (isPlain && (target.isContentEditable || target.matches('input, textarea, select'))) return;
-    // Behind a dialog it cannot be used, and a hidden one cannot take the focus.
-    this.input.focus();
-    if (this.document.activeElement !== this.input) return;
-    event.preventDefault();
-    this.input.select();
-  };
 }

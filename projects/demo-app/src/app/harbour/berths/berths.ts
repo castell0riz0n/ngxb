@@ -6,7 +6,12 @@ import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsSelect } from '@whiteink/ngxb/select';
 import { BsSplitter } from '@whiteink/ngxb/splitter';
 import { BsTimeField } from '@whiteink/ngxb/time-input';
-import { BsTimeline, BsTimelineChange, BsTimelineItem } from '@whiteink/ngxb/timeline';
+import {
+  BsTimeline,
+  BsTimelineChange,
+  BsTimelineItem,
+  BsTimelinePlace,
+} from '@whiteink/ngxb/timeline';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { map } from 'rxjs';
 import { DemoSettings } from '../../core/settings';
@@ -89,8 +94,34 @@ export class Berths {
         disabled: call.berth === ANCHOR,
         action: () => this.harbour.changeCall(call.id, { berth: ANCHOR }),
       },
+      { type: 'divider' },
+      {
+        label: 'Cancel the call',
+        icon: 'bi bi-x-lg',
+        danger: true,
+        // The fields beside the plan need one.
+        disabled: this.harbour.calls().length === 1,
+        action: () => this.cancel(call),
+      },
     ];
   };
+  protected readonly placeMenu: BsContextMenuItem<BsTimelinePlace>[] = [
+    { label: 'New call here', icon: 'bi bi-plus-lg', action: (place) => this.add(place) },
+  ];
+
+  private add({ start, laneId }: BsTimelinePlace): void {
+    const id = `call-${++this.made}`;
+    const end = new Date(start.getTime() + 12 * HOUR);
+    const call = { id, ship: `New ship ${this.made}`, berth: String(laneId), start, end };
+    this.harbour.calls.update((all) => [...all, call]);
+    this.harbour.call.set(id);
+  }
+  private made = 0;
+
+  private cancel({ id, ship }: Call): void {
+    const undo = this.harbour.cancelCall(id);
+    this.toasts.show(`${ship} does not come.`, { action: { label: 'Undo', run: undo } });
+  }
 
   protected change(change: Partial<Call>): void {
     this.harbour.changeCall(this.call().id, change);

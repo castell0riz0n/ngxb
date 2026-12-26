@@ -7,6 +7,21 @@
   </div>
   <div class="tools">
     <button
+      type="button"
+      class="btn-outline theme-secondary"
+      aria-haspopup="dialog"
+      [attr.aria-keyshortcuts]="palette.ariaShortcut()"
+      (click)="commandsOpen.set(true)"
+    >
+      Go to <kbd aria-hidden="true">{{ palette.shortcutLabel() }}</kbd>
+    </button>
+    <bs-command
+      #palette="bsCommand"
+      placeholder="A page, a ship or an action"
+      [commands]="commands()"
+      [(open)]="commandsOpen"
+    />
+    <button
       class="btn-outline theme-secondary"
       bsButtonToggle
       [pressed]="isInspecting()"

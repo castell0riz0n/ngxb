@@ -30,3 +30,23 @@ export class BsDayTemplate {
     return true;
   }
 }
+
+/** What a footer template can use. */
+export interface BsCalendarFooterContext {
+  $implicit: {
+    /** Chooses today, like a click on it. */
+    chooseToday(): void;
+    clear(): void;
+  };
+}
+
+/** Types the variables of a template that is passed to `footerTemplate`. */
+@Directive({ selector: 'ng-template[bsCalendarFooter]' })
+export class BsCalendarFooter {
+  static ngTemplateContextGuard(
+    _: BsCalendarFooter,
+    context: unknown,
+  ): context is BsCalendarFooterContext {
+    return true;
+  }
+}

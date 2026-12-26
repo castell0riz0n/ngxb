@@ -17,7 +17,7 @@ describe('Shell', () => {
     };
     const harness = await RouterTestingHarness.create('/');
     const element = harness.routeNativeElement!;
-    const drawer = element.querySelector('dialog')!;
+    const drawer = element.querySelector<HTMLDialogElement>('nav dialog')!;
     drawer.style.position = 'fixed'; // Bootstrap's CSS does this on a small screen.
     expect(drawer.open).toBe(false);
     element.querySelector<HTMLButtonElement>('button[aria-haspopup=dialog]')!.click();

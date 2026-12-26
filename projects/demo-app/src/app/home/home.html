@@ -12,6 +12,9 @@
     </p>
     <p class="actions">
       <a class="btn-solid main" routerLink="/datepicker">See the components</a>
+      <a class="btn-outline theme-secondary" routerLink="/harbour/manifest"
+        >See what you can change</a
+      >
       <a class="btn-outline theme-secondary" [href]="links.github">
         <i class="bi bi-github" aria-hidden="true"></i> GitHub
       </a>
@@ -68,8 +71,8 @@
 <section aria-labelledby="school">
   <h2 id="school">See them work together</h2>
   <p>
-    An invented school uses every part in an app of five pages. Change what you like: it is all back
-    when you load the page again.
+    An invented school uses every part in an app of {{ school.length }} pages. Change what you like:
+    it is all back when you load the page again.
   </p>
   <dl>
     @for (page of school; track page.id) {
@@ -87,7 +90,8 @@
   <h2 id="harbour">See what you can change</h2>
   <p>
     An invented harbour looks nothing like Bootstrap, with the same parts. Turn on Inspect there and
-    click anything: you get its import, its markup, and all that you can change about it.
+    click anything: you get its import, its markup, and all that you can change about it. Its
+    Manifest is a table with groups, totals and rows that you edit in place.
   </p>
   <dl>
     @for (page of harbour; track page.id) {

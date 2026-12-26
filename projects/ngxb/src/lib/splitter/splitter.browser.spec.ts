@@ -32,6 +32,20 @@ class Host {
   readonly label = signal<string | undefined>(undefined);
 }
 
+@Component({
+  imports: [BsSplitter],
+  template: `
+    <bs-splitter orientation="vertical" style="inline-size: 400px; block-size: 400px">
+      <bs-splitter bsSplitterStart style="block-size: 100%">
+        <div bsSplitterStart>One</div>
+        <div>Two</div>
+      </bs-splitter>
+      <div>Three</div>
+    </bs-splitter>
+  `,
+})
+class NestedHost {}
+
 const bar = () => el('[role=separator]');
 const first = () => el('#first').parentElement!;
 
@@ -142,5 +156,34 @@ describe('BsSplitter', () => {
     await page.settle();
     expect(bar().getAttribute('aria-label')).toBe('Width of the list');
     expect(el('bs-splitter').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('leaves the next click alone once it is gone after a drag', async () => {
+    const page = await Page.open(Host);
+    drag(50, 0);
+    await page.settle();
+    // The click that a browser sends after a drag.
+    bar().click();
+    page.fixture.destroy();
+    const button = document.body.appendChild(document.createElement('button'));
+    const heard = vi.fn();
+    button.addEventListener('click', heard);
+    button.click();
+    button.remove();
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it('has a bar of its own inside another one', async () => {
+    await Page.open(NestedHost);
+    const [inner, outer] = [...document.querySelectorAll<HTMLElement>('[role=separator]')];
+    const sizeOf = (bar: Element, part?: string) => {
+      const { width, height, cursor } = getComputedStyle(bar, part);
+      return [Math.round(parseFloat(width)), Math.round(parseFloat(height)), cursor];
+    };
+    expect(sizeOf(outer)).toEqual([400, 12, 'row-resize']);
+    expect(sizeOf(outer, '::after').slice(0, 2)).toEqual([40, 4]);
+    expect(sizeOf(inner)[0]).toBe(12);
+    expect(sizeOf(inner)[2]).toBe('col-resize');
+    expect(sizeOf(inner, '::after').slice(0, 2)).toEqual([4, 40]);
   });
 });

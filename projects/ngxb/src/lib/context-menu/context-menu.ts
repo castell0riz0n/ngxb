@@ -17,6 +17,7 @@ import {
   outputBinding,
   Service,
   TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { ɵinjectBsConfig, ɵsheetAttribute, type BsSheetOnMobile } from '@whiteink/ngxb';
@@ -232,7 +233,10 @@ class ContextMenuHost {
   protected readonly items = computed(() => {
     const content = this.content();
     if (content instanceof TemplateRef) return [];
-    return typeof content === 'function' ? content(this.data()) : content;
+    if (typeof content !== 'function') return content;
+    // Once for each opening: an action can take away what the function asks for.
+    const data = this.data();
+    return untracked(() => content(data));
   });
 
   constructor() {

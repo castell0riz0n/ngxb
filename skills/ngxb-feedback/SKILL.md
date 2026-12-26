@@ -1,6 +1,6 @@
 ---
 name: ngxb-feedback
-description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, busy buttons, countdowns, copy buttons and ratings. Use it to choose between them and to wire them up.
+description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, busy buttons, countdowns, copy buttons and ratings. Also the command palette and sortable lists. Use it to choose between them and to wire them up.
 ---
 
 # Feedback with @whiteink/ngxb
@@ -127,6 +127,14 @@ Say why it is empty, and give the one button that changes it. A search without a
 - `[bsCopy]="text"` goes on your own button, and `#c="bsCopy"` with `c.copied()` tells that it worked. `<bs-copy-button>` is one with an icon: with several on a page, give each its own `aria-label`.
 - `<bs-rating>` is a form control with `number | null`. `step="0.5"` gives halves. `readonly` shows an average such as `4.3`, to the nearest half.
 - Progress, spinner and rating need a name for screen readers: `aria-label` or `aria-labelledby` on the progress and the rating.
+
+## Command palette
+
+`<bs-command [commands]="commands" [(open)]="open" />` opens with Control+K, or ⌘K on a Mac. Put a button beside it that sets `open`, since not everybody has a keyboard. A command is `{ id, label, group?, keywords?, hint?, iconClass?, disabled?, action? }`: give it the other words that people may type as `keywords`. For a search on a server, set `filtered`, listen to `query` and set `loading`. One palette per page has the shortcut: give any other `shortcut=""`.
+
+## Sortable list
+
+`[(bsSortable)]="items"` on the list, `[bsSortableItem]="item"` on each item, and one `<button bsSortableHandle>` with an icon in each. It writes a new array. Give objects an `[itemLabel]="nameOf"` for screen readers, and `track` them by an id. `(moved)` comes once per move with `item`, `from`, `to` and `revert()`. Not for moves between lists, nor for lists in lists.
 
 ## Sparkline
 

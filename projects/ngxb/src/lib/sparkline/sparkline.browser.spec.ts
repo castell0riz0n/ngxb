@@ -47,6 +47,11 @@ describe('BsSparkline', () => {
     expect(el('.end').getAttribute('d')).toBe('M80 100h0');
   });
 
+  it('draws a value that stands alone between gaps', async () => {
+    await Page.open(Host, (host) => host.values.set([null, 1, null, 0, 1]));
+    expect(line()).toBe('M25 0h0M75 100L100 0');
+  });
+
   it('can have limits of its own, and stays inside them', async () => {
     await Page.open(Host, (host) => {
       host.min.set(0);

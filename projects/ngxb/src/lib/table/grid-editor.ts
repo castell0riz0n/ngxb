@@ -1,6 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
+import { BsMultiselect } from '@whiteink/ngxb/multiselect';
 import { BsNumberInput } from '@whiteink/ngxb/number-input';
 import { BsSelect } from '@whiteink/ngxb/select';
 import type { BsEditCell } from './column';
@@ -10,12 +20,12 @@ import type { BsGridColumnType, BsGridOption } from './query';
 /** The field of a cell that someone edits, drawn after the type of its column. */
 @Component({
   selector: 'bs-grid-editor',
-  imports: [BsInputDatepicker, BsNumberInput, BsSelect, NgTemplateOutlet],
+  imports: [BsInputDatepicker, BsMultiselect, BsNumberInput, BsSelect, NgTemplateOutlet],
   template: `
     @if (slot(); as slot) {
       <ng-container [ngTemplateOutlet]="slot.template" [ngTemplateOutletContext]="context()" />
     } @else {
-      @switch (type()) {
+      @switch (kind()) {
         @case ('number') {
           <input
             bsNumberInput
@@ -31,6 +41,8 @@ import type { BsGridColumnType, BsGridOption } from './query';
           <input
             bsDatepicker
             class="form-control form-control-sm"
+            [class.is-invalid]="isRefused()"
+            [attr.aria-invalid]="isRefused() || null"
             [attr.aria-label]="label()"
             [value]="$any(draft() ?? null)"
             (valueChange)="draft.set($event)"
@@ -45,6 +57,18 @@ import type { BsGridColumnType, BsGridOption } from './query';
             [value]="draft() ?? ''"
             (input)="draft.set($any($event.target).value)"
             (keydown.enter)="onEnter($event)"
+          />
+        }
+        @case ('multiselect') {
+          <bs-multiselect
+            size="sm"
+            [maxChips]="1"
+            [options]="options()"
+            [optionLabel]="labelOf"
+            [optionValue]="valueOf"
+            [aria-label]="label()"
+            [value]="$any(draft())"
+            (valueChange)="draft.set($event)"
           />
         }
         @default {
@@ -64,7 +88,7 @@ import type { BsGridColumnType, BsGridOption } from './query';
           type="button"
           [attr.aria-label]="labels().save"
           [title]="labels().save"
-          (click)="commit.emit(draft())"
+          (click)="save()"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m3 8.5 3 3 7-7" />
@@ -91,6 +115,7 @@ import type { BsGridColumnType, BsGridOption } from './query';
       min-inline-size: 9rem;
     }
     input,
+    bs-multiselect,
     bs-select {
       flex: 1 1 0;
       min-inline-size: 0;
@@ -137,7 +162,18 @@ export class GridEditor {
     computation: (value, previous) => (previous ? previous.value : value),
   });
   /** A choice is one step, and what is typed is not. */
-  protected readonly hasSave = computed(() => ['text', 'number', 'date'].includes(this.type()));
+  protected readonly hasSave = computed(() => !['select', 'boolean'].includes(this.kind()));
+  /** A column whose filter takes several values may still have one in each row. */
+  protected readonly kind = computed(() =>
+    this.type() === 'multiselect' && !Array.isArray(this.value()) ? 'select' : this.type(),
+  );
+  private readonly date = viewChild(BsInputDatepicker);
+  private readonly dateField = viewChild<unknown, ElementRef<HTMLElement>>(BsInputDatepicker, {
+    read: ElementRef,
+  });
+  private readonly hasWrongDate = computed(() => (this.date()?.invalidText() ?? null) !== null);
+  private readonly wasSaved = signal(false);
+  protected readonly isRefused = computed(() => this.wasSaved() && this.hasWrongDate());
   protected readonly labelOf = ({ label }: BsGridOption) => label;
   protected readonly valueOf = ({ value }: BsGridOption) => value;
   protected readonly options = computed<readonly BsGridOption[]>(() =>
@@ -156,8 +192,18 @@ export class GridEditor {
   }));
 
   protected onEnter(event: Event): void {
+    // Then Enter only chooses what an input method offers. Safari tells with the old code.
+    const { isComposing, keyCode } = event as KeyboardEvent;
+    if (isComposing || keyCode === 229) return;
     // It would press the button that gets the focus next, or send a form around the grid.
     event.preventDefault();
-    this.commit.emit(this.draft());
+    this.save();
+  }
+
+  /** Not a text that is no date: its value is none, and would take away the date there was. */
+  protected save(): void {
+    this.wasSaved.set(true);
+    if (this.hasWrongDate()) this.dateField()!.nativeElement.focus();
+    else this.commit.emit(this.draft());
   }
 }

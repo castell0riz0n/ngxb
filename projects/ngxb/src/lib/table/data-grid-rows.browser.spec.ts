@@ -376,3 +376,43 @@ describe('the rows of bs-data-grid', () => {
     await expectAccessible();
   });
 });
+
+interface Order {
+  id: number;
+  name: string;
+  lines: { id: number; what: string }[];
+}
+
+@Component({
+  imports: [BsColumn, BsDataGrid, BsRowDetail],
+  template: `
+    <bs-data-grid aria-label="Orders" [data]="data()" [rowId]="byId" [expanded]="[1]">
+      <ng-container bsColumn="name" header="Name" editable />
+      <ng-template [bsRowDetail]="data()" let-order>
+        <bs-data-grid aria-label="Lines" [data]="order.lines" [rowId]="byId">
+          <ng-container bsColumn="what" header="What" editable />
+        </bs-data-grid>
+      </ng-template>
+    </bs-data-grid>
+  `,
+})
+class NestedHost {
+  readonly data = signal<Order[]>([
+    { id: 1, name: 'First', lines: [{ id: 7, what: 'Oak' }] },
+    { id: 2, name: 'Second', lines: [] },
+  ]);
+  readonly byId = (row: { id: number }) => row.id;
+}
+
+it('keeps the focus in its own rows when there is a grid in its details', async () => {
+  const page = await Page.open(NestedHost);
+  const second = () =>
+    [...document.querySelectorAll<HTMLElement>('button.edit')].find(
+      (button) => button.textContent!.trim() === 'Second',
+    )!;
+  second().focus();
+  await page.press('{Enter}');
+  expect((focus() as HTMLInputElement).value).toBe('Second');
+  await page.press('{Escape}');
+  expect(focus()).toBe(second());
+});

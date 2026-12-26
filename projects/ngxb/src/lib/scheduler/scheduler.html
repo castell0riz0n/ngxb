@@ -133,24 +133,31 @@
               [class.today]="cell.jdn === today()"
               [class.chosen]="isChosen(cell.jdn)"
               [attr.data-day]="cell.jdn"
+              [attr.id]="uid + cell.jdn"
               [attr.aria-label]="cell.label"
+              [attr.aria-labelledby]="
+                dayContent() ? uid + cell.jdn + ' ' + uid + cell.jdn + '-more' : null
+              "
               [attr.aria-current]="cell.jdn === today() ? 'date' : null"
               (focus)="cursor.set({ jdn: cell.jdn, minute: 0, column: 0 })"
               (keydown)="onSlotKey($event)"
             >
-              <span class="number">{{ cell.text }}</span>
+              <!-- The name of the cell says these. -->
+              <span class="number" aria-hidden="true">{{ cell.text }}</span>
               @if (cell.secondary) {
-                <span class="secondary">{{ cell.secondary }}</span>
+                <span class="secondary" aria-hidden="true">{{ cell.secondary }}</span>
               }
               @if (dayContent(); as template) {
-                <ng-container
-                  [ngTemplateOutlet]="template"
-                  [ngTemplateOutletContext]="{
-                    $implicit: cell.date,
-                    outside: cell.isOutside,
-                    today: cell.jdn === today(),
-                  }"
-                />
+                <div class="extra" [id]="uid + cell.jdn + '-more'">
+                  <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="{
+                      $implicit: cell.date,
+                      outside: cell.isOutside,
+                      today: cell.jdn === today(),
+                    }"
+                  />
+                </div>
               }
             </div>
           }

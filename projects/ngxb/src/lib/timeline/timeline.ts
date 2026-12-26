@@ -1,13 +1,16 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   LOCALE_ID,
@@ -16,6 +19,7 @@ import {
   output,
   signal,
   TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { BsDirectionality, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
@@ -27,6 +31,9 @@ import {
 import {
   BsCalendarGregorian,
   BsCalendarInput,
+  BsDatepickerI18n,
+  BsDatepickerI18nIntl,
+  BsDateStruct,
   BsNumerals,
   ɵformatNumber,
   ɵjulianDayToDate,
@@ -162,6 +169,19 @@ export class BsTimelineItemTemplate<T = unknown> {
   }
 }
 
+/** What is inside the name of a lane, in place of its title. */
+@Directive({ selector: 'ng-template[bsTimelineLane]' })
+export class BsTimelineLaneTemplate {
+  readonly template = inject<TemplateRef<{ $implicit: BsTimelineLane }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsTimelineLaneTemplate,
+    context: unknown,
+  ): context is { $implicit: BsTimelineLane } {
+    return true;
+  }
+}
+
 interface Times {
   start: number;
   end: number;
@@ -173,6 +193,12 @@ interface Drag extends Times {
 }
 
 type Mode = 'move' | 'start' | 'end';
+
+/** Whether the browser means the same day by it. A Hijri calendar can be moved by one or two. */
+function isDayOf(date: Date, calendar: string, { day }: BsDateStruct): boolean {
+  const format = new Intl.DateTimeFormat('en-u-nu-latn', { calendar, day: 'numeric' });
+  return Number(format.format(date)) === day;
+}
 
 /** Items in lanes along the time: across, down, or as a list of what happened. */
 @Component({
@@ -267,7 +293,16 @@ type Mode = 'move' | 'start' | 'end';
             [attr.aria-label]="row.lane.title || null"
           >
             @if (lanes().length) {
-              <div class="label">{{ row.lane.title }}</div>
+              <div class="label">
+                @if (laneTemplate(); as slot) {
+                  <ng-container
+                    [ngTemplateOutlet]="slot.template"
+                    [ngTemplateOutletContext]="{ $implicit: row.lane }"
+                  />
+                } @else {
+                  {{ row.lane.title }}
+                }
+              </div>
             }
             <div
               #track
@@ -757,6 +792,8 @@ export class BsTimeline<T = unknown> {
   private readonly config = ɵinjectBsConfig().timeline ?? {};
   private readonly appLocale = inject(LOCALE_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly i18n = inject(BsDatepickerI18n);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly clock = ɵinjectClock();
   private readonly direction = inject(BsDirectionality).dir;
@@ -798,6 +835,7 @@ export class BsTimeline<T = unknown> {
   readonly itemResize = output<BsTimelineChange<T>>();
 
   protected readonly template = contentChild(BsTimelineItemTemplate);
+  protected readonly laneTemplate = contentChild(BsTimelineLaneTemplate);
 
   protected readonly isFeed = computed(
     () => this.orientation() === 'vertical' && this.layout() !== 'grid',
@@ -811,6 +849,7 @@ export class BsTimeline<T = unknown> {
       this.numerals() ?? this.config.numerals,
     ),
   );
+  private readonly ctx = computed(() => ({ calendar: this.cal(), locale: this.loc() }));
   private readonly step = computed(() => slotMinutes(this.scale()));
 
   protected readonly steps = [
@@ -904,7 +943,7 @@ export class BsTimeline<T = unknown> {
         const text = subDay
           ? `${ɵformatNumber((at % DAY) / 60, this.loc(), 2)}:${ɵformatNumber(0, this.loc(), 2)}`
           : groups.length
-            ? ɵformatNumber(this.cal().fromJulianDay(jdn).day, this.loc())
+            ? this.i18n.getDayNumerals(this.cal().fromJulianDay(jdn), this.ctx())
             : this.format(ɵjulianDayToDate(jdn), { weekday: 'narrow', day: 'numeric' });
         return { at, text, today: !subDay && jdn === today };
       }),
@@ -947,6 +986,7 @@ export class BsTimeline<T = unknown> {
   );
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopDrag());
     // Lanes can be higher than their items, by a long name, so where a line goes has to be measured.
     afterRenderEffect((onCleanup) => {
       const scroller = this.scroller()?.nativeElement;
@@ -956,6 +996,13 @@ export class BsTimeline<T = unknown> {
       const observer = new ResizeObserver(() => this.resized.update((count) => count + 1));
       for (const element of [scroller, ...scroller.children]) observer.observe(element);
       onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect(() => {
+      this.date();
+      this.scale();
+      this.orientation();
+      this.direction();
+      untracked(() => this.reveal());
     });
     afterRenderEffect(() => {
       this.view();
@@ -1026,6 +1073,27 @@ export class BsTimeline<T = unknown> {
 
   goToToday(): void {
     this.date.set(this.clock.today());
+    // Also when it is that date already, and someone has scrolled away.
+    afterNextRender(() => this.reveal(), { injector: this.injector });
+  }
+
+  /** Scrolls to the day of `date`. */
+  private reveal(): void {
+    // Not with scrollBy(), which simulated browsers do not have.
+    const scroller = this.scroller()?.nativeElement;
+    const index = this.range().slots.findIndex((at) => at >= this.day() * DAY);
+    const tick = scroller?.querySelectorAll('.ticks:last-child > .tick')[index];
+    if (!scroller || !tick) return;
+    const [box, view] = [tick.getBoundingClientRect(), scroller.getBoundingClientRect()];
+    // It stays in view, over the lanes.
+    const corner = scroller.querySelector('.corner')?.getBoundingClientRect();
+    if (this.orientation() === 'vertical') {
+      scroller.scrollTop += box.top - (corner?.bottom ?? view.top + scroller.clientTop);
+    } else if (this.isRtl()) {
+      scroller.scrollLeft += box.right - (corner?.left ?? view.right - scroller.clientLeft);
+    } else {
+      scroller.scrollLeft += box.left - (corner?.right ?? view.left + scroller.clientLeft);
+    }
   }
 
   protected canChange(item: BsTimelineItem<T>): boolean {
@@ -1045,9 +1113,33 @@ export class BsTimeline<T = unknown> {
     );
   }
 
+  /** As the browser writes it, with the day and the names of `calendar` and `BsDatepickerI18n`. */
   private format(date: Date, options: Intl.DateTimeFormatOptions): string {
-    const calendar = this.cal().intlId ?? undefined;
-    return new Intl.DateTimeFormat(this.loc(), { ...options, calendar }).format(date);
+    const [ctx, i18n] = [this.ctx(), this.i18n];
+    const { calendar, locale } = ctx;
+    const id = calendar.intlId ?? 'gregory';
+    const format = new Intl.DateTimeFormat(locale, { ...options, calendar: id });
+    const jdn = Math.floor(toMinutes(date) / DAY);
+    const day = calendar.fromJulianDay(jdn);
+    const isSameDay = isDayOf(date, id, day);
+    // Then the browser knows this calendar, and nobody has changed its names.
+    if (calendar.intlId && isSameDay && i18n.constructor === BsDatepickerI18nIntl) {
+      return format.format(date);
+    }
+    const parts = format.formatToParts(date).map(({ type, value }) => {
+      if (type === 'day') return i18n.getDayNumerals(day, ctx);
+      if (type === 'year') return i18n.getYearNumerals(day.year, ctx);
+      if (type === 'weekday') {
+        const width = options.weekday as 'short' | 'narrow' | 'long';
+        return i18n.getWeekdayLabel((jdn % 7) + 1, width, ctx);
+      }
+      if (type !== 'month') return value;
+      if (/^\p{Nd}+$/u.test(value)) return ɵformatNumber(day.month, locale, value.length);
+      return options.month === 'long'
+        ? i18n.getMonthFullName(day.month, day.year, ctx)
+        : i18n.getMonthShortName(day.month, day.year, ctx);
+    });
+    return parts.join('');
   }
 
   /** The title, the start, the end and the lane, as people read them. */
@@ -1118,6 +1210,8 @@ export class BsTimeline<T = unknown> {
     return getComputedStyle(this.host).direction === 'rtl';
   }
 
+  private stopDrag = () => {};
+
   protected onDown(event: PointerEvent, item: BsTimelineItem<T>, mode: Mode): void {
     if (event.button !== 0 || !this.canChange(item)) return;
     event.stopPropagation();
@@ -1161,6 +1255,7 @@ export class BsTimeline<T = unknown> {
       const done = () => setTimeout(() => (this.dragged = false));
       this.document.addEventListener('pointerup', done, { once: true });
     };
+    this.stopDrag = stop;
     this.document.addEventListener('pointermove', onMove);
     this.document.addEventListener('pointerup', onUp);
     this.document.addEventListener('pointercancel', stop);

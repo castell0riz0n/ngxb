@@ -12,6 +12,7 @@ interface Crate {
   wood: string;
   isDry: boolean;
   stars: number;
+  tags: string[];
 }
 
 @Component({
@@ -44,6 +45,13 @@ interface Crate {
             <button type="button" (click)="cancel()">Leave</button>
           </ng-template>
         </ng-container>
+        <ng-container
+          bsColumn="tags"
+          header="Tags"
+          type="multiselect"
+          [filterOptions]="tags"
+          editable
+        />
       </bs-data-grid>
     </div>
     <button type="button">After</button>
@@ -51,9 +59,18 @@ interface Crate {
 })
 class Host {
   readonly data = signal<Crate[]>([
-    { id: 1, what: 'Oak', weight: 20, day: '2026-12-03', wood: 'h', isDry: true, stars: 3 },
-    { id: 2, what: 'Pine', weight: 900, day: null, wood: 's', isDry: false, stars: 1 },
-    { id: 3, what: 'Birch', weight: null, day: null, wood: 'h', isDry: true, stars: 5 },
+    {
+      id: 1,
+      what: 'Oak',
+      weight: 20,
+      day: '2026-12-03',
+      wood: 'h',
+      isDry: true,
+      stars: 3,
+      tags: ['w', 'd'],
+    },
+    { id: 2, what: 'Pine', weight: 900, day: null, wood: 's', isDry: false, stars: 1, tags: [] },
+    { id: 3, what: 'Birch', weight: null, day: null, wood: 'h', isDry: true, stars: 5, tags: [] },
   ]);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly edits: BsCellEdit<Crate>[] = [];
@@ -64,6 +81,12 @@ class Host {
   readonly woods = [
     { value: 'h', label: 'Hard' },
     { value: 's', label: 'Soft' },
+  ];
+
+  readonly tags = [
+    { value: 'w', label: 'Wet' },
+    { value: 'd', label: 'Dear' },
+    { value: 'o', label: 'Old' },
   ];
 
   onEdit(edit: BsCellEdit<Crate>): void {
@@ -229,5 +252,55 @@ describe('editing cells of bs-data-grid', () => {
     page.host.data.update((all) => all.filter(({ id }) => id !== 1));
     await page.settle();
     expect(document.querySelector('bs-grid-editor')).toBeNull();
+  });
+
+  it('does not take a text that is no date for an empty field', async () => {
+    const page = await Page.open(Host);
+    await edit(page, 0, 2, '2026/13/45');
+    expect(field().ariaInvalid).toBeNull();
+    await page.press('{Enter}');
+    expect(page.host.edits).toEqual([]);
+    expect(field().value).toBe('2026/13/45');
+    expect(field().ariaInvalid).toBe('true');
+    await expectAccessible();
+    await userEvent.click(document.querySelector('bs-grid-editor [aria-label="Save"]')!);
+    await page.settle();
+    expect(page.host.edits).toEqual([]);
+    expect(document.activeElement).toBe(field());
+    await userEvent.fill(field(), '2026/12/24');
+    await page.press('{Enter}');
+    expect(page.host.edits.map(({ value }) => value)).toEqual(['2026-12-24']);
+    // An empty field is what someone wants.
+    await edit(page, 0, 2, '');
+    await page.press('{Enter}');
+    expect(page.host.data()[0].day).toBeNull();
+  });
+
+  it('edits several choices as several', async () => {
+    const page = await Page.open(Host);
+    expect(textOf(0, 6)).toBe('Wet, Dear');
+    expect(button(1, 6).getAttribute('aria-label')).toBe('Tags, empty');
+    button(0, 6).focus();
+    await page.press('{Enter}');
+    await page.press('{ArrowDown}');
+    const options = [...document.querySelectorAll<HTMLElement>('[role=option]')];
+    await userEvent.click(options.find((one) => one.textContent!.includes('Old'))!);
+    await page.settle();
+    expect(page.host.edits).toEqual([]);
+    await userEvent.click(document.querySelector('bs-grid-editor [aria-label="Save"]')!);
+    await page.settle();
+    expect(page.host.data()[0].tags).toEqual(['w', 'd', 'o']);
+    expect(textOf(0, 6)).toBe('Wet, Dear, Old');
+  });
+
+  it('leaves Enter to those who write with an input method', async () => {
+    const page = await Page.open(Host);
+    await edit(page, 0, 0, 'Ash');
+    field().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }),
+    );
+    await page.settle();
+    expect(page.host.edits).toEqual([]);
+    expect(field().value).toBe('Ash');
   });
 });

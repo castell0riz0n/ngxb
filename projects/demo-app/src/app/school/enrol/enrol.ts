@@ -25,6 +25,7 @@ import {
   BsPasswordRules,
   BsPasswordToggle,
 } from '@whiteink/ngxb/password-input';
+import { BsSortable, BsSortableHandle, BsSortableItem } from '@whiteink/ngxb/sortable';
 import { BsStep, BsStepButton, BsStepper } from '@whiteink/ngxb/stepper';
 import { BsStrength } from '@whiteink/ngxb/strength';
 import { BsTagsInput } from '@whiteink/ngxb/tags-input';
@@ -32,7 +33,7 @@ import { BsTimeField } from '@whiteink/ngxb/time-input';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { concatMap, delay, endWith, from, of } from 'rxjs';
 import { DemoSettings } from '../../core/settings';
-import { TODAY } from '../data';
+import { CLUBS, TODAY } from '../data';
 import { School } from '../store';
 
 const CODE = '123456';
@@ -53,6 +54,9 @@ const CODE = '123456';
     BsPasswordInput,
     BsPasswordRules,
     BsPasswordToggle,
+    BsSortable,
+    BsSortableHandle,
+    BsSortableItem,
     BsStep,
     BsStepButton,
     BsStepper,
@@ -86,6 +90,9 @@ export class Enrol {
     { label: 'At least 12 characters', test: (password) => password.length >= 12 },
     { label: 'A digit', test: (password) => /\p{Nd}/u.test(password) },
   ];
+
+  /** Not in the form: every order of them is right. */
+  protected readonly clubs = signal<readonly string[]>(CLUBS);
 
   private readonly model = signal({
     child: {
@@ -171,6 +178,7 @@ export class Enrol {
       guardian: guardian.name,
       phone: guardian.phone.replace(/(..)(..)(....)(....)/, '+$1 $2 $3 $4'),
       email: guardian.email,
+      clubs: this.clubs().slice(0, 1),
     });
     this.toasts.show(`${child.name} starts in class ${group}, with the number ${number}.`, {
       header: 'Enrolled',

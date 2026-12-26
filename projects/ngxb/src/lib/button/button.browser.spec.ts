@@ -304,3 +304,35 @@ describe('[bsButton]', () => {
     await expectAccessible();
   });
 });
+
+@Component({
+  imports: [BsButton],
+  template: `
+    <label for="code">Code</label>
+    <div class="form-control form-adorn" style="inline-size: 20rem">
+      <input class="form-ghost" id="code" />
+      <button class="btn-solid theme-primary btn-sm" id="check" bsButton [busy]="busy()">
+        Check
+      </button>
+    </div>
+  `,
+})
+class AdornHost {
+  readonly busy = signal(false);
+}
+
+it('stands inside a field, and the field stays as it is while the button is busy', async () => {
+  const page = await Page.open(AdornHost);
+  const size = (selector: string) => {
+    const { left, right, top, bottom } = el(selector).getBoundingClientRect();
+    return [left, right, top, bottom];
+  };
+  const [field, button] = [size('.form-adorn'), size('#check')];
+  expect(button[1]).toBeLessThanOrEqual(field[1]);
+  expect(button[3]).toBeLessThanOrEqual(field[3]);
+  page.host.busy.set(true);
+  await page.settle();
+  expect(size('.form-adorn')).toEqual(field);
+  expect(size('#check')).toEqual(button);
+  await expectAccessible();
+});

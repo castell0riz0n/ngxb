@@ -55,6 +55,12 @@ describe('Home', () => {
     );
   });
 
+  it('leads from the top to the table of the harbour', async () => {
+    const home = await open(1280);
+    const link = [...home.querySelectorAll('.actions a')].map((it) => it.getAttribute('href'));
+    expect(link).toContain('/harbour/manifest');
+  });
+
   it('leads to each page of the harbour', async () => {
     const home = await open(1280);
     const links = [...home.querySelectorAll('[aria-labelledby=harbour] dt a')];

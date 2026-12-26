@@ -20,6 +20,9 @@ import { HiddenLink, OverflowItem } from './overflow-item';
 export interface BsNavOverflowConfig {
   /** The text of the button. Default `'More'`. */
   moreText?: string;
+  /** Classes for the menu that opens, and for each link in it. */
+  panelClass?: string;
+  itemClass?: string;
 }
 
 declare module '@whiteink/ngxb' {
@@ -40,6 +43,10 @@ export class BsNavOverflow {
   /** The text of the button. */
   readonly moreText = input<string>();
   readonly menuPlacement = input<BsPlacement>('bottom-end');
+  /** Classes for the menu that opens. */
+  readonly panelClass = input<string>();
+  /** Classes for each link in it. */
+  readonly itemClass = input<string>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
@@ -144,6 +151,8 @@ export class BsNavOverflow {
         inputBinding('links', this.links),
         inputBinding('moreText', () => this.moreText() ?? this.config.moreText ?? 'More'),
         inputBinding('placement', this.menuPlacement),
+        inputBinding('panelClass', () => this.panelClass() ?? this.config.panelClass ?? ''),
+        inputBinding('itemClass', () => this.itemClass() ?? this.config.itemClass ?? ''),
       ],
     });
     this.app.attachView(more.hostView);

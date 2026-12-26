@@ -91,6 +91,7 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       ['<ng-template bsTimelineItem let-item>', 'What is inside an item, in place of its title.'],
+      ['<ng-template bsTimelineLane let-lane>', 'The name of a lane, in place of its title.'],
     ],
   },
   {

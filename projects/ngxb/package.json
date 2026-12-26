@@ -1,6 +1,6 @@
 {
   "name": "@whiteink/ngxb",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Native Angular components for Bootstrap 6, with none of its JavaScript. Left to right and right to left, with a datepicker for four calendars.",
   "keywords": [
     "angular",
@@ -53,6 +53,7 @@
     "./carousel": "./src/lib/carousel/public-api.ts",
     "./collapse": "./src/lib/collapse/public-api.ts",
     "./combobox": "./src/lib/combobox/public-api.ts",
+    "./command": "./src/lib/command/public-api.ts",
     "./context-menu": "./src/lib/context-menu/public-api.ts",
     "./copy-button": "./src/lib/copy-button/public-api.ts",
     "./countdown": "./src/lib/countdown/public-api.ts",
@@ -83,6 +84,7 @@
     "./search-input": "./src/lib/search-input/public-api.ts",
     "./select": "./src/lib/select/public-api.ts",
     "./skeleton": "./src/lib/skeleton/public-api.ts",
+    "./sortable": "./src/lib/sortable/public-api.ts",
     "./sparkline": "./src/lib/sparkline/public-api.ts",
     "./spinner": "./src/lib/spinner/public-api.ts",
     "./splitter": "./src/lib/splitter/public-api.ts",

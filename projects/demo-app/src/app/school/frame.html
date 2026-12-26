@@ -9,6 +9,22 @@
   <div class="tools">
     <button
       type="button"
+      class="btn-outline theme-secondary btn-sm"
+      aria-haspopup="dialog"
+      [attr.aria-keyshortcuts]="palette.ariaShortcut()"
+      (click)="commandsOpen.set(true)"
+    >
+      <i class="bi bi-search" aria-hidden="true"></i> Find
+      <kbd aria-hidden="true">{{ palette.shortcutLabel() }}</kbd>
+    </button>
+    <bs-command
+      #palette="bsCommand"
+      placeholder="A page, a student or an action"
+      [commands]="commands()"
+      [(open)]="commandsOpen"
+    />
+    <button
+      type="button"
       class="btn-text btn-icon notices"
       aria-haspopup="dialog"
       bsTooltip="Notices"

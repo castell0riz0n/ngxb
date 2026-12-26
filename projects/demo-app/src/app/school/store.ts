@@ -42,7 +42,7 @@ export class School {
   }
 
   /** Puts someone new into the smallest class. */
-  add(person: Pick<Student, 'email' | 'guardian' | 'name' | 'phone'>): Student {
+  add(person: Pick<Student, 'clubs' | 'email' | 'guardian' | 'name' | 'phone'>): Student {
     const students = this.students();
     const sizeOf = (group: string) => students.filter((one) => one.group === group).length;
     const last = Math.max(2600, ...students.map(({ number }) => Number(number.slice(3))));
@@ -50,7 +50,6 @@ export class School {
       ...person,
       number: `OR-${last + 1}`,
       group: [...GROUPS].sort((a, b) => sizeOf(a) - sizeOf(b))[0],
-      clubs: [],
       fees: 'Due',
       grades: [],
       takesPart: null,

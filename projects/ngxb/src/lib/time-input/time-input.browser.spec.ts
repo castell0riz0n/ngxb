@@ -51,6 +51,8 @@ class Host {
         [minTime]="min()"
         [maxTime]="max()"
         [disabled]="disabled()"
+        panelClass="my-list"
+        itemClass="my-time"
         [showList]="showList()"
         [(value)]="value"
       />
@@ -178,12 +180,21 @@ describe('<bs-time-input>', () => {
     expect(items().length).toBe(19);
     expect(text(items()[0])).toBe('08:00');
     expect(text(document.activeElement)).toBe('09:00');
+    expect(document.activeElement!.closest('.menu.my-list')).not.toBeNull();
+    expect(items().every((one) => one.matches('.my-time'))).toBe(true);
     await expectAccessible();
     await page.press('{ArrowDown}{Enter}');
     expect(page.host.value()).toBe('09:30');
     expect(input().value).toBe('09:30');
     expect(document.activeElement).toBe(button());
 
+    await page.click(button());
+    expect(text(document.activeElement)).toBe('09:30');
+    expect(document.activeElement!.getAttribute('aria-current')).toBe('true');
+  });
+
+  it('marks the chosen time in the list, however it is written', async () => {
+    const page = await Page.open(FieldHost, (host) => host.value.set('09:30:00'));
     await page.click(button());
     expect(text(document.activeElement)).toBe('09:30');
     expect(document.activeElement!.getAttribute('aria-current')).toBe('true');
@@ -313,6 +324,22 @@ describe.each([
     expect(input().value).toBe('10:15');
     expect(page.host.errors()).toEqual([]);
   });
+
+  it.each([
+    ['reactive', ReactiveHost],
+    ['signal', SignalHost],
+  ] as [string, Type<FormHost>][])(
+    '%s: drops a wrong text when the form sets no value',
+    async (name, formHost) => {
+      const page = await Page.open(formHost, (host) => host.isField.set(isField));
+      await type(page, 'late');
+      if (name === 'reactive') page.host.write(null);
+      else (page.host as SignalHost).fields().reset({ time: null });
+      await page.settle();
+      expect(input().value).toBe('');
+      expect(page.host.errors()).toEqual([]);
+    },
+  );
 
   it('is empty after a reset', async () => {
     const page = await Page.open(ReactiveHost, (host) => host.isField.set(isField));

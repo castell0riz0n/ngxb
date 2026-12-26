@@ -27,7 +27,7 @@ interface Crate {
         [(groupBy)]="groupBy"
         [(view)]="view"
       >
-        <ng-container bsColumn="what" header="What" sortable />
+        <ng-container bsColumn="what" header="What" sortable [aggregate]="counted()" />
         <ng-container bsColumn="ship" header="Ship" sortable />
         <ng-container bsColumn="weight" header="Weight" type="number" sortable aggregate="sum">
           <ng-template bsFooterCell let-total>{{ total }} t</ng-template>
@@ -54,6 +54,7 @@ class Host {
   readonly mode = signal<'client' | 'server'>('client');
   readonly groupBy = signal<string | null>('ship');
   readonly hasSlot = signal(false);
+  readonly counted = signal<'count' | null>(null);
   readonly view = signal<Partial<BsGridViewState> | undefined>(undefined);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly byId = (crate: Crate) => crate.id;
@@ -151,5 +152,36 @@ describe('groups of bs-data-grid', () => {
     expect(folds()).toEqual([]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('groupBy'));
     warn.mockRestore();
+  });
+
+  it('stay where someone sees them when they close, also from their second page', async () => {
+    const page = await Page.open(Host);
+    await page.click('[aria-label="Next page"], .page-item:nth-last-child(2) :is(a, button)');
+    folds()[0].focus();
+    await page.press('{Enter}');
+    expect(body()).toEqual([
+      'Ship: Aurora (2) | 12 t',
+      'Pine | Aurora | 5',
+      'Elm | Aurora | 7',
+      'Ship: Marit (2) | 30 t',
+    ]);
+    expect(document.activeElement).toBe(folds()[1]);
+    await page.press('{Enter}');
+    expect(document.activeElement).toBe(folds()[1]);
+    expect(body()).toHaveLength(5);
+  });
+
+  it('begin on the first page', async () => {
+    const page = await Page.open(Host);
+    await page.click('[aria-label="Next page"], .page-item:nth-last-child(2) :is(a, button)');
+    page.host.groupBy.set('what');
+    await page.settle();
+    expect(body()[0]).toBe('What: Ash (1) | 1 t');
+  });
+
+  it('tell the total of the first column, too', async () => {
+    await Page.open(Host, (host) => host.counted.set('count'));
+    expect(body()[0]).toBe('Ship: Aurora (2) 2 | 12 t');
+    await expectAccessible();
   });
 });

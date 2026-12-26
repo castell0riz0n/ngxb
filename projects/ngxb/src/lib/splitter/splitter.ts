@@ -92,17 +92,18 @@ let lastId = 0;
       outline: var(--bs-focus-ring);
       outline-offset: var(--bs-focus-ring-offset);
     }
+    /* Not the bar of another one inside. */
     :host(.stacked) {
-      .bar {
+      > .bar {
         inline-size: auto;
         block-size: var(--ngxb-splitter-size, 0.75rem);
         cursor: row-resize;
       }
-      .bar::before {
+      > .bar::before {
         inset-block: min(0px, calc((var(--ngxb-splitter-size, 0.75rem) - 1.5rem) / 2));
         inset-inline: 0;
       }
-      .bar::after {
+      > .bar::after {
         inline-size: 2.5rem;
         block-size: 0.25rem;
       }

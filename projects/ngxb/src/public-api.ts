@@ -22,3 +22,4 @@ export * from './lib/core/status';
 export * from './lib/core/hash';
 export * from './lib/core/normalize';
 export * from './lib/core/drag';
+export * from './lib/core/shortcut';

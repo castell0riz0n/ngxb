@@ -232,6 +232,19 @@
                   }
                 </span>
               </button>
+              @if (shown()[0]; as first) {
+                @if (group.sums[first.field()] != null) {
+                  <span class="fold-total">
+                    <ng-container
+                      [ngTemplateOutlet]="total"
+                      [ngTemplateOutletContext]="{
+                        column: first,
+                        value: group.sums[first.field()],
+                      }"
+                    />
+                  </span>
+                }
+              }
             </th>
             @for (column of shown().slice(groupSpan() - extra()); track column) {
               <td

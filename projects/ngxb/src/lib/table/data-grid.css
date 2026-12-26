@@ -76,8 +76,8 @@ th {
     color-mix(in srgb, var(--bs-table-active-color) var(--bs-table-active-bg-factor), transparent)
   );
 }
-:is(.minimal, .elevated) tbody > :last-child > td,
-.minimal tbody > tr > td {
+:is(.minimal, .elevated) tbody > :last-child > *,
+.minimal tbody > tr > * {
   border-block-end-width: 0;
 }
 .sticky thead {
@@ -85,7 +85,11 @@ th {
   inset-block-start: 0;
   z-index: 2;
 }
-.sticky tfoot {
+.sticky /* The total of the first column, whose place the head takes. */
+.fold-total {
+  margin-inline-start: 0.5rem;
+}
+tfoot {
   position: sticky;
   inset-block-end: 0;
   z-index: 2;

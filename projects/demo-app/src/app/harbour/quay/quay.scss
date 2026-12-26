@@ -216,3 +216,23 @@ dl {
     grid-template-columns: minmax(0, 1fr) 21rem;
   }
 }
+
+.queue {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+    background: var(--bs-bg-1);
+    border-radius: var(--bs-radius-5);
+  }
+  span {
+    margin-inline-start: auto;
+    color: var(--bs-fg-2);
+  }
+}

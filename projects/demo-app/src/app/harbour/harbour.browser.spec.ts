@@ -97,6 +97,29 @@ describe('The harbour', () => {
     await expect.element(page.getByText(/^Aurora Bay may leave/)).toBeVisible();
   });
 
+  it('goes to a ship, and inspects, from its palette', async () => {
+    const harbour = await open('harbour');
+    await press(/^Go to/);
+    await userEvent.keyboard('marit{Enter}');
+    await expect.poll(() => TestBed.inject(Router).url).toBe('/harbour/berths');
+    expect(harbour.call()).toBe('marit');
+    await press(/^Go to/);
+    await userEvent.keyboard('inspect{Enter}');
+    await expect.element(button('Inspect')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('changes the order of the pilot, and takes it back', async () => {
+    const harbour = await open('harbour');
+    const ships = () => harbour.queue().map(({ ship }) => ship);
+    const first = ships();
+    await press('Move Corvus');
+    await userEvent.keyboard('{Home}{Enter}');
+    expect(ships()).toEqual(['Corvus', 'Marit', 'Osprey', 'Lady Vesna']);
+    await expect.element(page.getByText('Corvus is next.')).toBeVisible();
+    await press('Undo');
+    await expect.poll(ships).toEqual(first);
+  });
+
   it('lets the water fall with the time', async () => {
     await open('harbour');
     const hull = all('.ship')[0];
@@ -175,6 +198,31 @@ describe('The harbour', () => {
     await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 20, 0, 30));
     await press('Undo');
     await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 19, 18, 30));
+  });
+
+  it('cancels a call and makes a new one in the menus of the plan', async () => {
+    const harbour = await open('harbour/berths');
+    const ships = () => harbour.calls().map(({ ship }) => ship);
+    await userEvent.click(page.getByRole('button', { name: /^Marit/ }), { button: 'right' });
+    await userEvent.click(page.getByRole('menuitem', { name: 'Cancel the call' }));
+    expect(ships()).not.toContain('Marit');
+    expect(harbour.queue().map(({ ship }) => ship)).not.toContain('Marit');
+    await press('Undo');
+    await expect.poll(ships).toContain('Marit');
+
+    const track = all('.lane .track').at(-1)!;
+    const { left, top } = track.getBoundingClientRect();
+    track.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: left + 5,
+        clientY: top + 5,
+      }),
+    );
+    await userEvent.click(page.getByRole('menuitem', { name: 'New call here' }));
+    expect(harbour.calls().at(-1)).toMatchObject({ ship: 'New ship 1', berth: 'At anchor' });
+    await expect.element(page.getByRole('heading', { name: 'New ship 1' })).toBeVisible();
   });
 
   it('takes a ship that declares its arrival into the plan', async () => {
