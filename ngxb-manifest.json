@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "package": "@whiteink/ngxb",
-  "version": "1.0.0",
+  "version": "1.0.0-beta.1",
   "entries": [
     {
       "name": "accordion",

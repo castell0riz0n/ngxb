@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## 1.0.0, 2026-12-26
+## 1.0.0-beta.1, 2026-12-26
 
 - New: `@whiteink/ngxb/fab`, a round button that floats over the page or a part of it. In a `bs-fab-menu`, it opens some actions.
 - New: `@whiteink/ngxb/countdown`, with `<bs-countdown>` and `BsCountdownService`. It counts for a length of time or until a moment in any time zone, tells when thresholds are reached, and goes on after the page is loaded again.
