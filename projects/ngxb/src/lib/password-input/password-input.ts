@@ -42,6 +42,7 @@ export const ɵinjectPasswordLabels = (): BsPasswordInputLabels => ({
 })
 export class BsPasswordInput {
   readonly visible = model(false);
+  /** @internal */
   readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
   /** Browsers remember the text of ordinary fields, to suggest it again. */

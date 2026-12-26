@@ -17,7 +17,6 @@
   margin-inline-start: auto;
 }
 .scroll {
-  container-type: inline-size;
   min-block-size: 0;
   overflow: auto;
 }
@@ -81,7 +80,7 @@ td {
 .details {
   position: sticky;
   inset-inline-start: var(--bs-table-cell-padding-x);
-  inline-size: calc(100cqi - 2 * var(--bs-table-cell-padding-x));
+  inline-size: calc(var(--view) - 2 * var(--bs-table-cell-padding-x));
 }
 .check {
   display: block;

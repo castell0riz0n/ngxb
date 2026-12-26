@@ -53,7 +53,11 @@
     }
   </div>
 }
-<div class="scroll" [style.scroll-padding-block-start.px]="stickyHeader() ? sizes().head : null">
+<div
+  class="scroll"
+  [style.scroll-padding-block-start.px]="stickyHeader() ? sizes().head : null"
+  [style.--view.px]="sizes().view"
+>
   <table
     #table
     bsGrid

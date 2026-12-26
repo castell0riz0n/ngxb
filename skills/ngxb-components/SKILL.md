@@ -1,0 +1,446 @@
+---
+name: ngxb-components
+description: Every entry point of @whiteink/ngxb with its selectors, inputs, outputs and services. Use it to find which component to import, from where, and what its inputs are called, before you write a template with bs-… or [bs…].
+---
+
+<!-- Written by `npm run generate:ai-manifest`. Do not edit it by hand. -->
+
+# The components of @whiteink/ngxb
+
+Import each part from its own entry point: `import { BsToastService } from '@whiteink/ngxb/toast';`. There is no module.
+
+In the tables, `*` is required and `↔` can be bound with `[( )]`. Types, default values and examples are in `ngxb-manifest.json`, which the MCP server `ngxb` reads: `get_component_api` and `get_usage_example`.
+
+## @whiteink/ngxb/accordion
+
+Titles that open what is below them, on `<details>`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsAccordionItem` | `details[bsAccordionItem]` | `open↔` |  |
+
+## @whiteink/ngxb/alert
+
+A message in the page, which may be dismissed.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsAlert` | `[bsAlert]` |  | `closed` |
+| `BsAlertDismiss` | `[bsAlertDismiss]` |  |  |
+
+## @whiteink/ngxb/autocomplete
+
+`<bs-autocomplete>`: a text field that proposes texts.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsAutocomplete` | `bs-autocomplete` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
+| `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
+| `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/avatar
+
+`<bs-avatar>` and `<bs-avatar-group>`: a picture or the first letters of a name, with a status.
+
+Settings: `provideBsConfig({ avatar: … })`, a `BsAvatarConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsAvatar` | `bs-avatar` | `src` `name` `size` `status` |  |
+| `BsAvatarGroup` | `bs-avatar-group` | `max` `size` |  |
+
+## @whiteink/ngxb/bottom-sheet
+
+`<bs-bottom-sheet>`, `dialog[bsBottomSheet]` and `BsBottomSheetService`: a panel at the bottom that follows the finger.
+
+Settings: `provideBsConfig({ bottomSheet: … })`, a `BsBottomSheetConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsBottomSheetTag` | `bs-bottom-sheet` | `open↔` `snap` `handle` `backdrop` `keyboard` `animation` `beforeDismiss` `aria-label` `aria-labelledby` `aria-describedby` | `shown` `hidden` `closed` `dismissed` |
+| `BsBottomSheet` | `dialog[bsBottomSheet]` | `snap` `handle` `open↔` `backdrop` `keyboard` `animation` `beforeDismiss` | `shown` `hidden` `closed` `dismissed` |
+| `BsBottomSheetClose` | `[bsBottomSheetClose]` | `bsBottomSheetClose` |  |
+| `BsBottomSheetDismiss` | `[bsBottomSheetDismiss]` | `bsBottomSheetDismiss` |  |
+
+Also: `BsBottomSheetService`, `BsActiveBottomSheet`.
+
+## @whiteink/ngxb/button
+
+A button that stays pressed.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsButtonToggle` | `button[bsButtonToggle]` | `pressed↔` |  |
+
+## @whiteink/ngxb/carousel
+
+Slides in a row, with buttons and autoplay.
+
+Settings: `provideBsConfig({ carousel: … })`, a `BsCarouselConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCarousel` | `[bsCarousel]` | `active↔` `autoplay` `interval` `ends` `keyboard` `pauseOnHover` | `slid` |
+| `BsCarouselItem` | `[bsCarouselItem]` | `interval` |  |
+| `BsCarouselNext` | `button[bsCarouselNext]` |  |  |
+| `BsCarouselPlayPause` | `button[bsCarouselPlayPause]` |  |  |
+| `BsCarouselPrev` | `button[bsCarouselPrev]` |  |  |
+| `BsCarouselTo` | `button[bsCarouselTo]` | `bsCarouselTo*` |  |
+
+## @whiteink/ngxb/collapse
+
+A part of the page that slides open and closed.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCollapse` | `[bsCollapse]` | `open↔` `horizontal` `hash` `id` | `shown` `hidden` |
+| `BsCollapseToggle` | `[bsCollapseToggle]` | `bsCollapseToggle*` |  |
+
+## @whiteink/ngxb/combobox
+
+A choice from a list, with search, chips and values of your own.
+
+Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCombobox` | `bs-combobox` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
+| `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
+| `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
+| `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/datepicker
+
+A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several.
+
+Settings: `provideBsConfig({ datepicker: … })`, a `BsDatepickerConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDatepicker` | `bs-datepicker` | `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `disabled` `value↔` |  |
+| `BsDayTemplate` | `ng-template[bsDay]` |  |  |
+| `BsInputDatepicker` | `input[bsDatepicker]` | `toggleElement` `placement` `sheetOnMobile` `showOnFocus` `format` `readonly` `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `disabled` `value↔` |  |
+
+Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdapter`, `BsDateParserFormatter`, `BsDatePatternParserFormatter`, `BsDateTimestampAdapter`, `BsDatepickerI18n`, `BsDatepickerI18nIntl`, `BsCalendar`, `BsCalendarGregorian`, `BsCalendarHebrew`, `BsCalendarHijri`, `BsCalendarJalali`, `BsDateCalendarStringAdapter`, `BsDateStructAdapter`.
+
+## @whiteink/ngxb/dialog
+
+Dialogs in a template, or opened from code with a typed result.
+
+Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDialog` | `dialog[bsDialog]` | `size` `fullscreen` `scrollable` `sheetOnMobile` `modal` `open↔` `backdrop` `keyboard` `animation` `beforeDismiss` | `shown` `hidden` `closed` `dismissed` |
+| `BsDialogClose` | `[bsDialogClose]` | `bsDialogClose` |  |
+| `BsDialogDismiss` | `[bsDialogDismiss]` | `bsDialogDismiss` |  |
+
+Also: `BsDialogService`, `BsActiveDialog`.
+
+## @whiteink/ngxb/drawer
+
+Panels from a side of the window, also for a navbar that collapses.
+
+Settings: `provideBsConfig({ drawer: … })`, a `BsDrawerConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDrawer` | `dialog[bsDrawer]` | `placement` `responsive` `scroll` `open↔` `backdrop` `keyboard` `animation` `beforeDismiss` | `shown` `hidden` `closed` `dismissed` |
+| `BsDrawerClose` | `[bsDrawerClose]` | `bsDrawerClose` |  |
+| `BsDrawerDismiss` | `[bsDrawerDismiss]` | `bsDrawerDismiss` |  |
+
+Also: `BsDrawerService`, `BsActiveDrawer`.
+
+## @whiteink/ngxb/grid
+
+`table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsGrid` | `table[bsGrid]` | `enableSelection` `multi` `selectionMode` `focusMode` `rowWrap` `colWrap` `disabled` `softDisabled` |  |
+| `BsGridCell` | `td[bsGridCell], th[bsGridCell]` | `id` `role` `rowSpan` `colSpan` `rowIndex` `colIndex` `disabled` `selectable` `selected` | `selectedChange` |
+| `BsGridCellWidget` | `[bsGridCellWidget]` | `id` `widgetType` `disabled` `focusTarget` | `activated` `deactivated` |
+| `BsGridRow` | `tr[bsGridRow]` | `rowIndex` |  |
+
+## @whiteink/ngxb/listbox
+
+A list in the page to choose from.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsListbox` | `[bsListbox]` | `value↔` `disabled` `id` `multi` `orientation` `wrap` `softDisabled` `readonly` `typeaheadDelay` |  |
+| `BsListboxOption` | `[bsListboxOption]` | `bsListboxOption` `id` `disabled` `label` |  |
+
+## @whiteink/ngxb/mask
+
+`input[bsMask]`: a text in a pattern such as `(000) 000-0000`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsMask` | `input[bsMask]` | `bsMask*` `value↔` |  |
+
+## @whiteink/ngxb/menu
+
+Menus and submenus beside a button.
+
+Settings: `provideBsConfig({ menu: … })`, a `BsMenuConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsMenu` | `[bsMenu]` | `open↔` `placement` `autoClose` `anchor` `sheetOnMobile` `id` | `shown` `hidden` |
+| `BsMenuCheck` | `button[bsMenuCheck]` | `bsMenuCheck↔` |  |
+| `BsMenuRadio` | `button[bsMenuRadio]` | `bsMenuRadio*` |  |
+| `BsMenuRadioGroup` | `[bsMenuRadioGroup]` | `bsMenuRadioGroup*↔` |  |
+| `BsMenuToggle` | `[bsMenuToggle]` | `bsMenuToggle*` |  |
+
+## @whiteink/ngxb/menubar
+
+The menus of a program, side by side.
+
+Settings: `provideBsConfig({ menubar: … })`, a `BsMenubarConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsMenubar` | `[bsMenubar]` | `wrap` `disabled` `typeaheadDelay` |  |
+| `BsMenubarItem` | `[bsMenubarItem]` | `bsMenubarItem` `checked` `id` `disabled` `role` |  |
+| `BsMenubarMenu` | `[bsMenubarMenu]` | `placement` `id` `wrap` `typeaheadDelay` `expansionDelay` |  |
+
+## @whiteink/ngxb/money-input
+
+`<bs-money-input>` and `input[bsMoneyInput]`: an amount in one currency or in one that people choose.
+
+Settings: `provideBsConfig({ moneyInput: … })`, a `BsMoneyInputConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsMoneyField` | `bs-money-input` | `currency↔` `currencies` `currencyDisplay` `currencyPlacement` `fixedDecimals` `allowNegative` `value↔` `min` `max` `step` `decimals` `allowDecimal` `locale` `numerals` `showSteppers` `clearable` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` |  |
+| `BsMoneyInput` | `input[bsMoneyInput]` | `currency*` `value↔` `min` `max` `step` `decimals` `fixedDecimals` `allowNegative` `locale` `numerals` `disabled` `readonly` |  |
+| `BsCurrencySymbol` | `bsCurrencySymbol` |  |  |
+
+## @whiteink/ngxb/multiselect
+
+`<bs-multiselect>`: several values from a list with check boxes.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
+| `BsMultiselect` | `bs-multiselect` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
+| `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
+| `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/nav-overflow
+
+A nav that moves what does not fit into a menu.
+
+Settings: `provideBsConfig({ navOverflow: … })`, a `BsNavOverflowConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsNavOverflow` | `[bsNavOverflow]` | `moreText` `menuPlacement` |  |
+
+## @whiteink/ngxb/number-input
+
+`<bs-number-input>` and `input[bsNumberInput]`: a number with the groups, signs and digits of a language, and steps.
+
+Settings: `provideBsConfig({ numberInput: … })`, a `BsNumberInputConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsNumberField` | `bs-number-input` | `fixedDecimals` `allowNegative` `value↔` `min` `max` `step` `decimals` `allowDecimal` `locale` `numerals` `showSteppers` `clearable` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` |  |
+| `BsNumberInput` | `input[bsNumberInput]` | `value↔` `min` `max` `step` `decimals` `fixedDecimals` `allowNegative` `locale` `numerals` `disabled` `readonly` |  |
+| `BsNumberStep` | `button[bsNumberStep]` | `bsNumberStep*` `for*` |  |
+
+## @whiteink/ngxb/otp-input
+
+A field for a code, with a box for each character.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsOtpInput` | `input[bsOtpInput]` | `value↔` `length` `groups` `mask` `characters` | `completed` |
+
+## @whiteink/ngxb/pagination
+
+`bs-pagination`: the pages of a long list, the number of items on each, and which are shown.
+
+Settings: `provideBsConfig({ pagination: … })`, a `BsPaginationConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsPagination` | `bs-pagination` | `page↔` `total*` `pageSize↔` `pageSizeOptions` `maxPages` `goToPage` `summary` `disabled` `locale` `aria-label` |  |
+
+## @whiteink/ngxb/password-input
+
+`input[bsPasswordInput]`, a button to show the password, and `<bs-password-rules>`.
+
+Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsPasswordRules` | `bs-password-rules` | `password*` `rules*` |  |
+| `BsPasswordInput` | `input[bsPasswordInput]` | `visible↔` |  |
+| `BsPasswordToggle` | `button[bsPasswordToggle]` | `bsPasswordToggle*` |  |
+
+## @whiteink/ngxb/popover
+
+More about an element, beside it, after a click.
+
+Settings: `provideBsConfig({ popover: … })`, a `BsPopoverConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsPopover` | `[bsPopover]` | `bsPopover` `popoverTitle` `popoverClass` `disablePopover` `autoClose` `sheetOnMobile` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
+
+## @whiteink/ngxb/range
+
+Fills the track of a range, shows its value and marks, and a range with two thumbs.
+
+Settings: `provideBsConfig({ range: … })`, a `BsRangeConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDualRange` | `bs-dual-range` | `value↔` `min` `max` `step` `minGap` `bubble` `formatter` `list` `disabled` |  |
+| `BsRange` | `input[type=range][bsRange]` | `bubble` `formatter` |  |
+
+## @whiteink/ngxb/scrollspy
+
+Marks the link to the section that is being read.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsScrollSpy` | `[bsScrollSpy]` | `topMargin` | `activeChange` |
+| `BsScrollSpyLink` | `[bsScrollSpyLink]` | `bsScrollSpyLink*` |  |
+
+## @whiteink/ngxb/search-input
+
+`<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut.
+
+Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSearchField` | `bs-search-input` | `value↔` `debounce` `shortcut` `loading` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsSearchInput` | `input[bsSearchInput]` | `debounce` `shortcut` | `searchChange` |
+
+## @whiteink/ngxb/select
+
+`<bs-select>`: one value from a list, with groups and a search in the menu.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
+| `BsSelect` | `bs-select` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
+| `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
+| `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/stepper
+
+`[bsStepper]`, `[bsStep]` and `button[bsStepButton]`: the steps of something longer, in order if need be.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsStep` | `[bsStep]` | `valid` `disabled` |  |
+| `BsStepButton` | `button[bsStepButton]` |  |  |
+| `BsStepper` | `[bsStepper]` | `active↔` `linear` |  |
+
+## @whiteink/ngxb/strength
+
+Shows how strong a password is.
+
+Settings: `provideBsConfig({ strength: … })`, a `BsStrengthConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsStrength` | `[bsStrength]` | `bsStrength*` `minLength` `scorer` |  |
+
+## @whiteink/ngxb/tab
+
+Several contents in one place, with a tab for each.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTab` | `[bsTab]` | `bsTab` `id` |  |
+| `BsTabContent` | `ng-template[bsTabContent]` |  |  |
+| `BsTabList` | `[bsTabList]` | `active↔` `activation` |  |
+| `BsTabPanel` | `[bsTabPanel]` | `bsTabPanel*` `tabList*` `id` `hash` |  |
+
+## @whiteink/ngxb/table
+
+`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV.
+
+Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDataGrid` | `bs-data-grid` | `data*` `rowId` `mode` `total` `loading` `error` `selectable` `enableSorting` `enableHeaderFilters` `multiSort` `paginate` `pageSizeOptions` `goToPage` `showSearch` `showColumns` `showDensity` `showExport` `stickyHeader` `filterDebounce` `locale` `aria-label` `aria-labelledby` `page↔` `pageSize↔` `sort↔` `filters↔` `globalSearch↔` `selection↔` `expanded↔` `density↔` | `queryChange` `retry` |
+| `BsCell` | `ng-template[bsCell]` | `bsCell` |  |
+| `BsColumn` | `[bsColumn]` | `bsColumn*` `header` `type` `value` `sortable` `filterable` `filterOptions` `compare` `interactive` `exportValue` `sticky` `width` `hidden↔` |  |
+| `BsFilterCell` | `ng-template[bsFilterCell]` |  |  |
+| `BsGridEmpty` | `ng-template[bsGridEmpty]` |  |  |
+| `BsGridError` | `ng-template[bsGridError]` |  |  |
+| `BsGridLoading` | `ng-template[bsGridLoading]` |  |  |
+| `BsGridToolbar` | `ng-template[bsGridToolbar]` |  |  |
+| `BsHeaderCell` | `ng-template[bsHeaderCell]` |  |  |
+| `BsRowDetail` | `ng-template[bsRowDetail]` | `bsRowDetail` |  |
+
+## @whiteink/ngxb/tags-input
+
+`<bs-tags-input>`: several short texts as chips.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
+| `BsTagsInput` | `bs-tags-input` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
+| `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/toast
+
+Short messages that slide into a corner of the window, also over dialogs. With kinds, actions and swipes.
+
+Settings: `provideBsConfig({ toast: … })`, a `BsToastConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsToast` | `[bsToast]` | `open↔` `autohide` `delay` `animation` `variant` `progress` `swipe` `politeness` | `shown` `hidden` |
+| `BsToastDismiss` | `[bsToastDismiss]` |  |  |
+
+Also: `BsToastService`, `BsToastRef`.
+
+## @whiteink/ngxb/toolbar
+
+A row of controls that is one stop of the Tab key.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsToolbar` | `[bsToolbar]` | `orientation` `wrap` `disabled` `softDisabled` |  |
+| `BsToolbarGroup` | `[bsToolbarGroup]` | `disabled` |  |
+| `BsToolbarWidget` | `[bsToolbarWidget]` | `id` `disabled` |  |
+
+## @whiteink/ngxb/tooltip
+
+A short text beside an element while the mouse or focus is on it.
+
+Settings: `provideBsConfig({ tooltip: … })`, a `BsTooltipConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTooltip` | `[bsTooltip]` | `bsTooltip` `tooltipClass` `disableTooltip` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
+
+## @whiteink/ngxb/tree
+
+`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTree` | `bs-tree` | `nodes` `nodeLabel` `nodeValue` `nodeDisabled` `nodeChildren` `loadChildren` `hasChildren` `checkboxes` `value↔` `expanded↔` `id` `multiple` `disabled` `softDisabled` `wrap` `typeaheadDelay` | `loadError` |
+| `BsTreeNode` | `ng-template[bsTreeNode]` | `bsTreeNode` |  |
+
+## @whiteink/ngxb
+
+The settings of the app and what the entry points share.
+
+Also: `BsDirectionality`, `BsOverlayStackService`, `provideBsConfig`, `provideBsScopedConfig`.

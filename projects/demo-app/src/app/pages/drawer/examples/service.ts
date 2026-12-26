@@ -23,7 +23,7 @@ class ChooseSeat {
 }
 
 @Component({
-  selector: 'app-service-example',
+  selector: 'app-drawer-service-example',
   template: `
     <button type="button" class="btn-solid theme-primary" (click)="choose()">Choose a seat</button>
     <p class="form-text" role="status">Seat: {{ seat() ?? 'none' }}</p>

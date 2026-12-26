@@ -33,7 +33,7 @@ class RenameTrip {
 }
 
 @Component({
-  selector: 'app-service-example',
+  selector: 'app-dialog-service-example',
   template: `
     <p>
       Trip: <strong>{{ trip() }}</strong>

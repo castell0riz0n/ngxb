@@ -266,7 +266,7 @@ export class BsDataGrid<T = unknown> {
     const first = sides.includes('start') ? 'start' : null;
     return [...Array.from({ length: this.extra() }, () => first), ...sides];
   });
-  protected readonly sizes = signal<{ head: number; cells: readonly number[] }>({
+  protected readonly sizes = signal<{ head: number; cells: readonly number[]; view?: number }>({
     head: 0,
     cells: [],
   });
@@ -333,15 +333,20 @@ export class BsDataGrid<T = unknown> {
       known = ids;
     });
     afterRenderEffect((onCleanup) => {
-      if (!this.stickyHeader() && !this.sides().some(Boolean)) return;
+      if (!this.stickyHeader() && !this.detail() && !this.sides().some(Boolean)) return;
       if (typeof ResizeObserver === 'undefined') return;
-      const head = this.table().nativeElement.tHead!;
+      const table = this.table().nativeElement;
+      const [head, scroller] = [table.tHead!, table.parentElement!];
       const cells = [...head.rows[0].cells];
       const widthOf = (element: Element) => element.getBoundingClientRect().width;
       const observer = new ResizeObserver(() =>
-        this.sizes.set({ head: head.offsetHeight, cells: cells.map(widthOf) }),
+        this.sizes.set({
+          head: head.offsetHeight,
+          cells: cells.map(widthOf),
+          view: scroller.clientWidth,
+        }),
       );
-      for (const element of [head, ...cells]) observer.observe(element);
+      for (const element of [head, scroller, ...cells]) observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
     if (isDevMode()) {

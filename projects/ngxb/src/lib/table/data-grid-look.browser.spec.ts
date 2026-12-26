@@ -43,7 +43,7 @@ const TRIPS: Trip[] = Array.from({ length: 30 }, (_, index) => ({
         [showDensity]="tools()"
         [showExport]="tools()"
         [pageSize]="20"
-        [enableHeaderFilters]="false"
+        [enableHeaderFilters]="filters()"
       >
         <ng-container
           bsColumn="to"
@@ -52,11 +52,18 @@ const TRIPS: Trip[] = Array.from({ length: 30 }, (_, index) => ({
           width="8rem"
           [sticky]="sticky() ? 'start' : null"
         />
-        <ng-container bsColumn="kind" header="Kind" type="select" [filterOptions]="kinds" />
+        <ng-container
+          bsColumn="kind"
+          header="Kind"
+          type="select"
+          filterable
+          [filterOptions]="kinds"
+        />
         <ng-container
           bsColumn="day"
           header="Day"
           type="date"
+          filterable
           width="12rem"
           [sticky]="sticky() ? 'start' : null"
         />
@@ -87,7 +94,7 @@ class Host {
   readonly data = signal<readonly Trip[]>(TRIPS);
   readonly mode = signal<'client' | 'server'>('client');
   readonly stickyHeader = signal(false);
-  readonly room = signal(420);
+  readonly room = signal<number | null>(420);
   readonly sticky = signal(false);
   readonly twoEnds = signal(false);
   readonly details = signal(false);
@@ -95,6 +102,7 @@ class Host {
   readonly chosen = signal<readonly unknown[]>([]);
   readonly density = signal<BsGridDensity>('comfortable');
   readonly tools = signal(false);
+  readonly filters = signal(false);
   readonly idName = signal('');
   readonly noNote = signal(false);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
@@ -170,6 +178,58 @@ describe('how bs-data-grid looks', () => {
       await vi.waitFor(() => check(row));
   });
 
+  it.each([
+    ['ltr', 'Kind', '[role=listbox]'],
+    ['rtl', 'Kind', '[role=listbox]'],
+    ['ltr', 'Day', '[role=dialog]'],
+    ['rtl', 'Day', '[role=dialog]'],
+  ] as const)('opens a filter over the grid that scrolls, %s, %s', async (dir, name, popup) => {
+    const { innerWidth, innerHeight } = window;
+    await browser.viewport(1000, 800);
+    onTestFinished(() => browser.viewport(innerWidth, innerHeight));
+    const page = await Page.open(Host, (host) => {
+      host.dir.set(dir);
+      host.filters.set(true);
+      host.stickyHeader.set(true);
+      host.sticky.set(true);
+      host.room.set(700);
+    });
+    scroller().scrollTop = 100;
+    await page.settle();
+    const group = [...document.querySelectorAll('thead [role=group]')].find((it) =>
+      it.ariaLabel!.includes(name),
+    )!;
+    const control = group.querySelector<HTMLElement>('[role=combobox], [aria-haspopup]')!;
+    await page.click(control);
+    const shown = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll(popup)].find((it) => box(it).height > 20);
+      return found ?? Promise.reject(new Error('It is not open.'));
+    });
+    await vi.waitFor(() => {
+      const [list, field] = [box(shown), box(group)];
+      // Under its field, and not cut off by the box that scrolls.
+      expect(list.top - field.bottom).toBeGreaterThan(-4);
+      expect(list.top - field.bottom).toBeLessThan(24);
+      expect(list.left).toBeLessThan(field.right);
+      expect(list.right).toBeGreaterThan(field.left);
+      const middle = document.elementFromPoint(
+        list.left + list.width / 2,
+        list.top + list.height / 2,
+      );
+      expect(shown.contains(middle)).toBe(true);
+    });
+  });
+
+  it.each(['flex', 'inline-block'])(
+    'has a width in a parent that is as wide as it, %s',
+    async (display) => {
+      const page = await Page.open(Host, (host) => host.room.set(null));
+      el('bs-data-grid').parentElement!.style.display = display;
+      await page.settle();
+      expect(box(scroller()).width).toBeGreaterThan(300);
+    },
+  );
+
   it('keeps details in view when the table scrolls sideways', async () => {
     const page = await Page.open(Host, (host) => host.details.set(true));
     await page.click('tbody [aria-expanded]');
@@ -178,6 +238,13 @@ describe('how bs-data-grid looks', () => {
     const details = el('tbody [role=group]');
     expect(box(details).left).toBeGreaterThanOrEqual(box(scroller()).left);
     expect(box(details).right).toBeLessThanOrEqual(box(scroller()).right);
+    // Also in a smaller window.
+    page.host.room.set(300);
+    await page.settle();
+    await vi.waitFor(() => {
+      expect(box(details).width).toBeGreaterThan(200);
+      expect(box(details).right).toBeLessThanOrEqual(box(scroller()).right);
+    });
   });
 
   it('does not hide what has focus under a sticky column', async () => {

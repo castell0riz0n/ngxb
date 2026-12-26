@@ -131,8 +131,11 @@ export class BsColumn<T = unknown> {
   readonly width = input<string>();
   readonly hidden = model(false);
 
+  /** @internal */
   readonly cell = contentChild(BsCell);
+  /** @internal */
   readonly headerCell = contentChild(BsHeaderCell);
+  /** @internal */
   readonly filterCell = contentChild(BsFilterCell);
 
   /** @internal */

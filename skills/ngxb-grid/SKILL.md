@@ -1,0 +1,75 @@
+---
+name: ngxb-grid
+description: The data grid of @whiteink/ngxb (bs-data-grid in @whiteink/ngxb/table), with sorting, filters in the head, pages, rows from a server, selection, details, cells of your own and CSV. Use it for any table that people sort, filter or page through.
+---
+
+# The data grid
+
+`<bs-data-grid>` with `[bsColumn]` is in `@whiteink/ngxb/table`. It needs `@angular/aria` and `@angular/cdk`. The entry point `@whiteink/ngxb/grid` is something else: directives that give a table of your own the arrow keys.
+
+```html
+<bs-data-grid aria-label="Trains" [data]="trains()" [rowId]="byId">
+  <ng-container bsColumn="to" header="To" sortable filterable />
+  <ng-container bsColumn="price" header="Price" type="number" sortable filterable />
+  <ng-container bsColumn="day" header="Day" type="date" sortable filterable />
+</bs-data-grid>
+```
+
+```ts
+import { BsColumn, BsDataGrid } from '@whiteink/ngxb/table';
+```
+
+- `bsColumn` is the name of the field. `[value]` gives another value of the row, for sorting and filters too.
+- `type` is `text`, `number`, `date`, `boolean`, `select` or `multiselect`. It decides the filter and how the cell looks. The last two need `[filterOptions]`.
+- Set `rowId` whenever rows can be chosen or opened, or come from a server.
+- `mode="client"`, the default, does all the work in the browser with every row in `data`.
+
+## Rows from a server
+
+```html
+<bs-data-grid
+  aria-label="Stations"
+  mode="server"
+  [data]="rows()"
+  [total]="total()"
+  [loading]="loading()"
+  [error]="error()"
+  [rowId]="byId"
+  (queryChange)="load($event)"
+  (retry)="load(lastQuery()!)"
+>
+  <ng-container bsColumn="name" header="Station" sortable filterable />
+</bs-data-grid>
+```
+
+`data` holds the rows of one page and `total` counts all of them. `(queryChange)` gives a `BsGridQueryState` and also asks for the first page, so do not load anything yourself at the start. Ignore an answer that is no longer the last one asked for. The example `server` of `table` does all of it.
+
+## Sort, filter, page
+
+- Shift adds a column to the order; `multiSort` turns that off.
+- `[(sort)]`, `[(filters)]`, `[(globalSearch)]`, `[(page)]` and `[(pageSize)]` read and set them. `showSearch` adds a search field over the table. A change of a filter goes back to page 1.
+- `[enableHeaderFilters]="false"` hides the filters in the head, `[enableSorting]="false"` stops sorting.
+
+## Cells of your own
+
+Give the rows to the template for the type of the variable:
+
+```html
+<ng-container bsColumn="paid" header="Status" sortable>
+  <ng-template [bsCell]="bookings()" let-booking>{{ booking.paid ? 'Paid' : 'Open' }}</ng-template>
+</ng-container>
+<ng-container bsColumn="actions" header="Actions" interactive>
+  <ng-template [bsCell]="bookings()" let-booking>
+    <button type="button" class="btn-text theme-danger btn-sm" (click)="cancel(booking.id)">Cancel</button>
+  </ng-template>
+</ng-container>
+```
+
+`interactive` is for cells with buttons or links: Enter goes into the cell, Escape comes back. Other templates are `bsHeaderCell`, `bsFilterCell`, `bsGridToolbar`, `bsGridEmpty`, `bsGridLoading`, `bsGridError` and `bsRowDetail`, which adds a button that opens a row.
+
+## Choose rows, and the look
+
+- `selectable="multiple"` or `"single"` with `[(selection)]`: a list of row ids. It stays when the page changes.
+- `sticky="start"` or `"end"` on a column and `stickyHeader` on the grid keep them in view. For the head, the grid needs a height.
+- `showColumns`, `showDensity` and `showExport` add tools over the table. `exportCsv()` saves the rows; in server mode only those that are loaded.
+- `labels` for other languages are in `provideBsConfig({ grid: { labels: { … } } })`.

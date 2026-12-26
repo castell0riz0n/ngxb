@@ -78,12 +78,18 @@ export class BsMenubarItem {
     });
   }
 
-  /** What typing looks for. Not for apps. */
+  /**
+   * What typing looks for.
+   * @internal
+   */
   readText(): void {
     this.aria.searchTerm.set(this.element.textContent.trim());
   }
 
-  /** Angular Aria has chosen it. With the keyboard there was no click, so make one. */
+  /**
+   * Angular Aria has chosen it. With the keyboard there was no click, so make one.
+   * @internal
+   */
   onSelected(): void {
     if (!this.isPressed) this.element.click();
     this.isPressed = false;
@@ -119,7 +125,7 @@ export class BsMenubarItem {
   },
 })
 export class BsMenubar {
-  /** Not for apps. */
+  /** @internal */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly items = contentChildren(BsMenubarItem, { descendants: true });
 
@@ -165,7 +171,7 @@ export class BsMenubarMenu {
   /** Default `'bottom-start'`. Submenus open at the side. */
   readonly placement = input<BsPlacement>();
 
-  /** Not for apps. */
+  /** @internal */
   readonly aria = inject<Menu<BsMenubarItem>>(Menu);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly bar = inject(BsMenubar).element;

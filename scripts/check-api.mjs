@@ -3,10 +3,9 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import ts from 'typescript';
+import { printer, TYPES, withSortedUnions } from './types.mjs';
 
 const FILE = 'docs/api.txt';
-const TYPES = 'dist/whiteink/ngxb/types';
-const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
 
 /** Of a class, what is neither for itself nor for Angular alone. ɵdir and ɵcmp stay: they name the inputs. */
 const isPublic = (member) =>
@@ -21,19 +20,6 @@ const isInternal = (statement) =>
   (ts.isFunctionDeclaration(statement) && statement.name.text.startsWith('ɵ')) ||
   (ts.isVariableStatement(statement) &&
     statement.declarationList.declarations.every(({ name }) => name.text.startsWith('ɵ')));
-
-/** TypeScript writes `'a' | 'b'` in another order from one build to the next. */
-const withSortedUnions = (context) => (file) => {
-  const visit = (node) => {
-    const next = ts.visitEachChild(node, visit, context);
-    if (!ts.isUnionTypeNode(next)) return next;
-    const textOf = (type) => printer.printNode(ts.EmitHint.Unspecified, type, file);
-    const types = next.types.map((type) => [textOf(type), type]);
-    types.sort(([a], [b]) => (a < b ? -1 : 1));
-    return context.factory.createUnionTypeNode(types.map(([, type]) => type));
-  };
-  return ts.visitNode(file, visit);
-};
 
 const withoutPrivate = (context) => (file) => {
   const { factory } = context;

@@ -29,13 +29,16 @@ import { ɵinjectForcedColors } from '@whiteink/ngxb';
   },
 })
 export class BsListboxOption<V> {
-  /** Not for apps. */
+  /** @internal */
   readonly aria = inject<Option<V>>(Option);
   protected readonly listbox = inject(forwardRef(() => BsListbox));
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private text?: string;
 
-  /** The text is what typing looks for, unless there is a label. Not for apps. */
+  /**
+   * The text is what typing looks for, unless there is a label.
+   * @internal
+   */
   readText(): void {
     if (this.aria.label() !== this.text) return;
     this.text = this.element.textContent.trim();
@@ -76,7 +79,7 @@ export class BsListbox<V> implements ControlValueAccessor {
     descendants: true,
   });
   private readonly isDisabledByForm = signal(false);
-  /** Not for apps. */
+  /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.isDisabledByForm());
 
   private readonly values = computed<readonly V[]>(() => {

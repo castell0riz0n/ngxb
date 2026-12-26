@@ -4,6 +4,7 @@
 /dist
 /tmp
 /out-tsc
+/tools/mcp-server/dist
 /bazel-out
 
 # Node

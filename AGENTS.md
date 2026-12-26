@@ -1,0 +1,49 @@
+# NGXB
+
+`@whiteink/ngxb`: native Angular 22 components for Bootstrap 6 (alpha 2). Bootstrap's CSS, none of its JavaScript.
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `projects/ngxb/src/lib/<name>` | One entry point each: `@whiteink/ngxb/<name>`, with its tests |
+| `projects/ngxb/src/lib/core` | What the entry points share. Its names begin with `ɵ` and are not public |
+| `projects/demo-app/src/app/pages/<name>` | The page of the demo: examples, API tables |
+| `docs/superpowers/specs` | What was asked for and decided. Read the decisions before you change a component |
+| `skills` | How to use the library, for AI agents |
+| `tools/mcp-server` | The same as an MCP server |
+
+## Skills
+
+Read the one that fits before you use the library in an app or an example.
+
+- [ngxb-overview](skills/ngxb-overview/SKILL.md): the rules, setup, Bootstrap 6 classes, right to left
+- [ngxb-components](skills/ngxb-components/SKILL.md): every entry point with selectors, inputs and outputs. Generated
+- [ngxb-datepicker](skills/ngxb-datepicker/SKILL.md): the four calendars, and what is stored
+- [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms and errors
+- [ngxb-grid](skills/ngxb-grid/SKILL.md): the data grid, also with a server
+
+## Rules
+
+- No Bootstrap JavaScript, Floating UI or other runtime dependency. Only `aria`, `grid`, `listbox`, `menubar`, `table`, `toolbar` and `tree` may need Angular Aria and the CDK. `npm run build:lib` checks this.
+- Standalone, signals (`input()`, `model()`, `output()`), `OnPush`, no Zone.js. It must render on a server.
+- Left to right and right to left are equal: logical CSS properties, `start` and `end`, and tests in both directions.
+- Everything works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.
+- Bootstrap's CSS is in cascade layers, and styles of components are not, so they win without `!important`.
+- Write the test first. Browser tests are `*.browser.spec.ts`; `*.spec.ts` run without a browser.
+- A new entry point needs, in the same commit: a page in the demo, and a row in `projects/ngxb/README.md`.
+
+## Commands
+
+| Command | When |
+| --- | --- |
+| `npm run test:unit` | Always |
+| `npm run test:browser` | Always. One file: `-- --include "**/toast/*.browser.spec.ts"`. Never two at once |
+| `npm run build:lib` | Before all of the following. The demo uses the built library |
+| `npm run test:demo` | After a change of the demo or a public name |
+| `npm run check:api` | After a change of a public type. On purpose: `-- --update` |
+| `npm run generate:ai-manifest` | After a change of a public type, an example or an API table. Commit what it writes |
+| `npm run check:ai` | The manifest is up to date, the skills are true, and the MCP server answers |
+| `npm run check:package`, `npm run check:server` | Before a release, or after a change of imports or of what runs on a server |
+
+Format code with Prettier. Leave Markdown as it is.

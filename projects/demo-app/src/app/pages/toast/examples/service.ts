@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { BsToastService } from '@whiteink/ngxb/toast';
 
 @Component({
-  selector: 'app-service-example',
+  selector: 'app-toast-service-example',
   template: `
     <div class="d-flex flex-wrap gap-2">
       <button type="button" class="btn-solid theme-primary" (click)="save()">Save trip</button>

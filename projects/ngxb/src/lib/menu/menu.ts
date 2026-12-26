@@ -89,11 +89,18 @@ export class BsMenu {
   /** Fully gone. */
   readonly hidden = output();
 
-  /** The button that opens it. */
+  /**
+   * The button that opens it.
+   * @internal
+   */
   readonly toggleElement = signal<HTMLElement | null>(null);
   readonly id = input(`bs-menu-${++lastId}`);
+  /** @internal */
   readonly isSubmenu: boolean;
-  /** Whether the mouse is over it or its button, and has opened it. */
+  /**
+   * Whether the mouse is over it or its button, and has opened it.
+   * @internal
+   */
   isHovered = false;
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -138,19 +145,26 @@ export class BsMenu {
     });
   }
 
-  /** Opens it, and moves focus to an item. */
+  /**
+   * Opens it, and moves focus to an item.
+   * @internal
+   */
   openAt(item: 'first' | 'last'): void {
     if (this.isShown) this.focusItem(item);
     else this.focusWhenShown = item;
     this.open.set(true);
   }
 
-  /** On small windows, Bootstrap shows a submenu in place of its parent. */
+  /**
+   * On small windows, Bootstrap shows a submenu in place of its parent.
+   * @internal
+   */
   isInFlow(): boolean {
     const isPopup = this.element.matches(':popover-open');
     return !isPopup && getComputedStyle(this.element).position === 'static';
   }
 
+  /** @internal */
   onHover({ pointerType }: PointerEvent, isOver: boolean): void {
     const isOn = (this.config.submenuTrigger ?? 'hover') === 'hover';
     if (!this.parent || !isOn || pointerType !== 'mouse' || this.isInFlow()) return;
@@ -158,6 +172,7 @@ export class BsMenu {
     this.parent.showSoon(isOver ? this : null);
   }
 
+  /** @internal */
   onFocusOut({ relatedTarget }: FocusEvent): void {
     if (this.parent || !relatedTarget || this.owns(relatedTarget as Node)) return;
     if (this.closesOn('outside')) this.open.set(false);

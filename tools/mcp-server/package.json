@@ -1,0 +1,7 @@
+{
+  "name": "@whiteink/ngxb-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "bin": "./dist/index.js"
+}

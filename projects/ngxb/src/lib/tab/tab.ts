@@ -131,6 +131,7 @@ export class BsTabList {
 export class BsTab {
   readonly name = input<string>(undefined, { alias: 'bsTab' });
   readonly id = input(`bs-tab-${++lastId}`);
+  /** @internal */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly list = inject(BsTabList);
   protected readonly isActive: Signal<boolean> = computed(
@@ -144,6 +145,7 @@ export class BsTab {
     if (parent?.tagName === 'LI' && !parent.hasAttribute('role')) parent.role = 'presentation';
   }
 
+  /** @internal */
   isDisabled(): boolean {
     this.list.changes();
     return this.element.matches(':disabled, .disabled, [aria-disabled="true"]');

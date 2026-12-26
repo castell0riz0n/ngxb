@@ -10,6 +10,8 @@ The components go from dialogs and menus to fields for numbers and money, and a 
 | --- | --- |
 | `projects/ngxb` | The library, `@whiteink/ngxb` |
 | `projects/demo-app` | The demo, with examples, API tables and source |
+| `skills` | How to use the library, for AI agents |
+| `tools/mcp-server` | An MCP server that tells AI agents about the library |
 | `docs/superpowers` | The design and the build plan |
 | `docs/device-checklist.md` | What is still to be tried on phones, in Safari and with screen readers |
 
@@ -37,3 +39,37 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | `npm run check:api` | Compares the public types with `docs/api.txt`. After a change on purpose, add `-- --update` and commit the file with it. Needs the built library |
 | `npm run check:package` | Installs the packed library into a new app outside this folder and builds that, with and without Angular Aria. Needs the built library and the internet |
 | `npm run check:server` | Draws every page of the demo on a server, and two with everything open, then lets the app take them over in Chromium, as wide as a computer and as a phone. Needs the built library and Chromium |
+| `npm run check:ai` | That `ngxb-manifest.json` is up to date, that every name in the skills exists, that every example compiles, and that the MCP server answers. Needs the built library |
+
+## For AI agents
+
+[AGENTS.md](AGENTS.md) tells an agent how to work in this repository. The [skills](skills) tell it how to use the library in an app: copy their folders to where your agent looks for skills, such as `.claude/skills`.
+
+The MCP server gives an agent the exact API and tested examples. It has four tools: `list_components`, `get_component_api`, `get_usage_example` and `search_docs`. It only reads files of this repository, and nothing leaves your computer. Build it once:
+
+```bash
+npm install
+npm run build:mcp
+```
+
+For **Claude Code**, put this into `.mcp.json` in the folder of your app:
+
+```json
+{
+  "mcpServers": {
+    "ngxb": {
+      "command": "node",
+      "args": ["<path to this repository>/tools/mcp-server/dist/index.js"]
+    }
+  }
+}
+```
+
+For **Claude Desktop**, add the same `ngxb` to `mcpServers` in `claude_desktop_config.json` (Settings, Developer, Edit Config), and start it again. In paths on Windows, write `/` or `\\`.
+
+The server reads `ngxb-manifest.json`. After a change of the library, an example or an API table of the demo, build the library and write the file again:
+
+```bash
+npm run build:lib
+npm run generate:ai-manifest
+```
