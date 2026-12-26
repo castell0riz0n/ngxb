@@ -197,6 +197,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         title: 'Empty state',
         load: () => import('./pages/empty-state/page').then((module) => module.PAGE),
       },
+      {
+        id: 'copy-button',
+        title: 'Copy button',
+        load: () => import('./pages/copy-button/page').then((module) => module.PAGE),
+      },
     ],
   },
   {

@@ -695,6 +695,73 @@ export declare class BsHighlight {
 }
 export {};
 
+// whiteink-ngxb-copy-button
+export interface BsCopyButtonLabels {
+    copy: string;
+    copied: string;
+}
+export interface BsCopyButtonConfig {
+    labels?: Partial<BsCopyButtonLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        copyButton?: BsCopyButtonConfig;
+    }
+}
+export declare class BsCopy {
+    readonly text: import("@angular/core").InputSignal<string>;
+    readonly copiedDuration: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly copySuccess: import("@angular/core").OutputEmitterRef<string>;
+    readonly copyError: import("@angular/core").OutputEmitterRef<unknown>;
+    readonly copied: import("@angular/core").Signal<boolean>;
+    constructor();
+    copy(): Promise<void>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCopy, "[bsCopy]", [
+        "bsCopy"
+    ], {
+        "text": {
+            "alias": "bsCopy";
+            "required": true;
+            "isSignal": true;
+        };
+        "copiedDuration": {
+            "alias": "copiedDuration";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "copySuccess": "copySuccess";
+        "copyError": "copyError";
+    }, never, never, true, never>;
+}
+export declare class BsCopyButton {
+    readonly text: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<"lg" | "sm" | "xs" | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly copySuccess: import("@angular/core").OutputEmitterRef<string>;
+    readonly copyError: import("@angular/core").OutputEmitterRef<unknown>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCopyButton, "bs-copy-button", never, {
+        "text": {
+            "alias": "text";
+            "required": true;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "copySuccess": "copySuccess";
+        "copyError": "copyError";
+    }, never, never, true, never>;
+}
+
 // whiteink-ngxb-datepicker
 interface BsDateStruct {
     year: number;

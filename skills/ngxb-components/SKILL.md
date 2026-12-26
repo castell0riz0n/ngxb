@@ -111,6 +111,17 @@ Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/copy-button
+
+`[bsCopy]` and `bs-copy-button`: copy a text to the clipboard, and say that it is copied.
+
+Settings: `provideBsConfig({ copyButton: … })`, a `BsCopyButtonConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCopyButton` | `bs-copy-button` | `text*` `size` `aria-label` | `copySuccess` `copyError` |
+| `BsCopy` | `[bsCopy]` | `bsCopy*` `copiedDuration` | `copySuccess` `copyError` |
+
 ## @whiteink/ngxb/datepicker
 
 A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several.
