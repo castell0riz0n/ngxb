@@ -4225,7 +4225,7 @@ export interface BsTimelinePlace {
     laneId: number | string | undefined;
 }
 export interface BsTimelineSlot extends BsTimelinePlace {
-    event: MouseEvent;
+    event: KeyboardEvent | MouseEvent;
 }
 export interface BsTimelineItemEvent<T = unknown> {
     item: BsTimelineItem<T>;

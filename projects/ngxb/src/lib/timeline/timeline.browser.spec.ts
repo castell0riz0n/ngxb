@@ -268,6 +268,30 @@ describe('BsTimeline', () => {
     expect(page.host.slots.length).toBe(1);
   });
 
+  it.each([
+    ['ltr', 'horizontal', '{ArrowRight}', '{ArrowDown}'],
+    ['rtl', 'horizontal', '{ArrowLeft}', '{ArrowDown}'],
+    ['rtl', 'vertical', '{ArrowDown}', '{ArrowLeft}'],
+  ] as const)('goes over free places with the keyboard: %s, %s', async (dir, way, on, lane) => {
+    const page = await Page.open(Host, (host) => {
+      host.dir.set(dir);
+      host.orientation.set(way);
+    });
+    el('.cursor').focus();
+    await page.press(on);
+    await page.press(on);
+    await page.press(lane);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(el('.cursor'));
+    const { left, top } = el('.cursor').getBoundingClientRect();
+    const track = document.querySelectorAll('.track')[1].getBoundingClientRect();
+    if (way === 'vertical') expect(top - track.top).toBeCloseTo(120, 0);
+    else expect(dir === 'ltr' ? left - track.left : track.right - left - 60).toBeCloseTo(120, 0);
+    await page.press('{Enter}');
+    expect(page.host.slots[0]).toMatchObject({ start: day(23), end: day(24), laneId: 2 });
+    await expectAccessible();
+  });
+
   it('has a menu for items, and one for free room that knows where it is', async () => {
     const page = await Page.open(Host);
     const open = async (target: Element, clientX: number, clientY: number) => {

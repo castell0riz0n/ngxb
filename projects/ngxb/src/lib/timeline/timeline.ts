@@ -91,7 +91,7 @@ export interface BsTimelinePlace {
 }
 
 export interface BsTimelineSlot extends BsTimelinePlace {
-  event: MouseEvent;
+  event: MouseEvent | KeyboardEvent;
 }
 
 export interface BsTimelineItemEvent<T = unknown> {
@@ -215,7 +215,7 @@ type Mode = 'move' | 'start' | 'end';
             </div>
           </div>
         </div>
-        @for (row of view(); track row.lane.id) {
+        @for (row of view(); track row.lane.id; let index = $index) {
           <div
             class="lane"
             [attr.role]="row.lane.title ? 'group' : null"
@@ -238,6 +238,16 @@ type Mode = 'move' | 'start' | 'end';
                   [style.--at]="weekend.at"
                   [style.--span]="weekend.span"
                 ></span>
+              }
+              @if (index === cursor().lane) {
+                <div
+                  class="cursor"
+                  role="button"
+                  tabindex="0"
+                  [style.--at]="cursor().slot"
+                  [attr.aria-label]="cursorLabel()"
+                  (keydown)="onCursorKey($event)"
+                ></div>
               }
               @if (now() !== null) {
                 <span class="now" [style.--at]="now()"></span>
@@ -307,6 +317,7 @@ type Mode = 'move' | 'start' | 'end';
     }
     .scroller:focus-visible,
     .item:focus-visible,
+    .cursor:focus-visible,
     .what:focus-visible {
       outline: var(--bs-focus-ring);
       outline-offset: calc(-1 * var(--bs-focus-ring-width));
@@ -381,6 +392,13 @@ type Mode = 'move' | 'start' | 'end';
       inset-inline-start: calc(var(--at) * var(--ngxb-timeline-slot-size, 3rem));
       inline-size: calc(var(--span) * var(--ngxb-timeline-slot-size, 3rem));
       background: var(--ngxb-timeline-weekend-bg, var(--bs-bg-2));
+      pointer-events: none;
+    }
+    .cursor {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--at) * var(--ngxb-timeline-slot-size, 3rem));
+      inline-size: var(--ngxb-timeline-slot-size, 3rem);
       pointer-events: none;
     }
     .now {
@@ -524,6 +542,13 @@ type Mode = 'move' | 'start' | 'end';
       inset-block-start: calc(var(--at) * var(--ngxb-timeline-slot-size, 3rem));
       inline-size: auto;
       block-size: calc(var(--span) * var(--ngxb-timeline-slot-size, 3rem));
+    }
+    .vertical .cursor {
+      inset-block: auto;
+      inset-inline: 0;
+      inset-block-start: calc(var(--at) * var(--ngxb-timeline-slot-size, 3rem));
+      inline-size: auto;
+      block-size: var(--ngxb-timeline-slot-size, 3rem);
     }
     .vertical .now {
       inset-block-start: calc(var(--at) * 100%);
@@ -723,6 +748,26 @@ export class BsTimeline<T = unknown> {
     return now === null || now < start || now >= end ? null : place(now, this.range());
   });
   protected readonly said = signal('');
+
+  /** The free place that the arrow keys move. */
+  protected readonly cursor = linkedSignal({
+    source: () => ({ range: this.range(), lanes: this.lanes() }),
+    computation: () => ({ lane: 0, slot: 0 }),
+  });
+  private readonly cursorPlace = computed<BsTimelinePlace>(() => {
+    const { lane, slot } = this.cursor();
+    const start = this.range().slots[slot];
+    return {
+      start: fromMinutes(start),
+      end: fromMinutes(start + this.step()),
+      laneId: this.view()[lane].lane.id,
+    };
+  });
+  protected readonly cursorLabel = computed(() => {
+    const { start, end, laneId } = this.cursorPlace();
+    const times = { start: toMinutes(start), end: toMinutes(end), laneId };
+    return this.labels.item(...this.words({ id: '', title: '', start }, times));
+  });
   private dragged = false;
 
   protected readonly head = computed(() => {
@@ -978,6 +1023,38 @@ export class BsTimeline<T = unknown> {
     return true;
   }
 
+  protected onCursorKey(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.slotClick.emit({ ...this.cursorPlace(), event });
+      return;
+    }
+    if (!/^Arrow(Up|Down|Left|Right)$/.test(event.key)) return;
+    event.preventDefault();
+    const { alongTime, sign } = this.wayOf(event.key);
+    const { lane, slot } = this.cursor();
+    const next = alongTime ? { lane, slot: slot + sign } : { lane: lane + sign, slot };
+    if (!this.view()[next.lane] || this.range().slots[next.slot] === undefined) return;
+    this.cursor.set(next);
+    this.said.set(this.cursorLabel());
+    // It is drawn anew in another lane, and would lose the focus.
+    setTimeout(() => {
+      const cursor = this.host.querySelector<HTMLElement>('.cursor');
+      cursor?.focus();
+      cursor?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
+
+  private wayOf(key: string): { alongTime: boolean; sign: 1 | -1 } {
+    const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
+    const sideways = key === 'ArrowLeft' || key === 'ArrowRight';
+    return {
+      alongTime: sideways !== (this.orientation() === 'vertical'),
+      sign: key === 'ArrowDown' || key === forward ? 1 : -1,
+    };
+  }
+
   protected onKeydown(event: KeyboardEvent, item: BsTimelineItem<T>): void {
     if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
@@ -986,11 +1063,7 @@ export class BsTimeline<T = unknown> {
       return;
     }
     if (!event.altKey || !this.canChange(item) || !event.key.startsWith('Arrow')) return;
-    const vertical = this.orientation() === 'vertical';
-    const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
-    const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    const sign = event.key === 'ArrowDown' || event.key === forward ? 1 : -1;
-    const alongTime = sideways !== vertical;
+    const { alongTime, sign } = this.wayOf(event.key);
     const from = this.times(item);
     let to: Times;
     if (alongTime) {

@@ -59,7 +59,7 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       ['itemClick, itemDoubleClick', 'With item and event. Enter and Space click, too.'],
-      ['slotClick', 'A click on free room, with start, end, laneId and event.'],
+      ['slotClick', 'A click on free room, or Enter there, with start, end, laneId and event.'],
       [
         'itemDrop',
         'An item was moved. With item, oldStart, oldEnd, newStart, newEnd, oldLaneId, newLaneId and revert(). The timeline shows it at the new place until items changes or revert() is called. If you do neither, it stays there.',
@@ -77,12 +77,13 @@ export const API: ApiTable[] = [
   },
   {
     title: 'Keys',
-    text: 'On an item. In a right-to-left page, left and right change places.',
+    text: 'In a right-to-left page, left and right change places.',
     columns: ['Key', 'Does'],
     codeColumns: 1,
     rows: [
-      ['Enter, Space', 'Clicks the item.'],
-      ['Alt + arrow along the time', 'Moves it by one step of the scale.'],
+      ['Enter, Space', 'Clicks the item or the free place.'],
+      ['Arrow keys', 'On a free place: go to the next one, or to the next lane.'],
+      ['Alt + arrow along the time', 'Moves an item by one step of the scale.'],
       ['Alt + Shift + arrow along the time', 'Moves its end.'],
       ['Alt + arrow across the lanes', 'Moves it to the next lane.'],
       ['Escape', 'Gives up a drag with the mouse.'],
