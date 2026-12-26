@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new minor version may change what exists.
 
-## Not released yet
+## 0.2.0, 2026-12-26
 
 - New: `@whiteink/ngxb/context-menu`, a menu at the mouse after a right click or a long press, with `[bsContextMenu]` or `BsContextMenuService`.
 - New: `@whiteink/ngxb/scheduler`, a calendar of events by the month, the week or the day. Events can be moved and resized with the mouse, a finger or the keyboard, and `revert()` puts them back.
