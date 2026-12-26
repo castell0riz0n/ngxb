@@ -21,7 +21,8 @@ import { DemoSettings } from '../../../core/settings';
     <bs-timeline
       [items]="items"
       [lanes]="lanes"
-      [date]="start"
+      showNavigation
+      [(date)]="date"
       [scale]="scale()"
       visibleDays="3"
       monthRange="2"
@@ -35,7 +36,7 @@ export class ScalesExample {
   protected readonly locale = inject(DemoSettings).locale;
   protected readonly scales: BsTimelineScale[] = ['month-grid', 'day', '12h', '6h', '4h', '2h'];
   protected readonly scale = signal<BsTimelineScale>('6h');
-  protected readonly start = new Date(2026, 11, 21);
+  protected readonly date = signal<Date | undefined>(new Date(2026, 11, 21));
   protected readonly lanes = [
     { id: 1, title: 'Room 1' },
     { id: 2, title: 'Room 2' },

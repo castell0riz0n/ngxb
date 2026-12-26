@@ -38,6 +38,12 @@ export const API: ApiTable[] = [
       ['calendar', 'BsCalendarInput', 'Gregorian', 'As for the datepicker.'],
       ['locale', 'string', 'LOCALE_ID', 'The language of days, months and digits.'],
       ['numerals', "'latn' | 'arab' | 'arabext'", "the locale's", 'Digits.'],
+      [
+        'showNavigation',
+        'boolean',
+        'false',
+        'Shows today, previous and next, and what is shown. Not above a feed. For buttons of your own, call move(by) and goToToday().',
+      ],
       ['editable', 'boolean', 'true', 'Whether items can be moved and resized.'],
       [
         'itemMenu',
@@ -103,6 +109,12 @@ export const API: ApiTable[] = [
         '1 for Monday to 7 for Sunday. Decides which days are shaded as days off.',
       ],
       ['labels.timeline', 'string', "'Timeline'", 'The name of the timeline for screen readers.'],
+      [
+        'labels.today, labels.previous, labels.next',
+        'string',
+        "'Today', 'Previous', 'Next'",
+        'The buttons of showNavigation.',
+      ],
       [
         'labels.item, labels.moved',
         '(title, start, end, lane) => string',

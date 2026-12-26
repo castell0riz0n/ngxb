@@ -306,8 +306,12 @@ button.day-name:enabled:hover {
 .column.today {
   background-color: color-mix(in oklab, var(--bs-primary-bg) 5%, transparent);
 }
-.area > :is(.chosen, .block, .now, .cursor) {
+.area > :is(.slot, .chosen, .block, .now, .cursor) {
   position: absolute;
+}
+.slot {
+  overflow: hidden;
+  font-size: 0.75rem;
 }
 .area > :is(.chosen, .now, .cursor) {
   pointer-events: none;

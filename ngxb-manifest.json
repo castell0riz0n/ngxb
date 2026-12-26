@@ -10731,6 +10731,13 @@
           ]
         },
         {
+          "name": "BsSchedulerSlotTemplate",
+          "kind": "directive",
+          "description": "The contents of the empty places of a week or a day, behind the events.",
+          "selector": "ng-template[bsSchedulerSlot]",
+          "context": "BsSchedulerSlotContext"
+        },
+        {
           "name": "BsSchedulerToolbarTemplate",
           "kind": "directive",
           "description": "In place of the toolbar.",
@@ -10804,6 +10811,11 @@
           "kind": "interface",
           "description": "An empty place, or several.",
           "code": "interface BsSchedulerSlot {\n    start: Date;\n    end: Date;\n    /** Whole days. */\n    allDay: boolean;\n    resourceId?: BsSchedulerId;\n}"
+        },
+        {
+          "name": "BsSchedulerSlotContext",
+          "kind": "interface",
+          "code": "interface BsSchedulerSlotContext {\n    $implicit: BsSchedulerSlot;\n}"
         },
         {
           "name": "BsSchedulerToolbarContext",
@@ -11041,6 +11053,10 @@
               "More in the days of a month: let-date, let-outside, let-today."
             ],
             [
+              "ng-template[bsSchedulerSlot]",
+              "The contents of the empty places of a week or a day, behind the events: let-slot, with start, end and resourceId."
+            ],
+            [
               "ng-template[bsSchedulerToolbar]",
               "In place of the toolbar: let-scheduler, let-title."
             ],
@@ -11158,8 +11174,8 @@
         {
           "id": "template",
           "title": "Templates, only to read",
-          "text": "Events and days with contents of their own. Nothing can be moved.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport {\n  BsScheduler,\n  BsSchedulerDayTemplate,\n  BsSchedulerEvent,\n  BsSchedulerEventTemplate,\n} from '@whiteink/ngxb/scheduler';\n\n@Component({\n  selector: 'app-template-example',\n  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerEventTemplate],\n  template: `\n    <bs-scheduler\n      aria-label=\"Matches\"\n      [calendar]=\"calendar()\"\n      [editable]=\"false\"\n      [selectable]=\"false\"\n      [events]=\"events\"\n      [(date)]=\"date\"\n    >\n      <ng-template [bsSchedulerEvent]=\"events\" let-event let-time=\"time\">\n        <i class=\"bi bi-trophy\" aria-hidden=\"true\"></i>\n        {{ time }} {{ event.title }} ({{ event.data?.place }})\n      </ng-template>\n      <ng-template bsSchedulerDay let-day>\n        @if (day.getDay() === 0) {\n          <span class=\"ms-auto\">closed</span>\n        }\n      </ng-template>\n    </bs-scheduler>\n  `,\n})\nexport class TemplateExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly events: BsSchedulerEvent<{ place: string }>[] = [\n    {\n      id: 1,\n      title: 'Blue – Red',\n      start: new Date(2026, 11, 12, 18),\n      end: new Date(2026, 11, 12, 20),\n      data: { place: 'home' },\n    },\n    {\n      id: 2,\n      title: 'Green – Blue',\n      start: new Date(2026, 11, 19, 16),\n      end: new Date(2026, 11, 19, 18),\n      color: 'success',\n      data: { place: 'away' },\n    },\n  ];\n}\n"
+          "text": "Events, days and the empty places of a week with contents of their own. Nothing can be moved.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport {\n  BsScheduler,\n  BsSchedulerDayTemplate,\n  BsSchedulerEvent,\n  BsSchedulerEventTemplate,\n  BsSchedulerSlotTemplate,\n} from '@whiteink/ngxb/scheduler';\n\n@Component({\n  selector: 'app-template-example',\n  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerEventTemplate, BsSchedulerSlotTemplate],\n  template: `\n    <bs-scheduler\n      aria-label=\"Matches\"\n      [calendar]=\"calendar()\"\n      [editable]=\"false\"\n      [selectable]=\"false\"\n      [events]=\"events\"\n      [(date)]=\"date\"\n    >\n      <ng-template [bsSchedulerEvent]=\"events\" let-event let-time=\"time\">\n        <i class=\"bi bi-trophy\" aria-hidden=\"true\"></i>\n        {{ time }} {{ event.title }} ({{ event.data?.place }})\n      </ng-template>\n      <ng-template bsSchedulerDay let-day>\n        @if (day.getDay() === 0) {\n          <span class=\"ms-auto\">closed</span>\n        }\n      </ng-template>\n      <ng-template bsSchedulerSlot let-slot>\n        @if (slot.start.getHours() === 12) {\n          <span class=\"px-1\">break</span>\n        }\n      </ng-template>\n    </bs-scheduler>\n  `,\n})\nexport class TemplateExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-15');\n  protected readonly events: BsSchedulerEvent<{ place: string }>[] = [\n    {\n      id: 1,\n      title: 'Blue – Red',\n      start: new Date(2026, 11, 12, 18),\n      end: new Date(2026, 11, 12, 20),\n      data: { place: 'home' },\n    },\n    {\n      id: 2,\n      title: 'Green – Blue',\n      start: new Date(2026, 11, 19, 16),\n      end: new Date(2026, 11, 19, 18),\n      color: 'success',\n      data: { place: 'away' },\n    },\n  ];\n}\n"
         }
       ]
     },
@@ -14116,6 +14132,12 @@
               "description": "How many months `month-grid` shows."
             },
             {
+              "name": "showNavigation",
+              "type": "boolean",
+              "default": "false",
+              "description": "Shows buttons for the time before and after, and for today. Not above a feed, which has all items."
+            },
+            {
               "name": "calendar",
               "type": "BsCalendarInput | undefined",
               "description": "As for the datepicker. Default: Gregorian."
@@ -14169,6 +14191,17 @@
               "name": "itemResize",
               "type": "BsTimelineChange<T>"
             }
+          ],
+          "members": [
+            {
+              "name": "move",
+              "type": "(by: number) => void",
+              "description": "Goes on, or back, by as much as is shown."
+            },
+            {
+              "name": "goToToday",
+              "type": "() => void"
+            }
           ]
         },
         {
@@ -14203,7 +14236,7 @@
         {
           "name": "BsTimelineLabels",
           "kind": "interface",
-          "code": "interface BsTimelineLabels {\n    /** The name of the whole timeline. */\n    timeline: string;\n    /** What screen readers hear for an item. */\n    item: (title: string, start: string, end: null | string, lane: null | string) => string;\n    /** Said after an item was moved or resized with the keyboard. */\n    moved: (title: string, start: string, end: null | string, lane: null | string) => string;\n}"
+          "code": "interface BsTimelineLabels {\n    /** The name of the whole timeline. */\n    timeline: string;\n    /** The buttons of `showNavigation`. */\n    today: string;\n    previous: string;\n    next: string;\n    /** What screen readers hear for an item. */\n    item: (title: string, start: string, end: null | string, lane: null | string) => string;\n    /** Said after an item was moved or resized with the keyboard. */\n    moved: (title: string, start: string, end: null | string, lane: null | string) => string;\n}"
         },
         {
           "name": "BsTimelineLane",
@@ -14303,6 +14336,12 @@
               "'latn' | 'arab' | 'arabext'",
               "the locale's",
               "Digits."
+            ],
+            [
+              "showNavigation",
+              "boolean",
+              "false",
+              "Shows today, previous and next, and what is shown. Not above a feed. For buttons of your own, call move(by) and goToToday()."
             ],
             [
               "editable",
@@ -14425,6 +14464,12 @@
               "The name of the timeline for screen readers."
             ],
             [
+              "labels.today, labels.previous, labels.next",
+              "string",
+              "'Today', 'Previous', 'Next'",
+              "The buttons of showNavigation."
+            ],
+            [
               "labels.item, labels.moved",
               "(title, start, end, lane) => string",
               "joined with commas",
@@ -14482,7 +14527,7 @@
           "id": "scales",
           "title": "Scales",
           "text": "Whole months, days, or days cut into hours.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsTimeline, BsTimelineItem, BsTimelineScale } from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-scales-example',\n  imports: [BsTimeline],\n  template: `\n    <div class=\"mb-3\" role=\"group\" aria-label=\"Scale\">\n      @for (name of scales; track name) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          [attr.aria-pressed]=\"scale() === name\"\n          (click)=\"scale.set(name)\"\n        >\n          {{ name }}\n        </button>\n      }\n    </div>\n    <bs-timeline\n      [items]=\"items\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      [scale]=\"scale()\"\n      visibleDays=\"3\"\n      monthRange=\"2\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n    />\n  `,\n})\nexport class ScalesExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly scales: BsTimelineScale[] = ['month-grid', 'day', '12h', '6h', '4h', '2h'];\n  protected readonly scale = signal<BsTimelineScale>('6h');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 1, title: 'Room 1' },\n    { id: 2, title: 'Room 2' },\n  ];\n  protected readonly items: BsTimelineItem[] = [\n    { id: 1, title: 'Workshop', start: at(21, 8), end: at(21, 18), laneId: 1 },\n    { id: 2, title: 'Night shift', start: at(21, 22), end: at(22, 6), laneId: 2 },\n    { id: 3, title: 'Fair', start: at(22, 12), end: at(24, 0), laneId: 1 },\n  ];\n}\n\nfunction at(date: number, hours: number): Date {\n  return new Date(2026, 11, date, hours);\n}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsTimeline, BsTimelineItem, BsTimelineScale } from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-scales-example',\n  imports: [BsTimeline],\n  template: `\n    <div class=\"mb-3\" role=\"group\" aria-label=\"Scale\">\n      @for (name of scales; track name) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          [attr.aria-pressed]=\"scale() === name\"\n          (click)=\"scale.set(name)\"\n        >\n          {{ name }}\n        </button>\n      }\n    </div>\n    <bs-timeline\n      [items]=\"items\"\n      [lanes]=\"lanes\"\n      showNavigation\n      [(date)]=\"date\"\n      [scale]=\"scale()\"\n      visibleDays=\"3\"\n      monthRange=\"2\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n    />\n  `,\n})\nexport class ScalesExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly scales: BsTimelineScale[] = ['month-grid', 'day', '12h', '6h', '4h', '2h'];\n  protected readonly scale = signal<BsTimelineScale>('6h');\n  protected readonly date = signal<Date | undefined>(new Date(2026, 11, 21));\n  protected readonly lanes = [\n    { id: 1, title: 'Room 1' },\n    { id: 2, title: 'Room 2' },\n  ];\n  protected readonly items: BsTimelineItem[] = [\n    { id: 1, title: 'Workshop', start: at(21, 8), end: at(21, 18), laneId: 1 },\n    { id: 2, title: 'Night shift', start: at(21, 22), end: at(22, 6), laneId: 2 },\n    { id: 3, title: 'Fair', start: at(22, 12), end: at(24, 0), laneId: 1 },\n  ];\n}\n\nfunction at(date: number, hours: number): Date {\n  return new Date(2026, 11, date, hours);\n}\n"
         },
         {
           "id": "vertical",

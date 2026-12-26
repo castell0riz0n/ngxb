@@ -60,6 +60,7 @@ export class Plan {
 - `start` and `end` are `Date` objects on the clock of the user. The end is not included: a whole day ends at midnight of the next one, with `allDay: true`.
 - Each `id` has to be its own.
 - `[editable]="false"` is for all, `editable: false` on an event is for that one.
+- The timeline shows its buttons for today, before and after with `showNavigation`. Bind `[(date)]` to know where people are.
 - `(rangeChange)` of the scheduler tells which days are shown, also at first. Load events there.
 
 ## Calendars

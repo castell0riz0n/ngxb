@@ -3092,6 +3092,14 @@ export declare class BsSchedulerDayTemplate {
     static ngTemplateContextGuard(_: BsSchedulerDayTemplate, context: unknown): context is BsSchedulerDayContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerDayTemplate, "ng-template[bsSchedulerDay]", never, {}, {}, never, never, true, never>;
 }
+export interface BsSchedulerSlotContext {
+    $implicit: BsSchedulerSlot;
+}
+export declare class BsSchedulerSlotTemplate {
+    readonly template: TemplateRef<BsSchedulerSlotContext>;
+    static ngTemplateContextGuard(_: BsSchedulerSlotTemplate, context: unknown): context is BsSchedulerSlotContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSchedulerSlotTemplate, "ng-template[bsSchedulerSlot]", never, {}, {}, never, never, true, never>;
+}
 export interface BsSchedulerToolbarContext {
     $implicit: Pick<BsScheduler, 'fullscreen' | 'goToToday' | 'move' | 'view'>;
     title: string;
@@ -3265,6 +3273,7 @@ export declare class BsScheduler<T = unknown, D = unknown> {
     }, [
         "eventDirective",
         "dayDirective",
+        "slotDirective",
         "toolbarDirective"
     ], [
         "[bsSchedulerActions]"
@@ -4233,6 +4242,9 @@ export interface BsTimelineItemEvent<T = unknown> {
 }
 export interface BsTimelineLabels {
     timeline: string;
+    today: string;
+    previous: string;
+    next: string;
     item: (title: string, start: string, end: null | string, lane: null | string) => string;
     moved: (title: string, start: string, end: null | string, lane: null | string) => string;
 }
@@ -4275,6 +4287,7 @@ export declare class BsTimeline<T = unknown> {
     readonly date: import("@angular/core").ModelSignal<Date | undefined>;
     readonly visibleDays: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly monthRange: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly showNavigation: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly calendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
     readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
@@ -4287,6 +4300,8 @@ export declare class BsTimeline<T = unknown> {
     readonly itemDrop: import("@angular/core").OutputEmitterRef<BsTimelineChange<T>>;
     readonly itemResize: import("@angular/core").OutputEmitterRef<BsTimelineChange<T>>;
     constructor();
+    move(by: number): void;
+    goToToday(): void;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsTimeline<any>, "bs-timeline", never, {
         "items": {
             "alias": "items";
@@ -4325,6 +4340,11 @@ export declare class BsTimeline<T = unknown> {
         };
         "monthRange": {
             "alias": "monthRange";
+            "required": false;
+            "isSignal": true;
+        };
+        "showNavigation": {
+            "alias": "showNavigation";
             "required": false;
             "isSignal": true;
         };

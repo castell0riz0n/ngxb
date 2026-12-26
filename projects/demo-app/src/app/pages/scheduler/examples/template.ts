@@ -4,12 +4,13 @@ import {
   BsSchedulerDayTemplate,
   BsSchedulerEvent,
   BsSchedulerEventTemplate,
+  BsSchedulerSlotTemplate,
 } from '@whiteink/ngxb/scheduler';
 import { DemoSettings } from '../../../core/settings';
 
 @Component({
   selector: 'app-template-example',
-  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerEventTemplate],
+  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerEventTemplate, BsSchedulerSlotTemplate],
   template: `
     <bs-scheduler
       aria-label="Matches"
@@ -26,6 +27,11 @@ import { DemoSettings } from '../../../core/settings';
       <ng-template bsSchedulerDay let-day>
         @if (day.getDay() === 0) {
           <span class="ms-auto">closed</span>
+        }
+      </ng-template>
+      <ng-template bsSchedulerSlot let-slot>
+        @if (slot.start.getHours() === 12) {
+          <span class="px-1">break</span>
         }
       </ng-template>
     </bs-scheduler>

@@ -85,6 +85,10 @@ export const API: ApiTable[] = [
         'ng-template[bsSchedulerDay]',
         'More in the days of a month: let-date, let-outside, let-today.',
       ],
+      [
+        'ng-template[bsSchedulerSlot]',
+        'The contents of the empty places of a week or a day, behind the events: let-slot, with start, end and resourceId.',
+      ],
       ['ng-template[bsSchedulerToolbar]', 'In place of the toolbar: let-scheduler, let-title.'],
       ['[bsSchedulerActions]', 'More buttons in the toolbar.'],
       ['move(by)', 'Goes some months, weeks or days on, or back.'],

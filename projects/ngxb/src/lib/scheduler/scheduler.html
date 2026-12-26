@@ -259,6 +259,16 @@
               data-hours
             ></div>
           }
+          @if (slotContent(); as template) {
+            @for (slot of slots(); track slot.key) {
+              <div class="slot" [style]="slot.style">
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: slot.slot }"
+                />
+              </div>
+            }
+          }
           @for (part of chosenParts(); track $index) {
             <div class="chosen" [style]="part"></div>
           }

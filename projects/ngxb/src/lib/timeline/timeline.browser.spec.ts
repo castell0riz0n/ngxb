@@ -44,7 +44,9 @@ const ITEMS: BsTimelineItem[] = [
         style="--ngxb-timeline-slot-size: 60px"
         [items]="items()"
         [lanes]="lanes"
-        [date]="date"
+        showNavigation
+        [monthRange]="1"
+        [(date)]="date"
         [scale]="scale()"
         [orientation]="orientation()"
         [layout]="layout()"
@@ -72,7 +74,7 @@ class Host {
     { id: 1, title: 'Anna' },
     { id: 2, title: 'Omid' },
   ];
-  readonly date = new Date(2026, 11, 21);
+  readonly date = signal<Date | undefined>(new Date(2026, 11, 21));
   readonly dir = signal('ltr');
   readonly scale = signal<BsTimelineScale>('day');
   readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
@@ -289,6 +291,31 @@ describe('BsTimeline', () => {
     else expect(dir === 'ltr' ? left - track.left : track.right - left - 60).toBeCloseTo(120, 0);
     await page.press('{Enter}');
     expect(page.host.slots[0]).toMatchObject({ start: day(23), end: day(24), laneId: 2 });
+    await expectAccessible();
+  });
+
+  it.each(['ltr', 'rtl'])('goes on and back by what is shown, and to today: %s', async (dir) => {
+    const page = await Page.open(Host, (host) => host.dir.set(dir));
+    const { host } = page;
+    expect(el('.title').textContent).toBe('Dec 21, 2026 – Dec 27, 2026');
+    await page.click('[aria-label=Next]');
+    expect(host.date()).toEqual(day(28));
+    expect(document.querySelectorAll('.item').length).toBe(0);
+    await page.click('[aria-label=Previous]');
+    await page.click('[aria-label=Previous]');
+    expect(host.date()).toEqual(day(14));
+    const [back, on] = ['Previous', 'Next'].map((name) => middle(el(`[aria-label=${name}]`)));
+    expect(back.clientX < on.clientX).toBe(dir === 'ltr');
+
+    host.scale.set('month-grid');
+    host.date.set(new Date(2027, 0, 31));
+    await page.settle();
+    expect(el('.title').textContent).toBe('January 2027');
+    await page.click('[aria-label=Next]');
+    expect(el('.title').textContent).toBe('February 2027');
+
+    await page.click('.navigation > button');
+    expect(host.date()!.toDateString()).toBe(new Date().toDateString());
     await expectAccessible();
   });
 

@@ -38,7 +38,7 @@ export const EXAMPLES: Example[] = [
   {
     id: 'template',
     title: 'Templates, only to read',
-    text: 'Events and days with contents of their own. Nothing can be moved.',
+    text: 'Events, days and the empty places of a week with contents of their own. Nothing can be moved.',
     component: TemplateExample,
     source: SOURCES['template'],
   },

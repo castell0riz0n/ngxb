@@ -102,6 +102,10 @@ export interface BsTimelineItemEvent<T = unknown> {
 export interface BsTimelineLabels {
   /** The name of the whole timeline. */
   timeline: string;
+  /** The buttons of `showNavigation`. */
+  today: string;
+  previous: string;
+  next: string;
   /** What screen readers hear for an item. */
   item: (title: string, start: string, end: string | null, lane: string | null) => string;
   /** Said after an item was moved or resized with the keyboard. */
@@ -126,7 +130,14 @@ declare module '@whiteink/ngxb' {
 const describe = (title: string, start: string, end: string | null, lane: string | null) =>
   [title, end ? `${start} – ${end}` : start, lane].filter(Boolean).join(', ');
 
-const DEFAULT_LABELS: BsTimelineLabels = { timeline: 'Timeline', item: describe, moved: describe };
+const DEFAULT_LABELS: BsTimelineLabels = {
+  timeline: 'Timeline',
+  today: 'Today',
+  previous: 'Previous',
+  next: 'Next',
+  item: describe,
+  moved: describe,
+};
 
 /** What is inside an item, in place of its title. */
 @Directive({ selector: 'ng-template[bsTimelineItem]' })
@@ -188,6 +199,28 @@ type Mode = 'move' | 'start' | 'end';
         }
       </ol>
     } @else {
+      @if (showNavigation()) {
+        <div class="navigation">
+          <button type="button" class="btn-outline theme-secondary btn-sm" (click)="goToToday()">
+            {{ labels.today }}
+          </button>
+          <div class="btn-group">
+            @for (step of steps; track step.by) {
+              <button
+                type="button"
+                class="btn-outline theme-secondary btn-sm"
+                [attr.aria-label]="step.label"
+                (click)="move(step.by)"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" class="arrow" aria-hidden="true">
+                  <path fill="none" stroke="currentcolor" stroke-width="2" [attr.d]="step.path" />
+                </svg>
+              </button>
+            }
+          </div>
+          <div class="title" aria-live="polite">{{ title() }}</div>
+        </div>
+      }
       <div
         class="scroller"
         role="group"
@@ -305,6 +338,19 @@ type Mode = 'move' | 'start' | 'end';
       /* The text for screen readers is out of the flow, and stays in here. */
       position: relative;
       display: block;
+    }
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-block-end: 0.75rem;
+    }
+    .title {
+      font-weight: 600;
+    }
+    .arrow:dir(rtl) {
+      transform: scaleX(-1);
     }
     .scroller {
       display: flex;
@@ -689,6 +735,8 @@ export class BsTimeline<T = unknown> {
   readonly visibleDays = input(7, { transform: numberAttribute });
   /** How many months `month-grid` shows. */
   readonly monthRange = input(1, { transform: numberAttribute });
+  /** Shows buttons for the time before and after, and for today. Not above a feed, which has all items. */
+  readonly showNavigation = input(false, { transform: booleanAttribute });
   readonly calendar = input<BsCalendarInput>();
   readonly locale = input<string>();
   readonly numerals = input<BsNumerals>();
@@ -721,12 +769,25 @@ export class BsTimeline<T = unknown> {
   );
   private readonly step = computed(() => slotMinutes(this.scale()));
 
+  protected readonly steps = [
+    { by: -1, label: this.labels.previous, path: 'm10 3-5 5 5 5' },
+    { by: 1, label: this.labels.next, path: 'm6 3 5 5-5 5' },
+  ];
+  private readonly day = computed(() => Math.floor(toMinutes(this.date() ?? new Date()) / DAY));
+  protected readonly title = computed(() => {
+    const { start, end } = this.range();
+    const options: Intl.DateTimeFormatOptions =
+      this.scale() === 'month-grid' ? { month: 'long', year: 'numeric' } : { dateStyle: 'medium' };
+    const [first, last] = [start, end - DAY].map((at) => this.format(fromMinutes(at), options));
+    return first === last ? first : `${first} – ${last}`;
+  });
+
   protected readonly range = computed(() => {
     const calendar = this.cal();
     const first = this.config.firstDayOfWeek ?? calendar.getFirstDayOfWeek();
     return buildRange(
       calendar,
-      Math.floor(toMinutes(this.date() ?? new Date()) / DAY),
+      this.day(),
       this.scale(),
       this.visibleDays(),
       this.monthRange(),
@@ -840,6 +901,23 @@ export class BsTimeline<T = unknown> {
       const timer = setInterval(tick, 60_000);
       destroy.onDestroy(() => clearInterval(timer));
     });
+  }
+
+  /** Goes on, or back, by as much as is shown. */
+  move(by: number): void {
+    const calendar = this.cal();
+    if (this.scale() === 'month-grid') {
+      // From its first day, which each month has.
+      const month = { ...calendar.fromJulianDay(this.day()), day: 1 };
+      const next = calendar.getNext(month, 'm', by * Math.max(1, this.monthRange()));
+      this.date.set(fromMinutes(calendar.toJulianDay(next) * DAY));
+    } else {
+      this.date.set(fromMinutes((this.day() + by * Math.max(1, this.visibleDays())) * DAY));
+    }
+  }
+
+  goToToday(): void {
+    this.date.set(fromMinutes(Math.floor(toMinutes(new Date()) / DAY) * DAY));
   }
 
   protected canChange(item: BsTimelineItem<T>): boolean {

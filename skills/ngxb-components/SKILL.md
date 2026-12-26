@@ -383,6 +383,7 @@ Settings: `provideBsConfig({ scheduler: … })`, a `BsSchedulerConfig`.
 | `BsSchedulerDayTemplate` | `ng-template[bsSchedulerDay]` |  |  |
 | `BsSchedulerEventTemplate` | `ng-template[bsSchedulerEvent]` | `bsSchedulerEvent` |  |
 | `BsSchedulerItem` | `[bsSchedulerItem]` | `bsSchedulerItem*` |  |
+| `BsSchedulerSlotTemplate` | `ng-template[bsSchedulerSlot]` |  |  |
 | `BsSchedulerToolbarTemplate` | `ng-template[bsSchedulerToolbar]` |  |  |
 
 ## @whiteink/ngxb/scrollspy
@@ -507,7 +508,7 @@ Settings: `provideBsConfig({ timeline: … })`, a `BsTimelineConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `calendar` `locale` `numerals` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
+| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `showNavigation` `calendar` `locale` `numerals` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
 | `BsTimelineItemTemplate` | `ng-template[bsTimelineItem]` |  |  |
 
 ## @whiteink/ngxb/toast

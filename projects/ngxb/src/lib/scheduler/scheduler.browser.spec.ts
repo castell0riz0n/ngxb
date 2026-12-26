@@ -19,6 +19,7 @@ import {
   BsSchedulerRange,
   BsSchedulerResource,
   BsSchedulerSlot,
+  BsSchedulerSlotTemplate,
   BsSchedulerView,
 } from './public-api';
 
@@ -30,7 +31,7 @@ const EVENTS: BsSchedulerEvent[] = [
 ];
 
 @Component({
-  imports: [BsScheduler, BsSchedulerEventTemplate, BsSchedulerItem],
+  imports: [BsScheduler, BsSchedulerEventTemplate, BsSchedulerItem, BsSchedulerSlotTemplate],
   template: `
     <main>
       <button id="task" class="btn-outline" [bsSchedulerItem]="task">Task</button>
@@ -61,6 +62,12 @@ const EVENTS: BsSchedulerEvent[] = [
         @if (hasTemplate()) {
           <ng-template [bsSchedulerEvent]="events()" let-event let-time="time">
             <b class="own">{{ event.title }} {{ time }}</b>
+          </ng-template>
+          <ng-template bsSchedulerSlot let-slot>
+            @if (slot.start.getHours() === 12) {
+              <span class="free">{{ slot.start.getDate() }}</span>
+              <button type="button" class="add" (click)="log.push('add')">+</button>
+            }
           </ng-template>
         }
       </bs-scheduler>
@@ -325,6 +332,17 @@ describe('scheduler', () => {
     expect(document.activeElement?.classList).toContain('cell');
   });
 
+  it('goes over the hours from right to left with the keyboard', async () => {
+    const page = await Page.open(Host, (host) => host.dir.set('rtl'));
+    el('.cursor').focus();
+    await page.press('{ArrowLeft}');
+    await page.press('{ArrowDown}');
+    expect(middle(el('.cursor')).x).toBeCloseTo(pointAt(23, 8).x, 0);
+    await page.press('{Shift>}{ArrowLeft}{/Shift}');
+    await page.press('{Enter}');
+    expect(page.host.ranges).toEqual([{ start: at(23, 8, 30), end: at(24, 9), allDay: false }]);
+  });
+
   it('goes over the hours with the keyboard', async () => {
     const page = await Page.open(Host);
     el('.cursor').focus();
@@ -419,6 +437,26 @@ describe('scheduler', () => {
     expect([width, height]).toEqual([window.innerWidth, window.innerHeight]);
     await page.press('{Escape}');
     expect(page.host.fullscreen()).toBe(false);
+  });
+
+  it.each(['ltr', 'rtl'])('takes a template for empty places, in %s', async (dir) => {
+    const page = await Page.open(Host, (host) => {
+      host.dir.set(dir);
+      host.hasTemplate.set(true);
+    });
+    // Two halves of an hour on seven days.
+    expect(document.querySelectorAll('.slot').length).toBe(48 * 7);
+    expect(document.querySelectorAll('.free').length).toBe(14);
+    const slot = [...document.querySelectorAll('.free')].find((it) => it.textContent === '23')!;
+    const { x, y } = middle(slot.parentElement!);
+    const wanted = pointAt(23, 12.25);
+    expect(Math.hypot(x - wanted.x, y - wanted.y)).toBeLessThan(2);
+    await page.clickAt(x, y);
+    expect(page.host.slots).toEqual([{ start: at(23, 12), end: at(23, 12, 30), allDay: false }]);
+    await page.click('.add');
+    expect(page.host.log).toEqual(['add']);
+    expect(page.host.slots.length).toBe(1);
+    await expectAccessible();
   });
 
   it('takes a template for events', async () => {

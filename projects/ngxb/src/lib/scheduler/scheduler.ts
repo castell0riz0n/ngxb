@@ -143,6 +143,23 @@ export class BsSchedulerDayTemplate {
   }
 }
 
+export interface BsSchedulerSlotContext {
+  $implicit: BsSchedulerSlot;
+}
+
+/** The contents of the empty places of a week or a day, behind the events. */
+@Directive({ selector: 'ng-template[bsSchedulerSlot]' })
+export class BsSchedulerSlotTemplate {
+  readonly template = inject<TemplateRef<BsSchedulerSlotContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsSchedulerSlotTemplate,
+    context: unknown,
+  ): context is BsSchedulerSlotContext {
+    return true;
+  }
+}
+
 export interface BsSchedulerToolbarContext {
   $implicit: Pick<BsScheduler, 'move' | 'goToToday' | 'view' | 'fullscreen'>;
   title: string;
@@ -238,9 +255,11 @@ export class BsScheduler<T = unknown, D = unknown> {
   private readonly eventDirective =
     contentChild<BsSchedulerEventTemplate<T>>(BsSchedulerEventTemplate);
   private readonly dayDirective = contentChild(BsSchedulerDayTemplate);
+  private readonly slotDirective = contentChild(BsSchedulerSlotTemplate);
   private readonly toolbarDirective = contentChild(BsSchedulerToolbarTemplate);
   protected readonly eventContent = computed(() => this.eventDirective()?.template);
   protected readonly dayContent = computed(() => this.dayDirective()?.template);
+  protected readonly slotContent = computed(() => this.slotDirective()?.template);
   protected readonly toolbar = computed(() => this.toolbarDirective()?.template);
 
   protected readonly steps = [
@@ -427,6 +446,20 @@ export class BsScheduler<T = unknown, D = unknown> {
   private readonly first = computed(() => this.startHour() * 60);
   private readonly last = computed(() => this.endHour() * 60);
   protected readonly slotCount = computed(() => (this.last() - this.first()) / this.slotMinutes());
+  protected readonly slots = computed(() => {
+    const size = this.slotMinutes();
+    const part = 1 / this.slotCount();
+    return this.shownColumns().flatMap(({ jdn, resourceId }, column) =>
+      Array.from({ length: this.slotCount() }, (_, i) => {
+        const start = jdn * DAY + this.first() + i * size;
+        return {
+          key: `${column} ${start}`,
+          slot: toSlot({ start, end: start + size, allDay: false, resourceId }),
+          style: this.styleBox(column, 1, i * part, (i + 1) * part),
+        };
+      }),
+    );
+  });
   protected readonly hours = computed(() => {
     const count = this.endHour() - this.startHour();
     return Array.from({ length: count - 1 }, (_, i) => ({
