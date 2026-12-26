@@ -223,6 +223,8 @@ export class BsScheduler<T = unknown, D = unknown> {
   readonly fullscreen = model(false);
   readonly showFullscreen = input(false, { transform: booleanAttribute });
 
+  /** Classes for events, or a function that says them for each. */
+  readonly itemClass = input<string | ((event: BsSchedulerEvent<T>) => string)>();
   /** A menu after a right click or a long press on an event. */
   readonly eventMenu = input<BsContextMenuContent<BsSchedulerEvent<T>> | null>();
   /** The same for empty places. */
@@ -624,6 +626,11 @@ export class BsScheduler<T = unknown, D = unknown> {
   protected labelOf(item: BsSchedulerPlaced<T>): string {
     const { title, category } = item.event;
     return [title, category, this.when(item)].filter(Boolean).join(', ');
+  }
+
+  protected classOf(event: BsSchedulerEvent<T>): string {
+    const own = this.itemClass() ?? this.config.scheduler?.itemClass ?? '';
+    return typeof own === 'function' ? own(event) : own;
   }
 
   protected colorOf({ color = 'primary' }: BsSchedulerEvent<T>): string {

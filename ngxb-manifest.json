@@ -123,6 +123,10 @@
       "name": "alert",
       "import": "@whiteink/ngxb/alert",
       "description": "A message in the page, which may be dismissed",
+      "config": {
+        "key": "alert",
+        "type": "BsAlertConfig"
+      },
       "exports": [
         {
           "name": "BsAlert",
@@ -130,6 +134,12 @@
           "description": "A message in the page that may be dismissed.",
           "selector": "[bsAlert]",
           "exportAs": "bsAlert",
+          "inputs": [
+            {
+              "name": "appearance",
+              "type": "BsAppearance | undefined"
+            }
+          ],
           "outputs": [
             {
               "name": "closed",
@@ -149,6 +159,11 @@
           "kind": "directive",
           "description": "Dismisses the alert around it.",
           "selector": "[bsAlertDismiss]"
+        },
+        {
+          "name": "BsAlertConfig",
+          "kind": "interface",
+          "code": "interface BsAlertConfig {\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n}"
         }
       ],
       "docs": [
@@ -365,6 +380,16 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined"
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every option."
+            },
+            {
               "name": "sheetOnMobile",
               "type": "BsSheetOnMobile",
               "default": "'auto'",
@@ -460,7 +485,7 @@
         {
           "name": "BsComboboxConfig",
           "kind": "interface",
-          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    labels?: Partial<BsComboboxLabels>;\n}"
+          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsComboboxLabels>;\n}"
         },
         {
           "name": "BsComboboxLabels",
@@ -971,12 +996,12 @@
         {
           "name": "BsBottomSheetConfig",
           "kind": "interface",
-          "code": "interface BsBottomSheetConfig extends BsDialogBehavior {\n    /** Default `'auto'`. */\n    snap?: BsBottomSheetSnap;\n    /** Shows the bar by which it is dragged. Default true. */\n    handle?: boolean;\n}"
+          "code": "interface BsBottomSheetConfig extends BsDialogBehavior {\n    /** Default `'auto'`. */\n    snap?: BsBottomSheetSnap;\n    /** Shows the bar by which it is dragged. Default true. */\n    handle?: boolean;\n    /** Classes to add to the `<dialog>` of the service. */\n    sheetClass?: string;\n}"
         },
         {
           "name": "BsBottomSheetOptions",
           "kind": "interface",
-          "code": "interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {\n    /** Classes to add to the `<dialog>`. */\n    sheetClass?: string;\n}"
+          "code": "interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {\n}"
         },
         {
           "name": "BsBottomSheetRef",
@@ -2171,6 +2196,16 @@
               "default": "'bottom-start'"
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every option."
+            },
+            {
               "name": "sheetOnMobile",
               "type": "BsSheetOnMobile",
               "default": "'auto'",
@@ -2282,7 +2317,7 @@
         {
           "name": "BsComboboxConfig",
           "kind": "interface",
-          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    labels?: Partial<BsComboboxLabels>;\n}"
+          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsComboboxLabels>;\n}"
         },
         {
           "name": "BsComboboxLabels",
@@ -2606,6 +2641,10 @@
       "name": "context-menu",
       "import": "@whiteink/ngxb/context-menu",
       "description": "`[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger",
+      "config": {
+        "key": "contextMenu",
+        "type": "BsContextMenuConfig"
+      },
       "exports": [
         {
           "name": "BsContextMenu",
@@ -2636,6 +2675,14 @@
               "type": "string | undefined",
               "description": "The name for screen readers.",
               "default": "'Context menu'"
+            },
+            {
+              "name": "panelClass",
+              "type": "string | undefined"
+            },
+            {
+              "name": "itemClass",
+              "type": "string | undefined"
             },
             {
               "name": "sheetOnMobile",
@@ -2673,7 +2720,7 @@
         {
           "name": "BsContextMenuOptions",
           "kind": "interface",
-          "code": "interface BsContextMenuOptions {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
+          "code": "interface BsContextMenuOptions {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n    /** Classes to add to the menu and to its submenus. */\n    panelClass?: string;\n    /** Classes to add to every item that is not from a template. */\n    itemClass?: string;\n}"
         },
         {
           "name": "BsContextMenuRef",
@@ -3186,6 +3233,10 @@
               "description": "For the name of each unit."
             },
             {
+              "name": "appearance",
+              "type": "BsAppearance | undefined"
+            },
+            {
               "name": "announce",
               "type": "boolean",
               "default": "true",
@@ -3429,7 +3480,7 @@
         {
           "name": "BsCountdownConfig",
           "kind": "interface",
-          "code": "interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {\n    /** Default `'inline'`. */\n    layout?: BsCountdownLayout;\n    /** Default `'auto'`. */\n    format?: string;\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    numerals?: BsCountdownNumerals;\n    itemClass?: string;\n    labelClass?: string;\n    labels?: Partial<BsCountdownLabels>;\n}"
+          "code": "interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {\n    /** Default `'inline'`. */\n    layout?: BsCountdownLayout;\n    /** Default `'auto'`. */\n    format?: string;\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    numerals?: BsCountdownNumerals;\n    itemClass?: string;\n    labelClass?: string;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    labels?: Partial<BsCountdownLabels>;\n}"
         },
         {
           "name": "BsCountdownContext",
@@ -4105,6 +4156,11 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined",
               "description": "Preferred side. It flips where there is no room.",
               "default": "'bottom-start'"
+            },
+            {
+              "name": "panelClass",
+              "type": "string | undefined",
+              "description": "For the calendar that opens."
             },
             {
               "name": "sheetOnMobile",
@@ -4832,7 +4888,7 @@
         {
           "name": "BsDatepickerConfig",
           "kind": "interface",
-          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    labels?: Partial<BsDatepickerLabels>;\n}"
+          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** For the calendar that opens under a field. */\n    panelClass?: string;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    labels?: Partial<BsDatepickerLabels>;\n}"
         },
         {
           "name": "BsDatepickerLabels",
@@ -5252,7 +5308,7 @@
       "description": "Dialogs in a template, or opened from code with a typed result",
       "config": {
         "key": "dialog",
-        "type": "BsDialogConfig & {\n      labels?: Partial<BsDialogLabels>;\n    }"
+        "type": "BsDialogConfig & BsConfirmClasses & {\n      labels?: Partial<BsDialogLabels>;\n    }"
       },
       "exports": [
         {
@@ -5426,14 +5482,20 @@
           ]
         },
         {
+          "name": "BsConfirmClasses",
+          "kind": "interface",
+          "description": "Classes for the parts of `BsDialogService.confirm`.",
+          "code": "interface BsConfirmClasses {\n    headerClass?: string;\n    bodyClass?: string;\n    footerClass?: string;\n}"
+        },
+        {
           "name": "BsConfirmOptions",
           "kind": "interface",
-          "code": "interface BsConfirmOptions {\n    title: string;\n    /** Text, never HTML. */\n    message?: string;\n    /** Default: `labels.confirm` of the settings. */\n    confirmText?: string;\n    /** Default: `labels.cancel` of the settings. */\n    cancelText?: string;\n    /** The color of the confirm button. Default `'primary'`. */\n    variant?: string;\n    size?: BsDialogSize;\n    /** The button that Enter presses. Default: `'cancel'` with `variant: 'danger'`, else `'confirm'`. */\n    focus?: 'cancel' | 'confirm';\n}"
+          "code": "interface BsConfirmOptions extends BsConfirmClasses {\n    title: string;\n    /** Text, never HTML. */\n    message?: string;\n    /** Default: `labels.confirm` of the settings. */\n    confirmText?: string;\n    /** Default: `labels.cancel` of the settings. */\n    cancelText?: string;\n    /** The color of the confirm button. Default `'primary'`. */\n    variant?: string;\n    size?: BsDialogSize;\n    /** Classes to add to the `<dialog>`. */\n    dialogClass?: string;\n    /** The button that Enter presses. Default: `'cancel'` with `variant: 'danger'`, else `'confirm'`. */\n    focus?: 'cancel' | 'confirm';\n}"
         },
         {
           "name": "BsDialogConfig",
           "kind": "interface",
-          "code": "interface BsDialogConfig extends BsDialogBehavior {\n    size?: BsDialogSize;\n    fullscreen?: BsDialogFullscreen;\n    /** The body scrolls, and the header and footer stay in view. */\n    scrollable?: boolean;\n    /** A sheet at the bottom of a small window. `'auto'` does what `mobileSheet` says. Default false. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
+          "code": "interface BsDialogConfig extends BsDialogBehavior {\n    size?: BsDialogSize;\n    fullscreen?: BsDialogFullscreen;\n    /** The body scrolls, and the header and footer stay in view. */\n    scrollable?: boolean;\n    /** A sheet at the bottom of a small window. `'auto'` does what `mobileSheet` says. Default false. */\n    sheetOnMobile?: BsSheetOnMobile;\n    /** Classes to add to the `<dialog>` of the service. */\n    dialogClass?: string;\n}"
         },
         {
           "name": "BsDialogLabels",
@@ -5444,7 +5506,7 @@
         {
           "name": "BsDialogOptions",
           "kind": "interface",
-          "code": "interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {\n    /** `false` leaves the rest of the page usable. Default true. */\n    modal?: boolean;\n    /** Classes to add to the `<dialog>`. */\n    dialogClass?: string;\n}"
+          "code": "interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {\n    /** `false` leaves the rest of the page usable. Default true. */\n    modal?: boolean;\n}"
         },
         {
           "name": "BsDialogFullscreen",
@@ -5996,12 +6058,12 @@
         {
           "name": "BsDrawerConfig",
           "kind": "interface",
-          "code": "interface BsDrawerConfig extends BsDialogBehavior {\n    /** Default `'start'`. */\n    placement?: BsDrawerPlacement;\n    /** The page behind it scrolls. Without a backdrop, it can also be used. Default false. */\n    scroll?: boolean;\n}"
+          "code": "interface BsDrawerConfig extends BsDialogBehavior {\n    /** Default `'start'`. */\n    placement?: BsDrawerPlacement;\n    /** The page behind it scrolls. Without a backdrop, it can also be used. Default false. */\n    scroll?: boolean;\n    /** Classes to add to the `<dialog>` of the service. */\n    drawerClass?: string;\n}"
         },
         {
           "name": "BsDrawerOptions",
           "kind": "interface",
-          "code": "interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {\n    /** Classes to add to the `<dialog>`. */\n    drawerClass?: string;\n}"
+          "code": "interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {\n}"
         },
         {
           "name": "BsDrawerBreakpoint",
@@ -6553,9 +6615,18 @@
               "description": "For the element around the actions."
             },
             {
+              "name": "panelStyle",
+              "type": "Record<string, null | string> | undefined"
+            },
+            {
               "name": "itemClass",
               "type": "string",
               "description": "For every action."
+            },
+            {
+              "name": "appearance",
+              "type": "BsAppearance | undefined",
+              "description": "Of the actions."
             }
           ],
           "outputs": [
@@ -6593,6 +6664,10 @@
               "default": "'viewport'"
             },
             {
+              "name": "appearance",
+              "type": "BsAppearance | undefined"
+            },
+            {
               "name": "extended",
               "type": "boolean",
               "default": "false",
@@ -6617,7 +6692,7 @@
         {
           "name": "BsFabConfig",
           "kind": "interface",
-          "code": "interface BsFabConfig {\n    /** Default `'bottom-end'`. */\n    position?: BsFabPosition;\n    /** Default `'viewport'`. */\n    scope?: BsFabScope;\n    /** Default `'auto'`. */\n    direction?: BsFabDirection;\n    /** Default `'click'`. */\n    trigger?: BsFabTrigger;\n    /** Default false. */\n    backdrop?: boolean;\n    backdropClass?: string;\n    panelClass?: string;\n    itemClass?: string;\n}"
+          "code": "interface BsFabConfig {\n    /** Default `'bottom-end'`. */\n    position?: BsFabPosition;\n    /** Default `'viewport'`. */\n    scope?: BsFabScope;\n    /** Default `'auto'`. */\n    direction?: BsFabDirection;\n    /** Default `'click'`. */\n    trigger?: BsFabTrigger;\n    /** Default false. */\n    backdrop?: boolean;\n    backdropClass?: string;\n    panelClass?: string;\n    itemClass?: string;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n}"
         },
         {
           "name": "BsFabDirection",
@@ -9600,6 +9675,16 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined"
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every option."
+            },
+            {
               "name": "sheetOnMobile",
               "type": "BsSheetOnMobile",
               "default": "'auto'",
@@ -9692,7 +9777,7 @@
         {
           "name": "BsComboboxConfig",
           "kind": "interface",
-          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    labels?: Partial<BsComboboxLabels>;\n}"
+          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsComboboxLabels>;\n}"
         },
         {
           "name": "BsComboboxLabels",
@@ -10941,8 +11026,16 @@
             {
               "name": "popoverClass",
               "type": "string",
-              "default": "''",
-              "description": "More classes for the popover."
+              "description": "More classes for the popover.",
+              "default": "''"
+            },
+            {
+              "name": "headerClass",
+              "type": "string"
+            },
+            {
+              "name": "bodyClass",
+              "type": "string"
             },
             {
               "name": "disablePopover",
@@ -11022,7 +11115,7 @@
           "name": "BsPopoverConfig",
           "kind": "interface",
           "description": "Default placement `'end'`, triggers `'click'`.",
-          "code": "interface BsPopoverConfig extends BsTipConfig {\n    /** Whether a press outside closes it. Default true. */\n    autoClose?: boolean;\n}"
+          "code": "interface BsPopoverConfig extends BsTipConfig {\n    /** Whether a press outside closes it. Default true. */\n    autoClose?: boolean;\n    popoverClass?: string;\n    headerClass?: string;\n    bodyClass?: string;\n}"
         }
       ],
       "docs": [
@@ -12125,6 +12218,11 @@
               "description": "Shows a button for that."
             },
             {
+              "name": "itemClass",
+              "type": "((event: BsSchedulerEvent<T>) => string) | string | undefined",
+              "description": "Classes for events, or a function that says them for each."
+            },
+            {
               "name": "eventMenu",
               "type": "BsContextMenuContent<BsSchedulerEvent<T>> | null | undefined",
               "description": "A menu after a right click or a long press on an event."
@@ -12256,7 +12354,7 @@
           "name": "BsSchedulerConfig",
           "kind": "interface",
           "description": "Calendar, language, digits and the first day of the week come from `datepicker`.",
-          "code": "interface BsSchedulerConfig {\n    labels?: Partial<BsSchedulerLabels>;\n}"
+          "code": "interface BsSchedulerConfig {\n    /** Classes to add to every event. */\n    itemClass?: string;\n    labels?: Partial<BsSchedulerLabels>;\n}"
         },
         {
           "name": "BsSchedulerDayContext",
@@ -13218,6 +13316,16 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined"
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every option."
+            },
+            {
               "name": "sheetOnMobile",
               "type": "BsSheetOnMobile",
               "default": "'auto'",
@@ -13310,7 +13418,7 @@
         {
           "name": "BsComboboxConfig",
           "kind": "interface",
-          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    labels?: Partial<BsComboboxLabels>;\n}"
+          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsComboboxLabels>;\n}"
         },
         {
           "name": "BsComboboxLabels",
@@ -15425,6 +15533,16 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined"
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every option."
+            },
+            {
               "name": "sheetOnMobile",
               "type": "BsSheetOnMobile",
               "default": "'auto'",
@@ -15502,7 +15620,7 @@
         {
           "name": "BsComboboxConfig",
           "kind": "interface",
-          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    labels?: Partial<BsComboboxLabels>;\n}"
+          "code": "interface BsComboboxConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsComboboxLabels>;\n}"
         },
         {
           "name": "BsComboboxLabels",
@@ -15667,6 +15785,11 @@
               "description": "Whether items can be moved and resized."
             },
             {
+              "name": "itemClass",
+              "type": "((item: BsTimelineItem<T>) => string) | string | undefined",
+              "description": "Classes for items, or a function that says them for each."
+            },
+            {
               "name": "itemMenu",
               "type": "BsContextMenuContent<BsTimelineItem<T>> | null | undefined",
               "description": "A menu after a right click or a long press on an item."
@@ -15728,7 +15851,7 @@
         {
           "name": "BsTimelineConfig",
           "kind": "interface",
-          "code": "interface BsTimelineConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    numerals?: BsNumerals;\n    /** The days off: 1 = Monday … 7 = Sunday. */\n    weekendDays?: readonly number[];\n    /** Decides the days off, too, if they are not set: the usual ones for such a week. */\n    firstDayOfWeek?: number;\n    labels?: Partial<BsTimelineLabels>;\n}"
+          "code": "interface BsTimelineConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    numerals?: BsNumerals;\n    /** The days off: 1 = Monday … 7 = Sunday. */\n    weekendDays?: readonly number[];\n    /** Decides the days off, too, if they are not set: the usual ones for such a week. */\n    firstDayOfWeek?: number;\n    /** Classes to add to every item. */\n    itemClass?: string;\n    labels?: Partial<BsTimelineLabels>;\n}"
         },
         {
           "name": "BsTimelineItem",
@@ -16218,7 +16341,7 @@
         {
           "name": "BsToastConfig",
           "kind": "interface",
-          "code": "interface BsToastConfig extends BsToastBehavior {\n    /** Where the service puts its toasts. Default `'bottom-end'`. */\n    placement?: BsToastPlacement;\n    /** How many the service shows at once in one place. The others wait. Default 5. */\n    maxVisible?: number;\n    /** Whether the service's toasts lie in a pile until someone comes to it. Default false. */\n    stack?: boolean;\n    /** Whether the page shines through the service's toasts. Default false. */\n    blur?: boolean;\n    /** Whether a toast can be pushed out to the side. Default true. */\n    swipe?: boolean;\n    /** The name of the service's close button for screen readers. Default `'Close'`. */\n    closeLabel?: string;\n}"
+          "code": "interface BsToastConfig extends BsToastBehavior {\n    /** Where the service puts its toasts. Default `'bottom-end'`. */\n    placement?: BsToastPlacement;\n    /** How many the service shows at once in one place. The others wait. Default 5. */\n    maxVisible?: number;\n    /** Whether the service's toasts lie in a pile until someone comes to it. Default false. */\n    stack?: boolean;\n    /** Whether the page shines through the service's toasts. Default false. */\n    blur?: boolean;\n    /** Whether a toast can be pushed out to the side. Default true. */\n    swipe?: boolean;\n    /** The name of the service's close button for screen readers. Default `'Close'`. */\n    closeLabel?: string;\n    /** Classes to add to the service's toasts. */\n    toastClass?: string;\n}"
         },
         {
           "name": "BsToastOptions",
@@ -16745,8 +16868,8 @@
             {
               "name": "tooltipClass",
               "type": "string",
-              "default": "''",
-              "description": "More classes for the tooltip."
+              "description": "More classes for the tooltip.",
+              "default": "''"
             },
             {
               "name": "disableTooltip",
@@ -16812,9 +16935,9 @@
         },
         {
           "name": "BsTooltipConfig",
-          "kind": "type",
+          "kind": "interface",
           "description": "Default placement `'top'`, triggers `'hover focus'`.",
-          "code": "type BsTooltipConfig = BsTipConfig;"
+          "code": "interface BsTooltipConfig extends BsTipConfig {\n    tooltipClass?: string;\n}"
         }
       ],
       "docs": [
@@ -17299,6 +17422,28 @@
       "description": "The settings of the app and what the entry points share",
       "exports": [
         {
+          "name": "BsSlot",
+          "kind": "directive",
+          "description": "A part of a component that people may give classes to. `bsSlot=\"myCard.header\"` takes those of `bsSlotClass`, or else `headerClass` in the section `myCard` of the nearest settings.",
+          "selector": "[bsSlot]",
+          "inputs": [
+            {
+              "name": "bsSlot",
+              "type": "`${string}.${string}`",
+              "required": true,
+              "description": "The section and the part, such as `myCard.header`."
+            },
+            {
+              "name": "bsSlotClass",
+              "type": "string | undefined"
+            },
+            {
+              "name": "bsSlotStyle",
+              "type": "Record<string, null | string> | undefined"
+            }
+          ]
+        },
+        {
           "name": "BsDirectionality",
           "kind": "service",
           "description": "The page's direction, kept in step with `<html dir>` and `<body dir>`.",
@@ -17340,6 +17485,12 @@
           ]
         },
         {
+          "name": "injectBsAppearance",
+          "kind": "function",
+          "description": "The appearance that counts: the component's own input, then `BS_APPEARANCE`, then `appearance` in the section of the nearest settings, then the one for all. Call in an injection context.",
+          "code": "function injectBsAppearance(own: () => BsAppearance | undefined, section?: string): Signal<BsAppearance>;"
+        },
+        {
           "name": "provideBsConfig",
           "kind": "function",
           "description": "Settings for the whole app, or for one route. Sections merge over those of the parent.",
@@ -17352,10 +17503,16 @@
           "code": "function provideBsScopedConfig(config: Omit<BsConfig, 'direction'>): Provider[];"
         },
         {
+          "name": "BS_APPEARANCE",
+          "kind": "const",
+          "description": "Gives an appearance to all that is inside. For a component around others, which can change it later: `{ provide: BS_APPEARANCE, useFactory: () => inject(MyCard).appearance }`.",
+          "code": "const BS_APPEARANCE: InjectionToken<() => BsAppearance | undefined>;"
+        },
+        {
           "name": "BsConfig",
           "kind": "interface",
           "description": "App-wide settings. Each entry point adds its own section with `declare module`.",
-          "code": "interface BsConfig {\n    /** Written to `<html dir>` once at startup. Only read at the app root. */\n    direction?: BsDirection;\n    mobileSheet?: BsMobileSheetConfig;\n}"
+          "code": "interface BsConfig {\n    /** Written to `<html dir>` once at startup. Only read at the app root. */\n    direction?: BsDirection;\n    mobileSheet?: BsMobileSheetConfig;\n    /** For all that has one, unless its own section says something else. Default `'default'`. */\n    appearance?: BsAppearance;\n}"
         },
         {
           "name": "BsDialogBehavior",
@@ -17385,6 +17542,12 @@
           "kind": "interface",
           "description": "Settings that the tooltip and the popover share.",
           "code": "interface BsTipConfig {\n    placement?: BsPlacement;\n    triggers?: BsTriggers;\n    delay?: BsDelay;\n    /** Default true. */\n    animation?: boolean;\n}"
+        },
+        {
+          "name": "BsAppearance",
+          "kind": "type",
+          "description": "How much of its own look a component has. `elevated` has more of a shadow, `minimal` has no box, and `unstyled` only keeps what it needs to work: places, the keyboard, and what it tells screen readers.",
+          "code": "type BsAppearance = 'default' | 'elevated' | 'minimal' | 'unstyled';"
         },
         {
           "name": "BsBeforeDismiss",

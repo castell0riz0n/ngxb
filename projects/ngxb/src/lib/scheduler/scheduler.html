@@ -63,7 +63,8 @@
 
 <ng-template #eventTemplate let-item let-style="style" let-part="part">
   <div
-    class="event {{ part.kind }}"
+    class="event"
+    [class]="part.kind + ' ' + classOf(item.event)"
     role="button"
     tabindex="0"
     [style]="style"

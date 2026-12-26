@@ -125,6 +125,8 @@ export interface BsTimelineConfig {
   weekendDays?: readonly number[];
   /** Decides the days off, too, if they are not set: the usual ones for such a week. */
   firstDayOfWeek?: number;
+  /** Classes to add to every item. */
+  itemClass?: string;
   labels?: Partial<BsTimelineLabels>;
 }
 
@@ -191,6 +193,7 @@ type Mode = 'move' | 'start' | 'end';
               <button
                 type="button"
                 class="what"
+                [class]="classOf(entry.item)"
                 [bsContextMenu]="itemMenu()"
                 [bsContextMenuData]="entry.item"
                 [bsContextMenuLabel]="entry.item.title"
@@ -297,6 +300,7 @@ type Mode = 'move' | 'start' | 'end';
               @for (bar of row.bars; track bar.item.id) {
                 <div
                   class="item"
+                  [class]="classOf(bar.item)"
                   role="button"
                   tabindex="0"
                   [class.milestone]="bar.item.milestone"
@@ -780,6 +784,8 @@ export class BsTimeline<T = unknown> {
   readonly weekendDays = input<readonly number[]>();
   readonly editable = input(true, { transform: booleanAttribute });
 
+  /** Classes for items, or a function that says them for each. */
+  readonly itemClass = input<string | ((item: BsTimelineItem<T>) => string)>();
   /** A menu after a right click or a long press on an item. */
   readonly itemMenu = input<BsContextMenuContent<BsTimelineItem<T>> | null>();
   /** The same for empty places. */
@@ -1069,6 +1075,11 @@ export class BsTimeline<T = unknown> {
       last > start ? this.format(fromMinutes(last), options) : null,
       this.lanes().find((lane) => lane.id === laneId)?.title ?? null,
     ];
+  }
+
+  protected classOf(item: BsTimelineItem<T>): string {
+    const own = this.itemClass() ?? this.config.itemClass ?? '';
+    return typeof own === 'function' ? own(item) : own;
   }
 
   protected onClick(event: MouseEvent, item: BsTimelineItem<T>): void {

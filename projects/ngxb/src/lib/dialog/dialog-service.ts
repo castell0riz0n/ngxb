@@ -6,8 +6,6 @@ import { BsActiveDialog, BsDialog, BsDialogConfig } from './dialog';
 export interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {
   /** `false` leaves the rest of the page usable. Default true. */
   modal?: boolean;
-  /** Classes to add to the `<dialog>`. */
-  dialogClass?: string;
 }
 
 /** A dialog that the service opened. */
@@ -30,7 +28,8 @@ export class BsDialogService extends ɵDialogOpener {
     content: Type<C> | ɵActiveTemplate<BsActiveDialog<R>>,
     options: BsDialogOptions<C> = {},
   ): BsDialogRef<C | null, R> {
-    const { size, fullscreen, scrollable, sheetOnMobile, modal, dialogClass } = options;
+    const { size, fullscreen, scrollable, sheetOnMobile, modal } = options;
+    const { dialogClass } = { ...this.settings(options).dialog, ...options };
     const inputs = { size, fullscreen, scrollable, sheetOnMobile, modal };
     return this.show<C, R>(content, options, inputs, dialogClass);
   }
@@ -40,6 +39,7 @@ export class BsDialogService extends ɵDialogOpener {
     const { result } = this.open<ConfirmDialog, boolean>(ConfirmDialog, {
       inputs: { options },
       size: options.size,
+      ...(options.dialogClass !== undefined && { dialogClass: options.dialogClass }),
     });
     const answer = await result;
     return answer.closed && answer.value;

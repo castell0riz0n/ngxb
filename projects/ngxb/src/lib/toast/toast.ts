@@ -52,6 +52,8 @@ export interface BsToastConfig extends BsToastBehavior {
   swipe?: boolean;
   /** The name of the service's close button for screen readers. Default `'Close'`. */
   closeLabel?: string;
+  /** Classes to add to the service's toasts. */
+  toastClass?: string;
 }
 
 declare module '@whiteink/ngxb' {
@@ -74,7 +76,7 @@ const CONTROLS = 'a, button, input, select, textarea, label, summary, [contented
     '[class.toast-instant]': '!isAnimated()',
     '[class.bs-toast-shown]': 'isShown()',
     '[class.bs-toast-progress]': 'hasBar()',
-    '[style.--ngxb-toast-time]': 'hasBar() ? time() + "ms" : null',
+    '[style.--_ngxb-toast-time]': 'hasBar() ? time() + "ms" : null',
     '[style.touch-action]': 'canSwipe() ? "pan-y" : null',
     '[attr.role]': 'liveness() === "assertive" ? "alert" : "status"',
     '[attr.aria-live]': 'liveness()',
@@ -162,7 +164,7 @@ export class BsToast {
   }
 
   private show(): void {
-    this.element.style.removeProperty('--ngxb-toast-from');
+    this.element.style.removeProperty('--_ngxb-toast-from');
     this.letGo ??= ɵholdDisplay(this.element);
     this.measure();
     this.afterTransitions(() => {
@@ -194,7 +196,7 @@ export class BsToast {
    * shortcut: a pile does not notice a toast that grows later, measure again if one does.
    */
   private measure(): void {
-    this.element.style.setProperty('--ngxb-toast-height', `${this.element.offsetHeight}px`);
+    this.element.style.setProperty('--_ngxb-toast-height', `${this.element.offsetHeight}px`);
   }
 
   private afterTransitions(next: () => void): void {
@@ -286,7 +288,7 @@ export class BsToast {
       // A finger that rested before it let go was not fast.
       const isFast = speed * side > 0.5 && event.timeStamp - last.timeStamp < 100;
       if (isFast || Math.abs(distance) > width * 0.4) {
-        style.setProperty('--ngxb-toast-from', `calc(${side} * (100% + 2rem)) 0`);
+        style.setProperty('--_ngxb-toast-from', `calc(${side} * (100% + 2rem)) 0`);
         this.hide();
       } else {
         style.translate = '';

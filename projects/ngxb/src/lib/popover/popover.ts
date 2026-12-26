@@ -29,6 +29,9 @@ import {
 export interface BsPopoverConfig extends BsTipConfig {
   /** Whether a press outside closes it. Default true. */
   autoClose?: boolean;
+  popoverClass?: string;
+  headerClass?: string;
+  bodyClass?: string;
 }
 
 declare module '@whiteink/ngxb' {
@@ -44,12 +47,19 @@ declare module '@whiteink/ngxb' {
     <!-- Bootstrap colours its start edge but shapes its left one, which only fit in LTR. -->
     <div class="popover-arrow" style="position: absolute; direction: ltr"></div>
     @if (title()) {
-      <h3 class="popover-header" role="presentation" [id]="host.id + '-title'">
+      <h3
+        class="popover-header"
+        [class]="headerClass()"
+        role="presentation"
+        [id]="host.id + '-title'"
+      >
         <ng-container [ngTemplateOutlet]="titleTemplate()" />{{ titleText() }}
       </h3>
     }
     @if (content()) {
-      <div class="popover-body"><ng-container [ngTemplateOutlet]="template()" />{{ text() }}</div>
+      <div class="popover-body" [class]="bodyClass()">
+        <ng-container [ngTemplateOutlet]="template()" />{{ text() }}
+      </div>
     }
   `,
   // What browsers give a popover, and Bootstrap does not take away.
@@ -59,6 +69,8 @@ class Popover {
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly content = input.required<BsTipContent>();
   readonly title = input.required<BsTipContent>();
+  readonly headerClass = input.required<string>();
+  readonly bodyClass = input.required<string>();
   protected readonly template = templateOf(this.content);
   protected readonly text = textOf(this.content);
   protected readonly titleTemplate = templateOf(this.title);
@@ -73,10 +85,13 @@ class Popover {
 })
 export class BsPopover extends ɵTipBase {
   private readonly injector = inject(Injector);
+  protected readonly config: BsPopoverConfig = ɵinjectBsConfig().popover ?? {};
 
   readonly bsPopover = input<BsTipContent>();
   readonly popoverTitle = input<BsTipContent>();
-  readonly popoverClass = input('');
+  readonly popoverClass = input(this.config.popoverClass ?? '');
+  readonly headerClass = input(this.config.headerClass ?? '');
+  readonly bodyClass = input(this.config.bodyClass ?? '');
   /** Not `disabled`, which would take that away from a button. */
   readonly disablePopover = input(false, { transform: booleanAttribute });
   readonly autoClose = input(undefined, { transform: ɵoptionalBoolean });
@@ -93,14 +108,18 @@ export class BsPopover extends ɵTipBase {
     triggers: 'click',
     gap: 8,
   };
-  protected readonly config: BsPopoverConfig = ɵinjectBsConfig().popover ?? {};
   protected readonly customClass = this.popoverClass;
   protected readonly canOpen = computed(
     () => !!(this.bsPopover() || this.popoverTitle()) && !this.disablePopover(),
   );
 
   protected getBindings() {
-    return [inputBinding('content', this.bsPopover), inputBinding('title', this.popoverTitle)];
+    return [
+      inputBinding('content', this.bsPopover),
+      inputBinding('title', this.popoverTitle),
+      inputBinding('headerClass', this.headerClass),
+      inputBinding('bodyClass', this.bodyClass),
+    ];
   }
 
   /** One that follows the mouse or the focus would hide what it is about. */

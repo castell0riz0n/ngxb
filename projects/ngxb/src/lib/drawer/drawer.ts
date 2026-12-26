@@ -25,6 +25,8 @@ export interface BsDrawerConfig extends BsDialogBehavior {
   placement?: BsDrawerPlacement;
   /** The page behind it scrolls. Without a backdrop, it can also be used. Default false. */
   scroll?: boolean;
+  /** Classes to add to the `<dialog>` of the service. */
+  drawerClass?: string;
 }
 
 declare module '@whiteink/ngxb' {

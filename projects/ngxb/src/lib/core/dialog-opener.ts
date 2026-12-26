@@ -14,12 +14,14 @@ import {
   InputSignalWithTransform,
   PLATFORM_ID,
   reflectComponentType,
+  runInInjectionContext,
   Signal,
   signal,
   TemplateRef,
   Type,
   untracked,
 } from '@angular/core';
+import { BsConfig, ɵinjectBsConfig } from '../config/config';
 import type { BsBeforeDismiss, BsDialogBehavior, ɵDialogBase } from './dialog-base';
 
 /** Why the library dismisses something. Your own reasons may be anything. */
@@ -124,6 +126,11 @@ export abstract class ɵDialogOpener {
   /** Dismisses all of them, the last one first. Each may refuse. */
   dismissAll(reason?: unknown): void {
     for (const ref of [...untracked(this.openRefs)].reverse()) ref.dismiss(reason);
+  }
+
+  /** Those of the place that opens it, if it says where that is. */
+  protected settings({ injector }: { injector?: Injector }): BsConfig {
+    return runInInjectionContext(injector ?? this.app.injector, ɵinjectBsConfig);
   }
 
   protected show<C, R>(

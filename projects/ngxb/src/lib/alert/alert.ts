@@ -4,26 +4,42 @@ import {
   ElementRef,
   HostAttributeToken,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
-import { ɵbuttonType, ɵtransitionsEnd } from '@whiteink/ngxb';
+import { BsAppearance, injectBsAppearance, ɵbuttonType, ɵtransitionsEnd } from '@whiteink/ngxb';
+
+export interface BsAlertConfig {
+  /** Default `'default'`. */
+  appearance?: BsAppearance;
+}
+
+declare module '@whiteink/ngxb' {
+  interface BsConfig {
+    alert?: BsAlertConfig;
+  }
+}
 
 /** A message in the page that may be dismissed. */
 @Directive({
   selector: '[bsAlert]',
   exportAs: 'bsAlert',
   host: {
-    class: 'alert',
+    '[class.alert]': 'look() !== "unstyled"',
+    '[class.shadow-lg]': 'look() === "elevated"',
+    '[class.bg-transparent]': 'look() === "minimal"',
     '[attr.role]': 'role',
     '[class.hiding]': 'state() !== "open"',
     '[style.display]': 'state() === "closed" ? "none" : null',
   },
 })
 export class BsAlert {
+  readonly appearance = input<BsAppearance>();
   /** Fully gone. Remove it from your template here, and move focus if it was inside. */
   readonly closed = output();
 
+  protected readonly look = injectBsAppearance(this.appearance, 'alert');
   protected readonly role = inject(new HostAttributeToken('role'), { optional: true }) ?? 'alert';
   protected readonly state = signal<'open' | 'hiding' | 'closed'>('open');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

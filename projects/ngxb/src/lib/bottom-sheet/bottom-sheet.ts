@@ -26,6 +26,8 @@ export interface BsBottomSheetConfig extends BsDialogBehavior {
   snap?: BsBottomSheetSnap;
   /** Shows the bar by which it is dragged. Default true. */
   handle?: boolean;
+  /** Classes to add to the `<dialog>` of the service. */
+  sheetClass?: string;
 }
 
 declare module '@whiteink/ngxb' {

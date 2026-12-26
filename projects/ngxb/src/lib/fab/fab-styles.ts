@@ -14,7 +14,7 @@ import {
   encapsulation: ViewEncapsulation.None,
   styles: `
     [data-ngxb-place] {
-      --ngxb-fab-edge: var(--ngxb-fab-offset, 1.5rem);
+      --_ngxb-fab-edge: var(--ngxb-fab-offset, 1.5rem);
       position: fixed;
       z-index: var(--ngxb-fab-z, var(--bs-z-fixed, 1020));
       inline-size: fit-content;
@@ -23,20 +23,20 @@ import {
       position: absolute;
     }
     [data-ngxb-place^='bottom'] {
-      inset-block-end: calc(var(--ngxb-fab-edge) + env(safe-area-inset-bottom, 0px));
+      inset-block-end: calc(var(--_ngxb-fab-edge) + env(safe-area-inset-bottom, 0px));
     }
     [data-ngxb-place^='top'] {
-      inset-block-start: calc(var(--ngxb-fab-edge) + env(safe-area-inset-top, 0px));
+      inset-block-start: calc(var(--_ngxb-fab-edge) + env(safe-area-inset-top, 0px));
     }
     /* CSS only has the left and the right one. Both are the same on phones. */
     [data-ngxb-place$='start'] {
       inset-inline-start: calc(
-        var(--ngxb-fab-edge) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+        var(--_ngxb-fab-edge) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
       );
     }
     [data-ngxb-place$='end'] {
       inset-inline-end: calc(
-        var(--ngxb-fab-edge) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+        var(--_ngxb-fab-edge) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
       );
     }
     [data-ngxb-place$='center'] {
@@ -47,31 +47,39 @@ import {
     .bs-fab,
     .bs-fab-action {
       flex: none;
+    }
+    [data-ngxb-appearance='elevated'] {
+      --_ngxb-fab-shadow: var(--bs-box-shadow-xl);
+    }
+    [data-ngxb-appearance='minimal'] {
+      --_ngxb-fab-shadow: none;
+    }
+    :is(.bs-fab, .bs-fab-action):where(:not([data-ngxb-appearance='unstyled'])) {
       padding: 0;
       line-height: 1;
       border-radius: var(--ngxb-fab-radius, 50rem);
-      box-shadow: var(--ngxb-fab-shadow, var(--bs-box-shadow-lg));
+      box-shadow: var(--ngxb-fab-shadow, var(--_ngxb-fab-shadow, var(--bs-box-shadow-lg)));
     }
-    .bs-fab {
-      --ngxb-fab-own-size: var(--ngxb-fab-size, 3.5rem);
-      block-size: var(--ngxb-fab-own-size);
-      font-size: calc(var(--ngxb-fab-own-size) * 0.4);
+    .bs-fab:where(:not([data-ngxb-appearance='unstyled'])) {
+      --_ngxb-fab-own-size: var(--ngxb-fab-size, 3.5rem);
+      block-size: var(--_ngxb-fab-own-size);
+      font-size: calc(var(--_ngxb-fab-own-size) * 0.4);
     }
     .bs-fab:not([data-ngxb-place]),
     .bs-fab-action {
       position: relative;
     }
-    .bs-fab:not(.bs-fab-extended) {
-      inline-size: var(--ngxb-fab-own-size);
+    .bs-fab:not(.bs-fab-extended):where(:not([data-ngxb-appearance='unstyled'])) {
+      inline-size: var(--_ngxb-fab-own-size);
     }
     .bs-fab.btn-sm {
-      --ngxb-fab-own-size: var(--ngxb-fab-size, 2.75rem);
+      --_ngxb-fab-own-size: var(--ngxb-fab-size, 2.75rem);
     }
     .bs-fab.btn-lg {
-      --ngxb-fab-own-size: var(--ngxb-fab-size, 4.5rem);
+      --_ngxb-fab-own-size: var(--ngxb-fab-size, 4.5rem);
     }
-    .bs-fab-extended {
-      padding-inline: calc(var(--ngxb-fab-own-size) * 0.4);
+    .bs-fab-extended:where(:not([data-ngxb-appearance='unstyled'])) {
+      padding-inline: calc(var(--_ngxb-fab-own-size) * 0.4);
       font-size: var(--bs-btn-font-size, 1rem);
     }
     :is(.bs-fab, .bs-fab-action) .badge {
@@ -116,7 +124,7 @@ import {
     }
 
     .bs-fab-panel {
-      --ngxb-fab-step: 0.03s;
+      --_ngxb-fab-step: 0.03s;
       flex-direction: column;
       gap: var(--ngxb-fab-gap, 0.75rem);
       align-items: center;
@@ -129,7 +137,7 @@ import {
       border: 0;
       /* Waits for the last one, which the menu does before it takes the panel away. */
       transition: visibility 0s
-        calc(var(--ngxb-fab-duration, 0.2s) + var(--ngxb-fab-count, 0) * var(--ngxb-fab-step));
+        calc(var(--ngxb-fab-duration, 0.2s) + var(--_ngxb-fab-count, 0) * var(--_ngxb-fab-step));
     }
     .bs-fab-panel:popover-open {
       display: flex;
@@ -141,11 +149,13 @@ import {
     .bs-fab-panel[data-ngxb-flow='horizontal'] {
       flex-direction: row;
     }
+    .bs-fab-action:where(:not([data-ngxb-appearance='unstyled'])) {
+      --_ngxb-fab-own-size: var(--ngxb-fab-action-size, 2.75rem);
+      inline-size: var(--_ngxb-fab-own-size);
+      block-size: var(--_ngxb-fab-own-size);
+      font-size: calc(var(--_ngxb-fab-own-size) * 0.4);
+    }
     .bs-fab-action {
-      --ngxb-fab-own-size: var(--ngxb-fab-action-size, 2.75rem);
-      inline-size: var(--ngxb-fab-own-size);
-      block-size: var(--ngxb-fab-own-size);
-      font-size: calc(var(--ngxb-fab-own-size) * 0.4);
       opacity: 0;
       translate: 0 1rem;
       scale: 0.6;
@@ -153,7 +163,7 @@ import {
         opacity var(--ngxb-fab-duration, 0.2s),
         translate var(--ngxb-fab-duration, 0.2s),
         scale var(--ngxb-fab-duration, 0.2s);
-      transition-delay: calc(var(--ngxb-fab-index, 0) * var(--ngxb-fab-step));
+      transition-delay: calc(var(--_ngxb-fab-index, 0) * var(--_ngxb-fab-step));
     }
     [data-ngxb-direction='down'] .bs-fab-action {
       translate: 0 -1rem;
@@ -190,19 +200,21 @@ import {
       inset-inline: auto;
       inline-size: max-content;
       max-inline-size: min(16rem, 60vw);
-      padding: 0.375rem 0.625rem;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      translate: 0 -50%;
+    }
+    .bs-fab-action:where(:not([data-ngxb-appearance='unstyled'])) .bs-fab-label {
+      padding: 0.375rem 0.625rem;
       font-size: var(--bs-font-size-sm, 0.875rem);
       font-weight: 400;
       line-height: 1.25;
       color: var(--ngxb-fab-label-color, var(--bs-fg-body));
-      text-overflow: ellipsis;
-      white-space: nowrap;
       background-color: var(--ngxb-fab-label-bg, var(--bs-bg-body));
       border: 1px solid var(--bs-border-color-translucent, transparent);
       border-radius: var(--bs-radius-3, 0.375rem);
       box-shadow: var(--bs-box-shadow-sm);
-      translate: 0 -50%;
     }
     [data-ngxb-labels='left'] .bs-fab-label {
       right: calc(100% + 0.75rem);
@@ -264,7 +276,7 @@ import {
         transition: none;
       }
       .bs-fab-panel {
-        --ngxb-fab-step: 0s;
+        --_ngxb-fab-step: 0s;
       }
       .bs-fab-action {
         transition-property: opacity;

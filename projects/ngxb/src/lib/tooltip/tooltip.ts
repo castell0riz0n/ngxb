@@ -11,7 +11,9 @@ import {
 import { BsTipConfig, BsTipContent, ɵinjectBsConfig, ɵTipBase, ɵTipKind } from '@whiteink/ngxb';
 
 /** Default placement `'top'`, triggers `'hover focus'`. */
-export type BsTooltipConfig = BsTipConfig;
+export interface BsTooltipConfig extends BsTipConfig {
+  tooltipClass?: string;
+}
 
 declare module '@whiteink/ngxb' {
   interface BsConfig {
@@ -45,8 +47,10 @@ class Tooltip {
 /** A short text beside an element while the mouse or focus is on it. */
 @Directive({ selector: '[bsTooltip]', exportAs: 'bsTooltip' })
 export class BsTooltip extends ɵTipBase {
+  protected readonly config: BsTooltipConfig = ɵinjectBsConfig().tooltip ?? {};
+
   readonly bsTooltip = input<BsTipContent>();
-  readonly tooltipClass = input('');
+  readonly tooltipClass = input(this.config.tooltipClass ?? '');
   /** Not `disabled`, which would take that away from a button. */
   readonly disableTooltip = input(false, { transform: booleanAttribute });
 
@@ -57,7 +61,6 @@ export class BsTooltip extends ɵTipBase {
     triggers: 'hover focus',
     gap: 6,
   };
-  protected readonly config = ɵinjectBsConfig().tooltip ?? {};
   protected readonly customClass = this.tooltipClass;
   protected readonly canOpen = computed(() => !!this.bsTooltip() && !this.disableTooltip());
 

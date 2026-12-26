@@ -233,7 +233,7 @@ export class BsToastService {
 
   /** Where there are already `maxVisible`, it waits until one of them has gone. */
   show(content: BsToastContent, options: BsToastOptions = {}): BsToastRef {
-    const { toastClass = '' } = options;
+    const toastClass = options.toastClass ?? this.config.toastClass ?? '';
     const placement = options.placement ?? this.config.placement ?? 'bottom-end';
     const container = this.ensureContainer(placement);
     const element = this.document.createElement('div');

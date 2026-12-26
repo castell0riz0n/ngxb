@@ -581,7 +581,7 @@ describe('Toasts', () => {
       page.host.open.set(true);
       await rest(page);
       expect(own().style.translate).toBe('');
-      expect(own().style.getPropertyValue('--ngxb-toast-from')).toBe('');
+      expect(own().style.getPropertyValue('--_ngxb-toast-from')).toBe('');
     });
 
     it('is not cut short by the time', async () => {

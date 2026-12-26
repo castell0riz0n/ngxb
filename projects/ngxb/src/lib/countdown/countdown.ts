@@ -19,7 +19,7 @@ import {
   TemplateRef,
   untracked,
 } from '@angular/core';
-import { ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
+import { BsAppearance, injectBsAppearance, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
 import { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';
 import { BsCountdownLayout, BsCountdownNumerals, timerDefaults } from './countdown-config';
 import {
@@ -114,6 +114,7 @@ const UNITS = [
   host: {
     role: 'timer',
     '[class]': 'classes()',
+    '[attr.data-ngxb-appearance]': 'look()',
     '[attr.data-ngxb-status]': 'status()',
     '[attr.data-ngxb-level]': 'level()',
   },
@@ -122,8 +123,7 @@ const UNITS = [
       display: inline-block;
       font-variant-numeric: tabular-nums;
     }
-    :host(.is-warning),
-    :host(.is-danger) {
+    :host(:is(.is-warning, .is-danger):not([data-ngxb-appearance='unstyled'])) {
       color: var(--ngxb-countdown-color, var(--bs-theme-fg-emphasis));
     }
     :host(.is-bar) {
@@ -148,20 +148,32 @@ const UNITS = [
     .card-of-one {
       display: grid;
       justify-items: center;
+    }
+    :host(:not([data-ngxb-appearance='unstyled'])) .card-of-one {
       min-inline-size: 4.5rem;
       padding: var(--ngxb-countdown-card-padding, 0.75rem 0.5rem);
       background-color: var(--ngxb-countdown-card-bg, var(--bs-bg-1));
       border: 1px solid var(--ngxb-countdown-card-border-color, var(--bs-border-color));
       border-radius: var(--ngxb-countdown-card-radius, var(--bs-radius-5));
     }
-    .number {
+    :host(:not([data-ngxb-appearance='unstyled'])) .number {
       font-size: var(--ngxb-countdown-number-size, 1.75rem);
       font-weight: 600;
       line-height: 1.2;
     }
-    .unit {
+    :host(:not([data-ngxb-appearance='unstyled'])) .unit {
       font-size: 0.75rem;
       color: var(--ngxb-countdown-label-color, var(--bs-fg-2));
+    }
+    :host([data-ngxb-appearance='elevated']) .card-of-one {
+      border-color: transparent;
+      box-shadow: var(--bs-box-shadow-lg);
+    }
+    :host([data-ngxb-appearance='minimal']) .card-of-one {
+      min-inline-size: 3rem;
+      padding: 0;
+      background: none;
+      border: 0;
     }
   `,
 })
@@ -209,6 +221,7 @@ export class BsCountdown {
   readonly itemClass = input(this.config.itemClass ?? '');
   /** For the name of each unit. */
   readonly labelClass = input(this.config.labelClass ?? '');
+  readonly appearance = input<BsAppearance>();
   /** Whether screen readers hear of thresholds and of the end. */
   readonly announce = input(true, { transform: booleanAttribute });
 
@@ -226,6 +239,7 @@ export class BsCountdown {
   /** `expiredWhileOffline` when it ended while there was no page. */
   readonly finished = output<{ snapshot: BsCountdownSnapshot; expiredWhileOffline: boolean }>();
 
+  protected readonly look = injectBsAppearance(this.appearance, 'countdown');
   protected readonly content = contentChild(BsCountdownContent);
   /** The one that is shown. */
   private readonly current = signal<BsCountdownTimer | undefined>(undefined);

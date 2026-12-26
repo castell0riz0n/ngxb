@@ -70,6 +70,8 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
   /** A button that opens and closes the popup. Its ARIA attributes are set here. */
   readonly toggleElement = input<HTMLElement>();
   readonly placement = input<BsPlacement>();
+  /** For the calendar that opens. */
+  readonly panelClass = input<string>();
   /** Whether it opens as a sheet at the bottom of a small window. */
   readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
   readonly showOnFocus = input(undefined, { transform: ɵoptionalBoolean });
@@ -239,7 +241,10 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     if (labelledBy) element.setAttribute('aria-labelledby', labelledBy);
     element.setAttribute('data-vc-input', '');
     // Bootstrap: an extra element in an input group must not change the corners beside it.
-    element.classList.add('input-group-ignore');
+    element.classList.add(
+      'input-group-ignore',
+      ...(this.panelClass() ?? this.config.panelClass ?? '').split(/\s+/).filter(Boolean),
+    );
     // Inside a label it would be a part of the name of the input, and its clicks would go there.
     this.input.closest('label')?.after(element);
 

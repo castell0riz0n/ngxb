@@ -1,5 +1,5 @@
 import { booleanAttribute, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { ɵbuttonType, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsAppearance, injectBsAppearance, ɵbuttonType, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsFabMenu, BsFabPosition, BsFabScope } from './fab-menu';
 import { injectFabStyles } from './fab-styles';
 
@@ -15,6 +15,7 @@ import { injectFabStyles } from './fab-styles';
     '[attr.type]': 'type',
     '[attr.data-ngxb-place]': 'menu ? null : position()',
     '[attr.data-ngxb-scope]': 'menu ? null : scope()',
+    '[attr.data-ngxb-appearance]': 'look()',
     '[attr.aria-haspopup]': 'menu && "menu"',
     '[attr.aria-controls]': 'menu && menu.id',
     '[attr.aria-expanded]': 'isOpen()',
@@ -31,10 +32,12 @@ export class BsFab {
   /** In a `bs-fab-menu`, that of the menu counts. */
   readonly position = input<BsFabPosition>(this.config.position ?? 'bottom-end');
   readonly scope = input<BsFabScope>(this.config.scope ?? 'viewport');
+  readonly appearance = input<BsAppearance>();
   /** Has a text beside the icon. */
   readonly extended = input(false, { transform: booleanAttribute });
 
   protected readonly menu = inject(BsFabMenu, { optional: true });
+  protected readonly look = injectBsAppearance(this.appearance, 'fab');
   protected readonly type = ɵbuttonType();
   protected readonly isOpen = computed(() => this.menu?.open() ?? null);
 

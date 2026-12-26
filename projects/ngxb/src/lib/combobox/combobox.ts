@@ -59,6 +59,8 @@ export interface BsComboboxLabels {
 export interface BsComboboxConfig {
   /** Default `'bottom-start'`. */
   placement?: BsPlacement;
+  panelClass?: string;
+  itemClass?: string;
   labels?: Partial<BsComboboxLabels>;
 }
 
@@ -194,6 +196,7 @@ let lastId = 0;
   },
 })
 export class BsCombobox<T, V = T> implements ControlValueAccessor {
+  private readonly config = ɵinjectBsConfig().combobox ?? {};
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = DEFAULTS[this.host.localName] ?? {};
 
@@ -239,6 +242,10 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   readonly size = input<'sm' | 'lg'>();
   readonly placeholder = input('');
   readonly placement = input<BsPlacement>();
+  /** For the list that opens. */
+  readonly panelClass = input(this.config.panelClass ?? '');
+  /** For every option. */
+  readonly itemClass = input(this.config.itemClass ?? '');
   /** Whether it opens as a sheet at the bottom of a small window. The search is then in there. */
   readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
   /** For the `for` of a label. */
@@ -250,7 +257,6 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   /** What was typed, also when it becomes empty after a choice. */
   readonly searchChange = output<string>();
 
-  private readonly config = ɵinjectBsConfig().combobox ?? {};
   protected readonly labels = { ...DEFAULT_LABELS, ...this.config.labels };
   private readonly document = inject(DOCUMENT);
   private readonly stack = inject(BsOverlayStackService);

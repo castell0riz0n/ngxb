@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ɵinjectBsConfig } from '@whiteink/ngxb';
-import { BsActiveDialog, BsDialogSize } from './dialog';
+import { BsActiveDialog, BsConfirmClasses, BsDialogSize } from './dialog';
 
-export interface BsConfirmOptions {
+export interface BsConfirmOptions extends BsConfirmClasses {
   title: string;
   /** Text, never HTML. */
   message?: string;
@@ -13,6 +13,8 @@ export interface BsConfirmOptions {
   /** The color of the confirm button. Default `'primary'`. */
   variant?: string;
   size?: BsDialogSize;
+  /** Classes to add to the `<dialog>`. */
+  dialogClass?: string;
   /** The button that Enter presses. Default: `'cancel'` with `variant: 'danger'`, else `'confirm'`. */
   focus?: 'confirm' | 'cancel';
 }
@@ -23,13 +25,18 @@ let count = 0;
 @Component({
   selector: 'ng-component',
   template: `
-    <div class="dialog-header">
+    <div class="dialog-header" [class]="options().headerClass ?? settings.headerClass">
       <h2 class="dialog-title" [id]="id + '-title'">{{ options().title }}</h2>
     </div>
     @if (options().message; as message) {
-      <div class="dialog-body" [id]="id + '-message'">{{ message }}</div>
+      <div
+        class="dialog-body"
+        [class]="options().bodyClass ?? settings.bodyClass"
+        [id]="id + '-message'"
+        [textContent]="message"
+      ></div>
     }
-    <div class="dialog-footer">
+    <div class="dialog-footer" [class]="options().footerClass ?? settings.footerClass">
       <button
         type="button"
         class="btn-outline theme-secondary"
@@ -57,7 +64,8 @@ let count = 0;
 export class ConfirmDialog {
   readonly options = input.required<BsConfirmOptions>();
   protected readonly id = `bs-confirm-${count++}`;
-  protected readonly labels = ɵinjectBsConfig().dialog?.labels ?? {};
+  protected readonly settings = ɵinjectBsConfig().dialog ?? {};
+  protected readonly labels = this.settings.labels ?? {};
   protected readonly dialog = inject<BsActiveDialog<boolean>>(BsActiveDialog);
   protected readonly focus = computed(
     () => this.options().focus ?? (this.options().variant === 'danger' ? 'cancel' : 'confirm'),

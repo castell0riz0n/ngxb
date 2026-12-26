@@ -15,8 +15,10 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  BsAppearance,
   BsOverlayStackService,
   BsPlacement,
+  injectBsAppearance,
   ɵblockClicks,
   ɵbuttonType,
   ɵholdDisplay,
@@ -52,6 +54,8 @@ export interface BsFabConfig {
   backdropClass?: string;
   panelClass?: string;
   itemClass?: string;
+  /** Default `'default'`. */
+  appearance?: BsAppearance;
 }
 
 declare module '@whiteink/ngxb' {
@@ -81,6 +85,7 @@ let lastId = 0;
       popover="manual"
       role="menu"
       [class]="panelClass()"
+      [style]="panelStyle()"
       [id]="id"
       [attr.aria-orientation]="flow()"
       [attr.data-ngxb-flow]="flow()"
@@ -117,14 +122,20 @@ export class BsFabMenu {
   readonly backdropClass = input(this.config.backdropClass ?? '');
   /** For the element around the actions. */
   readonly panelClass = input(this.config.panelClass ?? '');
+  readonly panelStyle = input<Record<string, string | null>>();
   /** For every action. */
   readonly itemClass = input(this.config.itemClass ?? '');
+
+  /** Of the actions. */
+  readonly appearance = input<BsAppearance>();
 
   /** Fully visible. */
   readonly shown = output();
   /** Fully gone. */
   readonly hidden = output();
 
+  /** @internal */
+  readonly look = injectBsAppearance(this.appearance, 'fab');
   /** @internal */
   readonly id = `bs-fab-menu-${++lastId}`;
   /**
@@ -253,9 +264,9 @@ export class BsFabMenu {
     const isTowards = ['up', 'start'].includes(this.side());
     items.forEach((item, index) => {
       const order = isTowards ? items.length - 1 - index : index;
-      item.style.setProperty('--ngxb-fab-index', `${order}`);
+      item.style.setProperty('--_ngxb-fab-index', `${order}`);
     });
-    panel.style.setProperty('--ngxb-fab-count', `${items.length}`);
+    panel.style.setProperty('--_ngxb-fab-count', `${items.length}`);
     if (this.toggle) {
       this.toggle.id ||= `${this.id}-toggle`;
       panel.setAttribute('aria-labelledby', this.toggle.id);
@@ -347,6 +358,7 @@ export class BsFabMenu {
     '[class]': 'classes()',
     '[attr.type]': 'type',
     '[attr.aria-disabled]': 'disabled() || null',
+    '[attr.data-ngxb-appearance]': 'menu.look()',
   },
 })
 export class BsFabAction {
@@ -355,7 +367,7 @@ export class BsFabAction {
   /** Like every item of a menu, it can still have the focus. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly menu = inject(BsFabMenu);
+  protected readonly menu = inject(BsFabMenu);
   protected readonly type = ɵbuttonType();
   protected readonly classes = computed(() => `bs-fab-action ${this.menu.itemClass()}`);
 

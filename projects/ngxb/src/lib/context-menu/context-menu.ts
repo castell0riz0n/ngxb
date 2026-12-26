@@ -19,7 +19,7 @@ import {
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { ɵsheetAttribute, type BsSheetOnMobile } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵsheetAttribute, type BsSheetOnMobile } from '@whiteink/ngxb';
 import { BsMenu, BsMenuToggle } from '@whiteink/ngxb/menu';
 
 /** An item of a context menu. With `items`, it opens a submenu. */
@@ -55,6 +55,18 @@ export interface BsContextMenuOptions {
   ariaLabel?: string;
   /** Default `'auto'`, as for menus. */
   sheetOnMobile?: BsSheetOnMobile;
+  /** Classes to add to the menu and to its submenus. */
+  panelClass?: string;
+  /** Classes to add to every item that is not from a template. */
+  itemClass?: string;
+}
+
+export type BsContextMenuConfig = Pick<BsContextMenuOptions, 'panelClass' | 'itemClass'>;
+
+declare module '@whiteink/ngxb' {
+  interface BsConfig {
+    contextMenu?: BsContextMenuConfig;
+  }
 }
 
 export interface BsContextMenuRef {
@@ -95,6 +107,7 @@ const SLOP = 10;
             type="button"
             class="menu-item"
             role="menuitem"
+            [class]="itemClass()"
             aria-haspopup="menu"
             tabindex="-1"
             [class.theme-danger]="item.danger"
@@ -107,6 +120,9 @@ const SLOP = 10;
             bsMenu
             #submenu="bsMenu"
             role="menu"
+            [class]="panelClass()"
+            [panelClass]="panelClass()"
+            [itemClass]="itemClass()"
             [attr.aria-label]="item.label"
             [bsContextMenuItems]="item.items"
             (chosen)="chosen.emit($event)"
@@ -117,6 +133,7 @@ const SLOP = 10;
           type="button"
           class="menu-item"
           tabindex="-1"
+          [class]="itemClass()"
           [attr.role]="roles[item.type ?? 'item']"
           [attr.aria-checked]="roles[item.type ?? 'item'] === 'menuitem' ? null : !!item.checked"
           [attr.aria-keyshortcuts]="item.shortcut"
@@ -135,6 +152,8 @@ class Items {
   readonly items = input.required<readonly BsContextMenuItem<never>[]>({
     alias: 'bsContextMenuItems',
   });
+  readonly panelClass = input('');
+  readonly itemClass = input('');
   readonly chosen = output<BsContextMenuItem<never>>();
   protected readonly roles = {
     item: 'menuitem',
@@ -159,6 +178,7 @@ class Items {
         [attr.aria-label]="ariaLabel()"
         [anchor]="point"
         [sheetOnMobile]="sheetOnMobile()"
+        [class]="panelClass()"
         (hidden)="gone.emit()"
       >
         <ng-container
@@ -176,7 +196,10 @@ class Items {
         [attr.aria-label]="ariaLabel()"
         [anchor]="point"
         [sheetOnMobile]="sheetOnMobile()"
+        [class]="panelClass()"
         [bsContextMenuItems]="items()"
+        [panelClass]="panelClass()"
+        [itemClass]="itemClass()"
         (chosen)="choose($event)"
         (hidden)="gone.emit()"
       ></div>
@@ -195,6 +218,8 @@ class ContextMenuHost {
   readonly y = input.required<number>();
   readonly ariaLabel = input.required<string>();
   readonly sheetOnMobile = input.required<BsSheetOnMobile>();
+  readonly panelClass = input.required<string>();
+  readonly itemClass = input.required<string>();
   readonly gone = output();
   readonly menu = viewChild.required(BsMenu);
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -237,6 +262,7 @@ class ContextMenuHost {
 export class BsContextMenuService {
   private readonly app = inject(ApplicationRef);
   private readonly document = inject(DOCUMENT);
+  private readonly config = ɵinjectBsConfig().contextMenu ?? {};
   private closeCurrent = () => {};
 
   /** Opens it where the event happened, and focuses its first item. */
@@ -272,6 +298,8 @@ export class BsContextMenuService {
         inputBinding('x', () => x),
         inputBinding('y', () => y),
         inputBinding('ariaLabel', () => options.ariaLabel ?? 'Context menu'),
+        inputBinding('panelClass', () => options.panelClass ?? this.config.panelClass ?? ''),
+        inputBinding('itemClass', () => options.itemClass ?? this.config.itemClass ?? ''),
         inputBinding('sheetOnMobile', () => ɵsheetAttribute(options.sheetOnMobile)),
         outputBinding('gone', destroy),
       ],
@@ -312,6 +340,8 @@ export class BsContextMenuService {
   },
 })
 export class BsContextMenu<T> {
+  private readonly config = ɵinjectBsConfig().contextMenu ?? {};
+
   /** Without one, the browser shows its own. */
   readonly bsContextMenu = input.required<BsContextMenuContent<T> | null | undefined>();
   /** What the template and the actions get. */
@@ -319,6 +349,8 @@ export class BsContextMenu<T> {
   /** Works the data out from where it opens, for an area with no element for each part. */
   readonly bsContextMenuDataAt = input<((point: BsContextMenuPoint) => T) | null>();
   readonly bsContextMenuLabel = input<string>();
+  readonly panelClass = input(this.config.panelClass);
+  readonly itemClass = input(this.config.itemClass);
   readonly sheetOnMobile = input<BsSheetOnMobile, unknown>('auto', { transform: ɵsheetAttribute });
 
   /** Before it opens. */
@@ -379,6 +411,8 @@ export class BsContextMenu<T> {
     this.service.open(event, this.bsContextMenu()!, data, {
       ariaLabel: this.bsContextMenuLabel(),
       sheetOnMobile: this.sheetOnMobile(),
+      panelClass: this.panelClass(),
+      itemClass: this.itemClass(),
     });
   }
 }

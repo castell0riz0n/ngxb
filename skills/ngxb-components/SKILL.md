@@ -23,9 +23,11 @@ Titles that open what is below them, on `<details>`.
 
 A message in the page, which may be dismissed.
 
+Settings: `provideBsConfig({ alert: … })`, a `BsAlertConfig`.
+
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsAlert` | `[bsAlert]` |  | `closed` |
+| `BsAlert` | `[bsAlert]` | `appearance` | `closed` |
 | `BsAlertDismiss` | `[bsAlertDismiss]` |  |  |
 
 ## @whiteink/ngxb/autocomplete
@@ -34,7 +36,7 @@ A message in the page, which may be dismissed.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsAutocomplete` | `bs-autocomplete` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsAutocomplete` | `bs-autocomplete` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
@@ -108,7 +110,7 @@ Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsCombobox` | `bs-combobox` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsCombobox` | `bs-combobox` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
 | `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
@@ -118,9 +120,11 @@ Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
 
 `[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger.
 
+Settings: `provideBsConfig({ contextMenu: … })`, a `BsContextMenuConfig`.
+
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsContextMenu` | `[bsContextMenu]` | `bsContextMenu*` `bsContextMenuData` `bsContextMenuDataAt` `bsContextMenuLabel` `sheetOnMobile` | `contextMenuOpen` |
+| `BsContextMenu` | `[bsContextMenu]` | `bsContextMenu*` `bsContextMenuData` `bsContextMenuDataAt` `bsContextMenuLabel` `panelClass` `itemClass` `sheetOnMobile` | `contextMenuOpen` |
 
 Also: `BsContextMenuService`.
 
@@ -143,7 +147,7 @@ Settings: `provideBsConfig({ countdown: … })`, a `BsCountdownConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsCountdown` | `bs-countdown` | `duration` `until` `timezone` `parse` `timer` `autoStart` `interval` `thresholds` `persistKey` `storage` `clearOnFinish` `serverTimeOffsetMs` `layout` `format` `locale` `numerals` `ringSize` `itemClass` `labelClass` `announce` | `started` `paused` `resumed` `resetDone` `stopped` `tick` `thresholdReached` `finished` |
+| `BsCountdown` | `bs-countdown` | `duration` `until` `timezone` `parse` `timer` `autoStart` `interval` `thresholds` `persistKey` `storage` `clearOnFinish` `serverTimeOffsetMs` `layout` `format` `locale` `numerals` `ringSize` `itemClass` `labelClass` `appearance` `announce` | `started` `paused` `resumed` `resetDone` `stopped` `tick` `thresholdReached` `finished` |
 | `BsCountdownContent` | `ng-template[bsCountdownContent]` |  |  |
 
 Also: `BsCountdownService`, `BsCountdownTimer`, `timerDefaults`.
@@ -158,7 +162,7 @@ Settings: `provideBsConfig({ datepicker: … })`, a `BsDatepickerConfig`.
 | --- | --- | --- | --- |
 | `BsDatepicker` | `bs-datepicker` | `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `disabled` `value↔` |  |
 | `BsDayTemplate` | `ng-template[bsDay]` |  |  |
-| `BsInputDatepicker` | `input[bsDatepicker]` | `toggleElement` `placement` `sheetOnMobile` `showOnFocus` `format` `readonly` `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `disabled` `value↔` |  |
+| `BsInputDatepicker` | `input[bsDatepicker]` | `toggleElement` `placement` `panelClass` `sheetOnMobile` `showOnFocus` `format` `readonly` `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `disabled` `value↔` |  |
 
 Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdapter`, `BsDateParserFormatter`, `BsDatePatternParserFormatter`, `BsDateTimestampAdapter`, `BsDatepickerI18n`, `BsDatepickerI18nIntl`, `BsCalendar`, `BsCalendarGregorian`, `BsCalendarHebrew`, `BsCalendarHijri`, `BsCalendarJalali`, `BsDateCalendarStringAdapter`, `BsDateStructAdapter`.
 
@@ -166,7 +170,7 @@ Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdap
 
 Dialogs in a template, or opened from code with a typed result.
 
-Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig & {
+Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig & BsConfirmClasses & {
       labels?: Partial<BsDialogLabels>;
     }`.
 
@@ -209,8 +213,8 @@ Settings: `provideBsConfig({ fab: … })`, a `BsFabConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsFabAction` | `button[bsFabAction], a[bsFabAction]` | `label` `disabled` |  |
-| `BsFabMenu` | `bs-fab-menu` | `open↔` `position` `scope` `direction` `trigger` `autoClose` `backdrop` `sheetOnMobile` `backdropClass` `panelClass` `itemClass` | `shown` `hidden` |
-| `BsFab` | `button[bsFab], a[bsFab]` | `position` `scope` `extended` |  |
+| `BsFabMenu` | `bs-fab-menu` | `open↔` `position` `scope` `direction` `trigger` `autoClose` `backdrop` `sheetOnMobile` `backdropClass` `panelClass` `panelStyle` `itemClass` `appearance` | `shown` `hidden` |
+| `BsFab` | `button[bsFab], a[bsFab]` | `position` `scope` `appearance` `extended` |  |
 | `BsFabIcon` | `[bsFabIcon]` | `bsFabIcon*` |  |
 
 ## @whiteink/ngxb/file-upload
@@ -299,7 +303,7 @@ Settings: `provideBsConfig({ moneyInput: … })`, a `BsMoneyInputConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
-| `BsMultiselect` | `bs-multiselect` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsMultiselect` | `bs-multiselect` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
@@ -364,7 +368,7 @@ Settings: `provideBsConfig({ popover: … })`, a `BsPopoverConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsPopover` | `[bsPopover]` | `bsPopover` `popoverTitle` `popoverClass` `disablePopover` `autoClose` `sheetOnMobile` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
+| `BsPopover` | `[bsPopover]` | `bsPopover` `popoverTitle` `popoverClass` `headerClass` `bodyClass` `disablePopover` `autoClose` `sheetOnMobile` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
 
 ## @whiteink/ngxb/progress
 
@@ -408,7 +412,7 @@ Settings: `provideBsConfig({ scheduler: … })`, a `BsSchedulerConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsScheduler` | `bs-scheduler` | `events` `view↔` `date↔` `views` `resources` `calendar` `locale` `firstDayOfWeek` `secondaryCalendar` `secondaryLocale` `editable` `selectable` `slotMinutes` `snapMinutes` `startHour` `endHour` `scrollHour` `maxEvents` `fullscreen↔` `showFullscreen` `eventMenu` `slotMenu` | `eventClick` `eventDoubleClick` `slotClick` `slotDoubleClick` `rangeSelect` `eventDrop` `eventResize` `externalDrop` `rangeChange` |
+| `BsScheduler` | `bs-scheduler` | `events` `view↔` `date↔` `views` `resources` `calendar` `locale` `firstDayOfWeek` `secondaryCalendar` `secondaryLocale` `editable` `selectable` `slotMinutes` `snapMinutes` `startHour` `endHour` `scrollHour` `maxEvents` `fullscreen↔` `showFullscreen` `itemClass` `eventMenu` `slotMenu` | `eventClick` `eventDoubleClick` `slotClick` `slotDoubleClick` `rangeSelect` `eventDrop` `eventResize` `externalDrop` `rangeChange` |
 | `BsSchedulerDayTemplate` | `ng-template[bsSchedulerDay]` |  |  |
 | `BsSchedulerEventTemplate` | `ng-template[bsSchedulerEvent]` | `bsSchedulerEvent` |  |
 | `BsSchedulerItem` | `[bsSchedulerItem]` | `bsSchedulerItem*` |  |
@@ -442,7 +446,7 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
-| `BsSelect` | `bs-select` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsSelect` | `bs-select` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsComboboxTrigger` | `ng-template[bsComboboxTrigger]` | `bsComboboxTrigger` |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
@@ -525,7 +529,7 @@ Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
-| `BsTagsInput` | `bs-tags-input` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsTagsInput` | `bs-tags-input` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
@@ -537,7 +541,7 @@ Settings: `provideBsConfig({ timeline: … })`, a `BsTimelineConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `showNavigation` `calendar` `locale` `numerals` `weekendDays` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
+| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `showNavigation` `calendar` `locale` `numerals` `weekendDays` `editable` `itemClass` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
 | `BsTimelineItemTemplate` | `ng-template[bsTimelineItem]` |  |  |
 
 ## @whiteink/ngxb/toast
@@ -586,4 +590,8 @@ Settings: `provideBsConfig({ tooltip: … })`, a `BsTooltipConfig`.
 
 The settings of the app and what the entry points share.
 
-Also: `BsDirectionality`, `BsOverlayStackService`, `provideBsConfig`, `provideBsScopedConfig`.
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSlot` | `[bsSlot]` | `bsSlot*` `bsSlotClass` `bsSlotStyle` |  |
+
+Also: `BsDirectionality`, `BsOverlayStackService`, `injectBsAppearance`, `provideBsConfig`, `provideBsScopedConfig`, `BS_APPEARANCE`.

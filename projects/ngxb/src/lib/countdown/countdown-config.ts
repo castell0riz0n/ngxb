@@ -1,3 +1,4 @@
+import type { BsAppearance } from '@whiteink/ngxb';
 import type { BsCountdownOptions } from './countdown-timer';
 
 /** `cards` has a box for each unit, `bar` and `ring` show how much is left. */
@@ -23,6 +24,8 @@ export interface BsCountdownConfig extends Pick<
   numerals?: BsCountdownNumerals;
   itemClass?: string;
   labelClass?: string;
+  /** Default `'default'`. */
+  appearance?: BsAppearance;
   labels?: Partial<BsCountdownLabels>;
 }
 

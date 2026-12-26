@@ -48,22 +48,22 @@ import {
       margin-inline: auto;
     }
     .bs-toasts-start {
-      --ngxb-toast-from: calc(-100% - 1rem) 0;
+      --_ngxb-toast-from: calc(-100% - 1rem) 0;
     }
     .bs-toasts-end {
-      --ngxb-toast-from: calc(100% + 1rem) 0;
+      --_ngxb-toast-from: calc(100% + 1rem) 0;
     }
     .bs-toasts-start:dir(rtl) {
-      --ngxb-toast-from: calc(100% + 1rem) 0;
+      --_ngxb-toast-from: calc(100% + 1rem) 0;
     }
     .bs-toasts-end:dir(rtl) {
-      --ngxb-toast-from: calc(-100% - 1rem) 0;
+      --_ngxb-toast-from: calc(-100% - 1rem) 0;
     }
     .bs-toasts-center {
-      --ngxb-toast-from: 0 calc(100% + 1rem);
+      --_ngxb-toast-from: 0 calc(100% + 1rem);
     }
     .bs-toasts-top.bs-toasts-center {
-      --ngxb-toast-from: 0 calc(-100% - 1rem);
+      --_ngxb-toast-from: 0 calc(-100% - 1rem);
     }
 
     /* Room is what it takes from the others, and away is the margin that gives it back to them. */
@@ -71,12 +71,12 @@ import {
       --bs-toast-transition-duration: 0.3s;
       --bs-toast-transition-timing: cubic-bezier(0.2, 0, 0, 1);
       --bs-toast-box-shadow: var(--bs-box-shadow-lg);
-      --ngxb-toast-room: calc(-1 * (var(--ngxb-toast-height, 0px) + var(--ngxb-toast-gap, 0px)));
-      --ngxb-toast-away: var(--ngxb-toast-room);
+      --_ngxb-toast-room: calc(-1 * (var(--_ngxb-toast-height, 0px) + var(--_ngxb-toast-gap, 0px)));
+      --_ngxb-toast-away: var(--_ngxb-toast-room);
     }
     :where(.bs-toasts > .toast) {
       --bs-toast-spacing: inherit;
-      --ngxb-toast-gap: var(--bs-toast-spacing);
+      --_ngxb-toast-gap: var(--bs-toast-spacing);
       flex: none;
       margin-block-end: 0;
       /* The newest in front, also of those that are drawn smaller. */
@@ -96,11 +96,11 @@ import {
       }
     }
     :where(.bs-toasts-stack.bs-toasts-top:not(:hover, :focus-within) > .toast:not(:last-child)) {
-      margin-block-end: calc(var(--ngxb-toast-room) + 0.5rem);
+      margin-block-end: calc(var(--_ngxb-toast-room) + 0.5rem);
     }
     :where(.bs-toasts-stack:not(.bs-toasts-top, :hover, :focus-within) > .toast:not(:first-child)) {
-      --ngxb-toast-away: -0.5rem;
-      margin-block-start: calc(var(--ngxb-toast-room) + 0.5rem);
+      --_ngxb-toast-away: -0.5rem;
+      margin-block-start: calc(var(--_ngxb-toast-room) + 0.5rem);
     }
 
     .toast:not(.toast-instant) {
@@ -120,15 +120,15 @@ import {
         animation: bs-toast-in var(--bs-toast-transition-duration) var(--bs-toast-transition-timing);
       }
       .toast:not(.toast-instant, .show) {
-        margin-block-end: var(--ngxb-toast-away);
-        translate: var(--ngxb-toast-from, 0 0.75rem);
+        margin-block-end: var(--_ngxb-toast-away);
+        translate: var(--_ngxb-toast-from, 0 0.75rem);
         scale: 0.96;
       }
     }
     @keyframes bs-toast-in {
       from {
-        margin-block-end: var(--ngxb-toast-away);
-        translate: var(--ngxb-toast-from, 0 0.75rem);
+        margin-block-end: var(--_ngxb-toast-away);
+        translate: var(--_ngxb-toast-from, 0 0.75rem);
         scale: 0.96;
       }
     }
@@ -159,7 +159,7 @@ import {
       transform-origin: right;
     }
     .bs-toast-progress.bs-toast-shown::after {
-      animation: bs-toast-time var(--ngxb-toast-time) linear forwards;
+      animation: bs-toast-time var(--_ngxb-toast-time) linear forwards;
     }
     .bs-toast-progress:is(:hover, :focus-within)::after {
       animation-play-state: paused;

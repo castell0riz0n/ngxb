@@ -17,6 +17,8 @@ export interface BsSchedulerLabels {
 
 /** Calendar, language, digits and the first day of the week come from `datepicker`. */
 export interface BsSchedulerConfig {
+  /** Classes to add to every event. */
+  itemClass?: string;
   labels?: Partial<BsSchedulerLabels>;
 }
 

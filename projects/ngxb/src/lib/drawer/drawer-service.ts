@@ -2,10 +2,7 @@ import { Service, Signal, Type } from '@angular/core';
 import { BsOpenOptions, ɵActiveTemplate, ɵDialogOpener, ɵDialogRef } from '@whiteink/ngxb';
 import { BsActiveDrawer, BsDrawer, BsDrawerConfig } from './drawer';
 
-export interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {
-  /** Classes to add to the `<dialog>`. */
-  drawerClass?: string;
-}
+export interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {}
 
 /** A drawer that the service opened. */
 export type BsDrawerRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
@@ -27,7 +24,8 @@ export class BsDrawerService extends ɵDialogOpener {
     content: Type<C> | ɵActiveTemplate<BsActiveDrawer<R>>,
     options: BsDrawerOptions<C> = {},
   ): BsDrawerRef<C | null, R> {
-    const { placement, scroll, drawerClass } = options;
+    const { placement, scroll } = options;
+    const { drawerClass } = { ...this.settings(options).drawer, ...options };
     return this.show<C, R>(content, options, { placement, scroll }, drawerClass);
   }
 }

@@ -2,10 +2,7 @@ import { Service, Signal, Type } from '@angular/core';
 import { BsOpenOptions, ɵActiveTemplate, ɵDialogOpener, ɵDialogRef } from '@whiteink/ngxb';
 import { BsActiveBottomSheet, BsBottomSheet, BsBottomSheetConfig } from './bottom-sheet';
 
-export interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {
-  /** Classes to add to the `<dialog>`. */
-  sheetClass?: string;
-}
+export interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {}
 
 /** A sheet that the service opened. */
 export type BsBottomSheetRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
@@ -30,7 +27,8 @@ export class BsBottomSheetService extends ɵDialogOpener {
     content: Type<C> | ɵActiveTemplate<BsActiveBottomSheet<R>>,
     options: BsBottomSheetOptions<C> = {},
   ): BsBottomSheetRef<C | null, R> {
-    const { snap, handle, sheetClass } = options;
+    const { snap, handle } = options;
+    const { sheetClass } = { ...this.settings(options).bottomSheet, ...options };
     return this.show<C, R>(content, options, { snap, handle }, sheetClass);
   }
 }

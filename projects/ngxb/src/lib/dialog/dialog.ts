@@ -22,6 +22,15 @@ export interface BsDialogConfig extends BsDialogBehavior {
   scrollable?: boolean;
   /** A sheet at the bottom of a small window. `'auto'` does what `mobileSheet` says. Default false. */
   sheetOnMobile?: BsSheetOnMobile;
+  /** Classes to add to the `<dialog>` of the service. */
+  dialogClass?: string;
+}
+
+/** Classes for the parts of `BsDialogService.confirm`. */
+export interface BsConfirmClasses {
+  headerClass?: string;
+  bodyClass?: string;
+  footerClass?: string;
 }
 
 /** The buttons of `BsDialogService.confirm`. */
@@ -32,7 +41,7 @@ export interface BsDialogLabels {
 
 declare module '@whiteink/ngxb' {
   interface BsConfig {
-    dialog?: BsDialogConfig & { labels?: Partial<BsDialogLabels> };
+    dialog?: BsDialogConfig & BsConfirmClasses & { labels?: Partial<BsDialogLabels> };
   }
 }
 

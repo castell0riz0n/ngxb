@@ -13,12 +13,27 @@ export declare class BsAccordionItem {
 }
 
 // whiteink-ngxb-alert
+export interface BsAlertConfig {
+    appearance?: BsAppearance;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        alert?: BsAlertConfig;
+    }
+}
 export declare class BsAlert {
+    readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
     dismiss(): Promise<void>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsAlert, "[bsAlert]", [
         "bsAlert"
-    ], {}, {
+    ], {
+        "appearance": {
+            "alias": "appearance";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
         "closed": "closed";
     }, never, never, true, never>;
 }
@@ -103,6 +118,7 @@ export type BsBottomSheetSnap = 'auto' | 'full' | 'half';
 export interface BsBottomSheetConfig extends BsDialogBehavior {
     snap?: BsBottomSheetSnap;
     handle?: boolean;
+    sheetClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -233,7 +249,6 @@ export declare class BsBottomSheetTag<R = any> implements BsActiveBottomSheet<R>
     ], true, never>;
 }
 interface BsBottomSheetOptions<C = unknown> extends BsOpenOptions<C>, BsBottomSheetConfig {
-    sheetClass?: string;
 }
 type BsBottomSheetRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
 export declare class BsBottomSheetService extends ɵDialogOpener {
@@ -591,6 +606,8 @@ export interface BsComboboxLabels {
 }
 export interface BsComboboxConfig {
     placement?: BsPlacement;
+    panelClass?: string;
+    itemClass?: string;
     labels?: Partial<BsComboboxLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -634,6 +651,8 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
     readonly size: import("@angular/core").InputSignal<"lg" | "sm" | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly itemClass: import("@angular/core").InputSignal<string>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly inputId: import("@angular/core").InputSignal<string>;
     readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
@@ -762,6 +781,16 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
             "required": false;
             "isSignal": true;
         };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
         "sheetOnMobile": {
             "alias": "sheetOnMobile";
             "required": false;
@@ -833,6 +862,14 @@ type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;
 interface BsContextMenuOptions {
     ariaLabel?: string;
     sheetOnMobile?: BsSheetOnMobile;
+    panelClass?: string;
+    itemClass?: string;
+}
+type BsContextMenuConfig = Pick<BsContextMenuOptions, 'itemClass' | 'panelClass'>;
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        contextMenu?: BsContextMenuConfig;
+    }
 }
 interface BsContextMenuRef {
     close(): void;
@@ -846,6 +883,8 @@ export declare class BsContextMenu<T> {
     readonly bsContextMenuData: import("@angular/core").InputSignal<T | undefined>;
     readonly bsContextMenuDataAt: import("@angular/core").InputSignal<((point: BsContextMenuPoint) => T) | null | undefined>;
     readonly bsContextMenuLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly panelClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly itemClass: import("@angular/core").InputSignal<string | undefined>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly contextMenuOpen: import("@angular/core").OutputEmitterRef<T>;
     constructor();
@@ -869,6 +908,16 @@ export declare class BsContextMenu<T> {
         };
         "bsContextMenuLabel": {
             "alias": "bsContextMenuLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
             "required": false;
             "isSignal": true;
         };
@@ -1058,6 +1107,7 @@ export interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' |
     numerals?: BsCountdownNumerals;
     itemClass?: string;
     labelClass?: string;
+    appearance?: BsAppearance;
     labels?: Partial<BsCountdownLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -1113,6 +1163,7 @@ export declare class BsCountdown {
     readonly ringSize: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly itemClass: import("@angular/core").InputSignal<string>;
     readonly labelClass: import("@angular/core").InputSignal<string>;
+    readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
     readonly announce: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly started: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
     readonly paused: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
@@ -1235,6 +1286,11 @@ export declare class BsCountdown {
         };
         "labelClass": {
             "alias": "labelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "appearance": {
+            "alias": "appearance";
             "required": false;
             "isSignal": true;
         };
@@ -1400,6 +1456,7 @@ interface BsDatepickerConfig {
     secondaryLocale?: string;
     placement?: BsPlacement;
     showOnFocus?: boolean;
+    panelClass?: string;
     format?: string;
     labels?: Partial<BsDatepickerLabels>;
 }
@@ -1576,6 +1633,7 @@ export declare class BsDatepicker<V, D> extends BsDatepickerBase<V, D> {
 export declare class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     readonly toggleElement: import("@angular/core").InputSignal<HTMLElement | undefined>;
     readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
+    readonly panelClass: import("@angular/core").InputSignal<string | undefined>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly showOnFocus: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly format: import("@angular/core").InputSignal<string | undefined>;
@@ -1597,6 +1655,11 @@ export declare class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
         };
         "placement": {
             "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
             "required": false;
             "isSignal": true;
         };
@@ -1649,6 +1712,12 @@ export interface BsDialogConfig extends BsDialogBehavior {
     fullscreen?: BsDialogFullscreen;
     scrollable?: boolean;
     sheetOnMobile?: BsSheetOnMobile;
+    dialogClass?: string;
+}
+export interface BsConfirmClasses {
+    headerClass?: string;
+    bodyClass?: string;
+    footerClass?: string;
 }
 export interface BsDialogLabels {
     confirm: string;
@@ -1656,7 +1725,7 @@ export interface BsDialogLabels {
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
-        dialog?: BsDialogConfig & {
+        dialog?: BsDialogConfig & BsConfirmClasses & {
             labels?: Partial<BsDialogLabels>;
         };
     }
@@ -1722,18 +1791,18 @@ export declare class BsDialogDismiss {
         };
     }, {}, never, never, true, never>;
 }
-interface BsConfirmOptions {
+interface BsConfirmOptions extends BsConfirmClasses {
     title: string;
     message?: string;
     confirmText?: string;
     cancelText?: string;
     variant?: string;
     size?: BsDialogSize;
+    dialogClass?: string;
     focus?: 'cancel' | 'confirm';
 }
 interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {
     modal?: boolean;
-    dialogClass?: string;
 }
 type BsDialogRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
 export declare class BsDialogService extends ɵDialogOpener {
@@ -1751,6 +1820,7 @@ export type BsDrawerBreakpoint = '2xl' | 'lg' | 'md' | 'sm' | 'xl';
 export interface BsDrawerConfig extends BsDialogBehavior {
     placement?: BsDrawerPlacement;
     scroll?: boolean;
+    drawerClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -1808,7 +1878,6 @@ export declare class BsDrawerDismiss {
     }, {}, never, never, true, never>;
 }
 interface BsDrawerOptions<C = unknown> extends BsOpenOptions<C>, BsDrawerConfig {
-    drawerClass?: string;
 }
 type BsDrawerRef<C = unknown, R = unknown> = ɵDialogRef<C, R>;
 export declare class BsDrawerService extends ɵDialogOpener {
@@ -1866,6 +1935,7 @@ export interface BsFabConfig {
     backdropClass?: string;
     panelClass?: string;
     itemClass?: string;
+    appearance?: BsAppearance;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -1883,9 +1953,12 @@ export declare class BsFabMenu {
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
     readonly backdropClass: import("@angular/core").InputSignal<string>;
     readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly panelStyle: import("@angular/core").InputSignal<Record<string, null | string> | undefined>;
     readonly itemClass: import("@angular/core").InputSignal<string>;
+    readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
     readonly shown: import("@angular/core").OutputEmitterRef<void>;
     readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly look: import("@angular/core").Signal<BsAppearance>;
     readonly id: string;
     toggle: HTMLElement | null;
     constructor();
@@ -1946,8 +2019,18 @@ export declare class BsFabMenu {
             "required": false;
             "isSignal": true;
         };
+        "panelStyle": {
+            "alias": "panelStyle";
+            "required": false;
+            "isSignal": true;
+        };
         "itemClass": {
             "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "appearance": {
+            "alias": "appearance";
             "required": false;
             "isSignal": true;
         };
@@ -1992,6 +2075,7 @@ export declare class BsFabIcon {
 export declare class BsFab {
     readonly position: import("@angular/core").InputSignal<"bottom-center" | "bottom-end" | "bottom-start" | "top-center" | "top-end" | "top-start">;
     readonly scope: import("@angular/core").InputSignal<BsFabScope>;
+    readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
     readonly extended: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsFab, "button[bsFab], a[bsFab]", never, {
@@ -2002,6 +2086,11 @@ export declare class BsFab {
         };
         "scope": {
             "alias": "scope";
+            "required": false;
+            "isSignal": true;
+        };
+        "appearance": {
+            "alias": "appearance";
             "required": false;
             "isSignal": true;
         };
@@ -3242,6 +3331,9 @@ export declare class BsPasswordRules {
 // whiteink-ngxb-popover
 export interface BsPopoverConfig extends BsTipConfig {
     autoClose?: boolean;
+    popoverClass?: string;
+    headerClass?: string;
+    bodyClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -3252,6 +3344,8 @@ export declare class BsPopover extends ɵTipBase {
     readonly bsPopover: import("@angular/core").InputSignal<BsTipContent>;
     readonly popoverTitle: import("@angular/core").InputSignal<BsTipContent>;
     readonly popoverClass: import("@angular/core").InputSignal<string>;
+    readonly headerClass: import("@angular/core").InputSignal<string>;
+    readonly bodyClass: import("@angular/core").InputSignal<string>;
     readonly disablePopover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly autoClose: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
@@ -3270,6 +3364,16 @@ export declare class BsPopover extends ɵTipBase {
         };
         "popoverClass": {
             "alias": "popoverClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "headerClass": {
+            "alias": "headerClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "bodyClass": {
+            "alias": "bodyClass";
             "required": false;
             "isSignal": true;
         };
@@ -3718,6 +3822,7 @@ export declare class BsScheduler<T = unknown, D = unknown> {
     readonly maxEvents: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly fullscreen: import("@angular/core").ModelSignal<boolean>;
     readonly showFullscreen: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly itemClass: import("@angular/core").InputSignal<((event: BsSchedulerEvent<T>) => string) | string | undefined>;
     readonly eventMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsSchedulerEvent<T>> | null | undefined>;
     readonly slotMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsSchedulerSlot> | null | undefined>;
     readonly eventClick: import("@angular/core").OutputEmitterRef<BsSchedulerClick<T>>;
@@ -3835,6 +3940,11 @@ export declare class BsScheduler<T = unknown, D = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "itemClass": {
+            "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
         "eventMenu": {
             "alias": "eventMenu";
             "required": false;
@@ -3896,6 +4006,7 @@ interface BsSchedulerLabels {
     moved: (title: string, when: string) => string;
 }
 interface BsSchedulerConfig {
+    itemClass?: string;
     labels?: Partial<BsSchedulerLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -4855,6 +4966,7 @@ export interface BsTimelineConfig {
     numerals?: BsNumerals;
     weekendDays?: readonly number[];
     firstDayOfWeek?: number;
+    itemClass?: string;
     labels?: Partial<BsTimelineLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -4895,6 +5007,7 @@ export declare class BsTimeline<T = unknown> {
     readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
     readonly weekendDays: import("@angular/core").InputSignal<readonly number[] | undefined>;
     readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly itemClass: import("@angular/core").InputSignal<((item: BsTimelineItem<T>) => string) | string | undefined>;
     readonly itemMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelineItem<T>> | null | undefined>;
     readonly slotMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelinePlace> | null | undefined>;
     readonly itemClick: import("@angular/core").OutputEmitterRef<BsTimelineItemEvent<T>>;
@@ -4976,6 +5089,11 @@ export declare class BsTimeline<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "itemClass": {
+            "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
         "itemMenu": {
             "alias": "itemMenu";
             "required": false;
@@ -5015,6 +5133,7 @@ export interface BsToastConfig extends BsToastBehavior {
     blur?: boolean;
     swipe?: boolean;
     closeLabel?: string;
+    toastClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -5162,7 +5281,9 @@ export declare class BsToolbarWidget {
 }
 
 // whiteink-ngxb-tooltip
-export type BsTooltipConfig = BsTipConfig;
+export interface BsTooltipConfig extends BsTipConfig {
+    tooltipClass?: string;
+}
 declare module '@whiteink/ngxb' {
     interface BsConfig {
         tooltip?: BsTooltipConfig;
@@ -5303,6 +5424,31 @@ export declare class BsTree<T, V = T> {
 }
 
 // whiteink-ngxb
+export type BsAppearance = 'default' | 'elevated' | 'minimal' | 'unstyled';
+export declare const BS_APPEARANCE: InjectionToken<() => BsAppearance | undefined>;
+export declare function injectBsAppearance(own: () => BsAppearance | undefined, section?: string): Signal<BsAppearance>;
+export declare class BsSlot {
+    readonly bsSlot: import("@angular/core").InputSignal<`${string}.${string}`>;
+    readonly bsSlotClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly bsSlotStyle: import("@angular/core").InputSignal<Record<string, null | string> | undefined>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSlot, "[bsSlot]", never, {
+        "bsSlot": {
+            "alias": "bsSlot";
+            "required": true;
+            "isSignal": true;
+        };
+        "bsSlotClass": {
+            "alias": "bsSlotClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "bsSlotStyle": {
+            "alias": "bsSlotStyle";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
 export type BsBreakpoint = '2xl' | 'lg' | 'md' | 'sm' | 'xl';
 export interface BsMobileSheetConfig {
     enabled?: boolean;
@@ -5321,6 +5467,7 @@ export type BsDirection = 'ltr' | 'rtl';
 export interface BsConfig {
     direction?: BsDirection;
     mobileSheet?: BsMobileSheetConfig;
+    appearance?: BsAppearance;
 }
 export declare function provideBsConfig(config: BsConfig): EnvironmentProviders;
 export declare function provideBsScopedConfig(config: Omit<BsConfig, 'direction'>): Provider[];

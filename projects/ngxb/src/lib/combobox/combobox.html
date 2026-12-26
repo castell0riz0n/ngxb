@@ -151,6 +151,7 @@
 <div
   #menu
   class="menu"
+  [class]="panelClass()"
   popover="manual"
   tabindex="-1"
   [id]="menuId()"
@@ -237,6 +238,7 @@
     <div
       class="menu-item"
       role="option"
+      [class]="itemClass()"
       [id]="menuId() + '-' + index"
       [class.active]="index === activeIndex()"
       [class.selected]="selected"

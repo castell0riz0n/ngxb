@@ -27,6 +27,8 @@ export interface BsDatepickerConfig {
   secondaryLocale?: string;
   placement?: BsPlacement;
   showOnFocus?: boolean;
+  /** For the calendar that opens under a field. */
+  panelClass?: string;
   /** Pattern for the text in the input, such as `YYYY/MM/DD`. */
   format?: string;
   labels?: Partial<BsDatepickerLabels>;
