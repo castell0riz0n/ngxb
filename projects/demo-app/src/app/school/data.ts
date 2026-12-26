@@ -23,13 +23,9 @@ export const SUBJECTS = ['Mathematics', 'English', 'Science', 'History', 'Art', 
 export const TODAY = '2026-12-18';
 
 /** The last twenty days with lessons, the latest first. */
-export const SCHOOL_DAYS: readonly string[] = Array.from({ length: 28 }, (_, ago) => {
-  const day = new Date(`${TODAY}T12:00Z`);
-  day.setUTCDate(day.getUTCDate() - ago);
-  return day;
-})
-  .filter((day) => day.getUTCDay() % 6)
-  .map((day) => day.toISOString().slice(0, 10));
+export const SCHOOL_DAYS: readonly string[] = Array.from({ length: 28 }, (_, ago) =>
+  addDays(TODAY, -ago),
+).filter((day) => new Date(`${day}T12:00Z`).getUTCDay() % 6);
 
 const FIRST =
   'Amina Ben Carla Dariush Elif Farah Gustav Hana Idris Jonas Kiana Leo Maya Noam Olivia Parsa Rosa Samir Tamar Yusuf'.split(
@@ -40,6 +36,39 @@ const LAST =
     ' ',
   );
 const GUARDIANS = 'Maryam David Leila Peter Sofia Omar Ruth Ivan'.split(' ');
+
+export const TEACHERS: Record<string, string> = {
+  Mathematics: 'Ms Ivanova',
+  English: 'Mr Okafor',
+  Science: 'Ms Haddad',
+  History: 'Mr Levi',
+  Art: 'Ms Garcia',
+  Sport: 'Mr Berg',
+};
+
+/** A lesson at 8 lasts until 9. */
+export const HOURS = [8, 9, 10, 11, 12, 13, 14, 15];
+
+/** `day` is 0 for Monday. */
+export const lessonKey = (group: string, day: number, hour: number) => `${group} ${day} ${hour}`;
+
+/** The subject of each lesson. At noon there is lunch, and no teacher is in two classes at once. */
+export const LESSONS: Readonly<Record<string, string>> = Object.fromEntries(
+  GROUPS.flatMap((group, g) =>
+    [0, 1, 2, 3, 4].flatMap((day) =>
+      HOURS.filter((hour) => hour !== 12 && (g + day * 3 + hour) % 7).map((hour) => [
+        lessonKey(group, day, hour),
+        SUBJECTS[(g + day * 2 + hour) % SUBJECTS.length],
+      ]),
+    ),
+  ),
+);
+
+export function addDays(iso: string, days: number): string {
+  const day = new Date(`${iso}T12:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
 
 export const STUDENTS: readonly Student[] = Array.from({ length: 48 }, (_, n) => {
   const last = LAST[(n * 5) % LAST.length];

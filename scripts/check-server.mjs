@@ -8,6 +8,20 @@ import { chromium } from 'playwright';
 
 const OUTPUT = 'dist/demo-app-server/browser';
 
+// The school of the demo shows every part at work.
+const sources = globSync('projects/demo-app/src/app/school/**/*.ts')
+  .map((file) => readFileSync(file, 'utf8'))
+  .join();
+const { exports } = JSON.parse(readFileSync('projects/ngxb/package.json', 'utf8'));
+const unused = Object.keys(exports)
+  .map((path) => path.slice(2))
+  // The library itself, and what its parts share.
+  .filter((name) => name && name !== 'aria' && !sources.includes(`'@whiteink/ngxb/${name}'`));
+if (unused.length) {
+  console.error(`The school does not use ${unused.join(', ')}.`);
+  process.exit(1);
+}
+
 const { status, stdout, stderr } = spawnSync('npx ng build demo-app --configuration server', {
   shell: true,
   encoding: 'utf8',

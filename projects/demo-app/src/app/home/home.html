@@ -65,6 +65,24 @@
   </ol>
 </section>
 
+<section aria-labelledby="school">
+  <h2 id="school">See them work together</h2>
+  <p>
+    An invented school uses every part in an app of five pages. Change what you like: it is all back
+    when you load the page again.
+  </p>
+  <dl>
+    @for (page of school; track page.id) {
+      <div>
+        <dt>
+          <a [routerLink]="'/' + page.id">{{ page.title }}</a>
+        </dt>
+        <dd>{{ page.description }}</dd>
+      </div>
+    }
+  </dl>
+</section>
+
 <section aria-labelledby="why">
   <h2 id="why">What you can count on</h2>
   <dl>

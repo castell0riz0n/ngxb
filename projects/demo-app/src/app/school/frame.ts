@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BsAvatar } from '@whiteink/ngxb/avatar';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsMenu, BsMenuToggle } from '@whiteink/ngxb/menu';
@@ -34,6 +34,13 @@ export class Frame {
   private readonly spinner = inject(BsSpinnerService);
   protected readonly school = inject(School);
   protected readonly sections = SECTIONS;
+  /** Shared links often have something after the address, such as `?ref=`. */
+  protected readonly matching: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
   protected readonly noticesOpen = signal(false);
   protected readonly notices = signal([
     {

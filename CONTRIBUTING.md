@@ -43,7 +43,7 @@ Before you write something large, open an issue, so that we agree on it first.
 - Standalone, with signals and `OnPush`, and without Zone.js. It renders on a server.
 - It works from left to right and from right to left: logical CSS properties, and tests in both directions.
 - It works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.
-- A new part comes with a page in the demo and a row in the [library's README](projects/ngxb/README.md).
+- A new part comes with a page in the demo, a use in the school of the demo and a row in the [library's README](projects/ngxb/README.md).
 
 [AGENTS.md](AGENTS.md) says the same in short, for people who work with an AI agent. That is welcome, as long as you have read and understood what you send.
 

@@ -1,13 +1,21 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../../ngxb/testing/a11y';
+import { parkMouse } from '../../../../ngxb/testing/dom';
 import { appConfig } from '../app.config';
 import { DemoSettings } from '../core/settings';
 import { SECTIONS } from './sections';
 import { School } from './store';
 
-const settle = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Until what was done is drawn, however busy the computer is. */
+async function settle() {
+  await TestBed.inject(ApplicationRef).whenStable();
+  // Sizes are reported once more than the page is drawn.
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+}
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 const button = (name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -37,8 +45,11 @@ describe('The school', () => {
       settings.setDir(dir);
       settings.theme.set(theme);
       await settle();
-      expect(all('h1').map((heading) => heading.textContent!.trim())).toEqual([title]);
-      expect(document.documentElement.scrollWidth).toBe(document.documentElement.clientWidth);
+      expect(all('h1')).toHaveLength(1);
+      expect(all('h1')[0].textContent).toContain(title);
+      await expect
+        .poll(() => document.documentElement.scrollWidth)
+        .toBe(document.documentElement.clientWidth);
       await expectAccessible();
       settings.setDir('ltr');
       settings.theme.set('auto');
@@ -46,8 +57,8 @@ describe('The school', () => {
     });
   });
 
-  it('marks the page in its nav', async () => {
-    await open('school/students');
+  it('marks the page in its nav, also in a shared link', async () => {
+    await open('school/students?ref=mail');
     const current = all('nav[aria-label=School] [aria-current=page]');
     expect(current.map((link) => link.textContent!.trim())).toEqual(['Students']);
   });
@@ -151,6 +162,139 @@ describe('The school', () => {
       await press('Remove');
       await expect.poll(() => school.students().length).toBe(47);
       expect(all('.cards .open')[0].textContent).not.toBe(first);
+    });
+  });
+
+  describe('Timetable', () => {
+    const cell = (day: number, hour: number) => all(`tbody tr:nth-child(${hour - 7}) td`)[day];
+    const subject = (name: string) => page.getByRole('option', { name: new RegExp(name) });
+
+    it('gives a chosen lesson another subject, and takes it back', async () => {
+      const school = await open('school/timetable');
+      expect(all('tbody tr')).toHaveLength(8);
+      const before = cell(0, 8).textContent!;
+      await userEvent.click(cell(0, 8));
+      await expect.poll(() => cell(0, 8).ariaSelected).toBe('true');
+      const free = school.lessons();
+      const busy = ['7B', '8A', '8B'].map((group) => free[`${group} 0 8`]);
+      const other = ['Mathematics', 'English', 'Science', 'History', 'Art', 'Sport'].find(
+        (name) => !busy.includes(name) && !before.includes(name),
+      )!;
+      await userEvent.click(subject(other));
+      await expect.poll(() => cell(0, 8).textContent).toContain(other);
+      const taken = busy.find(Boolean)!;
+      await expect.element(subject(taken)).toHaveAttribute('aria-disabled', 'true');
+      await press('Undo');
+      await expect.poll(() => cell(0, 8).textContent).toBe(before);
+    });
+
+    it('works with the keys alone', async () => {
+      await open('school/timetable');
+      all('table [tabindex="0"]')[0].focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+      await expect.poll(() => document.activeElement).toBe(cell(0, 8));
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => cell(0, 8).ariaSelected).toBe('true');
+    });
+
+    it('shows the subjects on a phone once a lesson is chosen', async () => {
+      await open('school/timetable', 360);
+      await userEvent.click(cell(0, 8));
+      const list = document.querySelector('[bsListbox]')!;
+      await expect.poll(() => list.getBoundingClientRect().bottom).toBeLessThanOrEqual(900);
+    });
+
+    it('changes the class and the week', async () => {
+      await open('school/timetable');
+      await userEvent.click(page.getByRole('menuitem', { name: 'View' }));
+      await userEvent.click(page.getByRole('menuitemradio', { name: 'Class 8B' }));
+      await expect.poll(() => all('h1')[0].textContent).toBe('Timetable of 8B');
+      expect(all('thead th')[1].textContent).toContain('14 Dec');
+      await press('Week after');
+      await expect.poll(() => all('thead th')[1].textContent).toContain('21 Dec');
+    });
+  });
+
+  describe('Enrol', () => {
+    const field = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+    const fill = async (id: string, text: string) => {
+      // The step before it may still be there.
+      await vi.waitFor(() => expect(field(id)).not.toBeNull());
+      await userEvent.fill(field(id), text);
+    };
+    /** With the mouse away: the colours of a button under it are Bootstrap's. */
+    const check = async () => {
+      await parkMouse();
+      await settle();
+      await expectAccessible();
+    };
+
+    it('says what is missing, and goes there', async () => {
+      await open('school/enrol');
+      await press('Next');
+      await expect.element(page.getByText('Enter the name of the child.')).toBeVisible();
+      expect(document.activeElement).toBe(field('child-name'));
+      await check();
+    });
+
+    it('takes a student in, who then is in the list', async () => {
+      const school = await open('school/enrol');
+      await fill('child-name', 'Ada Example');
+      await fill('born', '2014-05-04');
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(field('city'));
+      await userEvent.click(page.getByRole('option', { name: 'Isfahan' }));
+      await press('Next');
+      await fill('guardian-name', 'Grace Example');
+      await userEvent.click(field('phone'));
+      await userEvent.keyboard('442079460123');
+      await fill('email', 'grace@example.com');
+      await check();
+      await press('Next');
+      await fill('siblings', '2');
+      await expect.element(page.getByText('You pay 10 % less.')).toBeVisible();
+      await check();
+      await press('Next');
+      await fill('password', 'a long password 1');
+      await userEvent.click(field('code'));
+      await userEvent.keyboard('123456');
+      await check();
+      await press('Enrol');
+      await expect.poll(() => school.students().length).toBe(49);
+      await expect.element(page.getByText(/^Ada Example starts in class/)).toBeVisible();
+      expect(school.students()[0]).toMatchObject({
+        name: 'Ada Example',
+        phone: '+44 20 7946 0123',
+        number: 'OR-2649',
+      });
+      // The toast can be there before the page is.
+      await expect.poll(() => TestBed.inject(Router).url).toBe('/school/students');
+    });
+  });
+
+  describe('Handbook', () => {
+    it('goes to a part, and marks its link', async () => {
+      await open('school/handbook');
+      const link = page.getByRole('link', { name: 'What we teach' });
+      await userEvent.click(link);
+      await expect.element(link).toHaveAttribute('aria-current', 'location');
+      expect(document.activeElement!.id).toBe('curriculum');
+    });
+
+    it('tells about the topic that is chosen in the tree', async () => {
+      await open('school/handbook');
+      const topic = () => document.querySelector('.topic h3')!.textContent;
+      expect(topic()).toBe('Calendars');
+      await userEvent.click(page.getByRole('treeitem', { name: 'Geometry' }));
+      await expect.poll(topic).toBe('Geometry');
+    });
+
+    it('opens one answer at a time', async () => {
+      await open('school/handbook');
+      await userEvent.click(page.getByText('Is there lunch?'));
+      await expect.poll(() => all('details[open]').length).toBe(1);
+      expect(all('details[open]')[0].textContent).toContain('Every day from noon');
     });
   });
 });

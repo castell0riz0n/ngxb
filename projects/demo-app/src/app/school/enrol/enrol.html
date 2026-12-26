@@ -1,0 +1,251 @@
+<h1>Enrol a student</h1>
+<p>Please use invented data. It stays in this window, and is gone when you close it.</p>
+
+<div class="contains-inline steps">
+  <ol
+    class="stepper sm:stepper-horizontal"
+    aria-label="Enrolment"
+    bsStepper
+    linear
+    #stepper="bsStepper"
+    [(active)]="active"
+  >
+    @for (step of steps; track step) {
+      <li class="stepper-item" bsStep [valid]="parts[$index]().valid()">
+        <button bsStepButton>{{ step }}</button>
+      </li>
+    }
+  </ol>
+</div>
+
+<form novalidate (submit)="$event.preventDefault(); next()">
+  @switch (active()) {
+    @case (0) {
+      <h2>About the child</h2>
+      <div>
+        <label class="form-label" for="child-name">Name</label>
+        <input
+          class="form-control"
+          id="child-name"
+          autocomplete="off"
+          aria-describedby="child-name-error"
+          [class.is-invalid]="problem(fields.child.name)"
+          [formField]="fields.child.name"
+        />
+        <div class="invalid-feedback" id="child-name-error">{{ problem(fields.child.name) }}</div>
+      </div>
+      <div>
+        <label class="form-label" for="born">Date of birth</label>
+        <input
+          class="form-control"
+          id="born"
+          bsDatepicker
+          aria-describedby="born-error"
+          [class.is-invalid]="problem(fields.child.born)"
+          [calendar]="settings.calendar()"
+          [locale]="settings.locale()"
+          [maxDate]="today"
+          [formField]="fields.child.born"
+        />
+        <div class="invalid-feedback" id="born-error">{{ problem(fields.child.born) }}</div>
+      </div>
+      <div>
+        <label class="form-label" for="city">City</label>
+        <bs-combobox
+          inputId="city"
+          search
+          placeholder="Choose a city"
+          aria-describedby="city-error"
+          [options]="cities"
+          [showInvalid]="!!problem(fields.child.city)"
+          [formField]="fields.child.city"
+        />
+        <div class="invalid-feedback" id="city-error" [class.d-block]="problem(fields.child.city)">
+          {{ problem(fields.child.city) }}
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="previous">Last school, if there was one</label>
+        <bs-autocomplete
+          inputId="previous"
+          [options]="schools"
+          [formField]="fields.child.previous"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="allergies">Allergies</label>
+        <bs-tags-input
+          inputId="allergies"
+          placeholder="Type one and press Enter"
+          [options]="allergies"
+          [formField]="fields.child.allergies"
+        />
+      </div>
+    }
+    @case (1) {
+      <h2>About you</h2>
+      <div>
+        <label class="form-label" for="guardian-name">Your name</label>
+        <input
+          class="form-control"
+          id="guardian-name"
+          autocomplete="off"
+          aria-describedby="guardian-name-error"
+          [class.is-invalid]="problem(fields.guardian.name)"
+          [formField]="fields.guardian.name"
+        />
+        <div class="invalid-feedback" id="guardian-name-error">
+          {{ problem(fields.guardian.name) }}
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="phone">Telephone</label>
+        <input
+          class="form-control"
+          id="phone"
+          type="tel"
+          dir="ltr"
+          autocomplete="off"
+          aria-describedby="phone-help phone-error"
+          bsMask="+00 00 0000 0000"
+          [class.is-invalid]="problem(fields.guardian.phone)"
+          [formField]="fields.guardian.phone"
+        />
+        <div class="invalid-feedback" id="phone-error">{{ problem(fields.guardian.phone) }}</div>
+        <p class="form-text" id="phone-help">Such as +44 20 7946 0123.</p>
+      </div>
+      <div>
+        <label class="form-label" for="email">E-mail</label>
+        <input
+          class="form-control"
+          id="email"
+          type="email"
+          dir="ltr"
+          autocomplete="off"
+          aria-describedby="email-error"
+          [class.is-invalid]="problem(fields.guardian.email)"
+          [formField]="fields.guardian.email"
+        />
+        <div class="invalid-feedback" id="email-error">{{ problem(fields.guardian.email) }}</div>
+      </div>
+    }
+    @case (2) {
+      <h2>Fees and papers</h2>
+      <div>
+        <label class="form-label" for="siblings">Sisters and brothers at the school</label>
+        <bs-number-input
+          inputId="siblings"
+          showSteppers
+          aria-describedby="siblings-help siblings-error"
+          [allowDecimal]="false"
+          [showInvalid]="!!problem(fields.fees.siblings)"
+          [formField]="fields.fees.siblings"
+        />
+        <div
+          class="invalid-feedback"
+          id="siblings-error"
+          [class.d-block]="problem(fields.fees.siblings)"
+        >
+          {{ problem(fields.fees.siblings) }}
+        </div>
+        <p class="form-text" id="siblings-help" aria-live="polite">
+          You pay {{ discount() }} % less.
+        </p>
+      </div>
+      <div>
+        <label class="form-label" for="gift">Gift for the library every month, if you like</label>
+        <bs-money-input
+          inputId="gift"
+          currencyDisplay="code"
+          [currencies]="['EUR', 'GBP', 'USD']"
+          [formField]="fields.fees.gift"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="papers">Last report, up to 5 MB</label>
+        <bs-file-upload
+          inputId="papers"
+          multiple
+          accept="image/*,.pdf"
+          [maxFileSize]="5_000_000"
+          maxFiles="3"
+          [uploadFn]="send"
+          [formField]="fields.fees.papers"
+        />
+      </div>
+    }
+    @default {
+      <h2>Your account</h2>
+      <div>
+        <label class="form-label" for="password">Choose a password, not one that you use</label>
+        <div class="form-control form-adorn" [class.is-invalid]="problem(fields.account.password)">
+          <input
+            class="form-ghost"
+            id="password"
+            autocomplete="off"
+            aria-describedby="password-rules password-error"
+            bsPasswordInput
+            #password="bsPasswordInput"
+            [formField]="fields.account.password"
+          />
+          <button class="btn-icon" [bsPasswordToggle]="password">
+            <i
+              class="bi"
+              [class]="password.visible() ? 'bi-eye-slash' : 'bi-eye'"
+              aria-hidden="true"
+            ></i>
+          </button>
+        </div>
+        <div
+          class="invalid-feedback"
+          id="password-error"
+          [class.d-block]="problem(fields.account.password)"
+        >
+          {{ problem(fields.account.password) }}
+        </div>
+        <div class="strength-bar mt-2" [bsStrength]="fields.account.password().value()"></div>
+        <bs-password-rules
+          id="password-rules"
+          class="mt-3"
+          [password]="fields.account.password().value()"
+          [rules]="rules"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="code">Code from the message</label>
+        <div class="otp otp-connected" [class.is-invalid]="problem(fields.account.code)">
+          <input
+            id="code"
+            bsOtpInput
+            maxlength="6"
+            autocomplete="off"
+            aria-describedby="code-help code-error"
+            [groups]="[3]"
+            [formField]="fields.account.code"
+          />
+        </div>
+        <div
+          class="invalid-feedback"
+          id="code-error"
+          [class.d-block]="problem(fields.account.code)"
+        >
+          {{ problem(fields.account.code) }}
+        </div>
+        <p class="form-text" id="code-help">This demo sends none. It is 123456.</p>
+      </div>
+    }
+  }
+  <div class="buttons">
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      [disabled]="stepper.isFirst()"
+      (click)="stepper.previous()"
+    >
+      Back
+    </button>
+    <button type="submit" class="btn-solid theme-primary">
+      {{ stepper.isLast() ? 'Enrol' : 'Next' }}
+    </button>
+  </div>
+</form>

@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new minor version may change what exists.
 
+## Not released yet
+
+- `bsNavOverflow`: the button for more links no longer sticks out by a part of a pixel, which let a phone scroll sideways.
+
 ## 0.1.0, 2026-12-26
 
 The first version on npm, for Angular 22.3 and Bootstrap 6.0.0-alpha.2. It has 45 parts to import by themselves, from the accordion to the tree, listed in the [README](projects/ngxb/README.md).

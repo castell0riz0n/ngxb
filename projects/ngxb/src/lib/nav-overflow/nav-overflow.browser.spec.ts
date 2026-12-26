@@ -137,6 +137,20 @@ describe('bsNavOverflow', () => {
     expect(inBar()).toHaveLength(5);
   });
 
+  it('never sticks out, not even by a part of a pixel', async () => {
+    const page = await open(420);
+    const gapOf = (item: HTMLElement) => parseFloat(getComputedStyle(item).columnGap) || 0;
+    const button = more().closest<HTMLElement>('.nav-item')!.getBoundingClientRect().width;
+    // Three links and the button need this much.
+    const needed = 300 + button + 3 * gapOf(el('.nav'));
+    for (const missing of [0.8, 0.5]) {
+      await resize(page, needed - missing);
+      expect(inBar(), `${missing} missing`).toEqual(['Home', 'Cities', 'More']);
+    }
+    await resize(page, needed);
+    expect(inBar()).toEqual(['Home', 'Cities', 'Hotels', 'More']);
+  });
+
   it('goes where the hidden link goes', async () => {
     const page = await open(320);
     await page.click(more());

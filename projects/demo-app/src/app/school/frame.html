@@ -41,7 +41,7 @@
             class="nav-link"
             [routerLink]="'/' + section.id"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [routerLinkActiveOptions]="matching"
             ariaCurrentWhenActive="page"
             >{{ section.title }}</a
           >

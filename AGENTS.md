@@ -32,7 +32,7 @@ Read the one that fits before you use the library in an app or an example.
 - Everything works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.
 - Bootstrap's CSS is in cascade layers, and styles of components are not, so they win without `!important`.
 - Write the test first. Browser tests are `*.browser.spec.ts`; `*.spec.ts` run without a browser.
-- A new entry point needs, in the same commit: a page in the demo, and a row in `projects/ngxb/README.md`.
+- A new entry point needs, in the same commit: a page in the demo, a use in its school (`projects/demo-app/src/app/school`), and a row in `projects/ngxb/README.md`.
 
 ## Commands
 

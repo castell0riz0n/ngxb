@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { page, userEvent } from 'vitest/browser';
@@ -5,7 +6,12 @@ import { expectAccessible } from '../../../../ngxb/testing/a11y';
 import { appConfig } from '../app.config';
 import { DemoSettings } from '../core/settings';
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+/** Until what was done is drawn, however busy the computer is. */
+async function settle() {
+  await TestBed.inject(ApplicationRef).whenStable();
+  // Sizes are reported once more than the page is drawn.
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+}
 
 async function open(width: number, dir: 'ltr' | 'rtl' = 'ltr') {
   await page.viewport(width, 900);
@@ -27,6 +33,7 @@ describe('Home', () => {
     await userEvent.click(
       home.querySelector('bs-datepicker [role=gridcell] button, bs-datepicker td button')!,
     );
+    await settle();
     const before = home.querySelector('.stored code')!.textContent;
     await userEvent.click(sheet('Jalali'));
     await settle();
@@ -35,6 +42,14 @@ describe('Home', () => {
     expect(getComputedStyle(home.querySelector('bs-datepicker')!).direction).toBe('rtl');
     await expect.element(sheet('Jalali')).toHaveAttribute('aria-pressed', 'true');
     await expect.element(sheet('Gregorian')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('leads to each page of the school', async () => {
+    const home = await open(1280);
+    const links = [...home.querySelectorAll('[aria-labelledby=school] dt a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ['', '/students', '/timetable', '/enrol', '/handbook'].map((path) => `/school${path}`),
+    );
   });
 
   it.each([

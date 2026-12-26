@@ -104,15 +104,9 @@ export class BsNavOverflow {
     // The app may hide some itself.
     const items = all.filter((item) => item.getClientRects().length > 0);
 
-    const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(this.element);
     const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
-    // The last item has no gap after it. A pixel more, for what rounding adds up to.
-    let room =
-      this.element.clientWidth -
-      parseFloat(paddingInlineStart) -
-      parseFloat(paddingInlineEnd) +
-      gap +
-      1;
+    // The last item has no gap after it. A bit more, for what rounding adds up to.
+    let room = contentWidth(this.element) + gap + 0.2;
     const widthOf = (item: HTMLElement) => parseFloat(getComputedStyle(item).width) + gap;
     const sum = (all: HTMLElement[]) => all.reduce((width, item) => width + widthOf(item), 0);
 
@@ -157,6 +151,19 @@ export class BsNavOverflow {
     more.changeDetectorRef.detectChanges();
     return more;
   }
+}
+
+/** Not `clientWidth`, which is rounded: the button could stick out, and the page would scroll. */
+function contentWidth(element: HTMLElement): number {
+  const style = getComputedStyle(element);
+  const width = parseFloat(style.width);
+  if (style.boxSizing !== 'border-box') return width;
+  return [
+    style.paddingInlineStart,
+    style.paddingInlineEnd,
+    style.borderInlineStartWidth,
+    style.borderInlineEndWidth,
+  ].reduce((rest, side) => rest - parseFloat(side), width);
 }
 
 /** Marked by the author, or nothing that a menu item can stand for. */

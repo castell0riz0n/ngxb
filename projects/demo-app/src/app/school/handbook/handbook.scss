@@ -1,0 +1,73 @@
+.columns {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 3rem;
+}
+
+nav {
+  position: sticky;
+  inset-block-start: 1.5rem;
+  align-self: start;
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.nav {
+  --bs-nav-link-justify: start;
+}
+
+.text {
+  max-inline-size: 46rem;
+}
+
+section {
+  padding-block-start: 1.5rem;
+  // Below the header, which stays on a small screen.
+  scroll-margin-block-start: 4rem;
+  &:focus {
+    outline: 0;
+  }
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.topic {
+  padding: 1.25rem;
+  background: var(--bs-bg-1);
+  border-radius: 0.5rem;
+  p {
+    margin: 0;
+  }
+}
+
+@media (width < 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  nav {
+    position: static;
+  }
+}
+
+@media (width < 768px) {
+  .topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

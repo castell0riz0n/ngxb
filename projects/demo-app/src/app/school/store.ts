@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { DemoSettings } from '../core/settings';
-import { SCHOOL_DAYS, Student, STUDENTS, TODAY } from './data';
+import { GROUPS, LESSONS, SCHOOL_DAYS, Student, STUDENTS, TODAY } from './data';
 
 /** What `Intl` calls the calendars of the datepicker. */
 const NAMES: Record<string, string> = {
@@ -17,6 +17,8 @@ export class School {
   readonly students = signal(STUDENTS);
   /** The numbers of those whose guardians were told that they are not here. */
   readonly told = signal<readonly string[]>([]);
+
+  readonly lessons = signal(LESSONS);
 
   readonly missing = computed(() =>
     this.students().filter(({ absences }) => absences.includes(TODAY)),
@@ -39,6 +41,25 @@ export class School {
     );
   }
 
+  /** Puts someone new into the smallest class. */
+  add(person: Pick<Student, 'email' | 'guardian' | 'name' | 'phone'>): Student {
+    const students = this.students();
+    const sizeOf = (group: string) => students.filter((one) => one.group === group).length;
+    const last = Math.max(2600, ...students.map(({ number }) => Number(number.slice(3))));
+    const student: Student = {
+      ...person,
+      number: `OR-${last + 1}`,
+      group: [...GROUPS].sort((a, b) => sizeOf(a) - sizeOf(b))[0],
+      clubs: [],
+      fees: 'Due',
+      grades: [],
+      takesPart: null,
+      absences: [],
+    };
+    this.students.set([student, ...students]);
+    return student;
+  }
+
   /** Returns what puts the student back in the same place. */
   remove(student: Student): () => void {
     const at = this.students().indexOf(student);
@@ -49,6 +70,7 @@ export class School {
   reset(): void {
     this.students.set(STUDENTS);
     this.told.set([]);
+    this.lessons.set(LESSONS);
   }
 
   /** A day such as '2026-12-18', in the language and the calendar that the header has. */

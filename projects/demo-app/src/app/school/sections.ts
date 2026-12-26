@@ -21,4 +21,22 @@ export const SECTIONS: Section[] = [
     description: 'Search, filter and sort the students, as a table or as cards.',
     load: () => import('./students/students').then((module) => module.Students),
   },
+  {
+    id: 'school/timetable',
+    title: 'Timetable',
+    description: 'The lessons of a class in a table for the keyboard, week by week.',
+    load: () => import('./timetable/timetable').then((module) => module.Timetable),
+  },
+  {
+    id: 'school/enrol',
+    title: 'Enrol',
+    description: 'A form in four steps, with dates, money, files, a password and a code.',
+    load: () => import('./enrol/enrol').then((module) => module.Enrol),
+  },
+  {
+    id: 'school/handbook',
+    title: 'Handbook',
+    description: 'The rules, what is taught, and answers, with links that follow the reader.',
+    load: () => import('./handbook/handbook').then((module) => module.Handbook),
+  },
 ];

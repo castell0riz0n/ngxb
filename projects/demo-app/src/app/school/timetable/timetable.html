@@ -1,0 +1,156 @@
+<h1>Timetable of {{ group() }}</h1>
+<div class="bars">
+  <div bsMenubar aria-label="Timetable">
+    <div>
+      <button [bsMenubarItem]="editMenu">Edit</button>
+      <div bsMenubarMenu #editMenu="bsMenubarMenu">
+        <button bsMenubarItem [disabled]="!canUndo()" (click)="undo()">Undo</button>
+        <button bsMenubarItem [disabled]="!subject()" (click)="set(null)">Remove the lesson</button>
+      </div>
+    </div>
+    <div>
+      <button [bsMenubarItem]="viewMenu">View</button>
+      <div bsMenubarMenu #viewMenu="bsMenubarMenu">
+        <div role="group" aria-label="Class">
+          @for (name of groups; track name) {
+            <button
+              bsMenubarItem
+              role="menuitemradio"
+              [checked]="name === group()"
+              (click)="group.set(name)"
+            >
+              Class {{ name }} <i class="bi bi-check menu-item-check"></i>
+            </button>
+          }
+        </div>
+        <hr class="menu-divider" />
+        <button
+          bsMenubarItem
+          [checked]="showTeachers()"
+          (click)="showTeachers.set(!showTeachers())"
+        >
+          Teachers <i class="bi bi-check menu-item-check"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div bsToolbar aria-label="Week and changes">
+    <div bsToolbarGroup aria-label="Week">
+      <button class="btn-outline theme-secondary btn-sm" bsToolbarWidget (click)="move(-7)">
+        Week before
+      </button>
+      <button class="btn-outline theme-secondary btn-sm" bsToolbarWidget (click)="today()">
+        This week
+      </button>
+      <button class="btn-outline theme-secondary btn-sm" bsToolbarWidget (click)="move(7)">
+        Week after
+      </button>
+    </div>
+    <button
+      class="btn-outline theme-secondary btn-sm"
+      bsToolbarWidget
+      [disabled]="!canUndo()"
+      (click)="undo()"
+    >
+      Undo
+    </button>
+  </div>
+</div>
+
+<div class="columns">
+  <div class="table-responsive">
+    <table
+      bsGrid
+      enableSelection
+      selectionMode="explicit"
+      class="table-bordered mb-0"
+      aria-label="Lessons"
+    >
+      <thead>
+        <tr bsGridRow>
+          <th bsGridCell scope="col" [selectable]="false">Hour</th>
+          @for (day of days(); track day.day) {
+            <th bsGridCell scope="col" [selectable]="false">
+              {{ day.name }} <span class="note">{{ day.date }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of hours(); track row) {
+          <tr bsGridRow>
+            <th bsGridCell scope="row" [selectable]="false">{{ hour(row) }}</th>
+            @for (day of days(); track day.day) {
+              <td
+                bsGridCell
+                [selected]="isChosen(day.day, row)"
+                (selectedChange)="choose(day.day, row, $event)"
+              >
+                @if (lesson(day.day, row); as subject) {
+                  {{ subject }}
+                  @if (showTeachers()) {
+                    <span class="note">{{ teachers[subject] }}</span>
+                  }
+                } @else {
+                  <span class="note">{{ row === 12 ? 'Lunch' : 'Free' }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="side">
+    <section #subjectList aria-labelledby="subject">
+      <h2 id="subject">Subject</h2>
+      @if (chosen(); as at) {
+        <p>
+          {{ days()[at.day].name }}, {{ hour(at.hour) }}. Teachers who are in another class cannot
+          be chosen.
+        </p>
+      } @else {
+        <p>Choose a lesson in the table first, with a click or with Enter.</p>
+      }
+      <div
+        bsListbox
+        aria-labelledby="subject"
+        [disabled]="!chosen()"
+        [value]="subject()"
+        (valueChange)="set($any($event))"
+      >
+        @for (option of subjects(); track option.name) {
+          <div [bsListboxOption]="option.name" [disabled]="!!option.busyWith">
+            {{ option.name }}
+            @if (option.busyWith) {
+              <span class="note">{{ teachers[option.name] }} is with {{ option.busyWith }}</span>
+            }
+          </div>
+        }
+      </div>
+    </section>
+    <section aria-labelledby="hours">
+      <h2 id="hours">Hours on the page</h2>
+      <bs-dual-range
+        class="hours"
+        aria-labelledby="hours"
+        min="8"
+        max="16"
+        minGap="1"
+        bubble
+        [formatter]="hour"
+        [(value)]="range"
+      />
+    </section>
+    <section aria-labelledby="week">
+      <h2 id="week">Week</h2>
+      <bs-datepicker
+        aria-labelledby="week"
+        [calendar]="settings.calendar()"
+        [locale]="settings.locale()"
+        [(value)]="date"
+      />
+    </section>
+  </div>
+</div>
