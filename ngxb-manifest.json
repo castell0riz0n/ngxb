@@ -5217,6 +5217,24 @@
               "description": "How many are sent at once."
             },
             {
+              "name": "showPreview",
+              "type": "boolean",
+              "default": "true",
+              "description": "Shows pictures small."
+            },
+            {
+              "name": "previewZoom",
+              "type": "boolean",
+              "default": "false",
+              "description": "A press on a small picture shows it in a dialog."
+            },
+            {
+              "name": "summary",
+              "type": "boolean",
+              "default": "false",
+              "description": "Shows how much of all files is sent, by their sizes."
+            },
+            {
               "name": "disabled",
               "type": "boolean",
               "default": "false"
@@ -5355,6 +5373,20 @@
           "context": "BsUploadDropzoneContext"
         },
         {
+          "name": "BsUploadIcon",
+          "kind": "directive",
+          "description": "An icon of your own: `<ng-template bsUploadIcon=\"remove\">`.",
+          "selector": "ng-template[bsUploadIcon]",
+          "inputs": [
+            {
+              "name": "bsUploadIcon",
+              "type": "BsUploadIconName",
+              "required": true
+            }
+          ],
+          "context": "BsUploadIconContext"
+        },
+        {
           "name": "BsUploadItem",
           "kind": "directive",
           "description": "In place of what stands in the list for each file.",
@@ -5364,12 +5396,12 @@
         {
           "name": "BsFileUploadConfig",
           "kind": "interface",
-          "code": "interface BsFileUploadConfig {\n    /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsFileUploadLabels>;\n}"
+          "code": "interface BsFileUploadConfig {\n    /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsFileUploadLabels>;\n    /** Classes of an icon font, such as `'bi bi-trash'`. */\n    icons?: Partial<Record<BsUploadIconName, string>>;\n    /** The same for files, by `'.pdf'`, `'application/pdf'` or `'image/*'`. The first that fits. */\n    fileIcons?: Record<string, string>;\n}"
         },
         {
           "name": "BsFileUploadLabels",
           "kind": "interface",
-          "code": "interface BsFileUploadLabels {\n    /** Before `browse`, in the area where files can be dropped. */\n    dropzone: string;\n    browse: string;\n    remove: (name: string) => string;\n    upload: (name: string) => string;\n    cancel: (name: string) => string;\n    retry: (name: string) => string;\n    /** The limit is written out, such as `5 MB`. */\n    tooLarge: (name: string, max: string) => string;\n    wrongType: (name: string) => string;\n    tooMany: (max: number) => string;\n    added: (count: number) => string;\n    uploaded: (name: string) => string;\n    failed: (name: string) => string;\n    canceled: (name: string) => string;\n}"
+          "code": "interface BsFileUploadLabels {\n    /** Before `browse`, in the area where files can be dropped. */\n    dropzone: string;\n    browse: string;\n    remove: (name: string) => string;\n    upload: (name: string) => string;\n    cancel: (name: string) => string;\n    retry: (name: string) => string;\n    zoom: (name: string) => string;\n    /** In the dialog with a picture. */\n    close: string;\n    /** The limit is written out, such as `5 MB`. */\n    tooLarge: (name: string, max: string) => string;\n    wrongType: (name: string) => string;\n    tooMany: (max: number) => string;\n    added: (count: number) => string;\n    uploaded: (name: string) => string;\n    failed: (name: string) => string;\n    canceled: (name: string) => string;\n    /** The number is written out, such as `45%`. */\n    summary: (percent: string) => string;\n}"
         },
         {
           "name": "BsUploadContext",
@@ -5385,7 +5417,12 @@
           "name": "BsUploadFile",
           "kind": "interface",
           "description": "One file in the list. A new object whenever something about it changes.",
-          "code": "interface BsUploadFile<R = unknown> {\n    readonly id: string;\n    readonly file: File;\n    readonly name: string;\n    readonly size: number;\n    readonly type: string;\n    /** Where it was in its folder, when a folder was chosen. */\n    readonly path: string;\n    readonly status: BsUploadStatus;\n    /** 0 to 100. */\n    readonly progress: number;\n    readonly response?: R;\n    readonly error?: unknown;\n}"
+          "code": "interface BsUploadFile<R = unknown> {\n    readonly id: string;\n    readonly file: File;\n    readonly name: string;\n    readonly size: number;\n    readonly type: string;\n    /** Where it was in its folder, when a folder was chosen. */\n    readonly path: string;\n    readonly status: BsUploadStatus;\n    /** 0 to 100. */\n    readonly progress: number;\n    readonly response?: R;\n    readonly error?: unknown;\n    /** For the `src` of an `<img>`. Only pictures have one, as long as they are in the list. */\n    readonly previewUrl?: string;\n}"
+        },
+        {
+          "name": "BsUploadIconContext",
+          "kind": "interface",
+          "code": "interface BsUploadIconContext {\n    /** The file it stands for. The one of the dropzone has none. */\n    $implicit: BsUploadFile | null;\n}"
         },
         {
           "name": "BsUploadItemContext",
@@ -5408,6 +5445,11 @@
           "kind": "type",
           "description": "Sends one file.",
           "code": "type BsUploadFn<R = unknown> = (file: File, context: BsUploadContext<R>) => Observable<BsUploadEvent<R>> | Promise<R>;"
+        },
+        {
+          "name": "BsUploadIconName",
+          "kind": "type",
+          "code": "type BsUploadIconName = 'cancel' | 'dropzone' | 'error' | 'file' | 'remove' | 'retry' | 'success' | 'upload';"
         },
         {
           "name": "BsUploadStatus",
@@ -5554,6 +5596,35 @@
               "",
               "{ type: 'response', body }",
               "The upload is over when the Observable completes."
+            ]
+          ]
+        },
+        {
+          "title": "Looks",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "showPreview",
+              "boolean",
+              "true",
+              "Shows PNG, JPEG, GIF, WebP, AVIF and BMP small. Never SVG: it can hold scripts."
+            ],
+            [
+              "previewZoom",
+              "boolean",
+              "false",
+              "A press on a small picture shows it in a dialog."
+            ],
+            [
+              "summary",
+              "boolean",
+              "false",
+              "How much of all files is sent. Those canceled do not count."
             ]
           ]
         },
@@ -5720,6 +5791,11 @@
               "0 to 100."
             ],
             [
+              "previewUrl",
+              "string",
+              "For the src of an img only. It ends when the file leaves the list."
+            ],
+            [
               "response, error",
               "R, unknown",
               "What the server answered, or why it failed."
@@ -5743,6 +5819,11 @@
               "ng-template[bsUploadItem]",
               "$implicit, upload, cancel, retry, remove",
               "In place of a row of the list."
+            ],
+            [
+              "ng-template[bsUploadIcon]",
+              "$implicit",
+              "An icon by its name: dropzone, upload, cancel, retry, remove, success, error or file. Gives the file."
             ]
           ]
         },
@@ -5758,6 +5839,16 @@
               "locale",
               "string",
               "For sizes."
+            ],
+            [
+              "icons",
+              "{ remove: 'bi bi-trash' }",
+              "Classes of an icon font, by the names above."
+            ],
+            [
+              "fileIcons",
+              "{ '.pdf': 'bi bi-file-pdf' }",
+              "The same for files, by what accept takes."
             ],
             [
               "labels",
@@ -5779,6 +5870,12 @@
           "title": "Send, cancel, try again",
           "text": "A function of yours sends each file and tells how far it is. Two go at once, the others wait.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsFileUpload, BsUploadEvent, BsUploadFn } from '@whiteink/ngxb/file-upload';\nimport { concatMap, delay, endWith, from, of, throwError } from 'rxjs';\n\n@Component({\n  selector: 'app-file-upload-sending-example',\n  imports: [BsFileUpload],\n  template: `\n    <bs-file-upload\n      #upload=\"bsFileUpload\"\n      aria-label=\"Files of the trip\"\n      multiple\n      [uploadFn]=\"send\"\n      [autoUpload]=\"isAuto()\"\n      concurrency=\"2\"\n    />\n    <div class=\"d-flex flex-wrap align-items-center gap-3 mt-3\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"upload.uploadAll()\">\n        Upload all\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"upload.cancelAll()\">\n        Cancel all\n      </button>\n      <label class=\"d-flex align-items-center gap-2\">\n        <input class=\"check\" type=\"checkbox\" checked (change)=\"isAuto.set(!isAuto())\" />\n        Send at once\n      </label>\n      <label class=\"d-flex align-items-center gap-2\">\n        <input class=\"check\" type=\"checkbox\" (change)=\"isBroken.set(!isBroken())\" />\n        Let it fail\n      </label>\n    </div>\n  `,\n})\nexport class SendingExample {\n  protected readonly isAuto = signal(true);\n  protected readonly isBroken = signal(false);\n\n  /** There is no server here, so it only acts as one. In an app, use HttpClient, or `url`. */\n  protected readonly send: BsUploadFn<string> = ({ name, size }) => {\n    const parts = Array.from({ length: 20 }, (_, index) => ((index + 1) * size) / 20);\n    return from(parts).pipe(\n      concatMap((loaded) => {\n        if (this.isBroken() && loaded > size / 2) return throwError(() => new Error('No server'));\n        return of<BsUploadEvent<string>>({ type: 'progress', loaded }).pipe(delay(150));\n      }),\n      endWith<BsUploadEvent<string>>({ type: 'response', body: `stored/${name}` }),\n    );\n  };\n}\n"
+        },
+        {
+          "id": "pictures",
+          "title": "Pictures",
+          "text": "Small ones in the list, and larger after a press. One ring counts all files by their sizes, and the camera is an icon of the app.",
+          "source": "import { Component } from '@angular/core';\nimport { BsFileUpload, BsUploadFn, BsUploadIcon } from '@whiteink/ngxb/file-upload';\n\n@Component({\n  selector: 'app-file-upload-pictures-example',\n  imports: [BsFileUpload, BsUploadIcon],\n  template: `\n    <bs-file-upload\n      aria-label=\"Photos of the trip\"\n      accept=\"image/*\"\n      multiple\n      previewZoom\n      summary\n      [uploadFn]=\"send\"\n    >\n      <ng-template bsUploadIcon=\"dropzone\">\n        <svg viewBox=\"0 0 24 24\" width=\"32\" height=\"32\" aria-hidden=\"true\">\n          <g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\">\n            <path d=\"M3 7h4l2-3h6l2 3h4v13H3z\" />\n            <circle cx=\"12\" cy=\"13\" r=\"4\" />\n          </g>\n        </svg>\n      </ng-template>\n    </bs-file-upload>\n  `,\n})\nexport class PicturesExample {\n  /** There is no server here, so it only acts as one. A Promise works as well as an Observable. */\n  protected readonly send: BsUploadFn<string> = async (file, { progress, signal }) => {\n    for (let part = 1; part <= 10 && !signal.aborted; part++) {\n      await new Promise((resolve) => setTimeout(resolve, 200));\n      progress((part * file.size) / 10);\n    }\n    return `stored/${file.name}`;\n  };\n}\n"
         },
         {
           "id": "folder",

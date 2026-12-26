@@ -2,6 +2,7 @@ import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { FolderExample } from './examples/folder';
 import { FormExample } from './examples/form';
+import { PicturesExample } from './examples/pictures';
 import { SendingExample } from './examples/sending';
 import { SOURCES } from './sources';
 
@@ -19,6 +20,13 @@ export const EXAMPLES: Example[] = [
     text: 'A function of yours sends each file and tells how far it is. Two go at once, the others wait.',
     component: SendingExample,
     source: SOURCES['sending'],
+  },
+  {
+    id: 'pictures',
+    title: 'Pictures',
+    text: 'Small ones in the list, and larger after a press. One ring counts all files by their sizes, and the camera is an icon of the app.',
+    component: PicturesExample,
+    source: SOURCES['pictures'],
   },
   {
     id: 'folder',

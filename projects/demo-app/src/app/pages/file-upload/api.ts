@@ -52,6 +52,26 @@ export const API: ApiTable[] = [
     ],
   },
   {
+    title: 'Looks',
+    columns: ['Name', 'Type', 'Default', 'Meaning'],
+    codeColumns: 3,
+    rows: [
+      [
+        'showPreview',
+        'boolean',
+        'true',
+        'Shows PNG, JPEG, GIF, WebP, AVIF and BMP small. Never SVG: it can hold scripts.',
+      ],
+      ['previewZoom', 'boolean', 'false', 'A press on a small picture shows it in a dialog.'],
+      [
+        'summary',
+        'boolean',
+        'false',
+        'How much of all files is sent. Those canceled do not count.',
+      ],
+    ],
+  },
+  {
     title: 'In a form',
     text: 'Works in every kind of form. The value is an array with multiple, else one file or null. When files are sent, only those that arrived are in it. Meanwhile the form has the error bsUploading, and bsUploadFailed: { count } for those that failed. A form can empty the list, but not fill it: a file cannot be made from what a form stores. In a signal form, required takes an empty array for a value, so use minLength(path, 1) with multiple.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
@@ -102,6 +122,11 @@ export const API: ApiTable[] = [
       ['path', 'string', 'Where it was in its folder. Else its name.'],
       ['status', 'string', 'queued, uploading, success, error or canceled.'],
       ['progress', 'number', '0 to 100.'],
+      [
+        'previewUrl',
+        'string',
+        'For the src of an img only. It ends when the file leaves the list.',
+      ],
       ['response, error', 'R, unknown', 'What the server answered, or why it failed.'],
     ],
   },
@@ -120,6 +145,11 @@ export const API: ApiTable[] = [
         '$implicit, upload, cancel, retry, remove',
         'In place of a row of the list.',
       ],
+      [
+        'ng-template[bsUploadIcon]',
+        '$implicit',
+        'An icon by its name: dropzone, upload, cancel, retry, remove, success, error or file. Gives the file.',
+      ],
     ],
   },
   {
@@ -128,6 +158,8 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [
       ['locale', 'string', 'For sizes.'],
+      ['icons', "{ remove: 'bi bi-trash' }", 'Classes of an icon font, by the names above.'],
+      ['fileIcons', "{ '.pdf': 'bi bi-file-pdf' }", 'The same for files, by what accept takes.'],
       ['labels', 'Partial<BsFileUploadLabels>', 'All texts, also those for screen readers.'],
     ],
   },

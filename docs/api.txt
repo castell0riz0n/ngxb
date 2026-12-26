@@ -1352,6 +1352,7 @@ export interface BsUploadFile<R = unknown> {
     readonly progress: number;
     readonly response?: R;
     readonly error?: unknown;
+    readonly previewUrl?: string;
 }
 export type BsUploadEvent<R = unknown> = {
     type: 'progress';
@@ -1371,6 +1372,7 @@ export interface BsUploadRejection {
     file: File;
     reason: 'count' | 'size' | 'type';
 }
+export type BsUploadIconName = 'cancel' | 'dropzone' | 'error' | 'file' | 'remove' | 'retry' | 'success' | 'upload';
 export interface BsFileUploadLabels {
     dropzone: string;
     browse: string;
@@ -1378,6 +1380,8 @@ export interface BsFileUploadLabels {
     upload: (name: string) => string;
     cancel: (name: string) => string;
     retry: (name: string) => string;
+    zoom: (name: string) => string;
+    close: string;
     tooLarge: (name: string, max: string) => string;
     wrongType: (name: string) => string;
     tooMany: (max: number) => string;
@@ -1385,10 +1389,13 @@ export interface BsFileUploadLabels {
     uploaded: (name: string) => string;
     failed: (name: string) => string;
     canceled: (name: string) => string;
+    summary: (percent: string) => string;
 }
 export interface BsFileUploadConfig {
     locale?: string;
     labels?: Partial<BsFileUploadLabels>;
+    icons?: Partial<Record<BsUploadIconName, string>>;
+    fileIcons?: Record<string, string>;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -1416,6 +1423,21 @@ export declare class BsUploadItem {
     static ngTemplateContextGuard(_: BsUploadItem, context: unknown): context is BsUploadItemContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsUploadItem, "ng-template[bsUploadItem]", never, {}, {}, never, never, true, never>;
 }
+export interface BsUploadIconContext {
+    $implicit: BsUploadFile | null;
+}
+export declare class BsUploadIcon {
+    readonly name: import("@angular/core").InputSignal<BsUploadIconName>;
+    readonly template: TemplateRef<BsUploadIconContext>;
+    static ngTemplateContextGuard(_: BsUploadIcon, context: unknown): context is BsUploadIconContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsUploadIcon, "ng-template[bsUploadIcon]", never, {
+        "name": {
+            "alias": "bsUploadIcon";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
 export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlValueAccessor, Validator {
     readonly value: import("@angular/core").ModelSignal<V | V[] | null>;
     readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1431,6 +1453,9 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
     readonly fieldName: import("@angular/core").InputSignal<string>;
     readonly autoUpload: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly concurrency: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly showPreview: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly previewZoom: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly summary: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly valueMapper: import("@angular/core").InputSignal<((file: BsUploadFile<R>) => V) | undefined>;
     readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1538,6 +1563,21 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
             "required": false;
             "isSignal": true;
         };
+        "showPreview": {
+            "alias": "showPreview";
+            "required": false;
+            "isSignal": true;
+        };
+        "previewZoom": {
+            "alias": "previewZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "summary": {
+            "alias": "summary";
+            "required": false;
+            "isSignal": true;
+        };
         "disabled": {
             "alias": "disabled";
             "required": false;
@@ -1590,7 +1630,8 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
         "uploadCancel": "uploadCancel";
     }, [
         "dropzone",
-        "itemSlot"
+        "itemSlot",
+        "iconSlots"
     ], never, true, never>;
 }
 

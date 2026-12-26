@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   DestroyRef,
   effect,
   ElementRef,
@@ -19,6 +20,7 @@ import {
   numberAttribute,
   output,
   signal,
+  TemplateRef,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -29,18 +31,20 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
+import { ɵActiveTemplate, ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
+import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsCircularProgress, BsCircularProgressStatus } from '@whiteink/ngxb/progress';
 import { Subscription } from 'rxjs';
 import { formatSize, Found, matchesAccept, readDropped } from './files';
 import { LABELS } from './labels';
 import { send, sendWithHttp } from './sending';
-import { BsUploadDropzone, BsUploadItem, BsUploadItemContext } from './slots';
+import { BsUploadDropzone, BsUploadIcon, BsUploadItem, BsUploadItemContext } from './slots';
 import type {
   BsFileUploadLabels,
   BsUploadEvent,
   BsUploadFile,
   BsUploadFn,
+  BsUploadIconName,
   BsUploadRejection,
 } from './types';
 
@@ -53,6 +57,20 @@ const RINGS: Partial<Record<BsUploadFile['status'], BsCircularProgressStatus>> =
   success: 'success',
   error: 'error',
   canceled: 'muted',
+};
+
+/** What browsers draw and nothing else. An SVG could hold scripts and links. */
+const PICTURES = /^image\/(png|jpeg|gif|webp|avif|bmp)$/;
+
+const ICONS: Record<BsUploadIconName, string> = {
+  dropzone: 'M8 10.5v-8M4.75 5.5 8 2.25l3.25 3.25M2.5 10.5v3h11v-3',
+  upload: 'M8 13V3M4 7l4-4 4 4',
+  cancel: 'm4 4 8 8M12 4l-8 8',
+  remove: 'm4 4 8 8M12 4l-8 8',
+  retry: 'M13 8a5 5 0 1 1-1.5-3.55M13 2.5V5h-2.5',
+  success: 'M3.5 8.5l3 3 6-7',
+  error: 'M8 3v6M8 12.5v.01',
+  file: '',
 };
 
 let count = 0;
@@ -113,6 +131,12 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   readonly autoUpload = input(true, { transform: booleanAttribute });
   /** How many are sent at once. */
   readonly concurrency = input(3, { transform: (value: unknown) => numberAttribute(value, 3) });
+  /** Shows pictures small. */
+  readonly showPreview = input(true, { transform: booleanAttribute });
+  /** A press on a small picture shows it in a dialog. */
+  readonly previewZoom = input(false, { transform: booleanAttribute });
+  /** Shows how much of all files is sent, by their sizes. */
+  readonly summary = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   /** What is in the form. Default is the file of the list. */
   readonly valueMapper = input<(file: BsUploadFile<R>) => V>();
@@ -147,6 +171,10 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
 
   protected readonly dropzone = contentChild(BsUploadDropzone);
   protected readonly itemSlot = contentChild(BsUploadItem);
+  private readonly iconSlots = contentChildren(BsUploadIcon);
+  private readonly zoomed = viewChild.required<ɵActiveTemplate<BsActiveDialog>>('zoomed');
+  /** The picture in the dialog. */
+  protected readonly picture = signal<BsUploadFile<R> | null>(null);
   private readonly button = viewChild<ElementRef<HTMLButtonElement>>('button');
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -168,6 +196,26 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
         fieldName: this.fieldName(),
       }),
   );
+  /** Those that are canceled do not count. */
+  protected readonly total = computed(() => {
+    const items = this.list().filter(({ status }) => status !== 'canceled');
+    if (!this.summary() || !this.canSend() || !items.length) return null;
+    const bytes = (item: BsUploadFile) => item.size || 1;
+    const all = items.reduce((sum, item) => sum + bytes(item), 0);
+    const sent = items.reduce((sum, item) => sum + (bytes(item) * item.progress) / 100, 0);
+    const percent = Math.floor((sent / all) * 100);
+    const hasFailed = items.some(({ status }) => status === 'error');
+    const isDone = items.every(({ status }) => status === 'success');
+    const format = new Intl.NumberFormat(this.currentLocale(), { style: 'percent' });
+    return {
+      percent,
+      text: this.labels.summary(format.format(percent / 100)),
+      status: isDone ? 'success' : hasFailed && !this.isPending() ? 'error' : 'active',
+    } as const;
+  });
+  protected readonly paths: Record<string, string> = ICONS;
+  protected readonly zoomId = `bs-file-upload-zoom-${count}`;
+  private readonly dialogs = inject(BsDialogService);
   protected readonly messagesId = `bs-file-upload-messages-${count}`;
   protected readonly textId = `bs-file-upload-text-${count}`;
   /** With what stands on the button: people say that to press it. */
@@ -231,7 +279,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
     );
     inject(DestroyRef).onDestroy(() => {
       this.isGone = true;
-      this.halt();
+      this.forget(untracked(this.list));
     });
   }
 
@@ -245,7 +293,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   /** Empties the list. */
   clear(): void {
     const files = untracked(this.list);
-    this.halt();
+    this.forget(files);
     this.list.set([]);
     this.refused.set([]);
     this.updateValue();
@@ -255,7 +303,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   remove(id: string): void {
     const file = untracked(this.list).find((item) => item.id === id);
     if (!file) return;
-    this.halt([id]);
+    this.forget([file]);
     this.list.update((items) => items.filter((item) => item !== file));
     this.updateValue();
     this.fileRemoved.emit(file);
@@ -343,6 +391,33 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   protected noteOf({ name, status }: BsUploadFile): string | null {
     if (status === 'error') return this.labels.failed(name);
     return status === 'canceled' ? this.labels.canceled(name) : null;
+  }
+
+  protected iconSlot(name: BsUploadIconName): TemplateRef<unknown> | undefined {
+    return this.iconSlots().find((slot) => slot.name() === name)?.template;
+  }
+
+  /** Whether the app has one for the end of an upload. Else the ring draws its own. */
+  protected hasIcon(status: BsUploadFile['status']): boolean {
+    if (status !== 'success' && status !== 'error') return false;
+    return !!(this.iconSlot(status) ?? this.iconClass(status));
+  }
+
+  /** From the settings. */
+  protected iconClass(name: BsUploadIconName, item?: BsUploadFile): string | undefined {
+    const { icons, fileIcons = {} } = this.config;
+    const kind = item && Object.keys(fileIcons).find((accept) => matchesAccept(item.file, accept));
+    return (name === 'file' && kind && fileIcons[kind]) || icons?.[name];
+  }
+
+  protected zoom(item: BsUploadFile<R>): void {
+    this.picture.set(item);
+    this.dialogs.open(this.zoomed(), { size: 'lg', ariaLabelledBy: this.zoomId });
+  }
+
+  protected onBroken(item: BsUploadFile<R>): void {
+    this.revoke([item]);
+    this.change(item.id, { previewUrl: undefined });
   }
 
   protected sizeOf({ size }: BsUploadFile): string {
@@ -457,8 +532,18 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
     this.startNext();
   }
 
+  /** For those that leave the list. */
+  private forget(items: readonly BsUploadFile[]): void {
+    this.halt(items.map(({ id }) => id));
+    this.revoke(items);
+  }
+
+  private revoke(items: readonly BsUploadFile[]): void {
+    for (const { previewUrl } of items) if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }
+
   /** Stops those that are sent or wait for it, and gives their ids. */
-  private halt(ids = [...untracked(this.waiting), ...this.running.keys()]): string[] {
+  private halt(ids: string[]): string[] {
     const waiting = untracked(this.waiting);
     const halted = ids.filter((id) => waiting.includes(id) || this.running.has(id));
     this.waiting.set(waiting.filter((id) => !halted.includes(id)));
@@ -531,7 +616,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
       else added.push(this.toItem(file, path));
     }
     const replaced = added.length && !this.multiple() ? this.list() : [];
-    this.halt(replaced.map(({ id }) => id));
+    this.forget(replaced);
     if (added.length) {
       this.list.update((items) => [...(this.multiple() ? items : []), ...added]);
     }
@@ -549,7 +634,9 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   private toItem(file: File, path: string): BsUploadFile<R> {
     const { name, size, type } = file;
     const id = `bs-upload-${++count}`;
-    return { id, file, name, size, type, path, status: 'queued', progress: 0 };
+    const previewUrl =
+      this.showPreview() && PICTURES.test(type) ? URL.createObjectURL(file) : undefined;
+    return { id, file, name, size, type, path, status: 'queued', progress: 0, previewUrl };
   }
 
   private updateValue(): void {
@@ -579,7 +666,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   }
 
   private empty(): void {
-    this.halt();
+    this.forget(untracked(this.list));
     this.inValue = [];
     this.list.set([]);
     this.refused.set([]);

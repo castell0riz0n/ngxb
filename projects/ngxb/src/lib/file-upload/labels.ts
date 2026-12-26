@@ -7,6 +7,8 @@ export const LABELS: BsFileUploadLabels = {
   upload: (name) => `Upload ${name}`,
   cancel: (name) => `Cancel ${name}`,
   retry: (name) => `Try ${name} again`,
+  zoom: (name) => `Show ${name} larger`,
+  close: 'Close',
   tooLarge: (name, max) => `${name} is larger than ${max}.`,
   wrongType: (name) => `${name} is not of an accepted type.`,
   tooMany: (max) => (max === 1 ? 'Only one file fits.' : `Only ${max} files fit.`),
@@ -14,4 +16,5 @@ export const LABELS: BsFileUploadLabels = {
   uploaded: (name) => `${name} is uploaded.`,
   failed: (name) => `${name} could not be uploaded.`,
   canceled: (name) => `${name} is canceled.`,
+  summary: (percent) => `${percent} uploaded`,
 };

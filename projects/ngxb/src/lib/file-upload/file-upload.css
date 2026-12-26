@@ -80,6 +80,10 @@ svg {
 }
 .sign {
   font-size: 1.75rem;
+  line-height: 1;
+}
+.sign svg {
+  display: block;
   stroke-width: 1;
 }
 .browse {
@@ -116,23 +120,59 @@ ul {
 }
 .kind {
   position: relative;
-  display: flex;
+  display: grid;
   flex: none;
-  align-items: flex-end;
-  justify-content: center;
+  place-items: center;
   inline-size: 2.5rem;
   block-size: 2.5rem;
-  padding-block-end: 0.5rem;
-  font-size: 0.5625rem;
-  font-weight: 700;
+  padding: 0;
+  overflow: hidden;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--bs-fg-2);
+  background: none;
+  border: 0;
+  border-radius: var(--bs-radius-3);
 }
 .kind svg {
   position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
+}
+.kind img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.zoom {
+  cursor: zoom-in;
+}
+.zoom:focus-visible {
+  outline: var(--bs-focus-ring);
+  outline-offset: var(--bs-focus-ring-offset);
+}
+.extension {
+  align-self: end;
+  margin-block-end: 0.5rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+.large {
+  display: block;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+.dialog-title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-start: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 .text {
   flex: 1;

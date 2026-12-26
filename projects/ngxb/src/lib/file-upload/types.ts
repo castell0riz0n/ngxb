@@ -16,6 +16,8 @@ export interface BsUploadFile<R = unknown> {
   readonly progress: number;
   readonly response?: R;
   readonly error?: unknown;
+  /** For the `src` of an `<img>`. Only pictures have one, as long as they are in the list. */
+  readonly previewUrl?: string;
 }
 
 export type BsUploadEvent<R = unknown> =
@@ -44,6 +46,9 @@ export interface BsUploadRejection {
   reason: 'type' | 'size' | 'count';
 }
 
+export type BsUploadIconName =
+  'dropzone' | 'upload' | 'cancel' | 'retry' | 'remove' | 'success' | 'error' | 'file';
+
 export interface BsFileUploadLabels {
   /** Before `browse`, in the area where files can be dropped. */
   dropzone: string;
@@ -52,6 +57,9 @@ export interface BsFileUploadLabels {
   upload: (name: string) => string;
   cancel: (name: string) => string;
   retry: (name: string) => string;
+  zoom: (name: string) => string;
+  /** In the dialog with a picture. */
+  close: string;
   /** The limit is written out, such as `5 MB`. */
   tooLarge: (name: string, max: string) => string;
   wrongType: (name: string) => string;
@@ -60,12 +68,18 @@ export interface BsFileUploadLabels {
   uploaded: (name: string) => string;
   failed: (name: string) => string;
   canceled: (name: string) => string;
+  /** The number is written out, such as `45%`. */
+  summary: (percent: string) => string;
 }
 
 export interface BsFileUploadConfig {
   /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
   locale?: string;
   labels?: Partial<BsFileUploadLabels>;
+  /** Classes of an icon font, such as `'bi bi-trash'`. */
+  icons?: Partial<Record<BsUploadIconName, string>>;
+  /** The same for files, by `'.pdf'`, `'application/pdf'` or `'image/*'`. The first that fits. */
+  fileIcons?: Record<string, string>;
 }
 
 declare module '@whiteink/ngxb' {

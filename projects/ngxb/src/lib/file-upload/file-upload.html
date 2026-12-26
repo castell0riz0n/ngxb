@@ -19,9 +19,9 @@
     (click)="browse()"
   >
     <svg class="edge" aria-hidden="true"><rect width="100%" height="100%" /></svg>
-    <svg class="sign" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 10.5v-8M4.75 5.5 8 2.25l3.25 3.25M2.5 10.5v3h11v-3" />
-    </svg>
+    <span class="sign"
+      ><ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ name: 'dropzone' }"
+    /></span>
     <span [id]="textId">
       {{ labels.dropzone }} <span class="browse">{{ labels.browse }}</span>
     </span>
@@ -46,6 +46,20 @@
     }
   </ul>
 }
+@if (total(); as total) {
+  <div class="summary">
+    <!-- The text beside it says the same. -->
+    <bs-circular-progress
+      aria-hidden="true"
+      size="28"
+      strokeWidth="3"
+      [showValue]="false"
+      [value]="total.percent"
+      [status]="total.status"
+    />
+    <bdi>{{ total.text }}</bdi>
+  </div>
+}
 @if (files().length) {
   <ul class="files">
     @for (item of files(); track item.id) {
@@ -57,10 +71,29 @@
           />
         } @else {
           <div class="file">
-            <span class="kind" dir="ltr" aria-hidden="true">
-              <svg viewBox="0 0 32 40"><path d="M3 1.5h18l8.5 8.5v28.5H3zM21 1.5V10h8.5" /></svg>
-              {{ extensionOf(item) }}
-            </span>
+            @if (item.previewUrl) {
+              @if (previewZoom()) {
+                <button
+                  type="button"
+                  class="kind zoom"
+                  [attr.aria-label]="labels.zoom(item.name)"
+                  (click)="zoom(item)"
+                >
+                  <ng-container [ngTemplateOutlet]="small" [ngTemplateOutletContext]="{ item }" />
+                </button>
+              } @else {
+                <span class="kind">
+                  <ng-container [ngTemplateOutlet]="small" [ngTemplateOutletContext]="{ item }" />
+                </span>
+              }
+            } @else {
+              <span class="kind" aria-hidden="true">
+                <ng-container
+                  [ngTemplateOutlet]="icon"
+                  [ngTemplateOutletContext]="{ name: 'file', item }"
+                />
+              </span>
+            }
             <span class="text">
               <span class="name"
                 ><bdi>{{ item.path }}</bdi></span
@@ -85,8 +118,25 @@
                   [attr.aria-label]="labels.upload(item.name)"
                   (click)="contextOf(item).upload()"
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg>
+                  <ng-container
+                    [ngTemplateOutlet]="icon"
+                    [ngTemplateOutletContext]="{ name: 'upload', item }"
+                  />
                 </button>
+              } @else if (hasIcon(item.status)) {
+                <bs-circular-progress
+                  size="40"
+                  strokeWidth="3"
+                  [value]="item.status === 'uploading' ? item.progress || null : item.progress"
+                  [status]="ringOf(item)"
+                  [locale]="currentLocale()"
+                  [aria-label]="item.name"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="icon"
+                    [ngTemplateOutletContext]="{ name: item.status, item }"
+                  />
+                </bs-circular-progress>
               } @else {
                 <bs-circular-progress
                   size="40"
@@ -106,9 +156,10 @@
                 [attr.aria-label]="labels.retry(item.name)"
                 (click)="contextOf(item).retry()"
               >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M13 8a5 5 0 1 1-1.5-3.55M13 2.5V5h-2.5" />
-                </svg>
+                <ng-container
+                  [ngTemplateOutlet]="icon"
+                  [ngTemplateOutletContext]="{ name: 'retry', item }"
+                />
               </button>
             }
             <button
@@ -118,7 +169,10 @@
               [attr.aria-label]="isSending ? labels.cancel(item.name) : labels.remove(item.name)"
               (click)="isSending ? contextOf(item).cancel() : contextOf(item).remove()"
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+              <ng-container
+                [ngTemplateOutlet]="icon"
+                [ngTemplateOutletContext]="{ name: isSending ? 'cancel' : 'remove', item }"
+              />
             </button>
           </div>
         }
@@ -127,3 +181,45 @@
   </ul>
 }
 <span class="visually-hidden" role="status">{{ news() }}</span>
+
+<ng-template #icon let-name="name" let-item="item">
+  @if (iconSlot(name); as slot) {
+    <ng-container
+      [ngTemplateOutlet]="slot"
+      [ngTemplateOutletContext]="{ $implicit: item ?? null }"
+    />
+  } @else if (iconClass(name, item); as classes) {
+    <i [class]="classes" aria-hidden="true"></i>
+  } @else if (name === 'file') {
+    <svg viewBox="0 0 32 40" aria-hidden="true">
+      <path d="M3 1.5h18l8.5 8.5v28.5H3zM21 1.5V10h8.5" />
+    </svg>
+    <span class="extension">{{ extensionOf(item) }}</span>
+  } @else {
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="paths[name]" /></svg>
+  }
+</ng-template>
+
+<!-- The name stands beside it. -->
+<ng-template #small let-item="item">
+  <img alt="" decoding="async" [src]="item.previewUrl" (error)="onBroken(item)" />
+</ng-template>
+
+<ng-template #zoomed let-dialog>
+  @if (picture(); as item) {
+    <div class="dialog-header">
+      <h2 class="dialog-title" [id]="zoomId">
+        <bdi>{{ item.name }}</bdi>
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        [attr.aria-label]="labels.close"
+        (click)="dialog.dismiss()"
+      ></button>
+    </div>
+    <div class="dialog-body">
+      <img class="large" [src]="item.previewUrl" [alt]="item.name" />
+    </div>
+  }
+</ng-template>

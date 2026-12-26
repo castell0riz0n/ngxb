@@ -1,5 +1,5 @@
-import { Directive, inject, TemplateRef } from '@angular/core';
-import type { BsUploadFile } from './types';
+import { Directive, inject, input, TemplateRef } from '@angular/core';
+import type { BsUploadFile, BsUploadIconName } from './types';
 
 export interface BsUploadDropzoneContext {
   /** Opens the picker of the system. */
@@ -36,6 +36,22 @@ export class BsUploadItem {
   readonly template = inject<TemplateRef<BsUploadItemContext>>(TemplateRef);
 
   static ngTemplateContextGuard(_: BsUploadItem, context: unknown): context is BsUploadItemContext {
+    return true;
+  }
+}
+
+export interface BsUploadIconContext {
+  /** The file it stands for. The one of the dropzone has none. */
+  $implicit: BsUploadFile | null;
+}
+
+/** An icon of your own: `<ng-template bsUploadIcon="remove">`. */
+@Directive({ selector: 'ng-template[bsUploadIcon]' })
+export class BsUploadIcon {
+  readonly name = input.required<BsUploadIconName>({ alias: 'bsUploadIcon' });
+  readonly template = inject<TemplateRef<BsUploadIconContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(_: BsUploadIcon, context: unknown): context is BsUploadIconContext {
     return true;
   }
 }
