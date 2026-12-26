@@ -14087,7 +14087,7 @@
               "name": "items",
               "type": "BsTimelineItem<T>[]",
               "default": "[]",
-              "description": "id, title, start, and end, which is not included. Also laneId, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
+              "description": "id, title, start, and end, which is not included. Also laneId, dependsOn with the ids of the items before it, which lines lead from, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
             },
             {
               "name": "lanes",
@@ -14152,6 +14152,11 @@
               "name": "numerals",
               "type": "BsNumerals | undefined",
               "description": "Digits. Default: the locale's."
+            },
+            {
+              "name": "weekendDays",
+              "type": "readonly number[] | undefined",
+              "description": "The days that are shaded: 1 = Monday … 7 = Sunday. Without it, the usual ones of the calendar. Default: the calendar's."
             },
             {
               "name": "editable",
@@ -14221,12 +14226,12 @@
         {
           "name": "BsTimelineConfig",
           "kind": "interface",
-          "code": "interface BsTimelineConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    numerals?: BsNumerals;\n    /** 1 = Monday … 7 = Sunday. Decides the days off. */\n    firstDayOfWeek?: number;\n    labels?: Partial<BsTimelineLabels>;\n}"
+          "code": "interface BsTimelineConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    numerals?: BsNumerals;\n    /** The days off: 1 = Monday … 7 = Sunday. */\n    weekendDays?: readonly number[];\n    /** Decides the days off, too, if they are not set: the usual ones for such a week. */\n    firstDayOfWeek?: number;\n    labels?: Partial<BsTimelineLabels>;\n}"
         },
         {
           "name": "BsTimelineItem",
           "kind": "interface",
-          "code": "interface BsTimelineItem<T = unknown> {\n    id: number | string;\n    title: string;\n    /** On the user's own clock. */\n    start: Date;\n    /** Not included. A milestone needs none. */\n    end?: Date;\n    laneId?: number | string;\n    /** A CSS colour for the edge, the fill and the diamond. */\n    color?: string;\n    /** From 0 to 1. */\n    progress?: number;\n    /** A point in time, shown as a diamond. */\n    milestone?: boolean;\n    /** `false` keeps this one where it is. */\n    editable?: boolean;\n    data?: T;\n}"
+          "code": "interface BsTimelineItem<T = unknown> {\n    id: number | string;\n    title: string;\n    /** On the user's own clock. */\n    start: Date;\n    /** Not included. A milestone needs none. */\n    end?: Date;\n    laneId?: number | string;\n    /** The ids of items that have to end first. Lines lead from them to this one. */\n    dependsOn?: readonly (number | string)[];\n    /** A CSS colour for the edge, the fill and the diamond. */\n    color?: string;\n    /** From 0 to 1. */\n    progress?: number;\n    /** A point in time, shown as a diamond. */\n    milestone?: boolean;\n    /** `false` keeps this one where it is. */\n    editable?: boolean;\n    data?: T;\n}"
         },
         {
           "name": "BsTimelineItemEvent",
@@ -14236,7 +14241,7 @@
         {
           "name": "BsTimelineLabels",
           "kind": "interface",
-          "code": "interface BsTimelineLabels {\n    /** The name of the whole timeline. */\n    timeline: string;\n    /** The buttons of `showNavigation`. */\n    today: string;\n    previous: string;\n    next: string;\n    /** What screen readers hear for an item. */\n    item: (title: string, start: string, end: null | string, lane: null | string) => string;\n    /** Said after an item was moved or resized with the keyboard. */\n    moved: (title: string, start: string, end: null | string, lane: null | string) => string;\n}"
+          "code": "interface BsTimelineLabels {\n    /** The name of the whole timeline. */\n    timeline: string;\n    /** The buttons of `showNavigation`. */\n    today: string;\n    previous: string;\n    next: string;\n    /** What screen readers hear for an item. */\n    item: (title: string, start: string, end: null | string, lane: null | string) => string;\n    /** Added to an item with `dependsOn`, with the titles of the others. */\n    after: (titles: string) => string;\n    /** Said after an item was moved or resized with the keyboard. */\n    moved: (title: string, start: string, end: null | string, lane: null | string) => string;\n}"
         },
         {
           "name": "BsTimelineLane",
@@ -14275,7 +14280,7 @@
               "items",
               "BsTimelineItem[]",
               "[]",
-              "id, title, start, and end, which is not included. Also laneId, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
+              "id, title, start, and end, which is not included. Also laneId, dependsOn with the ids of the items before it, which lines lead from, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
             ],
             [
               "lanes",
@@ -14342,6 +14347,12 @@
               "boolean",
               "false",
               "Shows today, previous and next, and what is shown. Not above a feed. For buttons of your own, call move(by) and goToToday()."
+            ],
+            [
+              "weekendDays",
+              "readonly number[]",
+              "the calendar's",
+              "The days that are shaded: 1 for Monday to 7 for Sunday. An empty list shades none."
             ],
             [
               "editable",
@@ -14452,10 +14463,16 @@
               "As the inputs above."
             ],
             [
+              "weekendDays",
+              "readonly number[]",
+              "as above",
+              "As the input above."
+            ],
+            [
               "firstDayOfWeek",
               "number",
               "the calendar's",
-              "1 for Monday to 7 for Sunday. Decides which days are shaded as days off."
+              "1 for Monday to 7 for Sunday. Decides which days are shaded where weekendDays is not set."
             ],
             [
               "labels.timeline",
@@ -14468,6 +14485,12 @@
               "string",
               "'Today', 'Previous', 'Next'",
               "The buttons of showNavigation."
+            ],
+            [
+              "labels.after",
+              "(titles) => string",
+              "(titles) => `after ${titles}`",
+              "Added for screen readers to an item with dependsOn."
             ],
             [
               "labels.item, labels.moved",
@@ -14510,6 +14533,10 @@
               "Days off, and the line of now."
             ],
             [
+              "--ngxb-timeline-dependency-color",
+              "The lines from item to item."
+            ],
+            [
               "--ngxb-timeline-grid-color",
               "The lines."
             ]
@@ -14521,7 +14548,7 @@
           "id": "basic",
           "title": "Basic",
           "text": "Drag an item along the time or to another lane, and pull at its ends. With the keyboard: Alt and the arrow keys.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsContextMenuItem } from '@whiteink/ngxb/context-menu';\nimport {\n  BsTimeline,\n  BsTimelineChange,\n  BsTimelineItem,\n  BsTimelinePlace,\n} from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsTimeline],\n  template: `\n    <bs-timeline\n      [items]=\"items()\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      visibleDays=\"14\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n      [itemMenu]=\"itemMenu\"\n      [slotMenu]=\"slotMenu\"\n      (itemDrop)=\"change($event)\"\n      (itemResize)=\"change($event)\"\n      (itemClick)=\"last.set($event.item.title)\"\n      (slotClick)=\"last.set('A free day of ' + $event.laneId)\"\n    />\n    <p class=\"form-text\">Last click: {{ last() }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 'walls', title: 'Walls' },\n    { id: 'floor', title: 'Floor' },\n    { id: 'kitchen', title: 'Kitchen' },\n  ];\n  protected readonly last = signal('nothing yet');\n  protected readonly items = signal<BsTimelineItem[]>([\n    { id: 1, title: 'Plaster', start: day(21), end: day(24), laneId: 'walls', progress: 1 },\n    { id: 2, title: 'Paint', start: day(24), end: day(28), laneId: 'walls', progress: 0.4 },\n    { id: 3, title: 'Wiring', start: day(22), end: day(26), laneId: 'walls', color: 'orange' },\n    { id: 4, title: 'Tiles', start: day(27), end: day(31), laneId: 'floor' },\n    { id: 5, title: 'Cupboards', start: day(29), end: day(33), laneId: 'kitchen' },\n    { id: 6, title: 'Keys', start: day(34), milestone: true, laneId: 'kitchen', color: 'green' },\n  ]);\n\n  protected readonly itemMenu: BsContextMenuItem<BsTimelineItem>[] = [\n    {\n      label: 'Done',\n      icon: 'bi bi-check-lg',\n      action: (item) =>\n        this.items.update((items) =>\n          items.map((old) => (old.id === item.id ? { ...old, progress: 1 } : old)),\n        ),\n    },\n    {\n      label: 'Delete',\n      icon: 'bi bi-trash',\n      danger: true,\n      action: (item) => this.items.update((items) => items.filter((old) => old.id !== item.id)),\n    },\n  ];\n  protected readonly slotMenu: BsContextMenuItem<BsTimelinePlace>[] = [\n    {\n      label: 'New work here',\n      icon: 'bi bi-plus-lg',\n      action: (place) =>\n        this.items.update((items) => [\n          ...items,\n          { ...place, id: `new-${items.length}`, title: 'New work' },\n        ]),\n    },\n  ];\n\n  /** The timeline never changes the items itself. */\n  protected change({ item, newStart, newEnd, newLaneId }: BsTimelineChange): void {\n    this.items.update((items) =>\n      items.map((old) =>\n        old.id === item.id ? { ...old, start: newStart, end: newEnd, laneId: newLaneId } : old,\n      ),\n    );\n  }\n}\n\nfunction day(date: number): Date {\n  return new Date(2026, 11, date);\n}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsContextMenuItem } from '@whiteink/ngxb/context-menu';\nimport {\n  BsTimeline,\n  BsTimelineChange,\n  BsTimelineItem,\n  BsTimelinePlace,\n} from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsTimeline],\n  template: `\n    <bs-timeline\n      [items]=\"items()\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      visibleDays=\"14\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n      [itemMenu]=\"itemMenu\"\n      [slotMenu]=\"slotMenu\"\n      (itemDrop)=\"change($event)\"\n      (itemResize)=\"change($event)\"\n      (itemClick)=\"last.set($event.item.title)\"\n      (slotClick)=\"last.set('A free day of ' + $event.laneId)\"\n    />\n    <p class=\"form-text\">Last click: {{ last() }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 'walls', title: 'Walls' },\n    { id: 'floor', title: 'Floor' },\n    { id: 'kitchen', title: 'Kitchen' },\n  ];\n  protected readonly last = signal('nothing yet');\n  protected readonly items = signal<BsTimelineItem[]>([\n    { id: 1, title: 'Plaster', start: day(21), end: day(24), laneId: 'walls', progress: 1 },\n    {\n      id: 2,\n      title: 'Paint',\n      start: day(24),\n      end: day(28),\n      laneId: 'walls',\n      progress: 0.4,\n      dependsOn: [1, 3],\n    },\n    { id: 3, title: 'Wiring', start: day(22), end: day(26), laneId: 'walls', color: 'orange' },\n    { id: 4, title: 'Tiles', start: day(27), end: day(31), laneId: 'floor', dependsOn: [2] },\n    { id: 5, title: 'Cupboards', start: day(31), end: day(35), laneId: 'kitchen', dependsOn: [4] },\n    { id: 6, title: 'Keys', start: day(34), milestone: true, laneId: 'floor', color: 'green' },\n  ]);\n\n  protected readonly itemMenu: BsContextMenuItem<BsTimelineItem>[] = [\n    {\n      label: 'Done',\n      icon: 'bi bi-check-lg',\n      action: (item) =>\n        this.items.update((items) =>\n          items.map((old) => (old.id === item.id ? { ...old, progress: 1 } : old)),\n        ),\n    },\n    {\n      label: 'Delete',\n      icon: 'bi bi-trash',\n      danger: true,\n      action: (item) => this.items.update((items) => items.filter((old) => old.id !== item.id)),\n    },\n  ];\n  protected readonly slotMenu: BsContextMenuItem<BsTimelinePlace>[] = [\n    {\n      label: 'New work here',\n      icon: 'bi bi-plus-lg',\n      action: (place) =>\n        this.items.update((items) => [\n          ...items,\n          { ...place, id: `new-${items.length}`, title: 'New work' },\n        ]),\n    },\n  ];\n\n  /** The timeline never changes the items itself. */\n  protected change({ item, newStart, newEnd, newLaneId }: BsTimelineChange): void {\n    this.items.update((items) =>\n      items.map((old) =>\n        old.id === item.id ? { ...old, start: newStart, end: newEnd, laneId: newLaneId } : old,\n      ),\n    );\n  }\n}\n\nfunction day(date: number): Date {\n  return new Date(2026, 11, date);\n}\n"
         },
         {
           "id": "scales",

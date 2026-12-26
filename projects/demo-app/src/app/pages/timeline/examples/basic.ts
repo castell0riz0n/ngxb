@@ -41,11 +41,19 @@ export class BasicExample {
   protected readonly last = signal('nothing yet');
   protected readonly items = signal<BsTimelineItem[]>([
     { id: 1, title: 'Plaster', start: day(21), end: day(24), laneId: 'walls', progress: 1 },
-    { id: 2, title: 'Paint', start: day(24), end: day(28), laneId: 'walls', progress: 0.4 },
+    {
+      id: 2,
+      title: 'Paint',
+      start: day(24),
+      end: day(28),
+      laneId: 'walls',
+      progress: 0.4,
+      dependsOn: [1, 3],
+    },
     { id: 3, title: 'Wiring', start: day(22), end: day(26), laneId: 'walls', color: 'orange' },
-    { id: 4, title: 'Tiles', start: day(27), end: day(31), laneId: 'floor' },
-    { id: 5, title: 'Cupboards', start: day(29), end: day(33), laneId: 'kitchen' },
-    { id: 6, title: 'Keys', start: day(34), milestone: true, laneId: 'kitchen', color: 'green' },
+    { id: 4, title: 'Tiles', start: day(27), end: day(31), laneId: 'floor', dependsOn: [2] },
+    { id: 5, title: 'Cupboards', start: day(31), end: day(35), laneId: 'kitchen', dependsOn: [4] },
+    { id: 6, title: 'Keys', start: day(34), milestone: true, laneId: 'floor', color: 'green' },
   ]);
 
   protected readonly itemMenu: BsContextMenuItem<BsTimelineItem>[] = [

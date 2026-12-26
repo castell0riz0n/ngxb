@@ -508,7 +508,7 @@ Settings: `provideBsConfig({ timeline: … })`, a `BsTimelineConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `showNavigation` `calendar` `locale` `numerals` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
+| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `showNavigation` `calendar` `locale` `numerals` `weekendDays` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
 | `BsTimelineItemTemplate` | `ng-template[bsTimelineItem]` |  |  |
 
 ## @whiteink/ngxb/toast

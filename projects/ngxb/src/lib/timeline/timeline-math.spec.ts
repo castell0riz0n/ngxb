@@ -7,6 +7,7 @@ import {
 } from '@whiteink/ngxb/datepicker';
 import {
   buildRange,
+  connect,
   DAY,
   fromMinutes,
   place,
@@ -86,6 +87,30 @@ describe('buildRange', () => {
     expect(weekendOf(1)).toEqual([6, 7]);
     expect(weekendOf(6)).toEqual([5]);
     expect(weekendOf(7)).toEqual([5, 6]);
+  });
+});
+
+describe('connect', () => {
+  it('goes straight over where there is room, in both directions', () => {
+    expect(connect([10, 5], [50, 25], 1, 9)).toEqual([
+      [10, 5],
+      [18, 5],
+      [18, 25],
+      [50, 25],
+    ]);
+    expect(connect([50, 5], [10, 25], -1, 9)[1]).toEqual([42, 5]);
+  });
+
+  it('goes around where the other one begins too early', () => {
+    expect(connect([50, 5], [50, 25], 1, 9)).toEqual([
+      [50, 5],
+      [58, 5],
+      [58, 15],
+      [42, 15],
+      [42, 25],
+      [50, 25],
+    ]);
+    expect(connect([50, 5], [50, 5], 1, 9)[2]).toEqual([58, 14]);
   });
 });
 

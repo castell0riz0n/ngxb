@@ -15,5 +15,6 @@ export * from './lib/core/forced-colors';
 export * from './lib/core/dialog-base';
 export * from './lib/core/dialog-opener';
 export * from './lib/core/menu-back';
+export * from './lib/core/clock';
 export * from './lib/core/hash';
 export * from './lib/core/normalize';

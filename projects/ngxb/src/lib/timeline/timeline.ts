@@ -1,11 +1,10 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
-  afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
-  DestroyRef,
   Directive,
   ElementRef,
   inject,
@@ -17,8 +16,9 @@ import {
   output,
   signal,
   TemplateRef,
+  viewChild,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsDirectionality, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
 import {
   BsContextMenu,
   BsContextMenuContent,
@@ -36,6 +36,7 @@ import {
 import {
   BsTimelineScale,
   buildRange,
+  connect,
   DAY,
   fromMinutes,
   place,
@@ -54,6 +55,8 @@ export interface BsTimelineItem<T = unknown> {
   /** Not included. A milestone needs none. */
   end?: Date;
   laneId?: string | number;
+  /** The ids of items that have to end first. Lines lead from them to this one. */
+  dependsOn?: readonly (string | number)[];
   /** A CSS colour for the edge, the fill and the diamond. */
   color?: string;
   /** From 0 to 1. */
@@ -108,6 +111,8 @@ export interface BsTimelineLabels {
   next: string;
   /** What screen readers hear for an item. */
   item: (title: string, start: string, end: string | null, lane: string | null) => string;
+  /** Added to an item with `dependsOn`, with the titles of the others. */
+  after: (titles: string) => string;
   /** Said after an item was moved or resized with the keyboard. */
   moved: (title: string, start: string, end: string | null, lane: string | null) => string;
 }
@@ -116,7 +121,9 @@ export interface BsTimelineConfig {
   calendar?: BsCalendarInput;
   locale?: string;
   numerals?: BsNumerals;
-  /** 1 = Monday … 7 = Sunday. Decides the days off. */
+  /** The days off: 1 = Monday … 7 = Sunday. */
+  weekendDays?: readonly number[];
+  /** Decides the days off, too, if they are not set: the usual ones for such a week. */
   firstDayOfWeek?: number;
   labels?: Partial<BsTimelineLabels>;
 }
@@ -136,6 +143,7 @@ const DEFAULT_LABELS: BsTimelineLabels = {
   previous: 'Previous',
   next: 'Next',
   item: describe,
+  after: (titles) => `after ${titles}`,
   moved: describe,
 };
 
@@ -222,6 +230,7 @@ type Mode = 'move' | 'start' | 'end';
         </div>
       }
       <div
+        #scroller
         class="scroller"
         role="group"
         tabindex="0"
@@ -328,6 +337,13 @@ type Mode = 'move' | 'start' | 'end';
             </div>
           </div>
         }
+        @if (lines().length) {
+          <svg class="lines" aria-hidden="true">
+            @for (line of lines(); track $index) {
+              <path [attr.d]="line" />
+            }
+          </svg>
+        }
       </div>
       <span class="said" aria-live="polite">{{ said() }}</span>
     }
@@ -352,7 +368,24 @@ type Mode = 'move' | 'start' | 'end';
     .arrow:dir(rtl) {
       transform: scaleX(-1);
     }
+    /* Not at the inline start: its lines are measured from the left, in both directions. */
+    .lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .lines > path {
+      fill: none;
+      stroke: var(--ngxb-timeline-dependency-color, var(--bs-fg-2));
+      stroke-width: 1.5;
+    }
     .scroller {
+      position: relative;
       display: flex;
       flex-direction: column;
       overflow: auto;
@@ -721,6 +754,9 @@ export class BsTimeline<T = unknown> {
   private readonly appLocale = inject(LOCALE_ID);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly clock = ɵinjectClock();
+  private readonly direction = inject(BsDirectionality).dir;
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   protected readonly labels: BsTimelineLabels = { ...DEFAULT_LABELS, ...this.config.labels };
 
   readonly items = input<BsTimelineItem<T>[]>([]);
@@ -740,6 +776,8 @@ export class BsTimeline<T = unknown> {
   readonly calendar = input<BsCalendarInput>();
   readonly locale = input<string>();
   readonly numerals = input<BsNumerals>();
+  /** The days that are shaded: 1 = Monday … 7 = Sunday. Without it, the usual ones of the calendar. */
+  readonly weekendDays = input<readonly number[]>();
   readonly editable = input(true, { transform: booleanAttribute });
 
   /** A menu after a right click or a long press on an item. */
@@ -773,7 +811,9 @@ export class BsTimeline<T = unknown> {
     { by: -1, label: this.labels.previous, path: 'm10 3-5 5 5 5' },
     { by: 1, label: this.labels.next, path: 'm6 3 5 5-5 5' },
   ];
-  private readonly day = computed(() => Math.floor(toMinutes(this.date() ?? new Date()) / DAY));
+  private readonly day = computed(() =>
+    Math.floor(toMinutes(this.date() ?? this.clock.today()) / DAY),
+  );
   protected readonly title = computed(() => {
     const { start, end } = this.range();
     const options: Intl.DateTimeFormatOptions =
@@ -791,7 +831,7 @@ export class BsTimeline<T = unknown> {
       this.scale(),
       this.visibleDays(),
       this.monthRange(),
-      weekendOf(first),
+      this.weekendDays() ?? this.config.weekendDays ?? weekendOf(first),
     );
   });
 
@@ -801,14 +841,21 @@ export class BsTimeline<T = unknown> {
     computation: () => new Map<string | number, Times>(),
   });
   protected readonly drag = signal<Drag | null>(null);
-  /** Set in the browser only: a server has another clock. */
-  private readonly clock = signal<number | null>(null);
   protected readonly now = computed(() => {
-    const now = this.clock();
+    const time = this.clock.now();
+    if (!time) return null;
+    const now = toMinutes(time);
     const { start, end } = this.range();
-    return now === null || now < start || now >= end ? null : place(now, this.range());
+    return now < start || now >= end ? null : place(now, this.range());
   });
   protected readonly said = signal('');
+
+  private readonly hasLines = computed(
+    () => !this.isFeed() && this.items().some(({ dependsOn }) => dependsOn?.length),
+  );
+  private readonly resized = signal(0);
+  /** The paths from item to item. */
+  protected readonly lines = signal<string[]>([]);
 
   /** The free place that the arrow keys move. */
   protected readonly cursor = linkedSignal({
@@ -833,7 +880,7 @@ export class BsTimeline<T = unknown> {
 
   protected readonly head = computed(() => {
     const { slots, groups } = this.range();
-    const today = this.clock() === null ? -1 : Math.floor(this.clock()! / DAY);
+    const today = Math.floor(toMinutes(this.clock.today()) / DAY);
     const subDay = this.step() < DAY;
     return {
       groups: groups.map((group) => ({
@@ -881,7 +928,7 @@ export class BsTimeline<T = unknown> {
           row: rows[i],
           at: place(start, range),
           size: place(end, range) - place(start, range),
-          label: this.labels.item(...this.words(item, { start, end, laneId: lane.id })),
+          label: this.nameOf(item, { start, end, laneId: lane.id }),
         })),
       };
     });
@@ -894,12 +941,66 @@ export class BsTimeline<T = unknown> {
   );
 
   constructor() {
-    const destroy = inject(DestroyRef);
-    afterNextRender(() => {
-      const tick = () => this.clock.set(toMinutes(new Date()));
-      tick();
-      const timer = setInterval(tick, 60_000);
-      destroy.onDestroy(() => clearInterval(timer));
+    // Lanes can be higher than their items, by a long name, so where a line goes has to be measured.
+    afterRenderEffect((onCleanup) => {
+      const scroller = this.scroller()?.nativeElement;
+      if (!scroller || !this.hasLines()) return;
+      this.lanes();
+      const observer = new ResizeObserver(() => this.resized.update((count) => count + 1));
+      for (const element of [scroller, ...scroller.children]) observer.observe(element);
+      onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect(() => {
+      this.view();
+      this.orientation();
+      this.direction();
+      this.resized();
+      const scroller = this.scroller()?.nativeElement;
+      this.lines.set(scroller && this.hasLines() ? this.measure(scroller) : []);
+    });
+  }
+
+  private measure(scroller: HTMLElement): string[] {
+    const outer = scroller.getBoundingClientRect();
+    const isVertical = this.orientation() === 'vertical';
+    const way = !isVertical && this.isRtl() ? -1 : 1;
+    const x = scroller.scrollLeft - outer.left - scroller.clientLeft;
+    const y = scroller.scrollTop - outer.top - scroller.clientTop;
+    const boxes = new Map(
+      [...scroller.querySelectorAll<HTMLElement>('[data-id]')].map((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        const box = { left: left + x, top: top + y, width, height };
+        return [element.dataset['id'], box] as const;
+      }),
+    );
+    const write = (along: number, across: number) =>
+      isVertical ? `${across} ${along}` : `${along} ${across}`;
+    return this.items().flatMap(({ id, dependsOn = [] }) => {
+      const to = boxes.get(String(id));
+      return dependsOn.flatMap((other) => {
+        const from = boxes.get(String(other));
+        // One of them is not in what is shown.
+        if (!to || !from) return [];
+        const corners = isVertical
+          ? connect(
+              [from.top + from.height, from.left + from.width / 2],
+              [to.top, to.left + to.width / 2],
+              1,
+              from.width / 2 + 2,
+            )
+          : connect(
+              [way === 1 ? from.left + from.width : from.left, from.top + from.height / 2],
+              [way === 1 ? to.left : to.left + to.width, to.top + to.height / 2],
+              way,
+              from.height / 2 + 2,
+            );
+        const [along, across] = corners[corners.length - 1];
+        const back = along - 5 * way;
+        return [
+          `M${corners.map((corner) => write(...corner)).join('L')}` +
+            `M${write(back, across - 4)}L${write(along, across)}L${write(back, across + 4)}`,
+        ];
+      });
     });
   }
 
@@ -917,7 +1018,7 @@ export class BsTimeline<T = unknown> {
   }
 
   goToToday(): void {
-    this.date.set(fromMinutes(Math.floor(toMinutes(new Date()) / DAY) * DAY));
+    this.date.set(this.clock.today());
   }
 
   protected canChange(item: BsTimelineItem<T>): boolean {
@@ -943,6 +1044,14 @@ export class BsTimeline<T = unknown> {
   }
 
   /** The title, the start, the end and the lane, as people read them. */
+  /** For screen readers, which do not see the lines. */
+  private nameOf(item: BsTimelineItem<T>, times: Times): string {
+    const name = this.labels.item(...this.words(item, times));
+    const others = this.items().filter(({ id }) => item.dependsOn?.includes(id));
+    if (!others.length) return name;
+    return `${name}, ${this.labels.after(others.map(({ title }) => title).join(', '))}`;
+  }
+
   private words(
     item: BsTimelineItem<T>,
     { start, end, laneId }: Times,

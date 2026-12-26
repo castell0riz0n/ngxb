@@ -11,7 +11,7 @@ export const API: ApiTable[] = [
         'items',
         'BsTimelineItem[]',
         '[]',
-        'id, title, start, and end, which is not included. Also laneId, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them.',
+        'id, title, start, and end, which is not included. Also laneId, dependsOn with the ids of the items before it, which lines lead from, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them.',
       ],
       ['lanes', 'BsTimelineLane[]', '[]', 'id and title. Without lanes, all items are in one.'],
       ['orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Which way the time runs.'],
@@ -43,6 +43,12 @@ export const API: ApiTable[] = [
         'boolean',
         'false',
         'Shows today, previous and next, and what is shown. Not above a feed. For buttons of your own, call move(by) and goToToday().',
+      ],
+      [
+        'weekendDays',
+        'readonly number[]',
+        "the calendar's",
+        'The days that are shaded: 1 for Monday to 7 for Sunday. An empty list shades none.',
       ],
       ['editable', 'boolean', 'true', 'Whether items can be moved and resized.'],
       [
@@ -102,11 +108,12 @@ export const API: ApiTable[] = [
     codeColumns: 3,
     rows: [
       ['calendar, locale, numerals', 'as above', 'as above', 'As the inputs above.'],
+      ['weekendDays', 'readonly number[]', 'as above', 'As the input above.'],
       [
         'firstDayOfWeek',
         'number',
         "the calendar's",
-        '1 for Monday to 7 for Sunday. Decides which days are shaded as days off.',
+        '1 for Monday to 7 for Sunday. Decides which days are shaded where weekendDays is not set.',
       ],
       ['labels.timeline', 'string', "'Timeline'", 'The name of the timeline for screen readers.'],
       [
@@ -114,6 +121,12 @@ export const API: ApiTable[] = [
         'string',
         "'Today', 'Previous', 'Next'",
         'The buttons of showNavigation.',
+      ],
+      [
+        'labels.after',
+        '(titles) => string',
+        '(titles) => `after ${titles}`',
+        'Added for screen readers to an item with dependsOn.',
       ],
       [
         'labels.item, labels.moved',
@@ -135,6 +148,7 @@ export const API: ApiTable[] = [
       ['--ngxb-timeline-max-height', 'Above this it scrolls, and the header stays.'],
       ['--ngxb-timeline-item-bg, --ngxb-timeline-item-color', 'An item, and its edge.'],
       ['--ngxb-timeline-weekend-bg, --ngxb-timeline-now-color', 'Days off, and the line of now.'],
+      ['--ngxb-timeline-dependency-color', 'The lines from item to item.'],
       ['--ngxb-timeline-grid-color', 'The lines.'],
     ],
   },

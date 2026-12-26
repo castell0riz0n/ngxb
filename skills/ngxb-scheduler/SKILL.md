@@ -61,6 +61,8 @@ export class Plan {
 - Each `id` has to be its own.
 - `[editable]="false"` is for all, `editable: false` on an event is for that one.
 - The timeline shows its buttons for today, before and after with `showNavigation`. Bind `[(date)]` to know where people are.
+- `dependsOn` of a timeline's item takes the ids of those before it, and draws lines from them. It only shows them: moving one does not move the others.
+- `[weekendDays]` of the timeline sets the shaded days, 1 for Monday to 7 for Sunday. Without it they are guessed from the first day of the week.
 - `(rangeChange)` of the scheduler tells which days are shown, also at first. Load events there.
 
 ## Calendars

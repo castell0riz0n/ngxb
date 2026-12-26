@@ -67,7 +67,7 @@ export function buildRange(
   scale: BsTimelineScale,
   days: number,
   months: number,
-  weekend: number[],
+  weekend: readonly number[],
 ): TimelineRange {
   const step = slotMinutes(scale);
   const perDay = DAY / step;
@@ -108,6 +108,21 @@ export function buildRange(
 /** Where a time is between the ends of the range, from 0 to 1. */
 export function place(minutes: number, range: { start: number; end: number }): number {
   return Math.min(1, Math.max(0, (minutes - range.start) / (range.end - range.start)));
+}
+
+type Corner = readonly [along: number, across: number];
+
+/**
+ * The corners of a line from the end of an item to the start of another. `way` is -1 where the time
+ * runs to the left, and `room` is how far the line goes aside to pass an item in the same row.
+ */
+export function connect(from: Corner, to: Corner, way: 1 | -1, room: number, gap = 8): Corner[] {
+  const out = from[0] + way * gap;
+  const into = to[0] - way * gap;
+  if ((into - out) * way >= 0) return [from, [out, from[1]], [out, to[1]], to];
+  const isSameRow = Math.abs(from[1] - to[1]) < 1;
+  const middle = isSameRow ? from[1] + room : (from[1] + to[1]) / 2;
+  return [from, [out, from[1]], [out, middle], [into, middle], [into, to[1]], to];
 }
 
 /** A row for each item, so that those at the same time are below each other. Returns the rows by index. */

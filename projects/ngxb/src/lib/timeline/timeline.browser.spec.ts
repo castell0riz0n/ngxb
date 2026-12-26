@@ -45,6 +45,7 @@ const ITEMS: BsTimelineItem[] = [
         [items]="items()"
         [lanes]="lanes"
         showNavigation
+        [weekendDays]="weekendDays()"
         [monthRange]="1"
         [(date)]="date"
         [scale]="scale()"
@@ -80,6 +81,7 @@ class Host {
   readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
   readonly layout = signal<'grid' | 'feed' | 'feed-alternating'>('grid');
   readonly editable = signal(true);
+  readonly weekendDays = signal<number[] | undefined>(undefined);
   readonly clicks: unknown[] = [];
   readonly slots: BsTimelineSlot[] = [];
   readonly drops: BsTimelineChange[] = [];
@@ -335,6 +337,71 @@ describe('BsTimeline', () => {
     const track = document.querySelectorAll('.track')[1];
     const rect = track.getBoundingClientRect();
     expect(await open(track, rect.left + 60 * 4 + 10, rect.bottom - 3)).toBe('New on 25 in 2');
+  });
+
+  it('shades the days off that it is told', async () => {
+    const page = await Page.open(Host);
+    const shaded = () => {
+      const { left } = el('.track').getBoundingClientRect();
+      return [...document.querySelectorAll('.lane:nth-of-type(2) .weekend')].map((weekend) =>
+        Math.round((weekend.getBoundingClientRect().left - left) / 60),
+      );
+    };
+    // From a Monday.
+    expect(shaded()).toEqual([5, 6]);
+    page.host.weekendDays.set([5]);
+    await page.settle();
+    expect(shaded()).toEqual([4]);
+    page.host.weekendDays.set([]);
+    await page.settle();
+    expect(shaded()).toEqual([]);
+  });
+
+  it.each([
+    ['ltr', 'horizontal'],
+    ['rtl', 'horizontal'],
+    ['ltr', 'vertical'],
+  ] as const)('leads lines from item to item: %s, %s', async (dir, way) => {
+    const page = await Page.open(Host, (host) => {
+      host.dir.set(dir);
+      host.orientation.set(way);
+      host.items.set(ITEMS.map((it) => (it.id === 'b' ? { ...it, dependsOn: ['c', 'gone'] } : it)));
+    });
+    /** Where the line begins and ends on the screen. */
+    const ends = () => {
+      const path = el('.lines path') as unknown as SVGPathElement;
+      const line = path.getAttribute('d')!.split('M')[1].split('L');
+      const { x, y } = el('.lines').getBoundingClientRect();
+      return [line[0], line[line.length - 1]].map((point) => {
+        const [left, top] = point.split(' ').map(Number);
+        return { x: left + x, y: top + y };
+      });
+    };
+    const check = () => {
+      const [from, to] = [item('c'), item('b')].map((it) => it.getBoundingClientRect());
+      const [first, last] = ends();
+      if (way === 'vertical') {
+        expect(first.y).toBeCloseTo(from.bottom, 0);
+        expect(last.y).toBeCloseTo(to.top, 0);
+        expect(last.x).toBeCloseTo(to.left + to.width / 2, 0);
+      } else {
+        expect(first.x).toBeCloseTo(dir === 'ltr' ? from.right : from.left, 0);
+        expect(last.x).toBeCloseTo(dir === 'ltr' ? to.left : to.right, 0);
+        expect(last.y).toBeCloseTo(to.top + to.height / 2, 0);
+      }
+    };
+    await page.settle();
+    expect(document.querySelectorAll('.lines path').length).toBe(1);
+    check();
+    expect(item('b').ariaLabel).toContain(', after Doors');
+    // It also follows a drag, and what is scrolled.
+    const step = way === 'vertical' ? [0, 60] : [dir === 'ltr' ? 60 : -60, 0];
+    await drag(page, item('b'), step[0], step[1]);
+    await page.settle();
+    check();
+    el('.scroller').scrollLeft = dir === 'ltr' ? 40 : -40;
+    check();
+    await expectAccessible();
   });
 
   it('runs down the page, with the lanes side by side', async () => {

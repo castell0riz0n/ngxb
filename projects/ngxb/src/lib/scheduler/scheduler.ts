@@ -24,7 +24,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BsOverlayStackService, ɵinjectBsConfig, ɵlockScroll } from '@whiteink/ngxb';
+import { BsOverlayStackService, ɵinjectBsConfig, ɵinjectClock, ɵlockScroll } from '@whiteink/ngxb';
 import {
   BsContextMenu,
   BsContextMenuContent,
@@ -295,14 +295,8 @@ export class BsScheduler<T = unknown, D = unknown> {
       this.firstDayOfWeek() ?? this.dates.firstDayOfWeek ?? this.ctx().calendar.getFirstDayOfWeek(),
   );
 
-  /** Not on a server, whose clock is another one. */
-  private readonly now = signal<number | null>(null);
-  protected readonly today = computed(() => {
-    const now = this.now();
-    if (now !== null) return dayOf(now);
-    const { calendar } = this.ctx();
-    return calendar.toJulianDay(calendar.getToday());
-  });
+  private readonly time = ɵinjectClock();
+  protected readonly today = computed(() => dayOf(toStamp(this.time.today())));
   private readonly shownDay = computed(() => this.adapter.fromModel(this.date()) ?? this.today());
   private readonly shownDate = computed(() => this.ctx().calendar.fromJulianDay(this.shownDay()));
 
@@ -468,8 +462,9 @@ export class BsScheduler<T = unknown, D = unknown> {
     }));
   });
   protected readonly nowStyle = computed(() => {
-    const now = this.now();
-    if (now === null) return null;
+    const time = this.time.now();
+    if (!time) return null;
+    const now = toStamp(time);
     const columns = this.shownColumns();
     const index = columns.findIndex(({ jdn }) => jdn === dayOf(now));
     const at = (minuteOf(now) - this.first()) / (this.last() - this.first());
@@ -542,12 +537,6 @@ export class BsScheduler<T = unknown, D = unknown> {
       untracked(() =>
         this.rangeChange.emit({ start: toDate(from * DAY), end: toDate(to * DAY), view }),
       );
-    });
-    afterNextRender(() => {
-      const tick = () => this.now.set(toStamp(new Date()));
-      tick();
-      const timer = setInterval(tick, 60_000);
-      destroyRef.onDestroy(() => clearInterval(timer));
     });
     afterRenderEffect(() => {
       const scroller = this.scroller()?.nativeElement;

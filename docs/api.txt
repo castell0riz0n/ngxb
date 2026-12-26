@@ -4208,6 +4208,7 @@ export interface BsTimelineItem<T = unknown> {
     start: Date;
     end?: Date;
     laneId?: number | string;
+    dependsOn?: readonly (number | string)[];
     color?: string;
     progress?: number;
     milestone?: boolean;
@@ -4246,12 +4247,14 @@ export interface BsTimelineLabels {
     previous: string;
     next: string;
     item: (title: string, start: string, end: null | string, lane: null | string) => string;
+    after: (titles: string) => string;
     moved: (title: string, start: string, end: null | string, lane: null | string) => string;
 }
 export interface BsTimelineConfig {
     calendar?: BsCalendarInput;
     locale?: string;
     numerals?: BsNumerals;
+    weekendDays?: readonly number[];
     firstDayOfWeek?: number;
     labels?: Partial<BsTimelineLabels>;
 }
@@ -4291,6 +4294,7 @@ export declare class BsTimeline<T = unknown> {
     readonly calendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
     readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
+    readonly weekendDays: import("@angular/core").InputSignal<readonly number[] | undefined>;
     readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly itemMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelineItem<T>> | null | undefined>;
     readonly slotMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelinePlace> | null | undefined>;
@@ -4360,6 +4364,11 @@ export declare class BsTimeline<T = unknown> {
         };
         "numerals": {
             "alias": "numerals";
+            "required": false;
+            "isSignal": true;
+        };
+        "weekendDays": {
+            "alias": "weekendDays";
             "required": false;
             "isSignal": true;
         };
