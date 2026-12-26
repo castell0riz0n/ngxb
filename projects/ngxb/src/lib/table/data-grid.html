@@ -1,7 +1,44 @@
-@if (toolbar() || showSearch()) {
+@if (toolbar() || showSearch() || showColumns() || showDensity() || showExport()) {
   <div class="toolbar">
     @if (toolbar(); as toolbar) {
       <ng-container [ngTemplateOutlet]="toolbar.template" />
+    }
+    @if (showColumns()) {
+      <button type="button" class="btn-outline theme-secondary btn-sm" [bsMenuToggle]="columnMenu">
+        {{ labels.columns }}
+      </button>
+      <div bsMenu autoClose="outside" #columnMenu="bsMenu">
+        @for (column of columns(); track column) {
+          @if (column.header()) {
+            <button
+              [bsMenuCheck]="!column.hidden()"
+              [disabled]="!column.hidden() && shown().length === 1"
+              (bsMenuCheckChange)="column.hidden.set(!$event)"
+            >
+              {{ column.header() }} <ng-container [ngTemplateOutlet]="check" />
+            </button>
+          }
+        }
+      </div>
+    }
+    @if (showDensity()) {
+      <button type="button" class="btn-outline theme-secondary btn-sm" [bsMenuToggle]="densityMenu">
+        {{ labels.density }}
+      </button>
+      <div bsMenu #densityMenu="bsMenu">
+        <div [attr.aria-label]="labels.density" [(bsMenuRadioGroup)]="density">
+          @for (one of densities; track one) {
+            <button [bsMenuRadio]="one">
+              {{ labels.densities[one] }} <ng-container [ngTemplateOutlet]="check" />
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @if (showExport()) {
+      <button type="button" class="btn-outline theme-secondary btn-sm" (click)="exportCsv()">
+        {{ labels.export }}
+      </button>
     }
     @if (showSearch()) {
       <input
@@ -16,23 +53,29 @@
     }
   </div>
 }
-<div class="scroll">
+<div class="scroll" [style.scroll-padding-block-start.px]="stickyHeader() ? sizes().head : null">
   <table
     #table
     bsGrid
     class="mb-0"
+    [class.table-sm]="density() === 'compact'"
+    [class.spacious]="density() === 'spacious'"
+    [class.sticky]="stickyHeader()"
     [attr.aria-busy]="loading() || null"
     rowWrap="nowrap"
     colWrap="nowrap"
     [attr.aria-label]="ariaLabel()"
     [attr.aria-labelledby]="ariaLabelledby()"
+    (pointerdown)="isPointer.set(true)"
+    (keydown)="isPointer.set(false)"
+    (focusin)="uncover($event)"
     (keydown.pagedown)="moveBy(10, $event)"
     (keydown.pageup)="moveBy(-10, $event)"
   >
     <thead>
       <tr bsGridRow>
         @if (selectable()) {
-          <td bsGridCell class="tool">
+          <td bsGridCell class="tool" [bsStick]="0">
             @if (selectable() === 'multiple' && rows().length) {
               <input
                 type="checkbox"
@@ -47,14 +90,16 @@
           </td>
         }
         @if (detail()) {
-          <td bsGridCell class="tool"></td>
+          <td bsGridCell class="tool" [bsStick]="selectable() ? 1 : 0"></td>
         }
-        @for (column of shown(); track column) {
+        @for (column of shown(); track column; let index = $index) {
           <th
             bsGridCell
+            [bsStick]="extra() + index"
             scope="col"
             [class.number]="column.type() === 'number'"
             [style.width]="column.width()"
+            [style.min-width]="column.width()"
             [attr.aria-sort]="orders()[column.field()]?.name"
           >
             @if (enableSorting() && column.sortable()) {
@@ -90,13 +135,13 @@
       @if (hasFilters()) {
         <tr bsGridRow>
           @if (selectable()) {
-            <td bsGridCell></td>
+            <td bsGridCell [bsStick]="0"></td>
           }
           @if (detail()) {
-            <td bsGridCell></td>
+            <td bsGridCell [bsStick]="selectable() ? 1 : 0"></td>
           }
-          @for (column of shown(); track column) {
-            <td bsGridCell>
+          @for (column of shown(); track column; let index = $index) {
+            <td bsGridCell [bsStick]="extra() + index">
               @if (column.filterable()) {
                 <div
                   bsGridCellWidget
@@ -136,7 +181,7 @@
         @let isChosen = selectable() ? chosen().has(id) : null;
         <tr bsGridRow data-row [class.table-active]="isChosen" [attr.aria-selected]="isChosen">
           @if (selectable()) {
-            <td bsGridCell class="tool">
+            <td bsGridCell class="tool" [bsStick]="0">
               <input
                 type="checkbox"
                 class="check"
@@ -148,7 +193,7 @@
             </td>
           }
           @if (detail()) {
-            <td bsGridCell class="tool">
+            <td bsGridCell class="tool" [bsStick]="selectable() ? 1 : 0">
               <button
                 type="button"
                 bsGridCellWidget
@@ -165,7 +210,7 @@
             </td>
           }
           @for (column of shown(); track column) {
-            <td bsGridCell [class.number]="column.type() === 'number'">
+            <td bsGridCell [bsStick]="extra() + $index" [class.number]="column.type() === 'number'">
               @if (column.interactive()) {
                 <div
                   bsGridCellWidget
@@ -196,6 +241,7 @@
                 bsGridField
                 widgetType="complex"
                 role="group"
+                class="details"
                 [id]="uid + index"
                 [attr.aria-label]="labels.details(numberOf(index))"
               >
@@ -287,4 +333,21 @@
   } @else {
     {{ text(column, row) }}
   }
+</ng-template>
+
+<ng-template #check>
+  <svg
+    class="menu-item-check"
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m3 8.5 3 3 7-7" />
+  </svg>
 </ng-template>

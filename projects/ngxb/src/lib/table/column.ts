@@ -123,6 +123,10 @@ export class BsColumn<T = unknown> {
   readonly compare = input<(a: never, b: never) => number>();
   /** Its cells have buttons, links or fields. Enter goes into them and Escape comes back. */
   readonly interactive = input(false, { transform: booleanAttribute });
+  /** What a CSV file gets in place of the value. */
+  readonly exportValue = input<(row: T) => string>();
+  /** The side at which it stays in view when the table scrolls. */
+  readonly sticky = input<'start' | 'end' | null>(null);
   /** Such as `'12rem'`. */
   readonly width = input<string>();
   readonly hidden = model(false);

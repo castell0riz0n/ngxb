@@ -17,7 +17,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |
 | `@whiteink/ngxb/drawer`         | Panels from a side of the window, also for a navbar that collapses                                                          |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
-| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows                                                        |
+| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV                 |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
 | `@whiteink/ngxb/menu`           | Menus and submenus beside a button                                                                                          |

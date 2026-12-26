@@ -11,7 +11,8 @@ export {
 } from './column';
 export type { BsCellContext, BsGridErrorContext, BsGridFilterRef } from './column';
 export { BsDataGrid } from './data-grid';
-export type { BsGridConfig, BsGridLabels } from './labels';
+export type { BsCsvOptions } from './data-grid';
+export type { BsGridConfig, BsGridDensity, BsGridLabels } from './labels';
 export type {
   BsGridColumnType,
   BsGridNumberFilter,

@@ -1,5 +1,7 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
+import { CompactExample } from './examples/compact';
+import { CustomExample } from './examples/custom';
 import { ServerExample } from './examples/server';
 import { SOURCES } from './sources';
 
@@ -17,5 +19,19 @@ export const EXAMPLES: Example[] = [
     text: 'The grid only tells which rows it needs, also at the start, and the app loads them. The old rows stay until the new ones are there. Let the server fail to see the way back.',
     component: ServerExample,
     source: SOURCES['server'],
+  },
+  {
+    id: 'custom',
+    title: 'Cells of your own, choices and details',
+    text: 'The name and the last column stay in view when the table scrolls. The choice stays when the page changes.',
+    component: CustomExample,
+    source: SOURCES['custom'],
+  },
+  {
+    id: 'compact',
+    title: 'Much in a small place',
+    text: 'The head and the first column stay in view. For that, the grid needs a height of its own. The file has all rows, in the order on screen.',
+    component: CompactExample,
+    source: SOURCES['compact'],
   },
 ];

@@ -1,5 +1,8 @@
 import type { BsGridNumberOperator } from './query';
 
+/** How much room the rows have. */
+export type BsGridDensity = 'compact' | 'comfortable' | 'spacious';
+
 export interface BsGridLabels {
   /** The field that looks in all columns. */
   search: string;
@@ -16,6 +19,10 @@ export interface BsGridLabels {
   no: string;
   /** There are no rows, or none that pass the filters. */
   empty: string;
+  columns: string;
+  density: string;
+  densities: Record<BsGridDensity, string>;
+  export: string;
   loading: string;
   error: string;
   retry: string;
@@ -57,6 +64,10 @@ export const DEFAULT_LABELS: BsGridLabels = {
   yes: 'Yes',
   no: 'No',
   empty: 'No items',
+  columns: 'Columns',
+  density: 'Density',
+  densities: { compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' },
+  export: 'Export',
   loading: 'Loading',
   error: 'The rows could not be loaded.',
   retry: 'Try again',

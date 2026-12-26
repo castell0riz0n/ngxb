@@ -44,6 +44,17 @@ describe('Shell in a browser', () => {
       expect(main().scrollTop).toBe(0);
     });
 
+    // A text for screen readers is out of the flow, and must not stick out of what scrolls.
+    it('stands still on every page', async () => {
+      const { go } = await open(`/${PAGES[0].id}`, 1280);
+      const moved: string[] = [];
+      for (const { id } of PAGES) {
+        await go(`/${id}`);
+        if (root.scrollHeight > window.innerHeight) moved.push(id);
+      }
+      expect(moved).toEqual([]);
+    }, 30_000);
+
     it('shows a new page from its top, and leaves the list where it is', async () => {
       const { fixture } = await open('/css-only', 1280);
       main().scrollTop = 100;

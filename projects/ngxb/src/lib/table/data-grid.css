@@ -1,4 +1,6 @@
 :host {
+  /* Holds the hidden text, which would stick out of an app's scrolling part. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -15,8 +17,26 @@
   margin-inline-start: auto;
 }
 .scroll {
+  container-type: inline-size;
   min-block-size: 0;
   overflow: auto;
+}
+table {
+  /* Lines between collapsed cells do not stay with a sticky cell. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.spacious {
+  --bs-table-cell-padding-y: 0.875rem;
+}
+.sticky thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+[style*='inset-inline'] {
+  position: sticky;
+  z-index: 1;
 }
 th,
 td {
@@ -56,6 +76,12 @@ td {
 .tool {
   inline-size: 1px;
   min-inline-size: 2.25rem;
+}
+/* As wide as what is in view, and not as the whole table. */
+.details {
+  position: sticky;
+  inset-inline-start: var(--bs-table-cell-padding-x);
+  inline-size: calc(100cqi - 2 * var(--bs-table-cell-padding-x));
 }
 .check {
   display: block;

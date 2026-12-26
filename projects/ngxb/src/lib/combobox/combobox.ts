@@ -126,6 +126,8 @@ let lastId = 0;
   styles: `
     :host {
       display: block;
+      /* Holds the hidden text, which would stick out of an app's scrolling part. */
+      position: relative;
     }
     :host(.bs-combobox-clearable) {
       position: relative;

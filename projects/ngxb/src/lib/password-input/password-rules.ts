@@ -39,6 +39,8 @@ export interface BsPasswordRule {
   styles: `
     :host {
       display: block;
+      /* Holds the hidden text, which would stick out of an app's scrolling part. */
+      position: relative;
     }
     li {
       display: flex;

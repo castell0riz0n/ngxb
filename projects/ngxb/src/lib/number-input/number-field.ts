@@ -80,6 +80,8 @@ export abstract class ɵNumberFieldBase<V> extends ɵFieldBase<V> implements Val
   styles: `
     :host {
       display: block;
+      /* Holds the hidden text, which would stick out of an app's scrolling part. */
+      position: relative;
     }
     .disabled {
       color: var(--bs-control-disabled-color);

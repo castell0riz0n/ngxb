@@ -11,6 +11,8 @@ export interface ɵDateText {
   toDay: (value: unknown) => number | null;
   /** As an input for dates would write it, or nothing when it is no date. */
   write: (value: unknown) => string;
+  /** Such as `2026-12-26`, for other programs. */
+  toIso: (value: unknown) => string;
 }
 
 /** Reads and writes dates as the settings say. Call in an injection context. */
@@ -24,8 +26,14 @@ export function ɵinjectDateText(): ɵDateText {
     locale: withNumerals(locale ?? appLocale, numerals),
   };
   const toDay = (value: unknown) => adapter.fromModel(value ?? null);
+  const iso = { calendar: resolveCalendar(BsCalendarGregorian), locale: 'en' };
   return {
     toDay,
+    toIso: (value) => {
+      const day = toDay(value);
+      if (day === null) return '';
+      return formatter.format(iso.calendar.fromJulianDay(day), 'YYYY-MM-DD', iso);
+    },
     write: (value) => {
       const day = toDay(value);
       if (day === null) return '';

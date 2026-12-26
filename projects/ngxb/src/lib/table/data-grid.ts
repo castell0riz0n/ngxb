@@ -1,10 +1,12 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
   contentChildren,
+  Directive,
   effect,
   ElementRef,
   inject,
@@ -14,12 +16,20 @@ import {
   model,
   numberAttribute,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { ɵinjectBsConfig } from '@whiteink/ngxb';
 import { ɵinjectDateText } from '@whiteink/ngxb/datepicker';
 import { BsGrid, BsGridCell, BsGridCellWidget, BsGridRow } from '@whiteink/ngxb/grid';
+import {
+  BsMenu,
+  BsMenuCheck,
+  BsMenuRadio,
+  BsMenuRadioGroup,
+  BsMenuToggle,
+} from '@whiteink/ngxb/menu';
 import { BsPagination } from '@whiteink/ngxb/pagination';
 import { BsSearchInput } from '@whiteink/ngxb/search-input';
 import {
@@ -33,7 +43,8 @@ import {
 } from './column';
 import { GridField } from './grid-field';
 import { GridFilter } from './grid-filter';
-import { DEFAULT_LABELS } from './labels';
+import { writeCsv } from './csv';
+import { BsGridDensity, DEFAULT_LABELS } from './labels';
 import {
   BsGridQueryState,
   BsGridSort,
@@ -44,6 +55,19 @@ import {
   textOf,
 } from './query';
 
+/** A cell that may stay in view, by its place in the row. */
+@Directive({
+  selector: '[bsStick]',
+  host: {
+    '[style.inset-inline-start]': 'grid.insets().start[bsStick()]',
+    '[style.inset-inline-end]': 'grid.insets().end[bsStick()]',
+  },
+})
+export class GridStick {
+  readonly bsStick = input.required<number>();
+  protected readonly grid = inject<BsDataGrid>(BsDataGrid);
+}
+
 /** A table that sorts, filters and pages its rows, and in which the arrow keys move. */
 @Component({
   selector: 'bs-data-grid',
@@ -53,10 +77,16 @@ import {
     BsGridCell,
     BsGridCellWidget,
     BsGridRow,
+    BsMenu,
+    BsMenuCheck,
+    BsMenuRadio,
+    BsMenuRadioGroup,
+    BsMenuToggle,
     BsPagination,
     BsSearchInput,
     GridField,
     GridFilter,
+    GridStick,
     NgTemplateOutlet,
   ],
   templateUrl: './data-grid.html',
@@ -91,6 +121,14 @@ export class BsDataGrid<T = unknown> {
   readonly goToPage = input(false, { transform: booleanAttribute });
   /** A field that looks in all columns. */
   readonly showSearch = input(false, { transform: booleanAttribute });
+  /** A menu that shows and hides columns. */
+  readonly showColumns = input(false, { transform: booleanAttribute });
+  /** A menu for `density`. */
+  readonly showDensity = input(false, { transform: booleanAttribute });
+  /** A button that saves the rows as a CSV file. */
+  readonly showExport = input(false, { transform: booleanAttribute });
+  /** Whether the head stays in view. Give the grid a `height` or `max-height`, too. */
+  readonly stickyHeader = input(false, { transform: booleanAttribute });
   /** How long to wait after a letter or digit, in milliseconds. */
   readonly filterDebounce = input(300, { transform: numberAttribute });
   /** Such as `'de-DE'`. */
@@ -111,6 +149,7 @@ export class BsDataGrid<T = unknown> {
   readonly selection = model<readonly unknown[]>([]);
   /** The ids of the rows whose details are open. */
   readonly expanded = model<readonly unknown[]>([]);
+  readonly density = model<BsGridDensity>('comfortable');
 
   /** Something about the rows to show has changed. Once for all that changes together.
    * From a server, it also asks for the first rows.
@@ -119,6 +158,7 @@ export class BsDataGrid<T = unknown> {
   /** Someone wants to load again after an error. */
   readonly retry = output();
 
+  protected readonly densities = ['compact', 'comfortable', 'spacious'] as const;
   protected readonly uid = `bs-data-grid-${++lastId}-`;
   protected readonly columns = contentChildren<BsColumn<T>>(BsColumn);
   protected readonly toolbar = contentChild(BsGridToolbar);
@@ -131,6 +171,7 @@ export class BsDataGrid<T = unknown> {
   private readonly config = ɵinjectBsConfig().grid ?? {};
   protected readonly labels = { ...DEFAULT_LABELS, ...this.config.labels };
   private readonly appLocale = inject(LOCALE_ID);
+  private readonly document = inject(DOCUMENT);
   private readonly dates = ɵinjectDateText();
   protected readonly currentLocale = computed(
     () => this.locale() ?? this.config.locale ?? this.appLocale,
@@ -217,6 +258,38 @@ export class BsDataGrid<T = unknown> {
     this.table().nativeElement.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   };
 
+  /** How many cells stand before those of the columns. */
+  protected readonly extra = computed(() => this.width() - this.shown().length);
+  /** The side of each cell of a row. What stands before a sticky column stays, too. */
+  private readonly sides = computed(() => {
+    const sides = this.shown().map((column) => column.sticky());
+    const first = sides.includes('start') ? 'start' : null;
+    return [...Array.from({ length: this.extra() }, () => first), ...sides];
+  });
+  protected readonly sizes = signal<{ head: number; cells: readonly number[] }>({
+    head: 0,
+    cells: [],
+  });
+  /**
+   * How far from its side each sticky cell stays, which is where the ones before it end.
+   * @internal
+   */
+  readonly insets = computed(() => {
+    const { cells } = this.sizes();
+    const sides = this.sides();
+    const sum = { start: 0, end: 0 };
+    const place = (side: 'start' | 'end') => (index: number) => {
+      if (sides[index] !== side) return null;
+      const inset = `${sum[side]}px`;
+      sum[side] += cells[index] ?? 0;
+      return inset;
+    };
+    const indices = [...sides.keys()];
+    const start = indices.map(place('start'));
+    const end = indices.reverse().map(place('end')).reverse();
+    return { start, end, sum };
+  });
+
   private readonly query = computed<BsGridQueryState>(
     () => ({
       page: this.currentPage(),
@@ -259,6 +332,18 @@ export class BsDataGrid<T = unknown> {
       });
       known = ids;
     });
+    afterRenderEffect((onCleanup) => {
+      if (!this.stickyHeader() && !this.sides().some(Boolean)) return;
+      if (typeof ResizeObserver === 'undefined') return;
+      const head = this.table().nativeElement.tHead!;
+      const cells = [...head.rows[0].cells];
+      const widthOf = (element: Element) => element.getBoundingClientRect().width;
+      const observer = new ResizeObserver(() =>
+        this.sizes.set({ head: head.offsetHeight, cells: cells.map(widthOf) }),
+      );
+      for (const element of [head, ...cells]) observer.observe(element);
+      onCleanup(() => observer.disconnect());
+    });
     if (isDevMode()) {
       effect(() => {
         if (this.isServer() && this.selectable() && this.rowId() === itself) {
@@ -269,6 +354,40 @@ export class BsDataGrid<T = unknown> {
         }
       });
     }
+  }
+
+  /**
+   * The visible columns with their heads, as RFC 4180. `all` are the rows of all pages, in order,
+   * or, from a server, those that are loaded.
+   */
+  toCsv({ rows = 'all' }: Pick<BsCsvOptions, 'rows'> = {}): string {
+    const columns = this.shown();
+    const from = rows === 'page' ? this.rows() : this.sorted();
+    const wanted =
+      rows === 'selected' ? from.filter((row) => this.chosen().has(this.rowId()(row))) : from;
+    return writeCsv([
+      columns.map((column) => column.header() || column.field()),
+      ...wanted.map((row) => columns.map((column) => this.exported(column, row))),
+    ]);
+  }
+
+  /** Saves what `toCsv()` writes as a file. */
+  exportCsv({ filename = 'export.csv', ...options }: BsCsvOptions = {}): void {
+    // Excel needs the mark at the start to see that it is UTF-8.
+    const blob = new Blob(['\uFEFF', this.toCsv(options)], { type: 'text/csv;charset=utf-8' });
+    const link = this.document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    // Not at once: the browser has yet to read it.
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  }
+
+  private exported(column: BsColumn<T>, row: T): unknown {
+    const value = column.read(row);
+    // The day as someone sees it, and not what it is in London at that moment.
+    const isDay = column.type() === 'date' && typeof value !== 'string';
+    return column.exportValue()?.(row) ?? (isDay ? this.dates.toIso(value) : value);
   }
 
   protected write(value: number): string {
@@ -349,6 +468,28 @@ export class BsDataGrid<T = unknown> {
   }
   private readonly refs = new Map<string, BsGridFilterRef>();
 
+  /** `:focus-visible` does not tell in Firefox: there it stays off for the keys after a click. */
+  protected readonly isPointer = signal(false);
+
+  /** Browsers leave a cell with focus half hidden under the columns that stay in view. */
+  protected uncover({ target }: Event): void {
+    // A button must not move away while it is pressed.
+    const isPointer = this.isPointer();
+    this.isPointer.set(false);
+    if (isPointer) return;
+    const cell = (target as Element).closest<HTMLElement>('td, th')!;
+    const { start, end, sum } = this.insets();
+    const index = (cell as HTMLTableCellElement).cellIndex;
+    if (start[index] || end[index] || !(sum.start || sum.end)) return;
+    const scroller = cell.closest('table')!.parentElement!;
+    const [box, view] = [cell.getBoundingClientRect(), scroller.getBoundingClientRect()];
+    const isRtl = getComputedStyle(scroller).direction === 'rtl';
+    const left = box.left - view.left - (isRtl ? sum.end : sum.start);
+    const right = box.right - view.right + (isRtl ? sum.start : sum.end);
+    if (left < 0) scroller.scrollBy(left, 0);
+    else if (right > 0) scroller.scrollBy(Math.min(left, right), 0);
+  }
+
   /** Page Up and Page Down. Aria follows the focus. */
   protected moveBy(step: number, event: Event): void {
     const target = event.target as HTMLElement;
@@ -370,6 +511,13 @@ export class BsDataGrid<T = unknown> {
     event.preventDefault();
     (next.querySelector<HTMLElement>('[bsGridCellWidget]') ?? next).focus();
   }
+}
+
+export interface BsCsvOptions {
+  /** Default is `all`. */
+  rows?: 'all' | 'page' | 'selected';
+  /** Default is `export.csv`. */
+  filename?: string;
 }
 
 let lastId = 0;
