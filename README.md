@@ -10,8 +10,6 @@ The components go from dialogs and menus to fields for numbers and money, and a 
 npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```
 
-That is the last stable version. The demo already shows the beta of 1.0.0, which is `@whiteink/ngxb@beta`.
-
 ## What is here
 
 | Folder | Contents |

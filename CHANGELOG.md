@@ -2,7 +2,9 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Not released yet
+## 1.0.0, 2026-12-26
+
+From this version on, only a new major version changes what already works. All that came with the beta is part of it, too.
 
 - New: `@whiteink/ngxb/themes/theme-signal.css`, a second theme, for `<html data-ngxb-theme="signal">`.
 - New: `@whiteink/ngxb/themes/focus-fill.css`, for `<html data-ngxb-focus="fill">`. It shows what has the keyboard with a filled colour in place of an outline, with every theme.

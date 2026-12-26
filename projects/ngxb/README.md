@@ -66,8 +66,6 @@ Chips and togglers need no directive. The demo has a page about them.
 npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```
 
-That is the last stable version. The demo already shows the beta of 1.0.0, which is `@whiteink/ngxb@beta`.
-
 It needs Angular 22.3 or later in the 22 line, and exactly this version of Bootstrap. Add Bootstrap's CSS to the `styles` of your app in `angular.json`:
 
 ```json
