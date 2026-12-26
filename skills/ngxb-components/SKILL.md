@@ -67,10 +67,13 @@ Also: `BsBottomSheetService`, `BsActiveBottomSheet`.
 
 ## @whiteink/ngxb/button
 
-A button that stays pressed.
+`[bsButton]`: busy, done or failed, with an action and a reason why not; `bsButtonToggle` stays pressed.
+
+Settings: `provideBsConfig({ button: … })`, a `BsButtonConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
+| `BsButton` | `button[bsButton], a[bsButton]` | `busy` `state↔` `action` `resetAfter` `disabled` `disabledReason` `focusableWhenDisabled` `busyText` `spinner` `signTemplate` `iconPosition` `preserveSize` | `actionSuccess` `actionError` |
 | `BsButtonToggle` | `button[bsButtonToggle]` | `pressed↔` |  |
 
 ## @whiteink/ngxb/carousel

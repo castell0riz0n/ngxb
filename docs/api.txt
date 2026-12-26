@@ -245,6 +245,125 @@ export declare class BsBottomSheetService extends ɵDialogOpener {
 export type { BsBottomSheetOptions, BsBottomSheetRef };
 
 // whiteink-ngxb-button
+export type BsButtonState = 'busy' | 'error' | 'idle' | 'success';
+export type BsButtonAction<T = unknown> = () => Observable<T> | PromiseLike<T> | void;
+export interface BsButtonLabels {
+    busy: string;
+    success: string;
+    error: string;
+}
+export interface BsButtonConfig {
+    spinner?: BsSpinnerType;
+    iconPosition?: 'end' | 'start';
+    preserveSize?: boolean;
+    resetAfter?: number;
+    labels?: Partial<BsButtonLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        button?: BsButtonConfig;
+    }
+}
+export declare class ɵReasonTip extends BsTooltip {
+    readonly reason: import("@angular/core").WritableSignal<null | string>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵReasonTip, never, never, {}, {}, never, never, true, never>;
+}
+export declare class BsButton<T = unknown> {
+    readonly busy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly state: import("@angular/core").ModelSignal<BsButtonState>;
+    readonly action: import("@angular/core").InputSignal<BsButtonAction<T> | undefined>;
+    readonly resetAfter: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<null | string | undefined>;
+    readonly focusableWhenDisabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly busyText: import("@angular/core").InputSignal<string>;
+    readonly spinner: import("@angular/core").InputSignal<BsSpinnerType>;
+    readonly signTemplate: import("@angular/core").InputSignal<TemplateRef<{
+        $implicit: Exclude<BsButtonState, "idle">;
+    }> | undefined>;
+    readonly iconPosition: import("@angular/core").InputSignal<"end" | "start">;
+    readonly preserveSize: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly actionSuccess: import("@angular/core").OutputEmitterRef<T>;
+    readonly actionError: import("@angular/core").OutputEmitterRef<unknown>;
+    readonly look: import("@angular/core").Signal<BsButtonState>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsButton<any>, "button[bsButton], a[bsButton]", [
+        "bsButton"
+    ], {
+        "busy": {
+            "alias": "busy";
+            "required": false;
+            "isSignal": true;
+        };
+        "state": {
+            "alias": "state";
+            "required": false;
+            "isSignal": true;
+        };
+        "action": {
+            "alias": "action";
+            "required": false;
+            "isSignal": true;
+        };
+        "resetAfter": {
+            "alias": "resetAfter";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabledReason": {
+            "alias": "disabledReason";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusableWhenDisabled": {
+            "alias": "focusableWhenDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "busyText": {
+            "alias": "busyText";
+            "required": false;
+            "isSignal": true;
+        };
+        "spinner": {
+            "alias": "spinner";
+            "required": false;
+            "isSignal": true;
+        };
+        "signTemplate": {
+            "alias": "signTemplate";
+            "required": false;
+            "isSignal": true;
+        };
+        "iconPosition": {
+            "alias": "iconPosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "preserveSize": {
+            "alias": "preserveSize";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "state": "stateChange";
+        "actionSuccess": "actionSuccess";
+        "actionError": "actionError";
+    }, never, [
+        "*"
+    ], true, [
+        {
+            directive: typeof ɵReasonTip;
+            inputs: {};
+            outputs: {};
+        }
+    ]>;
+}
 export declare class BsButtonToggle {
     readonly pressed: import("@angular/core").ModelSignal<boolean>;
     constructor();
@@ -3487,8 +3606,19 @@ export declare class BsSkeletonRow {
 }
 
 // whiteink-ngxb-spinner
+export type BsSpinnerType = 'bars' | 'border' | 'dots' | 'grow';
+export declare class ɵSpinnerSign {
+    readonly type: import("@angular/core").InputSignal<BsSpinnerType>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ɵSpinnerSign, "bs-spinner-sign", never, {
+        "type": {
+            "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
 export interface BsSpinnerLook {
-    type?: 'bars' | 'border' | 'dots' | 'grow';
+    type?: BsSpinnerType;
     size?: 'lg' | 'md' | 'sm';
     variant?: string;
     blur?: boolean;

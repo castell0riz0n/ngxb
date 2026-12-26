@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   DestroyRef,
   Directive,
   DOCUMENT,
@@ -10,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ɵbuttonType, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵbuttonType, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
 
 export interface BsCopyButtonLabels {
   /** Names a `bs-copy-button`. */
@@ -53,26 +52,14 @@ export class BsCopy {
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly label = ɵinjectBsConfig().copyButton?.labels?.copied ?? 'Copied';
-  /** Has to be there before it says something. */
-  private status?: HTMLElement;
+  private readonly say = ɵinjectStatus();
   private timer?: ReturnType<typeof setTimeout>;
   private isGone = false;
 
   constructor() {
-    afterNextRender(() => {
-      this.status = this.document.createElement('span');
-      this.status.className = 'visually-hidden';
-      this.status.setAttribute('role', 'status');
-      // As `absolute`, it would stick out of a box that scrolls.
-      this.status.style.setProperty('position', 'fixed', 'important');
-      // In a group, Bootstrap would no longer round the last button.
-      const place = this.element.closest('.input-group, .btn-group') ?? this.element;
-      place.after(this.status);
-    });
     inject(DestroyRef).onDestroy(() => {
       this.isGone = true;
       clearTimeout(this.timer);
-      this.status?.remove();
     });
   }
 
@@ -93,7 +80,7 @@ export class BsCopy {
 
   private show(isCopied: boolean): void {
     this.isCopied.set(isCopied);
-    if (this.status) this.status.textContent = isCopied ? this.label : '';
+    this.say(isCopied ? this.label : '');
   }
 
   private async write(text: string): Promise<void> {

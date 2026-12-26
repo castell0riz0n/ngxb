@@ -279,7 +279,7 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
       },
       {
         id: 'button',
-        title: 'Button toggle',
+        title: 'Button',
         load: () => import('./pages/button/page').then((module) => module.PAGE),
       },
       {

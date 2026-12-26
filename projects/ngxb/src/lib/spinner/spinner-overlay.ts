@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { ɵinjectBsConfig } from '@whiteink/ngxb';
 import type { BsSpinnerOptions } from './spinner-service';
+import { ɵSpinnerSign } from './spinner-sign';
 
 /** The name of the one that covers the page. */
 export const GLOBAL = 'global';
@@ -17,7 +18,7 @@ export const GLOBAL = 'global';
 /** What lies over the page, as a `<dialog>`, or over an element, as a `<div>`. */
 @Component({
   selector: 'ng-component',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, ɵSpinnerSign],
   template: `
     @if (options().template; as template) {
       <ng-container [ngTemplateOutlet]="template" />
@@ -26,17 +27,7 @@ export const GLOBAL = 'global';
         [class]="'sign ' + size() + (variant() ? ' theme-' + variant() : '')"
         aria-hidden="true"
       >
-        @switch (type()) {
-          @case ('border') {
-            <span class="spinner-border"></span>
-          }
-          @case ('grow') {
-            <span class="spinner-grow"></span>
-          }
-          @default {
-            <span [class]="type()"><i></i><i></i><i></i></span>
-          }
-        }
+        <bs-spinner-sign [type]="type()" />
       </span>
     }
     <span role="status" dir="auto" [class.visually-hidden]="!ownText()">{{
@@ -96,75 +87,6 @@ export const GLOBAL = 'global';
     }
     .lg {
       font-size: 3.5rem;
-    }
-    .dots,
-    .bars {
-      display: flex;
-      gap: 0.15em;
-      align-items: center;
-      block-size: 1em;
-    }
-    i {
-      inline-size: 0.25em;
-      block-size: 0.25em;
-      background: currentcolor;
-      border-radius: 50%;
-      animation: hop 1s ease-in-out infinite;
-      forced-color-adjust: none;
-    }
-    .bars i {
-      inline-size: 0.2em;
-      block-size: 1em;
-      border-radius: 0.1em;
-      animation-name: stretch;
-    }
-    i:nth-child(2) {
-      animation-delay: 0.15s;
-    }
-    i:nth-child(3) {
-      animation-delay: 0.3s;
-    }
-    @keyframes hop {
-      0%,
-      60%,
-      100% {
-        transform: none;
-      }
-      30% {
-        transform: translateY(-0.3em);
-      }
-    }
-    @keyframes stretch {
-      0%,
-      60%,
-      100% {
-        transform: scaleY(0.4);
-      }
-      30% {
-        transform: none;
-      }
-    }
-    @keyframes fade {
-      0%,
-      60%,
-      100% {
-        opacity: 0.35;
-      }
-      30% {
-        opacity: 1;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .dots i,
-      .bars i {
-        animation-name: fade;
-        animation-duration: 2s;
-      }
-    }
-    @media (forced-colors: active) {
-      i {
-        background: CanvasText;
-      }
     }
   `,
 })

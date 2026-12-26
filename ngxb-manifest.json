@@ -1237,8 +1237,109 @@
     {
       "name": "button",
       "import": "@whiteink/ngxb/button",
-      "description": "A button that stays pressed",
+      "description": "`[bsButton]`: busy, done or failed, with an action and a reason why not; `bsButtonToggle` stays pressed",
+      "config": {
+        "key": "button",
+        "type": "BsButtonConfig"
+      },
       "exports": [
+        {
+          "name": "BsButton",
+          "kind": "component",
+          "generics": "T = unknown",
+          "description": "A button that shows what it is doing. It has no look of its own: give it a class of Bootstrap, such as `btn-solid theme-primary`.",
+          "selector": "button[bsButton], a[bsButton]",
+          "exportAs": "bsButton",
+          "inputs": [
+            {
+              "name": "busy",
+              "type": "boolean",
+              "default": "false",
+              "description": "Something is going on that the app started. For what the button starts, use `action`."
+            },
+            {
+              "name": "state",
+              "type": "BsButtonState",
+              "default": "'idle'",
+              "model": true,
+              "description": "What it shows. `'success'` and `'error'` go back to `'idle'` after `resetAfter`."
+            },
+            {
+              "name": "action",
+              "type": "BsButtonAction<T> | undefined",
+              "description": "What a click does. The button is busy until its promise or observable is over."
+            },
+            {
+              "name": "resetAfter",
+              "type": "number",
+              "description": "How long an outcome stays, in milliseconds. With 0, `action` shows none.",
+              "default": "2000"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "disabledReason",
+              "type": "null | string | undefined",
+              "description": "Says why it is disabled, in a tooltip. The button then can still have the focus."
+            },
+            {
+              "name": "focusableWhenDisabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether it can have the focus while it is disabled, also without a reason."
+            },
+            {
+              "name": "busyText",
+              "type": "string",
+              "default": "''",
+              "description": "Stands beside the sign while it is busy."
+            },
+            {
+              "name": "spinner",
+              "type": "BsSpinnerType",
+              "description": "The sign while it is busy.",
+              "default": "'border'"
+            },
+            {
+              "name": "signTemplate",
+              "type": "TemplateRef<{ $implicit: \"busy\" | \"error\" | \"success\"; }> | undefined",
+              "description": "Draws the sign of the state that it is given."
+            },
+            {
+              "name": "iconPosition",
+              "type": "\"end\" | \"start\"",
+              "description": "Where the sign stands beside the busyText.",
+              "default": "'start'"
+            },
+            {
+              "name": "preserveSize",
+              "type": "boolean",
+              "description": "Keeps room for the `busyText` from the beginning, so that the button never changes size.",
+              "default": "true"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "actionSuccess",
+              "type": "T",
+              "description": "Gives the value of the promise, or the last one of the observable."
+            },
+            {
+              "name": "actionError",
+              "type": "unknown"
+            }
+          ],
+          "members": [
+            {
+              "name": "look",
+              "type": "Signal<BsButtonState>",
+              "description": "What it shows now."
+            }
+          ]
+        },
         {
           "name": "BsButtonToggle",
           "kind": "directive",
@@ -1253,12 +1354,129 @@
               "description": "Whether it is pressed. Use it with [( )]."
             }
           ]
+        },
+        {
+          "name": "BsButtonConfig",
+          "kind": "interface",
+          "code": "interface BsButtonConfig {\n    /** Default `'border'`. */\n    spinner?: BsSpinnerType;\n    /** Where the sign stands beside the `busyText`. Default `'start'`. */\n    iconPosition?: 'end' | 'start';\n    /** Default true. */\n    preserveSize?: boolean;\n    /** In milliseconds. Default 2000. */\n    resetAfter?: number;\n    labels?: Partial<BsButtonLabels>;\n}"
+        },
+        {
+          "name": "BsButtonLabels",
+          "kind": "interface",
+          "code": "interface BsButtonLabels {\n    /** What screen readers hear while it is busy, unless there is a `busyText`. */\n    busy: string;\n    success: string;\n    error: string;\n}"
+        },
+        {
+          "name": "BsButtonAction",
+          "kind": "type",
+          "description": "What a button does. Without a promise or an observable, it is over at once.",
+          "code": "type BsButtonAction<T = unknown> = () => Observable<T> | PromiseLike<T> | void;"
+        },
+        {
+          "name": "BsButtonState",
+          "kind": "type",
+          "code": "type BsButtonState = 'busy' | 'error' | 'idle' | 'success';"
         }
       ],
       "docs": [
         {
+          "title": "button[bsButton], a[bsButton]",
+          "text": "It has no look of its own: give it classes of Bootstrap, such as btn-solid theme-primary. While it is busy or disabled, no click, key, link or form gets through. As #b=\"bsButton\", it gives the signal look().",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "busy",
+              "boolean",
+              "false",
+              "Something is going on that the app started."
+            ],
+            [
+              "action",
+              "() => Promise | Observable | void",
+              "",
+              "What a click does. The button is busy until it is over."
+            ],
+            [
+              "state",
+              "'idle' | 'busy' | 'success' | 'error'",
+              "'idle'",
+              "What it shows. Use it with [( )]. An outcome goes back to idle by itself."
+            ],
+            [
+              "resetAfter",
+              "number",
+              "2000",
+              "How long an outcome stays, in milliseconds. With 0, action shows none."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              ""
+            ],
+            [
+              "disabledReason",
+              "string",
+              "",
+              "Says in a tooltip why it is disabled. It can then still have the focus."
+            ],
+            [
+              "focusableWhenDisabled",
+              "boolean",
+              "false",
+              "The same without a reason."
+            ],
+            [
+              "busyText",
+              "string",
+              "",
+              "Stands beside the sign while it is busy."
+            ],
+            [
+              "spinner",
+              "'border' | 'grow' | 'dots' | 'bars'",
+              "'border'",
+              "The sign while it is busy."
+            ],
+            [
+              "signTemplate",
+              "TemplateRef",
+              "",
+              "Draws the sign. Gets the state as let-state."
+            ],
+            [
+              "iconPosition",
+              "'start' | 'end'",
+              "'start'",
+              "Where the sign stands beside the busyText."
+            ],
+            [
+              "preserveSize",
+              "boolean",
+              "true",
+              "Keeps room for the busyText from the beginning, so that nothing moves."
+            ],
+            [
+              "(actionSuccess)",
+              "T",
+              "",
+              "Gives the value of the promise, or the last one of the observable."
+            ],
+            [
+              "(actionError)",
+              "unknown",
+              "",
+              "Gives the error. The library does not report it anywhere else."
+            ]
+          ]
+        },
+        {
           "title": "button[bsButtonToggle]",
-          "text": "Sets .active and aria-pressed. Keep its text the same in both states, or a screen reader says the change twice.",
+          "text": "Sets .active and aria-pressed. Keep its text the same in both states, or a screen reader says the change twice. It can stand on the same button as bsButton.",
           "columns": [
             "Name",
             "Type",
@@ -1273,6 +1491,29 @@
           ]
         },
         {
+          "title": "provideBsConfig({ button })",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "spinner, iconPosition, preserveSize, resetAfter",
+              "as above",
+              "as above",
+              "For all buttons."
+            ],
+            [
+              "labels",
+              "{ busy, success, error }",
+              "'Loading', 'Done', 'Failed'",
+              "What screen readers hear."
+            ]
+          ]
+        },
+        {
           "title": "CSS variables of a button",
           "columns": [
             "Name",
@@ -1282,14 +1523,42 @@
             [
               "--bs-btn-active-bg, --bs-btn-active-color, --bs-btn-active-border-color",
               "Colours while pressed."
+            ],
+            [
+              "--bs-btn-disabled-opacity",
+              "How faint it is while disabled."
             ]
           ]
         }
       ],
       "examples": [
         {
+          "id": "action",
+          "title": "What a click does",
+          "text": "Give it a function with a promise or an observable. The button is busy meanwhile, cannot be pressed twice, and then shows how it went.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsButton } from '@whiteink/ngxb/button';\nimport { Observable, timer } from 'rxjs';\nimport { map } from 'rxjs/operators';\n\n@Component({\n  selector: 'app-action-example',\n  imports: [BsButton],\n  template: `\n    <div class=\"d-flex flex-wrap gap-2\">\n      <button\n        class=\"btn-solid theme-primary\"\n        bsButton\n        busyText=\"Saving…\"\n        [action]=\"save\"\n        (actionSuccess)=\"last.set('Saved as ' + $event)\"\n      >\n        Save\n      </button>\n      <button\n        class=\"btn-outline theme-danger\"\n        bsButton\n        [action]=\"send\"\n        (actionError)=\"fail($event)\"\n      >\n        Send, which fails\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\">{{ last() }}</p>\n  `,\n})\nexport class ActionExample {\n  protected readonly last = signal('Nothing has happened yet.');\n\n  protected fail(error: unknown): void {\n    this.last.set(`Not sent: ${error instanceof Error ? error.message : error}`);\n  }\n\n  /** A promise, such as that of `fetch`. */\n  protected readonly save = () =>\n    new Promise<string>((resolve) => setTimeout(() => resolve('trip 2041'), 1500));\n\n  /** An observable, such as that of `HttpClient`. */\n  protected readonly send = (): Observable<never> =>\n    timer(1000).pipe(\n      map(() => {\n        throw new Error('there is no network.');\n      }),\n    );\n}\n"
+        },
+        {
+          "id": "busy",
+          "title": "While the app works",
+          "text": "With busy, your own code decides. The sign can be a ring, a dot, three dots or bars, and stands on either side of its text.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsButton } from '@whiteink/ngxb/button';\n\n@Component({\n  selector: 'app-busy-example',\n  imports: [BsButton],\n  template: `\n    <label class=\"d-flex gap-2 mb-3\">\n      <input type=\"checkbox\" class=\"check\" [checked]=\"isBusy()\" (change)=\"isBusy.set(!isBusy())\" />\n      Busy\n    </label>\n    <div class=\"d-flex flex-wrap align-items-center gap-2\">\n      <button class=\"btn-solid theme-primary btn-sm\" bsButton [busy]=\"isBusy()\">Small</button>\n      <button class=\"btn-solid theme-success\" bsButton spinner=\"grow\" [busy]=\"isBusy()\">\n        Middle\n      </button>\n      <button class=\"btn-solid theme-secondary btn-lg\" bsButton spinner=\"dots\" [busy]=\"isBusy()\">\n        Large\n      </button>\n      <button\n        class=\"btn-outline theme-primary\"\n        bsButton\n        spinner=\"bars\"\n        busyText=\"Looking for trains\"\n        iconPosition=\"end\"\n        [busy]=\"isBusy()\"\n      >\n        Search\n      </button>\n      <button\n        class=\"btn-text theme-primary\"\n        bsButton\n        busyText=\"Loading\"\n        [busy]=\"isBusy()\"\n        [preserveSize]=\"false\"\n      >\n        Only as wide as it must be\n      </button>\n    </div>\n  `,\n})\nexport class BusyExample {\n  protected readonly isBusy = signal(true);\n}\n"
+        },
+        {
+          "id": "disabled-reason",
+          "title": "Why it cannot be used",
+          "text": "A button with a reason can still have the focus, and says why to everyone.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsButton } from '@whiteink/ngxb/button';\n\n@Component({\n  selector: 'app-disabled-reason-example',\n  imports: [BsButton],\n  template: `\n    <label class=\"form-label\" for=\"seats\">Seats</label>\n    <input\n      class=\"form-control mb-3\"\n      id=\"seats\"\n      type=\"number\"\n      min=\"0\"\n      [value]=\"seats()\"\n      (input)=\"seats.set(+$any($event.target).value)\"\n    />\n    <button\n      class=\"btn-solid theme-primary\"\n      bsButton\n      disabledReason=\"Choose at least one seat\"\n      [disabled]=\"seats() < 1\"\n    >\n      Book\n    </button>\n  `,\n})\nexport class DisabledReasonExample {\n  protected readonly seats = signal(0);\n}\n"
+        },
+        {
+          "id": "sign",
+          "title": "A sign of your own",
+          "text": "A template gets the state: busy, success or error.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsButton, BsButtonState } from '@whiteink/ngxb/button';\n\n@Component({\n  selector: 'app-sign-example',\n  imports: [BsButton],\n  template: `\n    <ng-template #sign let-state>\n      {{ state === 'success' ? '🎉' : state === 'error' ? '🌧️' : '⏳' }}\n    </ng-template>\n    <div class=\"d-flex flex-wrap gap-2\">\n      <button class=\"btn-solid theme-primary\" bsButton [signTemplate]=\"sign\" [(state)]=\"state\">\n        The trip\n      </button>\n      @for (next of states; track next) {\n        <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"state.set(next)\">\n          {{ next }}\n        </button>\n      }\n    </div>\n  `,\n})\nexport class SignExample {\n  protected readonly state = signal<BsButtonState>('idle');\n  protected readonly states: BsButtonState[] = ['busy', 'success', 'error'];\n}\n"
+        },
+        {
           "id": "basic",
-          "title": "Basic",
+          "title": "A button that stays pressed",
           "text": "A click presses it, and the next one lets go.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsButtonToggle } from '@whiteink/ngxb/button';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsButtonToggle],\n  template: `\n    <button class=\"btn-outline theme-secondary\" bsButtonToggle [(pressed)]=\"isSaved\">\n      Save this trip\n    </button>\n    <p class=\"mt-3 mb-0\">{{ isSaved() ? 'It is in your list.' : 'It is not in your list.' }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly isSaved = signal(false);\n}\n"
         },
@@ -12135,12 +12404,17 @@
         {
           "name": "BsSpinnerLook",
           "kind": "interface",
-          "code": "interface BsSpinnerLook {\n    /** Default `'border'`. */\n    type?: 'bars' | 'border' | 'dots' | 'grow';\n    /** Default `'md'`. */\n    size?: 'lg' | 'md' | 'sm';\n    /** A color of Bootstrap, such as `primary`. */\n    variant?: string;\n    /** Blurs what is under it. */\n    blur?: boolean;\n    /** From 0 to 1, how much it hides what is under it. Default 0.85. */\n    backdropOpacity?: number;\n    /** Milliseconds before it appears, so that quick work does not make it flash. */\n    delay?: number;\n}"
+          "code": "interface BsSpinnerLook {\n    /** Default `'border'`. */\n    type?: BsSpinnerType;\n    /** Default `'md'`. */\n    size?: 'lg' | 'md' | 'sm';\n    /** A color of Bootstrap, such as `primary`. */\n    variant?: string;\n    /** Blurs what is under it. */\n    blur?: boolean;\n    /** From 0 to 1, how much it hides what is under it. Default 0.85. */\n    backdropOpacity?: number;\n    /** Milliseconds before it appears, so that quick work does not make it flash. */\n    delay?: number;\n}"
         },
         {
           "name": "BsSpinnerOptions",
           "kind": "interface",
           "code": "interface BsSpinnerOptions extends BsSpinnerLook {\n    /** Stands under the spinner. A function is read as a signal, so the text can change. */\n    text?: (() => string) | string;\n    /** Takes the place of the spinner, but not of the text. */\n    template?: TemplateRef<unknown>;\n}"
+        },
+        {
+          "name": "BsSpinnerType",
+          "kind": "type",
+          "code": "type BsSpinnerType = 'bars' | 'border' | 'dots' | 'grow';"
         }
       ],
       "docs": [

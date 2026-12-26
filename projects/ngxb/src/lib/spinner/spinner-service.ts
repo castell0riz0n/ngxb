@@ -21,10 +21,11 @@ import {
 import { BsDialogBehavior, ɵDialogBase, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { defer, finalize, isObservable, Observable } from 'rxjs';
 import { GLOBAL, SpinnerOverlay } from './spinner-overlay';
+import type { BsSpinnerType } from './spinner-sign';
 
 export interface BsSpinnerLook {
   /** Default `'border'`. */
-  type?: 'border' | 'grow' | 'dots' | 'bars';
+  type?: BsSpinnerType;
   /** Default `'md'`. */
   size?: 'sm' | 'md' | 'lg';
   /** A color of Bootstrap, such as `primary`. */
