@@ -13,7 +13,7 @@ import { BsAlert } from '@whiteink/ngxb/alert';
         <h4 class="alert-heading fs-md">Payment failed</h4>
         <p class="mb-0">
           Your bank refused the card. Try another one, or
-          <a class="alert-link" href="/alert">pay later</a>.
+          <a class="alert-link" href="alert">pay later</a>.
         </p>
       </div>
     </div>

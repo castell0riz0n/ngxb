@@ -2,7 +2,7 @@
 
 The automated tests run in Chromium, Firefox and WebKit on a computer. They cannot show what a real phone, real Safari or a screen reader does. Nothing on this page has been tried yet.
 
-The first part was meant to come earlier: the sheets were to be tried on a real Android phone and an iPhone before they were merged ([decisions](superpowers/specs/2026-12-25-phase-2-decisions.md), "Not verified"). No phone was at hand, so they were merged without that. If you only do one part, do that one.
+The first part was meant to come earlier: the sheets were to be tried on a real Android phone and an iPhone before they were merged. No phone was at hand, so they were merged without that. If you only do one part, do that one.
 
 For each line, note the device, the browser and what happened instead.
 

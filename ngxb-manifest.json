@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "package": "@whiteink/ngxb",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "entries": [
     {
       "name": "accordion",
@@ -230,7 +230,7 @@
           "id": "basic",
           "title": "Basic",
           "text": "A calm one has role status, an urgent one role alert.",
-          "source": "import { Component } from '@angular/core';\nimport { BsAlert } from '@whiteink/ngxb/alert';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsAlert],\n  template: `\n    <div bsAlert class=\"theme-info fg-body mb-3\" role=\"status\">\n      <p>Prices include breakfast from April.</p>\n    </div>\n    <div bsAlert class=\"theme-danger\">\n      <div>\n        <h4 class=\"alert-heading fs-md\">Payment failed</h4>\n        <p class=\"mb-0\">\n          Your bank refused the card. Try another one, or\n          <a class=\"alert-link\" href=\"/alert\">pay later</a>.\n        </p>\n      </div>\n    </div>\n  `,\n})\nexport class BasicExample {}\n"
+          "source": "import { Component } from '@angular/core';\nimport { BsAlert } from '@whiteink/ngxb/alert';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsAlert],\n  template: `\n    <div bsAlert class=\"theme-info fg-body mb-3\" role=\"status\">\n      <p>Prices include breakfast from April.</p>\n    </div>\n    <div bsAlert class=\"theme-danger\">\n      <div>\n        <h4 class=\"alert-heading fs-md\">Payment failed</h4>\n        <p class=\"mb-0\">\n          Your bank refused the card. Try another one, or\n          <a class=\"alert-link\" href=\"alert\">pay later</a>.\n        </p>\n      </div>\n    </div>\n  `,\n})\nexport class BasicExample {}\n"
         },
         {
           "id": "dismiss",

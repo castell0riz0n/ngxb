@@ -2,7 +2,7 @@
 
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
-The components go from dialogs and menus to fields for numbers and money, and a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. The list, and how to use them, is in the [library's README](projects/ngxb/README.md).
+The components go from dialogs and menus to fields for numbers and money, and a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all. The list, and how to use them, is in the [library's README](projects/ngxb/README.md).
 
 ## What is here
 
@@ -12,7 +12,6 @@ The components go from dialogs and menus to fields for numbers and money, and a 
 | `projects/demo-app` | The demo, with examples, API tables and source |
 | `skills` | How to use the library, for AI agents |
 | `tools/mcp-server` | An MCP server that tells AI agents about the library |
-| `docs/superpowers` | The design and the build plan |
 | `docs/device-checklist.md` | What is still to be tried on phones, in Safari and with screen readers |
 
 ## Run the demo

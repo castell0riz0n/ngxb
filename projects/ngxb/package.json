@@ -1,7 +1,28 @@
 {
   "name": "@whiteink/ngxb",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Native Angular components for Bootstrap 6, with none of its JavaScript. Left to right and right to left, with a datepicker for four calendars.",
+  "keywords": [
+    "angular",
+    "bootstrap",
+    "bootstrap6",
+    "components",
+    "datepicker",
+    "jalali",
+    "rtl"
+  ],
+  "license": "MIT",
+  "author": "Ali Khorsand",
+  "homepage": "https://castell0riz0n.github.io/ngxb/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/castell0riz0n/ngxb.git",
+    "directory": "projects/ngxb"
+  },
+  "bugs": "https://github.com/castell0riz0n/ngxb/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@angular/aria": "^22.3.0",
     "@angular/cdk": "^22.3.0",

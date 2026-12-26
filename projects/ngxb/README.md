@@ -1,6 +1,6 @@
 # @whiteink/ngxb
 
-Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
+Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all.
 
 | Import from                     | What it has                                                                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -54,17 +54,8 @@ Chips and togglers need no directive. The demo has a page about them.
 
 ## Install
 
-The package is not on npm yet. Build and pack it in this repository:
-
 ```bash
-npm run build:lib
-npm pack ./dist/whiteink/ngxb
-```
-
-Then install the packed file in your app. Do not install the folder: npm would only link to it, and your app would get a second Angular from this repository.
-
-```bash
-npm install <path to this repository>/whiteink-ngxb-0.0.1.tgz bootstrap@6.0.0-alpha.2
+npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```
 
 It needs Angular 22.3 or later in the 22 line, and exactly this version of Bootstrap. Add Bootstrap's CSS to the `styles` of your app in `angular.json`:
@@ -203,4 +194,4 @@ A range is `{ start, end }` and several dates are an array, each in the same for
 - Components inside a shadow tree are not supported: Bootstrap's stylesheet does not reach them, and popups and forms listen on the document.
 - In Bootstrap's own colours, a selected day is white on blue at a contrast of 3.56:1, below the 4.5:1 that WCAG AA asks for. Set `--bs-datepicker-day-selected-bg` to a darker blue if you need to meet it.
 
-All inputs, methods, settings and form errors are in the API tab of the demo.
+All inputs, methods, settings and form errors are in the API tab of the [demo](https://castell0riz0n.github.io/ngxb/).

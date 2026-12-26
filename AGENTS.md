@@ -9,7 +9,6 @@
 | `projects/ngxb/src/lib/<name>` | One entry point each: `@whiteink/ngxb/<name>`, with its tests |
 | `projects/ngxb/src/lib/core` | What the entry points share. Its names begin with `ɵ` and are not public |
 | `projects/demo-app/src/app/pages/<name>` | The page of the demo: examples, API tables |
-| `docs/superpowers/specs` | What was asked for and decided. Read the decisions before you change a component |
 | `skills` | How to use the library, for AI agents |
 | `tools/mcp-server` | The same as an MCP server |
 
