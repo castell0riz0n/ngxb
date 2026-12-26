@@ -16,6 +16,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/datepicker`     | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
 | `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |
 | `@whiteink/ngxb/drawer`         | Panels from a side of the window, also for a navbar that collapses                                                          |
+| `@whiteink/ngxb/empty-state`    | `bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show                                    |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV                 |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
@@ -34,8 +35,8 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/scrollspy`      | Marks the link to the section that is being read                                                                            |
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
-| `@whiteink/ngxb/skeleton`       | bs-skeleton and rows for tables: gray shapes that stand where something is still loading                                    |
-| `@whiteink/ngxb/spinner`        | A service and [bsSpinner]: covers the page, or a part of it, while something is going on                                    |
+| `@whiteink/ngxb/skeleton`       | `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading                                  |
+| `@whiteink/ngxb/spinner`        | A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on                                  |
 | `@whiteink/ngxb/stepper`        | `[bsStepper]`, `[bsStep]` and `button[bsStepButton]`: the steps of something longer, in order if need be                    |
 | `@whiteink/ngxb/strength`       | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`            | Several contents in one place, with a tab for each                                                                          |

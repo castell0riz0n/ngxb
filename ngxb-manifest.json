@@ -4809,6 +4809,123 @@
       ]
     },
     {
+      "name": "empty-state",
+      "import": "@whiteink/ngxb/empty-state",
+      "description": "`bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show",
+      "exports": [
+        {
+          "name": "BsEmptyState",
+          "kind": "component",
+          "description": "Stands where there is nothing to show, and says what to do about it.",
+          "selector": "bs-empty-state",
+          "inputs": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": "Why there is nothing."
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "description": "What to do about it."
+            },
+            {
+              "name": "headingLevel",
+              "type": "number",
+              "default": "3",
+              "description": "From 1 to 6, where it stands among the headings of the page."
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "default": "false",
+              "description": "Takes less room, for one in a menu or a card."
+            }
+          ],
+          "content": [
+            "[bsEmptyIcon]",
+            "[bsEmptyActions]"
+          ]
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-empty-state",
+          "text": "It has no role: it is a heading and a text. If it appears after a search, put it in an element with aria-live=\"polite\".",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "title",
+              "string",
+              "required",
+              "Why there is nothing."
+            ],
+            [
+              "description",
+              "string",
+              "",
+              "What to do about it."
+            ],
+            [
+              "headingLevel",
+              "number",
+              "3",
+              "From 1 to 6, where it stands among the headings."
+            ],
+            [
+              "compact",
+              "boolean",
+              "false",
+              "Takes less room."
+            ]
+          ]
+        },
+        {
+          "title": "In the tag",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsEmptyIcon",
+              "Stands on top, and screen readers skip it. 1em is its size."
+            ],
+            [
+              "bsEmptyActions",
+              "Stands below, for buttons and links."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "With something to do",
+          "text": "The icon and the buttons are your own. Both can be left out.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsEmptyState } from '@whiteink/ngxb/empty-state';\n\n@Component({\n  selector: 'app-empty-state-basic-example',\n  imports: [BsEmptyState],\n  template: `\n    @if (trips().length) {\n      <ul>\n        @for (trip of trips(); track trip) {\n          <li>{{ trip }}</li>\n        }\n      </ul>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"trips.set([])\">\n        Remove all\n      </button>\n    } @else {\n      <bs-empty-state title=\"No trips yet\" description=\"Plan one, and it stands here.\">\n        <svg\n          bsEmptyIcon\n          width=\"1em\"\n          height=\"1em\"\n          viewBox=\"0 0 16 16\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n        >\n          <path d=\"M2 5.5h12v8H2zM5.5 5.5v-3h5v3M2 9h12\" stroke-linejoin=\"round\" />\n        </svg>\n        <ng-container ngProjectAs=\"[bsEmptyActions]\">\n          <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"plan()\">\n            Plan a trip\n          </button>\n          <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"trips.set(examples)\">\n            Show examples\n          </button>\n        </ng-container>\n      </bs-empty-state>\n    }\n  `,\n})\nexport class BasicExample {\n  protected readonly trips = signal<string[]>([]);\n  protected readonly examples = ['A week in Lisbon', 'Two nights in Yazd'];\n\n  protected plan(): void {\n    this.trips.set(['Three nights in Shiraz']);\n  }\n}\n"
+        },
+        {
+          "id": "compact",
+          "title": "In a card",
+          "text": "A search that finds nothing is another case than a list that was never filled, so it says something else.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsEmptyState } from '@whiteink/ngxb/empty-state';\n\n@Component({\n  selector: 'app-empty-state-compact-example',\n  imports: [BsEmptyState, FormsModule],\n  template: `\n    <div class=\"card\" style=\"max-width: 24rem\">\n      <div class=\"card-body\">\n        <label class=\"form-label\" for=\"empty-search\">City</label>\n        <input class=\"form-control mb-3\" id=\"empty-search\" [(ngModel)]=\"search\" />\n        <div aria-live=\"polite\">\n          @for (city of found(); track city) {\n            <div>{{ city }}</div>\n          } @empty {\n            <bs-empty-state\n              compact\n              title=\"No city found\"\n              [description]=\"'Nothing begins with “' + search() + '”.'\"\n            />\n          }\n        </div>\n      </div>\n    </div>\n  `,\n})\nexport class CompactExample {\n  private readonly cities = ['Isfahan', 'Lisbon', 'Shiraz', 'Yazd'];\n  protected readonly search = signal('Par');\n  protected readonly found = computed(() =>\n    this.cities.filter((city) => city.toLowerCase().startsWith(this.search().toLowerCase())),\n  );\n}\n"
+        },
+        {
+          "id": "grid",
+          "title": "In a data grid",
+          "text": "The grid has a template for when it has no rows.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsEmptyState } from '@whiteink/ngxb/empty-state';\nimport { BsColumn, BsDataGrid, BsGridEmpty } from '@whiteink/ngxb/table';\n\ninterface Trip {\n  city: string;\n  nights: number;\n}\n\n@Component({\n  selector: 'app-empty-state-grid-example',\n  imports: [BsColumn, BsDataGrid, BsEmptyState, BsGridEmpty],\n  template: `\n    <bs-data-grid aria-label=\"Trips\" [data]=\"trips()\">\n      <ng-container bsColumn=\"city\" header=\"City\" />\n      <ng-container bsColumn=\"nights\" header=\"Nights\" type=\"number\" />\n      <ng-template bsGridEmpty>\n        <bs-empty-state title=\"No trips yet\" description=\"Add one to fill the table.\">\n          <button\n            bsEmptyActions\n            type=\"button\"\n            class=\"btn-solid theme-primary\"\n            (click)=\"trips.set([{ city: 'Shiraz', nights: 3 }])\"\n          >\n            Add a trip\n          </button>\n        </bs-empty-state>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class GridExample {\n  protected readonly trips = signal<Trip[]>([]);\n}\n"
+        }
+      ]
+    },
+    {
       "name": "grid",
       "import": "@whiteink/ngxb/grid",
       "description": "`table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys",
@@ -9636,7 +9753,7 @@
     {
       "name": "skeleton",
       "import": "@whiteink/ngxb/skeleton",
-      "description": "bs-skeleton and rows for tables: gray shapes that stand where something is still loading",
+      "description": "`bs-skeleton` and rows for tables: gray shapes that stand where something is still loading",
       "exports": [
         {
           "name": "BsSkeleton",
@@ -9810,7 +9927,7 @@
     {
       "name": "spinner",
       "import": "@whiteink/ngxb/spinner",
-      "description": "A service and [bsSpinner]: covers the page, or a part of it, while something is going on",
+      "description": "A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on",
       "config": {
         "key": "spinner",
         "type": "BsSpinnerConfig"

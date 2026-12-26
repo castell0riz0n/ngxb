@@ -1239,6 +1239,39 @@ export declare class BsDrawerService extends ɵDialogOpener {
 }
 export type { BsDrawerOptions, BsDrawerRef };
 
+// whiteink-ngxb-empty-state
+export declare class BsEmptyState {
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string | undefined>;
+    readonly headingLevel: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly compact: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsEmptyState, "bs-empty-state", never, {
+        "title": {
+            "alias": "title";
+            "required": true;
+            "isSignal": true;
+        };
+        "description": {
+            "alias": "description";
+            "required": false;
+            "isSignal": true;
+        };
+        "headingLevel": {
+            "alias": "headingLevel";
+            "required": false;
+            "isSignal": true;
+        };
+        "compact": {
+            "alias": "compact";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "[bsEmptyIcon]",
+        "[bsEmptyActions]"
+    ], true, never>;
+}
+
 // whiteink-ngxb-grid
 export declare class BsGrid {
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsGrid, "table[bsGrid]", never, {}, {}, never, never, true, [

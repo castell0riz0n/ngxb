@@ -155,6 +155,14 @@ Settings: `provideBsConfig({ drawer: … })`, a `BsDrawerConfig`.
 
 Also: `BsDrawerService`, `BsActiveDrawer`.
 
+## @whiteink/ngxb/empty-state
+
+`bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsEmptyState` | `bs-empty-state` | `title*` `description` `headingLevel` `compact` |  |
+
 ## @whiteink/ngxb/grid
 
 `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys.
@@ -352,7 +360,7 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 
 ## @whiteink/ngxb/skeleton
 
-bs-skeleton and rows for tables: gray shapes that stand where something is still loading.
+`bs-skeleton` and rows for tables: gray shapes that stand where something is still loading.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
@@ -361,7 +369,7 @@ bs-skeleton and rows for tables: gray shapes that stand where something is still
 
 ## @whiteink/ngxb/spinner
 
-A service and [bsSpinner]: covers the page, or a part of it, while something is going on.
+A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on.
 
 Settings: `provideBsConfig({ spinner: … })`, a `BsSpinnerConfig`.
 
