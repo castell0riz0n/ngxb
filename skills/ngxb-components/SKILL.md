@@ -350,6 +350,15 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/skeleton
+
+bs-skeleton and rows for tables: gray shapes that stand where something is still loading.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSkeleton` | `bs-skeleton` | `shape` `lines` `width` `height` `animation` |  |
+| `BsSkeletonRow` | `tr[bsSkeletonRow]` | `columns` `animation` |  |
+
 ## @whiteink/ngxb/spinner
 
 A service and [bsSpinner]: covers the page, or a part of it, while something is going on.

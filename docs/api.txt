@@ -2547,6 +2547,60 @@ export declare class BsSearchInput {
 // whiteink-ngxb-select
 export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
 
+// whiteink-ngxb-skeleton
+export type BsSkeletonShape = 'card' | 'circle' | 'rect' | 'text';
+export type BsSkeletonAnimation = 'glow' | 'none' | 'wave';
+export declare class BsSkeleton {
+    readonly shape: import("@angular/core").InputSignal<BsSkeletonShape>;
+    readonly lines: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly width: import("@angular/core").InputSignalWithTransform<string | undefined, number | string | undefined>;
+    readonly height: import("@angular/core").InputSignalWithTransform<string | undefined, number | string | undefined>;
+    readonly animation: import("@angular/core").InputSignal<BsSkeletonAnimation>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsSkeleton, "bs-skeleton", never, {
+        "shape": {
+            "alias": "shape";
+            "required": false;
+            "isSignal": true;
+        };
+        "lines": {
+            "alias": "lines";
+            "required": false;
+            "isSignal": true;
+        };
+        "width": {
+            "alias": "width";
+            "required": false;
+            "isSignal": true;
+        };
+        "height": {
+            "alias": "height";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsSkeletonRow {
+    readonly columns: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly animation: import("@angular/core").InputSignal<BsSkeletonAnimation>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsSkeletonRow, "tr[bsSkeletonRow]", never, {
+        "columns": {
+            "alias": "columns";
+            "required": false;
+            "isSignal": true;
+        };
+        "animation": {
+            "alias": "animation";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
 // whiteink-ngxb-spinner
 export interface BsSpinnerLook {
     type?: 'bars' | 'border' | 'dots' | 'grow';

@@ -53,6 +53,7 @@
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./search-input": "./src/lib/search-input/public-api.ts",
     "./select": "./src/lib/select/public-api.ts",
+    "./skeleton": "./src/lib/skeleton/public-api.ts",
     "./spinner": "./src/lib/spinner/public-api.ts",
     "./stepper": "./src/lib/stepper/public-api.ts",
     "./strength": "./src/lib/strength/public-api.ts",

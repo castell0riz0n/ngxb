@@ -9634,6 +9634,180 @@
       ]
     },
     {
+      "name": "skeleton",
+      "import": "@whiteink/ngxb/skeleton",
+      "description": "bs-skeleton and rows for tables: gray shapes that stand where something is still loading",
+      "exports": [
+        {
+          "name": "BsSkeleton",
+          "kind": "component",
+          "description": "Stands where something is still loading. Set `aria-busy` on what it stands in.",
+          "selector": "bs-skeleton",
+          "inputs": [
+            {
+              "name": "shape",
+              "type": "BsSkeletonShape",
+              "default": "'text'"
+            },
+            {
+              "name": "lines",
+              "type": "number | undefined",
+              "description": "How many lines, in a text or a card. Default: 1, in a card 3."
+            },
+            {
+              "name": "width",
+              "type": "string | undefined",
+              "description": "Of the whole. A CSS length, or a number of pixels. Default: all there is."
+            },
+            {
+              "name": "height",
+              "type": "string | undefined",
+              "description": "Of the shape, the picture of a card, or each line of a text. A circle only has a width."
+            },
+            {
+              "name": "animation",
+              "type": "BsSkeletonAnimation",
+              "default": "'glow'"
+            }
+          ]
+        },
+        {
+          "name": "BsSkeletonRow",
+          "kind": "component",
+          "description": "A row of a table that is still loading.",
+          "selector": "tr[bsSkeletonRow]",
+          "inputs": [
+            {
+              "name": "columns",
+              "type": "number",
+              "default": "4",
+              "description": "How many cells it has."
+            },
+            {
+              "name": "animation",
+              "type": "BsSkeletonAnimation",
+              "default": "'glow'"
+            }
+          ]
+        },
+        {
+          "name": "BsSkeletonAnimation",
+          "kind": "type",
+          "code": "type BsSkeletonAnimation = 'glow' | 'none' | 'wave';"
+        },
+        {
+          "name": "BsSkeletonShape",
+          "kind": "type",
+          "code": "type BsSkeletonShape = 'card' | 'circle' | 'rect' | 'text';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-skeleton",
+          "text": "Nobody hears it. Set aria-busy on what it stands in, as long as that is loading.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "shape",
+              "'text' | 'circle' | 'rect' | 'card'",
+              "'text'",
+              ""
+            ],
+            [
+              "lines",
+              "number",
+              "1, in a card 3",
+              "Of a text or a card. The last of several is shorter."
+            ],
+            [
+              "width",
+              "string | number",
+              "all there is",
+              "A CSS length, or a number of pixels."
+            ],
+            [
+              "height",
+              "string | number",
+              "",
+              "Of the box, the picture of a card, or each line of a text. A circle only has a width."
+            ],
+            [
+              "animation",
+              "'glow' | 'wave' | 'none'",
+              "'glow'",
+              "It stands still for people who asked for less motion."
+            ]
+          ]
+        },
+        {
+          "title": "tr[bsSkeletonRow]",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "columns",
+              "number",
+              "4",
+              "How many cells it has."
+            ],
+            [
+              "animation",
+              "'glow' | 'wave' | 'none'",
+              "'glow'",
+              "As above."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "text": "From Bootstrap. Set them on the skeleton or anything around it.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--bs-placeholder-opacity-max, --bs-placeholder-opacity-min",
+              "Between them it glows."
+            ],
+            [
+              "--bs-placeholder-wave-opacity-max, -wave-opacity-min",
+              "The same for the wave."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "list",
+          "title": "While a list loads",
+          "text": "Screen readers do not hear a skeleton. They learn from aria-busy that the part is not ready.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsSkeleton } from '@whiteink/ngxb/skeleton';\n\n@Component({\n  selector: 'app-skeleton-list-example',\n  imports: [BsSkeleton, FormsModule],\n  template: `\n    <label class=\"d-flex gap-2 mb-4\">\n      <input type=\"checkbox\" class=\"check\" [(ngModel)]=\"isLoading\" />\n      Loading\n    </label>\n    <ul class=\"list-unstyled mb-0\" [attr.aria-busy]=\"isLoading()\">\n      @for (guest of guests; track guest.name) {\n        <li class=\"d-flex align-items-center gap-3 mb-4\">\n          @if (isLoading()) {\n            <bs-skeleton shape=\"circle\" />\n            <bs-skeleton lines=\"2\" width=\"16rem\" />\n          } @else {\n            <span class=\"avatar\" style=\"--bs-avatar-size: 3rem\">{{ guest.name[0] }}</span>\n            <div>\n              <div class=\"fw-semibold\">{{ guest.name }}</div>\n              <div class=\"fg-2\">{{ guest.trip }}</div>\n            </div>\n          }\n        </li>\n      }\n    </ul>\n  `,\n})\nexport class ListExample {\n  protected readonly isLoading = signal(true);\n  protected readonly guests = [\n    { name: 'Sara', trip: 'Three nights in Shiraz' },\n    { name: 'Tom', trip: 'A week in Lisbon' },\n    { name: 'Mina', trip: 'Two nights in Yazd' },\n  ];\n}\n"
+        },
+        {
+          "id": "shapes",
+          "title": "Shapes",
+          "text": "A text, a circle, a box and a card, each with a glow, a wave or no movement.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsSkeleton, BsSkeletonAnimation } from '@whiteink/ngxb/skeleton';\n\n@Component({\n  selector: 'app-skeleton-shapes-example',\n  imports: [BsSkeleton, FormsModule],\n  template: `\n    <div class=\"mb-4\">\n      <label class=\"form-label\" for=\"skeleton-animation\">Animation</label>\n      <select class=\"form-control w-auto\" id=\"skeleton-animation\" [(ngModel)]=\"animation\">\n        @for (animation of animations; track animation) {\n          <option [value]=\"animation\">{{ animation }}</option>\n        }\n      </select>\n    </div>\n    <div class=\"d-flex flex-wrap align-items-start gap-5\" aria-busy=\"true\">\n      <bs-skeleton lines=\"3\" width=\"12rem\" [animation]=\"animation()\" />\n      <bs-skeleton shape=\"circle\" width=\"5rem\" [animation]=\"animation()\" />\n      <bs-skeleton shape=\"rect\" width=\"10rem\" height=\"5rem\" [animation]=\"animation()\" />\n      <bs-skeleton shape=\"card\" width=\"14rem\" [animation]=\"animation()\" />\n    </div>\n  `,\n})\nexport class ShapesExample {\n  protected readonly animations: BsSkeletonAnimation[] = ['glow', 'wave', 'none'];\n  protected readonly animation = signal<BsSkeletonAnimation>('wave');\n}\n"
+        },
+        {
+          "id": "table",
+          "title": "Rows of a table",
+          "text": "A row has to be a real tr, so this one is an attribute.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsSkeletonRow } from '@whiteink/ngxb/skeleton';\n\n@Component({\n  selector: 'app-skeleton-table-example',\n  imports: [BsSkeletonRow, FormsModule],\n  template: `\n    <label class=\"d-flex gap-2 mb-4\">\n      <input type=\"checkbox\" class=\"check\" [(ngModel)]=\"isLoading\" />\n      Loading\n    </label>\n    <table class=\"table\" [attr.aria-busy]=\"isLoading()\">\n      <thead>\n        <tr>\n          <th scope=\"col\">City</th>\n          <th scope=\"col\">Nights</th>\n          <th scope=\"col\">Price</th>\n        </tr>\n      </thead>\n      <tbody>\n        @if (isLoading()) {\n          <tr bsSkeletonRow columns=\"3\"></tr>\n          <tr bsSkeletonRow columns=\"3\"></tr>\n        } @else {\n          <tr>\n            <td>Shiraz</td>\n            <td>3</td>\n            <td>€210</td>\n          </tr>\n          <tr>\n            <td>Lisbon</td>\n            <td>7</td>\n            <td>€640</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class TableExample {\n  protected readonly isLoading = signal(true);\n}\n"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "import": "@whiteink/ngxb/spinner",
       "description": "A service and [bsSpinner]: covers the page, or a part of it, while something is going on",
