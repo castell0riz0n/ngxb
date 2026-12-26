@@ -85,6 +85,7 @@
     "./tab": "./src/lib/tab/public-api.ts",
     "./table": "./src/lib/table/public-api.ts",
     "./tags-input": "./src/lib/tags-input/public-api.ts",
+    "./timeline": "./src/lib/timeline/public-api.ts",
     "./toast": "./src/lib/toast/public-api.ts",
     "./toolbar": "./src/lib/toolbar/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts",

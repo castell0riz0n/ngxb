@@ -1,0 +1,964 @@
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  booleanAttribute,
+  Component,
+  computed,
+  contentChild,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  LOCALE_ID,
+  model,
+  numberAttribute,
+  output,
+  signal,
+  TemplateRef,
+} from '@angular/core';
+import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import {
+  BsCalendarGregorian,
+  BsCalendarInput,
+  BsNumerals,
+  ɵformatNumber,
+  ɵjulianDayToDate,
+  ɵresolveCalendar,
+  ɵwithNumerals,
+} from '@whiteink/ngxb/datepicker';
+import {
+  BsTimelineScale,
+  buildRange,
+  DAY,
+  fromMinutes,
+  place,
+  slotMinutes,
+  snap,
+  stack,
+  toMinutes,
+  weekendOf,
+} from './timeline-math';
+
+export interface BsTimelineItem<T = unknown> {
+  id: string | number;
+  title: string;
+  /** On the user's own clock. */
+  start: Date;
+  /** Not included. A milestone needs none. */
+  end?: Date;
+  laneId?: string | number;
+  /** A CSS colour for the edge, the fill and the diamond. */
+  color?: string;
+  /** From 0 to 1. */
+  progress?: number;
+  /** A point in time, shown as a diamond. */
+  milestone?: boolean;
+  /** `false` keeps this one where it is. */
+  editable?: boolean;
+  data?: T;
+}
+
+export interface BsTimelineLane {
+  id: string | number;
+  title: string;
+}
+
+/** An item was moved or resized. The timeline shows it there until `items` changes or `revert()` is called. */
+export interface BsTimelineChange<T = unknown> {
+  item: BsTimelineItem<T>;
+  oldStart: Date;
+  oldEnd: Date;
+  newStart: Date;
+  newEnd: Date;
+  oldLaneId: string | number | undefined;
+  newLaneId: string | number | undefined;
+  /** Puts it back. Does nothing once `items` has changed. */
+  revert(): void;
+}
+
+export interface BsTimelineSlot {
+  start: Date;
+  end: Date;
+  laneId: string | number | undefined;
+  event: MouseEvent;
+}
+
+export interface BsTimelineItemEvent<T = unknown> {
+  item: BsTimelineItem<T>;
+  event: Event;
+}
+
+export interface BsTimelineLabels {
+  /** The name of the whole timeline. */
+  timeline: string;
+  /** What screen readers hear for an item. */
+  item: (title: string, start: string, end: string | null, lane: string | null) => string;
+  /** Said after an item was moved or resized with the keyboard. */
+  moved: (title: string, start: string, end: string | null, lane: string | null) => string;
+}
+
+export interface BsTimelineConfig {
+  calendar?: BsCalendarInput;
+  locale?: string;
+  numerals?: BsNumerals;
+  /** 1 = Monday … 7 = Sunday. Decides the days off. */
+  firstDayOfWeek?: number;
+  labels?: Partial<BsTimelineLabels>;
+}
+
+declare module '@whiteink/ngxb' {
+  interface BsConfig {
+    timeline?: BsTimelineConfig;
+  }
+}
+
+const describe = (title: string, start: string, end: string | null, lane: string | null) =>
+  [title, end ? `${start} – ${end}` : start, lane].filter(Boolean).join(', ');
+
+const DEFAULT_LABELS: BsTimelineLabels = { timeline: 'Timeline', item: describe, moved: describe };
+
+/** What is inside an item, in place of its title. */
+@Directive({ selector: 'ng-template[bsTimelineItem]' })
+export class BsTimelineItemTemplate<T = unknown> {
+  readonly template = inject<TemplateRef<{ $implicit: BsTimelineItem<T> }>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(
+    _: BsTimelineItemTemplate<T>,
+    context: unknown,
+  ): context is { $implicit: BsTimelineItem<T> } {
+    return true;
+  }
+}
+
+interface Times {
+  start: number;
+  end: number;
+  laneId: string | number | undefined;
+}
+
+interface Drag extends Times {
+  id: string | number;
+}
+
+type Mode = 'move' | 'start' | 'end';
+
+/** Items in lanes along the time: across, down, or as a list of what happened. */
+@Component({
+  selector: 'bs-timeline',
+  imports: [NgTemplateOutlet],
+  template: `
+    @if (isFeed()) {
+      <ol
+        class="feed"
+        [class.alternating]="layout() === 'feed-alternating'"
+        [attr.aria-label]="labels.timeline"
+      >
+        @for (entry of feed(); track entry.item.id) {
+          <li class="entry" [style.--ngxb-timeline-item-color]="entry.item.color">
+            <span class="dot" [class.milestone]="entry.item.milestone" aria-hidden="true"></span>
+            <div class="body">
+              <span class="when">{{ entry.when }}</span>
+              <button
+                type="button"
+                class="what"
+                (click)="itemClick.emit({ item: entry.item, event: $event })"
+                (dblclick)="itemDoubleClick.emit({ item: entry.item, event: $event })"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="template()?.template ?? plain"
+                  [ngTemplateOutletContext]="{ $implicit: entry.item }"
+                />
+              </button>
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <div
+        class="scroller"
+        role="group"
+        tabindex="0"
+        [class.vertical]="orientation() === 'vertical'"
+        [attr.aria-label]="labels.timeline"
+        [style.--slots]="range().slots.length"
+      >
+        <div class="head" aria-hidden="true">
+          @if (lanes().length) {
+            <div class="corner"></div>
+          }
+          <div class="scale">
+            @if (head().groups.length) {
+              <div class="ticks">
+                @for (group of head().groups; track group.jdn) {
+                  <span class="tick" [style.--span]="group.span">{{ group.text }}</span>
+                }
+              </div>
+            }
+            <div class="ticks">
+              @for (slot of head().slots; track slot.at) {
+                <span class="tick" [class.is-today]="slot.today">{{ slot.text }}</span>
+              }
+            </div>
+          </div>
+        </div>
+        @for (row of view(); track row.lane.id) {
+          <div
+            class="lane"
+            [attr.role]="row.lane.title ? 'group' : null"
+            [attr.aria-label]="row.lane.title || null"
+          >
+            @if (lanes().length) {
+              <div class="label">{{ row.lane.title }}</div>
+            }
+            <div class="track" [style.--rows]="row.rows" (click)="onSlot($event, row.lane.id)">
+              @for (weekend of range().weekends; track weekend.at) {
+                <span
+                  class="weekend"
+                  [style.--at]="weekend.at"
+                  [style.--span]="weekend.span"
+                ></span>
+              }
+              @if (now() !== null) {
+                <span class="now" [style.--at]="now()"></span>
+              }
+              @for (bar of row.bars; track bar.item.id) {
+                <div
+                  class="item"
+                  role="button"
+                  tabindex="0"
+                  [class.milestone]="bar.item.milestone"
+                  [class.can-change]="canChange(bar.item)"
+                  [class.is-dragging]="drag()?.id === bar.item.id"
+                  [style.--at]="bar.at"
+                  [style.--size]="bar.size"
+                  [style.--row]="bar.row"
+                  [style.--ngxb-timeline-item-color]="bar.item.color"
+                  [attr.data-id]="bar.item.id"
+                  [attr.aria-label]="bar.label"
+                  (pointerdown)="onDown($event, bar.item, 'move')"
+                  (click)="onClick($event, bar.item)"
+                  (dblclick)="itemDoubleClick.emit({ item: bar.item, event: $event })"
+                  (keydown)="onKeydown($event, bar.item)"
+                >
+                  @if (bar.item.progress) {
+                    <span class="fill" [style.--fill]="bar.item.progress"></span>
+                  }
+                  @if (canChange(bar.item) && !bar.item.milestone) {
+                    <span
+                      class="grip start"
+                      (pointerdown)="onDown($event, bar.item, 'start')"
+                    ></span>
+                    <span class="grip end" (pointerdown)="onDown($event, bar.item, 'end')"></span>
+                  }
+                  <span class="text">
+                    <ng-container
+                      [ngTemplateOutlet]="template()?.template ?? plain"
+                      [ngTemplateOutletContext]="{ $implicit: bar.item }"
+                    />
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <span class="said" aria-live="polite">{{ said() }}</span>
+    }
+    <ng-template #plain let-item>{{ item.title }}</ng-template>
+  `,
+  styles: `
+    :host {
+      /* The text for screen readers is out of the flow, and stays in here. */
+      position: relative;
+      display: block;
+      --ngxb-timeline-slot-size: 3rem;
+      --ngxb-timeline-row-size: 2rem;
+      --ngxb-timeline-label-size: 8rem;
+      --ngxb-timeline-border-color: var(--bs-border-color-translucent);
+      --ngxb-timeline-weekend-bg: var(--bs-bg-2);
+      --ngxb-timeline-now-color: var(--bs-danger-bg);
+    }
+    .scroller {
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      max-block-size: var(--ngxb-timeline-max-height, none);
+      border: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+      border-radius: var(--bs-radius-3);
+    }
+    .scroller:focus-visible,
+    .item:focus-visible,
+    .what:focus-visible {
+      outline: var(--bs-focus-ring);
+      outline-offset: calc(-1 * var(--bs-focus-ring-width));
+    }
+    .head,
+    .lane {
+      display: flex;
+      inline-size: max-content;
+      min-inline-size: 100%;
+    }
+    .head {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 3;
+      background: var(--bs-bg-body);
+      font-size: var(--bs-font-size-sm);
+    }
+    .lane + .lane,
+    .head + .lane {
+      border-block-start: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .corner,
+    .label {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 2;
+      flex: none;
+      inline-size: var(--ngxb-timeline-label-size);
+      padding: 0.25rem 0.5rem;
+      background: var(--bs-bg-body);
+      border-inline-end: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .scale,
+    .ticks {
+      display: flex;
+    }
+    .scale {
+      flex-direction: column;
+    }
+    .tick {
+      flex: none;
+      box-sizing: border-box;
+      inline-size: calc(var(--span, 1) * var(--ngxb-timeline-slot-size));
+      padding: 0.125rem 0.25rem;
+      overflow: hidden;
+      text-align: center;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      border-inline-start: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .tick.is-today {
+      font-weight: 700;
+    }
+    .track {
+      position: relative;
+      flex: none;
+      inline-size: calc(var(--slots) * var(--ngxb-timeline-slot-size));
+      block-size: calc(var(--rows) * var(--ngxb-timeline-row-size) + 0.5rem);
+    }
+    .weekend,
+    .now {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--at) * var(--ngxb-timeline-slot-size));
+      inline-size: calc(var(--span) * var(--ngxb-timeline-slot-size));
+      background: var(--ngxb-timeline-weekend-bg);
+      pointer-events: none;
+    }
+    .now {
+      z-index: 1;
+      inset-inline-start: calc(var(--at) * 100%);
+      inline-size: 2px;
+      background: var(--ngxb-timeline-now-color);
+    }
+    .item {
+      position: absolute;
+      inset-inline-start: calc(var(--at) * 100%);
+      inset-block-start: calc(var(--row) * var(--ngxb-timeline-row-size) + 0.25rem);
+      box-sizing: border-box;
+      inline-size: calc(var(--size) * 100%);
+      block-size: calc(var(--ngxb-timeline-row-size) - 0.25rem);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      color: var(--bs-fg-body);
+      font-size: var(--bs-font-size-sm);
+      background: var(--ngxb-timeline-item-bg, var(--bs-primary-bg-subtle));
+      border-inline-start: 0.25rem solid var(--ngxb-timeline-item-color, var(--bs-primary-bg));
+      border-radius: var(--bs-radius-3);
+      cursor: pointer;
+      user-select: none;
+    }
+    .item.can-change {
+      cursor: grab;
+      touch-action: none;
+    }
+    .item.is-dragging {
+      z-index: 2;
+      opacity: 0.8;
+      cursor: grabbing;
+    }
+    .text {
+      position: relative;
+      padding-inline: 0.375rem;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .fill {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: calc(var(--fill) * 100%);
+      background: var(--ngxb-timeline-item-color, var(--bs-primary-bg));
+      opacity: 0.25;
+    }
+    .grip {
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      inline-size: 0.5rem;
+      cursor: ew-resize;
+    }
+    .grip.start {
+      inset-inline-start: -0.25rem;
+    }
+    .grip.end {
+      inset-inline-end: 0;
+    }
+    .item.milestone {
+      inline-size: max-content;
+      overflow: visible;
+      background: none;
+      border: 0;
+      margin-inline-start: -0.5rem;
+    }
+    .item.milestone::before,
+    .dot.milestone {
+      content: '';
+      flex: none;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      margin-inline: 0.125rem;
+      background: var(--ngxb-timeline-item-color, var(--bs-primary-bg));
+      border-radius: 2px;
+      rotate: 45deg;
+    }
+
+    /* Down: lanes side by side, and the time from the top. */
+    .vertical {
+      flex-direction: row;
+    }
+    .vertical :is(.head, .lane) {
+      flex-direction: column;
+      flex: 1 0 auto;
+      inline-size: auto;
+      min-inline-size: 0;
+      block-size: max-content;
+    }
+    .vertical .head {
+      flex: none;
+      inset-block-start: auto;
+      inset-inline-start: 0;
+    }
+    .vertical .lane {
+      border-block-start: 0;
+      border-inline-start: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .vertical :is(.corner, .label) {
+      inset-inline-start: auto;
+      inset-block-start: 0;
+      inline-size: auto;
+      block-size: 2rem;
+      box-sizing: border-box;
+      text-align: center;
+      border-inline-end: 0;
+      border-block-end: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .vertical .scale {
+      flex-direction: row;
+    }
+    .vertical .ticks {
+      flex-direction: column;
+    }
+    .vertical .tick {
+      inline-size: auto;
+      block-size: calc(var(--span, 1) * var(--ngxb-timeline-slot-size));
+      border-inline-start: 0;
+      border-block-start: var(--bs-border-width) solid var(--ngxb-timeline-border-color);
+    }
+    .vertical .track {
+      inline-size: auto;
+      min-inline-size: calc(var(--rows) * var(--ngxb-timeline-label-size));
+      block-size: calc(var(--slots) * var(--ngxb-timeline-slot-size));
+    }
+    .vertical :is(.weekend, .now) {
+      inset-block: auto;
+      inset-inline: 0;
+      inset-block-start: calc(var(--at) * var(--ngxb-timeline-slot-size));
+      inline-size: auto;
+      block-size: calc(var(--span) * var(--ngxb-timeline-slot-size));
+    }
+    .vertical .now {
+      inset-block-start: calc(var(--at) * 100%);
+      block-size: 2px;
+    }
+    .vertical .item {
+      inset-block-start: calc(var(--at) * 100%);
+      inset-inline-start: calc(var(--row) / var(--rows) * 100%);
+      inline-size: calc(100% / var(--rows) - 0.25rem);
+      block-size: calc(var(--size) * 100%);
+      align-items: start;
+      border-inline-start: 0;
+      border-block-start: 0.25rem solid var(--ngxb-timeline-item-color, var(--bs-primary-bg));
+    }
+    .vertical .item.milestone {
+      block-size: var(--ngxb-timeline-row-size);
+      margin-inline-start: 0;
+      margin-block-start: -0.5rem;
+      align-items: center;
+      border: 0;
+    }
+    .vertical .fill {
+      inset-block: 0 auto;
+      inset-inline: 0;
+      inline-size: auto;
+      block-size: calc(var(--fill) * 100%);
+    }
+    .vertical .grip {
+      inset-block: auto;
+      inset-inline: 0;
+      inline-size: auto;
+      block-size: 0.5rem;
+      cursor: ns-resize;
+    }
+    .vertical .grip.start {
+      inset-block-start: -0.25rem;
+    }
+    .vertical .grip.end {
+      inset-block-end: 0;
+    }
+
+    .said {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* A list of what happened, the newest last. */
+    .feed {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .entry {
+      position: relative;
+      display: flex;
+      gap: 0.75rem;
+      padding-block-end: 1rem;
+    }
+    .entry::before {
+      content: '';
+      position: absolute;
+      inset-block: 0.75rem -0.25rem;
+      inset-inline-start: calc(0.5rem - 1px);
+      border-inline-start: 2px solid var(--ngxb-timeline-border-color);
+    }
+    .entry:last-child::before {
+      display: none;
+    }
+    .dot {
+      position: relative;
+      flex: none;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      margin: 0.375rem 0.125rem 0;
+      background: var(--ngxb-timeline-item-color, var(--bs-primary-bg));
+      border-radius: 50%;
+    }
+    .body {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+    }
+    .when {
+      color: var(--bs-fg-2);
+      font-size: var(--bs-font-size-sm);
+    }
+    .what {
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      background: none;
+      border: 0;
+      border-radius: var(--bs-radius-3);
+    }
+    @media (min-width: 576px) {
+      .alternating .entry {
+        inline-size: calc(50% + 0.5rem);
+        margin-inline-start: calc(50% - 0.5rem);
+      }
+      .alternating .entry:nth-child(even) {
+        flex-direction: row-reverse;
+        margin-inline-start: 0;
+      }
+      .alternating .entry:nth-child(even)::before {
+        inset-inline: auto calc(0.5rem - 1px);
+      }
+      .alternating .entry:nth-child(even) .body {
+        align-items: end;
+      }
+      .alternating .entry:nth-child(even) .what {
+        text-align: end;
+      }
+    }
+  `,
+})
+export class BsTimeline<T = unknown> {
+  private readonly config = ɵinjectBsConfig().timeline ?? {};
+  private readonly appLocale = inject(LOCALE_ID);
+  private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly labels: BsTimelineLabels = { ...DEFAULT_LABELS, ...this.config.labels };
+
+  readonly items = input<BsTimelineItem<T>[]>([]);
+  /** Without lanes, all items are in one. */
+  readonly lanes = input<BsTimelineLane[]>([]);
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  /** For `vertical`: lanes with the time from the top, or a list of what happened. */
+  readonly layout = input<'grid' | 'feed' | 'feed-alternating'>('grid');
+  readonly scale = input<BsTimelineScale>('day');
+  /** A day that is shown: the first one, or with `month-grid` one of the first month. Today if not set. */
+  readonly date = model<Date>();
+  readonly visibleDays = input(7, { transform: numberAttribute });
+  /** How many months `month-grid` shows. */
+  readonly monthRange = input(1, { transform: numberAttribute });
+  readonly calendar = input<BsCalendarInput>();
+  readonly locale = input<string>();
+  readonly numerals = input<BsNumerals>();
+  readonly editable = input(true, { transform: booleanAttribute });
+
+  readonly itemClick = output<BsTimelineItemEvent<T>>();
+  readonly itemDoubleClick = output<BsTimelineItemEvent<T>>();
+  readonly slotClick = output<BsTimelineSlot>();
+  readonly itemDrop = output<BsTimelineChange<T>>();
+  readonly itemResize = output<BsTimelineChange<T>>();
+
+  protected readonly template = contentChild(BsTimelineItemTemplate);
+
+  protected readonly isFeed = computed(
+    () => this.orientation() === 'vertical' && this.layout() !== 'grid',
+  );
+  private readonly cal = computed(() =>
+    ɵresolveCalendar(this.calendar() ?? this.config.calendar ?? BsCalendarGregorian),
+  );
+  private readonly loc = computed(() =>
+    ɵwithNumerals(
+      this.locale() ?? this.config.locale ?? this.appLocale,
+      this.numerals() ?? this.config.numerals,
+    ),
+  );
+  private readonly step = computed(() => slotMinutes(this.scale()));
+
+  protected readonly range = computed(() => {
+    const calendar = this.cal();
+    const first = this.config.firstDayOfWeek ?? calendar.getFirstDayOfWeek();
+    return buildRange(
+      calendar,
+      Math.floor(toMinutes(this.date() ?? new Date()) / DAY),
+      this.scale(),
+      this.visibleDays(),
+      this.monthRange(),
+      weekendOf(first),
+    );
+  });
+
+  /** Where items are shown after a change that the app has not yet answered. */
+  private readonly moved = linkedSignal({
+    source: this.items,
+    computation: () => new Map<string | number, Times>(),
+  });
+  protected readonly drag = signal<Drag | null>(null);
+  /** Set in the browser only: a server has another clock. */
+  private readonly clock = signal<number | null>(null);
+  protected readonly now = computed(() => {
+    const now = this.clock();
+    const { start, end } = this.range();
+    return now === null || now < start || now >= end ? null : place(now, this.range());
+  });
+  protected readonly said = signal('');
+  private dragged = false;
+
+  protected readonly head = computed(() => {
+    const { slots, groups } = this.range();
+    const today = this.clock() === null ? -1 : Math.floor(this.clock()! / DAY);
+    const subDay = this.step() < DAY;
+    return {
+      groups: groups.map((group) => ({
+        ...group,
+        text: subDay
+          ? this.format(ɵjulianDayToDate(group.jdn), {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+            })
+          : this.format(ɵjulianDayToDate(group.jdn), { month: 'long', year: 'numeric' }),
+      })),
+      slots: slots.map((at) => {
+        const jdn = Math.floor(at / DAY);
+        const text = subDay
+          ? `${ɵformatNumber((at % DAY) / 60, this.loc(), 2)}:${ɵformatNumber(0, this.loc(), 2)}`
+          : groups.length
+            ? ɵformatNumber(this.cal().fromJulianDay(jdn).day, this.loc())
+            : this.format(ɵjulianDayToDate(jdn), { weekday: 'short', day: 'numeric' });
+        return { at, text, today: !subDay && jdn === today };
+      }),
+    };
+  });
+
+  protected readonly view = computed(() => {
+    const range = this.range();
+    const lanes: { id: string | number | undefined; title: string }[] = this.lanes().length
+      ? this.lanes()
+      : [{ id: undefined, title: '' }];
+    return lanes.map((lane) => {
+      const found = this.items()
+        .map((item) => ({ item, ...this.times(item) }))
+        .filter(
+          ({ laneId, start, end }) =>
+            (lane.id === undefined || laneId === lane.id) &&
+            start < range.end &&
+            Math.max(end, start + 1) > range.start,
+        );
+      const rows = stack(found);
+      return {
+        lane,
+        rows: Math.max(1, ...rows.map((row) => row + 1)),
+        bars: found.map(({ item, start, end }, i) => ({
+          item,
+          row: rows[i],
+          at: place(start, range),
+          size: place(end, range) - place(start, range),
+          label: this.labels.item(...this.words(item, { start, end, laneId: lane.id })),
+        })),
+      };
+    });
+  });
+
+  protected readonly feed = computed(() =>
+    [...this.items()]
+      .sort((a, b) => +a.start - +b.start)
+      .map((item) => ({ item, when: this.words(item, this.times(item))[1] })),
+  );
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const tick = () => this.clock.set(toMinutes(new Date()));
+      tick();
+      const timer = setInterval(tick, 60_000);
+      destroy.onDestroy(() => clearInterval(timer));
+    });
+  }
+
+  protected canChange(item: BsTimelineItem<T>): boolean {
+    return this.editable() && item.editable !== false;
+  }
+
+  private times(item: BsTimelineItem<T>): Times {
+    const drag = this.drag();
+    if (drag?.id === item.id) return drag;
+    const start = toMinutes(item.start);
+    return (
+      this.moved().get(item.id) ?? {
+        start,
+        end: item.milestone || !item.end ? start : toMinutes(item.end),
+        laneId: item.laneId,
+      }
+    );
+  }
+
+  private format(date: Date, options: Intl.DateTimeFormatOptions): string {
+    const calendar = this.cal().intlId ?? undefined;
+    return new Intl.DateTimeFormat(this.loc(), { ...options, calendar }).format(date);
+  }
+
+  /** The title, the start, the end and the lane, as people read them. */
+  private words(
+    item: BsTimelineItem<T>,
+    { start, end, laneId }: Times,
+  ): [string, string, string | null, string | null] {
+    const options: Intl.DateTimeFormatOptions =
+      start % DAY || end % DAY
+        ? { dateStyle: 'medium', timeStyle: 'short' }
+        : { dateStyle: 'medium' };
+    // The last day of an item that ends at midnight is the day before.
+    const last = end % DAY ? end : end - DAY;
+    return [
+      item.title,
+      this.format(fromMinutes(start), options),
+      last > start ? this.format(fromMinutes(last), options) : null,
+      this.lanes().find((lane) => lane.id === laneId)?.title ?? null,
+    ];
+  }
+
+  protected onClick(event: MouseEvent, item: BsTimelineItem<T>): void {
+    event.stopPropagation();
+    // The click that ends a drag is not a click.
+    if (!this.dragged) this.itemClick.emit({ item, event });
+    this.dragged = false;
+  }
+
+  protected onSlot(event: MouseEvent, laneId: string | number | undefined): void {
+    const track = event.currentTarget as HTMLElement;
+    const { start, end } = this.range();
+    const step = this.step();
+    const at = start + Math.floor(((end - start) * this.fraction(track, event)) / step) * step;
+    this.slotClick.emit({ start: fromMinutes(at), end: fromMinutes(at + step), laneId, event });
+  }
+
+  /** How far along the time the pointer is in a track, from 0 to 1. */
+  private fraction(track: HTMLElement, { clientX, clientY }: MouseEvent): number {
+    const rect = track.getBoundingClientRect();
+    if (this.orientation() === 'vertical') return (clientY - rect.top) / rect.height;
+    const part = (clientX - rect.left) / rect.width;
+    return this.isRtl() ? 1 - part : part;
+  }
+
+  private isRtl(): boolean {
+    return getComputedStyle(this.host).direction === 'rtl';
+  }
+
+  protected onDown(event: PointerEvent, item: BsTimelineItem<T>, mode: Mode): void {
+    if (event.button !== 0 || !this.canChange(item)) return;
+    event.stopPropagation();
+    const track = (event.currentTarget as HTMLElement).closest<HTMLElement>('.track')!;
+    const from = this.times(item);
+    const whole = this.range().end - this.range().start;
+    const origin = this.fraction(track, event);
+    const { clientX, clientY } = event;
+    let started = false;
+
+    const onMove = (move: PointerEvent) => {
+      // A few pixels are still a click.
+      started ||= Math.hypot(move.clientX - clientX, move.clientY - clientY) > 4;
+      if (!started) return;
+      const delta = (this.fraction(track, move) - origin) * whole;
+      const laneId = mode === 'move' ? this.laneAt(move, from.laneId) : from.laneId;
+      this.drag.set({ id: item.id, ...this.change(from, mode, delta, laneId) });
+    };
+    const stop = () => {
+      this.document.removeEventListener('pointermove', onMove);
+      this.document.removeEventListener('pointerup', onUp);
+      this.document.removeEventListener('pointercancel', stop);
+      this.document.removeEventListener('keydown', onKey, true);
+      this.drag.set(null);
+    };
+    const onUp = () => {
+      const to = this.drag();
+      stop();
+      this.dragged = started;
+      // No click follows where the pointer has left the item.
+      setTimeout(() => (this.dragged = false));
+      if (to) this.commit(item, from, to, mode);
+    };
+    const onKey = (key: KeyboardEvent) => {
+      if (key.key !== 'Escape') return;
+      key.stopPropagation();
+      stop();
+      this.dragged = started;
+      setTimeout(() => (this.dragged = false));
+    };
+    this.document.addEventListener('pointermove', onMove);
+    this.document.addEventListener('pointerup', onUp);
+    this.document.addEventListener('pointercancel', stop);
+    this.document.addEventListener('keydown', onKey, true);
+  }
+
+  /** The lane under the pointer. */
+  private laneAt(
+    { clientX, clientY }: PointerEvent,
+    fallback: string | number | undefined,
+  ): string | number | undefined {
+    const lanes = this.lanes();
+    const index = [...this.host.querySelectorAll('.track')].findIndex((track) => {
+      const { left, right, top, bottom } = track.getBoundingClientRect();
+      return this.orientation() === 'vertical'
+        ? clientX >= left && clientX < right
+        : clientY >= top && clientY < bottom;
+    });
+    return lanes[index]?.id ?? fallback;
+  }
+
+  /** The times after a move or a resize by `delta` minutes, on the steps of the scale. */
+  private change(
+    from: Times,
+    mode: Mode,
+    delta: number,
+    laneId: string | number | undefined,
+  ): Times {
+    const step = this.step();
+    const by = snap(delta, step);
+    if (mode === 'move') return { start: from.start + by, end: from.end + by, laneId };
+    if (mode === 'start') {
+      return { ...from, start: Math.min(snap(from.start + delta, step), from.end - step) };
+    }
+    return { ...from, end: Math.max(snap(from.end + delta, step), from.start + step) };
+  }
+
+  private commit(item: BsTimelineItem<T>, from: Times, to: Times, mode: Mode): boolean {
+    if (from.start === to.start && from.end === to.end && from.laneId === to.laneId) return false;
+    const moved = this.moved();
+    this.moved.set(new Map(moved).set(item.id, to));
+    (mode === 'move' ? this.itemDrop : this.itemResize).emit({
+      item,
+      oldStart: fromMinutes(from.start),
+      oldEnd: fromMinutes(from.end),
+      newStart: fromMinutes(to.start),
+      newEnd: fromMinutes(to.end),
+      oldLaneId: from.laneId,
+      newLaneId: to.laneId,
+      revert: () => {
+        // Not the same map any more: the app has given new items since.
+        if (this.moved().get(item.id) !== to) return;
+        const next = new Map(this.moved());
+        if (moved.has(item.id)) next.set(item.id, moved.get(item.id)!);
+        else next.delete(item.id);
+        this.moved.set(next);
+      },
+    });
+    return true;
+  }
+
+  protected onKeydown(event: KeyboardEvent, item: BsTimelineItem<T>): void {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.itemClick.emit({ item, event });
+      return;
+    }
+    if (!event.altKey || !this.canChange(item) || !event.key.startsWith('Arrow')) return;
+    const vertical = this.orientation() === 'vertical';
+    const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
+    const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    const sign = event.key === 'ArrowDown' || event.key === forward ? 1 : -1;
+    const alongTime = sideways !== vertical;
+    const from = this.times(item);
+    let to: Times;
+    if (alongTime) {
+      const mode: Mode = event.shiftKey && !item.milestone ? 'end' : 'move';
+      to = this.change(from, mode, sign * this.step(), from.laneId);
+      event.preventDefault();
+      if (!this.commit(item, from, to, mode)) return;
+    } else {
+      const lanes = this.lanes();
+      const lane = lanes[lanes.findIndex((lane) => lane.id === from.laneId) + sign];
+      event.preventDefault();
+      if (event.shiftKey || !lane) return;
+      to = { ...from, laneId: lane.id };
+      this.commit(item, from, to, 'move');
+    }
+    this.said.set(this.labels.moved(...this.words(item, to)));
+    // The item is drawn anew in another lane, and would lose the focus.
+    setTimeout(() =>
+      this.host.querySelector<HTMLElement>(`[data-id="${CSS.escape(String(item.id))}"]`)?.focus(),
+    );
+  }
+}

@@ -113,5 +113,16 @@
         </div>
       </div>
     </section>
+
+    <section aria-labelledby="term">
+      <h2 id="term">This term</h2>
+      <bs-timeline
+        orientation="vertical"
+        layout="feed"
+        [items]="term"
+        [calendar]="settings.calendar()"
+        [locale]="settings.locale()"
+      />
+    </section>
   </div>
 </div>

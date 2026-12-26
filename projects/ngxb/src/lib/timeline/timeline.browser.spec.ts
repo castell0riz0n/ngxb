@@ -1,0 +1,297 @@
+import { Component, signal } from '@angular/core';
+import { expectAccessible } from '../../../testing/a11y';
+import { el, Page } from '../../../testing/dom';
+import {
+  BsTimeline,
+  BsTimelineChange,
+  BsTimelineItem,
+  BsTimelineItemTemplate,
+  BsTimelineScale,
+  BsTimelineSlot,
+} from './public-api';
+
+const ITEMS: BsTimelineItem[] = [
+  {
+    id: 'a',
+    title: 'Paint',
+    start: new Date(2026, 11, 22),
+    end: new Date(2026, 11, 24),
+    laneId: 1,
+  },
+  {
+    id: 'b',
+    title: 'Floor',
+    start: new Date(2026, 11, 23),
+    end: new Date(2026, 11, 25),
+    laneId: 1,
+  },
+  {
+    id: 'c',
+    title: 'Doors',
+    start: new Date(2026, 11, 21),
+    end: new Date(2026, 11, 22),
+    laneId: 2,
+  },
+  { id: 'm', title: 'Keys', start: new Date(2026, 11, 26), milestone: true, laneId: 2 },
+];
+
+@Component({
+  imports: [BsTimeline, BsTimelineItemTemplate],
+  template: `
+    <div [dir]="dir()" style="width: 600px">
+      <bs-timeline
+        style="--ngxb-timeline-slot-size: 60px"
+        [items]="items()"
+        [lanes]="lanes"
+        [date]="date"
+        [scale]="scale()"
+        [orientation]="orientation()"
+        [layout]="layout()"
+        [editable]="editable()"
+        (itemClick)="clicks.push($event.item.id)"
+        (slotClick)="slots.push($event)"
+        (itemDrop)="drops.push($event)"
+        (itemResize)="resizes.push($event)"
+      >
+        <ng-template bsTimelineItem let-item
+          ><i>{{ item.title }}</i></ng-template
+        >
+      </bs-timeline>
+    </div>
+  `,
+})
+class Host {
+  readonly items = signal(ITEMS);
+  readonly lanes = [
+    { id: 1, title: 'Anna' },
+    { id: 2, title: 'Omid' },
+  ];
+  readonly date = new Date(2026, 11, 21);
+  readonly dir = signal('ltr');
+  readonly scale = signal<BsTimelineScale>('day');
+  readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
+  readonly layout = signal<'grid' | 'feed' | 'feed-alternating'>('grid');
+  readonly editable = signal(true);
+  readonly clicks: unknown[] = [];
+  readonly slots: BsTimelineSlot[] = [];
+  readonly drops: BsTimelineChange[] = [];
+  readonly resizes: BsTimelineChange[] = [];
+}
+
+const item = (id: string) => el(`[data-id="${id}"]`);
+const middle = (target: Element) => {
+  const { left, top, width, height } = target.getBoundingClientRect();
+  return { clientX: left + width / 2, clientY: top + height / 2 };
+};
+const pointer = (type: string, target: EventTarget, at: { clientX: number; clientY: number }) =>
+  target.dispatchEvent(new PointerEvent(type, { ...at, button: 0, bubbles: true }));
+
+/** Presses on the target, moves by so many pixels and lets go, unless told to hold. */
+async function drag(page: Page<Host>, target: Element, x: number, y: number, hold = false) {
+  const from = middle(target);
+  const to = { clientX: from.clientX + x, clientY: from.clientY + y };
+  pointer('pointerdown', target, from);
+  pointer('pointermove', document, to);
+  if (!hold) pointer('pointerup', document, to);
+  await page.settle();
+}
+
+const day = (date: number, hours = 0) => new Date(2026, 11, date, hours);
+
+describe('BsTimeline', () => {
+  it('shows lanes, items below each other, a milestone, and passes axe', async () => {
+    await Page.open(Host);
+
+    expect([...document.querySelectorAll('.label')].map((label) => label.textContent)).toEqual([
+      'Anna',
+      'Omid',
+    ]);
+    expect(item('a').getAttribute('aria-label')).toContain('Paint, Dec 22, 2026 – Dec 23, 2026');
+    expect(item('a').getAttribute('aria-label')).toContain('Anna');
+    // The two overlap, so the second is lower.
+    expect(item('b').getBoundingClientRect().top).toBeGreaterThan(
+      item('a').getBoundingClientRect().top,
+    );
+    expect(item('a').getBoundingClientRect().width).toBeCloseTo(120, 0);
+    expect(item('m').classList).toContain('milestone');
+    expect(item('a').querySelector('i')!.textContent).toBe('Paint');
+    // The labels stay where they are when the time is scrolled.
+    expect(getComputedStyle(el('.label')).position).toBe('sticky');
+    await expectAccessible();
+  });
+
+  it('moves an item along the time, keeps it there, and puts it back on revert', async () => {
+    const page = await Page.open(Host);
+    const left = item('a').getBoundingClientRect().left;
+
+    await drag(page, item('a'), 125, 0);
+
+    expect(page.host.drops.length).toBe(1);
+    const [drop] = page.host.drops;
+    expect([drop.oldStart, drop.newStart, drop.newEnd]).toEqual([day(22), day(24), day(26)]);
+    expect([drop.oldLaneId, drop.newLaneId]).toEqual([1, 1]);
+    expect(ITEMS[0].start).toEqual(day(22));
+    expect(item('a').getBoundingClientRect().left).toBeCloseTo(left + 120, 0);
+    // The end of a drag is not a click.
+    item('a').click();
+    expect(page.host.clicks).toEqual([]);
+
+    drop.revert();
+    await page.settle();
+    expect(item('a').getBoundingClientRect().left).toBeCloseTo(left, 0);
+  });
+
+  it('forgets where it put an item when the app gives new items', async () => {
+    const page = await Page.open(Host);
+    const left = item('a').getBoundingClientRect().left;
+    await drag(page, item('a'), 60, 0);
+
+    page.host.items.set([...ITEMS]);
+    await page.settle();
+
+    expect(item('a').getBoundingClientRect().left).toBeCloseTo(left, 0);
+  });
+
+  it('moves the other way in a right-to-left page', async () => {
+    const page = await Page.open(Host, (host) => host.dir.set('rtl'));
+    // The first day is on the right.
+    expect(item('c').getBoundingClientRect().left).toBeGreaterThan(
+      item('a').getBoundingClientRect().left,
+    );
+
+    await drag(page, item('a'), -60, 0);
+
+    expect(page.host.drops[0].newStart).toEqual(day(23));
+    await expectAccessible();
+  });
+
+  it('moves an item to another lane', async () => {
+    const page = await Page.open(Host);
+    const down = item('c').getBoundingClientRect().top - item('a').getBoundingClientRect().top;
+
+    await drag(page, item('a'), 0, down);
+
+    const [drop] = page.host.drops;
+    expect([drop.oldLaneId, drop.newLaneId]).toEqual([1, 2]);
+    expect(drop.newStart).toEqual(day(22));
+    expect(item('a').closest('.lane')!.getAttribute('aria-label')).toBe('Omid');
+  });
+
+  it('resizes at both ends, and the other way in a right-to-left page', async () => {
+    const page = await Page.open(Host);
+    await drag(page, item('a').querySelector('.grip.end')!, 60, 0);
+    await drag(page, item('a').querySelector('.grip.start')!, -60, 0);
+
+    expect(page.host.drops).toEqual([]);
+    const [end, start] = page.host.resizes;
+    expect([end.newStart, end.newEnd]).toEqual([day(22), day(25)]);
+    expect([start.newStart, start.newEnd]).toEqual([day(21), day(25)]);
+
+    page.host.dir.set('rtl');
+    page.host.items.set([...ITEMS]);
+    await page.settle();
+    await drag(page, item('a').querySelector('.grip.end')!, -60, 0);
+    expect(page.host.resizes[2].newEnd).toEqual(day(25));
+    // Never shorter than one step.
+    await drag(page, item('a').querySelector('.grip.end')!, 300, 0);
+    expect(page.host.resizes[3].newEnd).toEqual(day(23));
+  });
+
+  it('snaps to the hours of the scale', async () => {
+    const page = await Page.open(Host, (host) => host.scale.set('6h'));
+
+    await drag(page, item('c'), 80, 0);
+
+    expect(page.host.drops[0].newStart).toEqual(day(21, 6));
+    expect(page.host.drops[0].newEnd).toEqual(day(22, 6));
+  });
+
+  it('gives up on Escape, and leaves items alone that may not change', async () => {
+    const page = await Page.open(Host);
+    const left = item('a').getBoundingClientRect().left;
+
+    await drag(page, item('a'), 120, 0, true);
+    expect(item('a').getBoundingClientRect().left).toBeCloseTo(left + 120, 0);
+    await page.press('{Escape}');
+    pointer('pointerup', document, { clientX: 0, clientY: 0 });
+    expect(item('a').getBoundingClientRect().left).toBeCloseTo(left, 0);
+
+    page.host.editable.set(false);
+    await page.settle();
+    await drag(page, item('a'), 120, 0);
+    expect(page.host.drops).toEqual([]);
+    expect(item('a').querySelector('.grip')).toBeNull();
+  });
+
+  it('moves, resizes and changes the lane with the keyboard, and says so', async () => {
+    const page = await Page.open(Host);
+    item('a').focus();
+
+    await page.press('{Alt>}{ArrowRight}{/Alt}');
+    expect(page.host.drops[0].newStart).toEqual(day(23));
+    expect(el('.said').textContent).toContain('Paint, Dec 23, 2026 – Dec 24, 2026');
+
+    await page.press('{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}');
+    expect(page.host.resizes[0].newEnd).toEqual(day(26));
+    expect(page.host.resizes[0].newStart).toEqual(day(23));
+
+    await page.press('{Alt>}{ArrowDown}{/Alt}');
+    expect(page.host.drops[1].newLaneId).toBe(2);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(item('a'));
+
+    await page.press('{Enter}');
+    expect(page.host.clicks).toEqual(['a']);
+  });
+
+  it('tells which slot of which lane was clicked', async () => {
+    const page = await Page.open(Host);
+    const track = document.querySelectorAll('.track')[1];
+    const { left, bottom } = track.getBoundingClientRect();
+
+    await page.clickAt(left + 60 * 4 + 10, bottom - 3);
+
+    expect(page.host.slots.length).toBe(1);
+    expect(page.host.slots[0]).toEqual(
+      expect.objectContaining({ start: day(25), end: day(26), laneId: 2 }),
+    );
+    await page.click(item('c'));
+    expect(page.host.clicks).toEqual(['c']);
+    expect(page.host.slots.length).toBe(1);
+  });
+
+  it('runs down the page, with the lanes side by side', async () => {
+    const page = await Page.open(Host, (host) => host.orientation.set('vertical'));
+    const [anna, omid] = [...document.querySelectorAll('.lane')].map((lane) =>
+      lane.getBoundingClientRect(),
+    );
+    expect(omid.left).toBeGreaterThan(anna.left);
+    expect(item('a').getBoundingClientRect().height).toBeCloseTo(120, 0);
+
+    await drag(page, item('a'), 0, 60);
+    expect(page.host.drops[0].newStart).toEqual(day(23));
+
+    await drag(page, item('c'), anna.left - omid.left, 0);
+    expect(page.host.drops[1].newLaneId).toBe(1);
+    await expectAccessible();
+  });
+
+  it('lists what happened, in the order of the time', async () => {
+    const page = await Page.open(Host, (host) => {
+      host.orientation.set('vertical');
+      host.layout.set('feed-alternating');
+    });
+
+    const entries = [...document.querySelectorAll('.entry')];
+    expect(entries.map((entry) => entry.querySelector('.what')!.textContent!.trim())).toEqual([
+      'Doors',
+      'Paint',
+      'Floor',
+      'Keys',
+    ]);
+    expect(entries[0].querySelector('.when')!.textContent).toBe('Dec 21, 2026');
+    await page.click(entries[1].querySelector<HTMLElement>('.what')!);
+    expect(page.host.clicks).toEqual(['a']);
+    await expectAccessible();
+  });
+});

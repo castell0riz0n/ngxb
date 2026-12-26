@@ -12,7 +12,9 @@ import {
 import { BsEmptyState } from '@whiteink/ngxb/empty-state';
 import { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';
 import { BsSkeleton } from '@whiteink/ngxb/skeleton';
+import { BsTimeline, BsTimelineItem } from '@whiteink/ngxb/timeline';
 import { BsToastService } from '@whiteink/ngxb/toast';
+import { DemoSettings } from '../../core/settings';
 import { GROUPS, Student, TODAY } from '../data';
 import { School, server } from '../store';
 
@@ -32,6 +34,7 @@ import { School, server } from '../store';
     BsEmptyState,
     BsProgress,
     BsSkeleton,
+    BsTimeline,
     RouterLink,
   ],
   templateUrl: './overview.html',
@@ -57,6 +60,13 @@ export class Overview {
       percent: this.school.attendance(this.isMonth() ? 20 : 5, group),
     })),
   );
+
+  protected readonly settings = inject(DemoSettings);
+  protected readonly term: BsTimelineItem[] = [
+    { id: 1, title: "Parents' evening", start: new Date(2026, 11, 22) },
+    { id: 2, title: 'Science fair', start: new Date(2027, 0, 15) },
+    { id: 3, title: 'Reports go home', start: new Date(2027, 1, 5), milestone: true },
+  ];
 
   protected readonly news = [
     {
