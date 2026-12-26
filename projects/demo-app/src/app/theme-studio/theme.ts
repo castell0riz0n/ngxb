@@ -94,10 +94,13 @@ export function readableOn(hex: string): '#000000' | '#ffffff' {
   return contrast(hex, '#000000') >= contrast(hex, '#ffffff') ? '#000000' : '#ffffff';
 }
 
-/** The colours that do not reach 4.5 to 1 as text on a white page: links and outline buttons. */
+/** The chosen colours that do not reach 4.5 to 1 as text on the light page. Bootstrap's own are left alone. */
 export function warnings(choices: ThemeChoices): ThemeColor[] {
   const page = SURFACES[choices.surface]?.bg[0] ?? '#ffffff';
-  return COLORS.filter((name) => contrast(choices.colors[name], page) < 4.5);
+  return COLORS.filter(
+    (name) =>
+      choices.colors[name] !== DEFAULTS.colors[name] && contrast(choices.colors[name], page) < 4.5,
+  );
 }
 
 const WHITE_TEXT: readonly ThemeColor[] = ['primary', 'success', 'danger'];

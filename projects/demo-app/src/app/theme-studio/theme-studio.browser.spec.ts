@@ -63,6 +63,11 @@ describe('ThemeStudio', () => {
     await expect
       .poll(() => getComputedStyle(studio.querySelector('.canvas .card')!).borderRadius)
       .toBe('0px');
+    const solid = studio.querySelector<HTMLElement>('.canvas .theme-success')!;
+    await expect.poll(() => getComputedStyle(solid).borderRadius).toBe('0px');
+    const height = solid.offsetHeight;
+    await choose(studio, 'density', 'compact', 'change');
+    await expect.poll(() => solid.offsetHeight).toBeLessThan(height);
     await choose(studio, 'scheme', 'dark', 'change');
     await expect
       .poll(() => getComputedStyle(studio.querySelector('.canvas')!).colorScheme)

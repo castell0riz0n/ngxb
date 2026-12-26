@@ -15,7 +15,7 @@ export const GUIDE: { title: string; text: string; code?: string }[] = [
   },
   {
     title: 'Step 2: colours, type, corners and components',
-    text: 'Override the role, not the button. The scheduler and the timeline read --ngxb-scheduler-event-radius and --ngxb-timeline-grid-color; the toast reads Bootstrap’s --bs-toast-box-shadow. The library ships one such file to start from: @whiteink/ngxb/themes/theme-slate-indigo.css.',
+    text: 'Override the role, not the button. The scheduler and the timeline read --ngxb-scheduler-event-radius and --ngxb-timeline-grid-color; the toast reads Bootstrap’s --bs-toast-box-shadow, which Bootstrap sets on .toast itself, so set it there too. The library ships one such file to start from: @whiteink/ngxb/themes/theme-slate-indigo.css.',
     code: `[data-theme='my-theme'] {
   --bs-primary-base: #4f46e5;
   --bs-primary-bg: #4f46e5;
@@ -29,6 +29,9 @@ export const GUIDE: { title: string; text: string; code?: string }[] = [
   --bs-btn-input-padding-y: 0.1875rem; /* compact */
   --ngxb-scheduler-event-radius: var(--bs-radius-5);
   --ngxb-timeline-grid-color: light-dark(#e2e8f0, #334155);
+}
+/* A variable that Bootstrap sets on a component needs the component. */
+[data-theme='my-theme'] .toast {
   --bs-toast-box-shadow: var(--bs-box-shadow-lg);
 }`,
   },

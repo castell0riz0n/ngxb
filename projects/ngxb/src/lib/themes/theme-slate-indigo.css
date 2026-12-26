@@ -37,6 +37,9 @@
   /* Components of @whiteink/ngxb. */
   --ngxb-scheduler-event-radius: var(--bs-radius-5);
   --ngxb-timeline-grid-color: light-dark(#e2e8f0, #334155);
+}
+/* Bootstrap sets the variables of a component on the component, so a theme does too. */
+[data-ngxb-theme='slate-indigo'] .toast {
   --bs-toast-box-shadow: var(--bs-box-shadow-lg);
 }
 /* Bootstrap sets these on <body>, where a variable of a part of the page is not seen. */

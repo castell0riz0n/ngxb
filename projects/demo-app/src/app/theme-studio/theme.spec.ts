@@ -3,7 +3,6 @@ import css from '../../../../../node_modules/bootstrap/dist/css/bootstrap.css' w
   loader: 'text',
 };
 import {
-  COLORS,
   contrast,
   DEFAULTS,
   readableOn,
@@ -67,11 +66,10 @@ describe('theme', () => {
       expect(contrast(color, readableOn(color)), color).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);
-    expect(warnings(DEFAULTS)).toEqual(
-      COLORS.filter(
-        (name) => name !== 'danger' || contrast(DEFAULTS.colors.danger, '#ffffff') < 4.5,
-      ),
-    );
+    expect(warnings(DEFAULTS)).toEqual([]);
+    expect(
+      warnings({ ...DEFAULTS, colors: { ...DEFAULTS.colors, info: '#ffff00', danger: '#aa0000' } }),
+    ).toEqual(['info']);
   });
 
   it.each([
