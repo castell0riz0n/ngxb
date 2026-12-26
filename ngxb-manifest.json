@@ -3067,6 +3067,806 @@
       ]
     },
     {
+      "name": "countdown",
+      "import": "@whiteink/ngxb/countdown",
+      "description": "`<bs-countdown>` and `BsCountdownService`: time that runs out, in any time zone, also after the page is loaded again",
+      "config": {
+        "key": "countdown",
+        "type": "BsCountdownConfig"
+      },
+      "exports": [
+        {
+          "name": "BsCountdown",
+          "kind": "component",
+          "description": "Counts down for a `duration`, or `until` a moment.",
+          "selector": "bs-countdown",
+          "exportAs": "bsCountdown",
+          "inputs": [
+            {
+              "name": "duration",
+              "type": "BsCountdownDuration | undefined",
+              "description": "How long it is. A number is in milliseconds."
+            },
+            {
+              "name": "until",
+              "type": "BsCountdownUntil | undefined",
+              "description": "The moment at which it ends: a `Date`, milliseconds, `{ unix: seconds }` or a text."
+            },
+            {
+              "name": "timezone",
+              "type": "string | undefined",
+              "description": "Where the clock on the wall is, for texts without `Z` or `+03:30`: such as `Asia/Tehran`. Default: that of the browser."
+            },
+            {
+              "name": "parse",
+              "type": "BsCountdownParser | undefined",
+              "description": "Reads texts that the library cannot."
+            },
+            {
+              "name": "timer",
+              "type": "BsCountdownTimer | undefined",
+              "description": "Shows a countdown of the `BsCountdownService`, in place of one of its own."
+            },
+            {
+              "name": "autoStart",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether it starts by itself, unless one was kept."
+            },
+            {
+              "name": "interval",
+              "type": "number",
+              "description": "Time between two ticks, in milliseconds.",
+              "default": "1000"
+            },
+            {
+              "name": "thresholds",
+              "type": "BsCountdownThresholds | undefined",
+              "description": "What is left, in milliseconds or as a part. Without a level, the last of several is danger, and the others are warning."
+            },
+            {
+              "name": "persistKey",
+              "type": "string | undefined",
+              "description": "Keeps the countdown under this name when the page is loaded again."
+            },
+            {
+              "name": "storage",
+              "type": "\"local\" | \"session\" | BsCountdownStorage",
+              "description": "Where it is kept.",
+              "default": "'local'"
+            },
+            {
+              "name": "clearOnFinish",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether it is no longer kept once it is over. The next page then begins anew."
+            },
+            {
+              "name": "serverTimeOffsetMs",
+              "type": "number",
+              "default": "0",
+              "description": "How far the server's clock is ahead of the one here, in milliseconds. Only for `until`."
+            },
+            {
+              "name": "layout",
+              "type": "BsCountdownLayout",
+              "default": "'inline'"
+            },
+            {
+              "name": "format",
+              "type": "string",
+              "description": "`auto`, `compact` as in `2d 4h 15m`, or tokens such as `DD:HH:mm:ss` and `mm:ss.S`.",
+              "default": "'auto'"
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "description": "For the digits and the names of the units.",
+              "default": "LOCALE_ID"
+            },
+            {
+              "name": "numerals",
+              "type": "BsCountdownNumerals | undefined",
+              "description": "Default: those of the locale."
+            },
+            {
+              "name": "ringSize",
+              "type": "number",
+              "default": "96",
+              "description": "In pixels."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For the box of each unit."
+            },
+            {
+              "name": "labelClass",
+              "type": "string",
+              "description": "For the name of each unit."
+            },
+            {
+              "name": "announce",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether screen readers hear of thresholds and of the end."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "started",
+              "type": "BsCountdownSnapshot"
+            },
+            {
+              "name": "paused",
+              "type": "BsCountdownSnapshot"
+            },
+            {
+              "name": "resumed",
+              "type": "BsCountdownSnapshot"
+            },
+            {
+              "name": "resetDone",
+              "type": "BsCountdownSnapshot",
+              "description": "It went back to the beginning."
+            },
+            {
+              "name": "stopped",
+              "type": "BsCountdownSnapshot"
+            },
+            {
+              "name": "tick",
+              "type": "BsCountdownSnapshot"
+            },
+            {
+              "name": "thresholdReached",
+              "type": "{ threshold: Readonly<Mark>; snapshot: BsCountdownSnapshot; }"
+            },
+            {
+              "name": "finished",
+              "type": "{ snapshot: BsCountdownSnapshot; expiredWhileOffline: boolean; }",
+              "description": "`expiredWhileOffline` when it ended while there was no page."
+            }
+          ],
+          "members": [
+            {
+              "name": "status",
+              "type": "Signal<BsCountdownStatus>"
+            },
+            {
+              "name": "remainingMs",
+              "type": "Signal<number>"
+            },
+            {
+              "name": "progress",
+              "type": "Signal<number>",
+              "description": "How much of it is over, from 0 to 100."
+            },
+            {
+              "name": "level",
+              "type": "Signal<BsCountdownLevel>"
+            },
+            {
+              "name": "formatted",
+              "type": "Signal<string>"
+            },
+            {
+              "name": "start",
+              "type": "() => void",
+              "description": "From where it is. After the end, from the beginning."
+            },
+            {
+              "name": "pause",
+              "type": "() => void"
+            },
+            {
+              "name": "resume",
+              "type": "() => void"
+            },
+            {
+              "name": "reset",
+              "type": "() => void",
+              "description": "Back to the beginning. One that runs goes on from there."
+            },
+            {
+              "name": "stop",
+              "type": "() => void",
+              "description": "Ends it without `finished`, back at the beginning."
+            },
+            {
+              "name": "clearPersisted",
+              "type": "() => void",
+              "description": "Forgets what is kept for the next page."
+            }
+          ]
+        },
+        {
+          "name": "BsCountdownContent",
+          "kind": "directive",
+          "description": "What a `bs-countdown` shows, in place of its own text.",
+          "selector": "ng-template[bsCountdownContent]",
+          "context": "BsCountdownContext"
+        },
+        {
+          "name": "BsCountdownService",
+          "kind": "service",
+          "description": "Countdowns with a name, which go on while people move from page to page.",
+          "members": [
+            {
+              "name": "create",
+              "type": "(id: string, options: BsCountdownOptions) => BsCountdownTimer",
+              "description": "Makes a countdown, or gives the one that already has this name, as it is. With a `persistKey`, it goes on where the last page left it. Otherwise it waits for `start`, or for `autoStart`."
+            },
+            {
+              "name": "get",
+              "type": "(id: string) => BsCountdownTimer | undefined"
+            },
+            {
+              "name": "start",
+              "type": "(id: string) => void"
+            },
+            {
+              "name": "pause",
+              "type": "(id: string) => void"
+            },
+            {
+              "name": "resume",
+              "type": "(id: string) => void"
+            },
+            {
+              "name": "reset",
+              "type": "(id: string) => void",
+              "description": "Back to the beginning. One that runs goes on from there."
+            },
+            {
+              "name": "stop",
+              "type": "(id: string) => void",
+              "description": "Ends it without `finished`, back at the beginning."
+            },
+            {
+              "name": "getSnapshot",
+              "type": "(id: string) => BsCountdownSnapshot | null"
+            },
+            {
+              "name": "remove",
+              "type": "(id: string) => void",
+              "description": "Forgets it, but not what is kept for the next page."
+            }
+          ]
+        },
+        {
+          "name": "BsCountdownTimer",
+          "kind": "class",
+          "description": "One countdown. It compares the clock with the moment at which it ends, so it is right even after the page has slept. Comes from `BsCountdownService.create`.",
+          "members": [
+            {
+              "name": "status",
+              "type": "Signal<BsCountdownStatus>"
+            },
+            {
+              "name": "remainingMs",
+              "type": "Signal<number>",
+              "description": "As of the last tick."
+            },
+            {
+              "name": "durationMs",
+              "type": "Signal<number>",
+              "description": "How long it is from the beginning, in milliseconds."
+            },
+            {
+              "name": "progress",
+              "type": "Signal<number>",
+              "description": "How much of it is over, from 0 to 100."
+            },
+            {
+              "name": "parts",
+              "type": "Signal<BsCountdownParts>",
+              "description": "What is left. A second counts until it is over."
+            },
+            {
+              "name": "activeThreshold",
+              "type": "Signal<Readonly<Mark> | null>"
+            },
+            {
+              "name": "level",
+              "type": "Signal<BsCountdownLevel>"
+            },
+            {
+              "name": "events",
+              "type": "Observable<BsCountdownEvent>",
+              "description": "Everything that happens to it."
+            },
+            {
+              "name": "configure",
+              "type": "(options: BsCountdownOptions) => void",
+              "description": "Takes other settings, and is back at the beginning."
+            },
+            {
+              "name": "setServerTimeOffset",
+              "type": "(serverTimeOffsetMs: number) => void",
+              "description": "For an offset that is only known later."
+            },
+            {
+              "name": "start",
+              "type": "() => void",
+              "description": "From where it is. After the end, from the beginning."
+            },
+            {
+              "name": "pause",
+              "type": "() => void"
+            },
+            {
+              "name": "resume",
+              "type": "() => void"
+            },
+            {
+              "name": "reset",
+              "type": "() => void",
+              "description": "Back to the beginning. One that runs goes on from there."
+            },
+            {
+              "name": "stop",
+              "type": "() => void",
+              "description": "Ends it without `finished`, back at the beginning."
+            },
+            {
+              "name": "snapshot",
+              "type": "() => BsCountdownSnapshot"
+            },
+            {
+              "name": "clearPersisted",
+              "type": "() => void",
+              "description": "Forgets what is kept for the next page."
+            }
+          ]
+        },
+        {
+          "name": "timerDefaults",
+          "kind": "const",
+          "description": "What the settings say about the counting itself.",
+          "code": "const timerDefaults: ({ interval, parse, storage, timezone }?: BsCountdownConfig) => {\n    interval: number | undefined;\n    parse: BsCountdownParser | undefined;\n    storage: \"local\" | \"session\" | BsCountdownStorage | undefined;\n    timezone: string | undefined;\n};"
+        },
+        {
+          "name": "BsCountdownConfig",
+          "kind": "interface",
+          "code": "interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {\n    /** Default `'inline'`. */\n    layout?: BsCountdownLayout;\n    /** Default `'auto'`. */\n    format?: string;\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    numerals?: BsCountdownNumerals;\n    itemClass?: string;\n    labelClass?: string;\n    labels?: Partial<BsCountdownLabels>;\n}"
+        },
+        {
+          "name": "BsCountdownContext",
+          "kind": "interface",
+          "code": "interface BsCountdownContext extends BsCountdownSnapshot {\n    $implicit: BsCountdownSnapshot;\n    /** The text that would be there without the template. */\n    formatted: string;\n}"
+        },
+        {
+          "name": "BsCountdownLabels",
+          "kind": "interface",
+          "code": "interface BsCountdownLabels {\n    /** What screen readers hear at a threshold. Gets a time such as `1 minute`. */\n    left: (time: string) => string;\n    finished: string;\n}"
+        },
+        {
+          "name": "BsCountdownOptions",
+          "kind": "interface",
+          "description": "Give it a `duration`, or the moment `until` which it counts.",
+          "code": "interface BsCountdownOptions {\n    duration?: BsCountdownDuration;\n    until?: BsCountdownUntil;\n    /** Where the clock on the wall is, for texts without `Z` or `+03:30`: such as `'Asia/Tehran'`. */\n    timezone?: string;\n    /** Reads texts that the library cannot. */\n    parse?: BsCountdownParser;\n    /** Time between two ticks, in milliseconds. Default 1000. */\n    interval?: number;\n    thresholds?: BsCountdownThresholds;\n    /** Keeps the countdown under this name when the page is loaded again. */\n    persistKey?: string;\n    /** Default `'local'`. */\n    storage?: 'local' | 'session' | BsCountdownStorage;\n    /** Whether it is no longer kept once it is over. The next page then begins anew. */\n    clearOnFinish?: boolean;\n    /** How far the server's clock is ahead of the one here, in milliseconds. Only for `until`. */\n    serverTimeOffsetMs?: number;\n    /** Whether it starts by itself, unless one was kept. Default false, and true for `bs-countdown`. */\n    autoStart?: boolean;\n}"
+        },
+        {
+          "name": "BsCountdownParts",
+          "kind": "interface",
+          "code": "interface BsCountdownParts {\n    days: number;\n    hours: number;\n    minutes: number;\n    seconds: number;\n    milliseconds: number;\n}"
+        },
+        {
+          "name": "BsCountdownSnapshot",
+          "kind": "interface",
+          "code": "interface BsCountdownSnapshot extends BsCountdownParts {\n    status: BsCountdownStatus;\n    remainingMs: number;\n    /** How much of it is over, from 0 to 100. */\n    progress: number;\n    level: BsCountdownLevel;\n    activeThreshold: BsCountdownMark | null;\n}"
+        },
+        {
+          "name": "BsCountdownStorage",
+          "kind": "interface",
+          "description": "Where a countdown is kept. `localStorage` is one.",
+          "code": "interface BsCountdownStorage {\n    getItem(key: string): null | string;\n    setItem(key: string, value: string): void;\n    removeItem(key: string): void;\n}"
+        },
+        {
+          "name": "BsCountdownThreshold",
+          "kind": "interface",
+          "code": "interface BsCountdownThreshold {\n    at: BsCountdownAt;\n    /** Without one, the last of several is `danger`, and the others are `warning`. */\n    level?: BsCountdownLevel;\n}"
+        },
+        {
+          "name": "BsCountdownAt",
+          "kind": "type",
+          "description": "What is left, in milliseconds, or as a part of the whole.",
+          "code": "type BsCountdownAt = `${number}%` | number;"
+        },
+        {
+          "name": "BsCountdownDuration",
+          "kind": "type",
+          "description": "A length of time: in milliseconds, or in parts such as `{ minutes: 2, seconds: 30 }`.",
+          "code": "type BsCountdownDuration = number | {\n    days?: number;\n    hours?: number;\n    minutes?: number;\n    seconds?: number;\n    milliseconds?: number;\n};"
+        },
+        {
+          "name": "BsCountdownEvent",
+          "kind": "type",
+          "code": "type BsCountdownEvent = \n/** `expiredWhileOffline` when it ended while there was no page. */\n{\n    type: 'finished';\n    snapshot: BsCountdownSnapshot;\n    expiredWhileOffline: boolean;\n} | {\n    type: 'paused' | 'reset' | 'resumed' | 'started' | 'stopped' | 'tick';\n    snapshot: BsCountdownSnapshot;\n} | {\n    type: 'threshold';\n    snapshot: BsCountdownSnapshot;\n    threshold: BsCountdownMark;\n};"
+        },
+        {
+          "name": "BsCountdownLayout",
+          "kind": "type",
+          "description": "`cards` has a box for each unit, `bar` and `ring` show how much is left.",
+          "code": "type BsCountdownLayout = 'bar' | 'cards' | 'inline' | 'ring';"
+        },
+        {
+          "name": "BsCountdownLevel",
+          "kind": "type",
+          "description": "`normal` until the first threshold.",
+          "code": "type BsCountdownLevel = 'danger' | 'normal' | 'warning';"
+        },
+        {
+          "name": "BsCountdownMark",
+          "kind": "type",
+          "description": "A threshold that is reached.",
+          "code": "type BsCountdownMark = Readonly<Mark>;"
+        },
+        {
+          "name": "BsCountdownNumerals",
+          "kind": "type",
+          "code": "type BsCountdownNumerals = 'arab' | 'arabext' | 'latn';"
+        },
+        {
+          "name": "BsCountdownParser",
+          "kind": "type",
+          "description": "Reads a text that the library cannot. Gives a moment, or `null` for the library to try.",
+          "code": "type BsCountdownParser = (text: string, timezone?: string) => BsCountdownUntil | null;"
+        },
+        {
+          "name": "BsCountdownStatus",
+          "kind": "type",
+          "code": "type BsCountdownStatus = 'completed' | 'idle' | 'paused' | 'running';"
+        },
+        {
+          "name": "BsCountdownThresholds",
+          "kind": "type",
+          "code": "type BsCountdownThresholds = readonly (BsCountdownAt | BsCountdownThreshold)[] | {\n    warning?: BsCountdownAt;\n    danger?: BsCountdownAt;\n};"
+        },
+        {
+          "name": "BsCountdownUntil",
+          "kind": "type",
+          "description": "A moment: a `Date`, milliseconds since 1970, `{ unix: seconds }`, or a text such as `2026-12-31T23:59:59Z`. A text without `Z` or `+03:30` is what a clock on the wall shows.",
+          "code": "type BsCountdownUntil = Date | number | string | {\n    unix: number;\n};"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-countdown",
+          "text": "Give it a duration or until, not both. Another duration, moment or threshold begins it anew. As #c=\"bsCountdown\", it has start(), pause(), resume(), reset(), stop(), clearPersisted() and the signals status(), remainingMs(), progress(), level() and formatted(). Give it an aria-label.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "duration",
+              "number | { days, hours, minutes, seconds, milliseconds }",
+              "",
+              "How long it is. A number is in milliseconds."
+            ],
+            [
+              "until",
+              "Date | number | { unix: number } | string",
+              "",
+              "The moment at which it ends. A number is in milliseconds, and unix in seconds. A text is ISO 8601, or 2026/12/31 23:59:59."
+            ],
+            [
+              "timezone",
+              "string",
+              "that of the browser",
+              "Where the clock on the wall is, for texts without Z or an offset: such as Asia/Tehran. A time that is left out in spring is an hour later, and one that comes twice in autumn is the first."
+            ],
+            [
+              "parse",
+              "(text, timezone) => Date | number | string | null",
+              "",
+              "Reads texts in another format. It can give one that the library reads."
+            ],
+            [
+              "serverTimeOffsetMs",
+              "number",
+              "0",
+              "How far the clock of the server is ahead of the one here. Only for until."
+            ],
+            [
+              "autoStart",
+              "boolean",
+              "true",
+              "Whether it starts by itself, unless one was kept."
+            ],
+            [
+              "interval",
+              "number",
+              "1000",
+              "Time between two ticks, in milliseconds."
+            ],
+            [
+              "thresholds",
+              "(number | '25%' | { at, level })[] | { warning, danger }",
+              "",
+              "What is left, in milliseconds or as a part. Without a level, the last of several is danger, and the others are warning."
+            ],
+            [
+              "persistKey",
+              "string",
+              "",
+              "Keeps it in the browser under this name. What is kept wins over the duration when the page is loaded again."
+            ],
+            [
+              "storage",
+              "'local' | 'session' | { getItem, setItem, removeItem }",
+              "'local'",
+              "Where it is kept."
+            ],
+            [
+              "clearOnFinish",
+              "boolean",
+              "false",
+              "Whether it is no longer kept once it is over. The next page then begins anew."
+            ],
+            [
+              "timer",
+              "BsCountdownTimer",
+              "",
+              "Shows a countdown of the BsCountdownService."
+            ],
+            [
+              "layout",
+              "'inline' | 'cards' | 'bar' | 'ring'",
+              "'inline'",
+              ""
+            ],
+            [
+              "format",
+              "string",
+              "'auto'",
+              "auto, compact as in 2d 4h 15m, or tokens: DD, HH, mm, ss and S, SS, SSS for parts of a second. The largest unit takes what is above it. [text] stays as it is."
+            ],
+            [
+              "locale",
+              "string",
+              "LOCALE_ID",
+              "For the digits and the names of the units."
+            ],
+            [
+              "numerals",
+              "'latn' | 'arab' | 'arabext'",
+              "those of the locale",
+              ""
+            ],
+            [
+              "ringSize",
+              "number",
+              "96",
+              "In pixels."
+            ],
+            [
+              "itemClass, labelClass",
+              "string",
+              "",
+              "For the box of each unit, and for its name."
+            ],
+            [
+              "announce",
+              "boolean",
+              "true",
+              "Whether screen readers hear of thresholds and of the end."
+            ],
+            [
+              "(started), (paused), (resumed), (resetDone), (stopped), (tick)",
+              "BsCountdownSnapshot",
+              "",
+              "What happened, and how it is now."
+            ],
+            [
+              "(thresholdReached)",
+              "{ threshold, snapshot }",
+              "",
+              "Once for each threshold, also over several pages."
+            ],
+            [
+              "(finished)",
+              "{ snapshot, expiredWhileOffline }",
+              "",
+              "Once. expiredWhileOffline when it ended while there was no page."
+            ]
+          ]
+        },
+        {
+          "title": "ng-template[bsCountdownContent]",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "days, hours, minutes, seconds, milliseconds",
+              "number",
+              "What is left."
+            ],
+            [
+              "formatted",
+              "string",
+              "The text that would be there without the template."
+            ],
+            [
+              "status",
+              "'idle' | 'running' | 'paused' | 'completed'",
+              ""
+            ],
+            [
+              "progress, remainingMs",
+              "number",
+              "How much of it is over, from 0 to 100, and what is left."
+            ],
+            [
+              "level, activeThreshold",
+              "'normal' | 'warning' | 'danger', { at, level } | null",
+              "The threshold that was reached last."
+            ]
+          ]
+        },
+        {
+          "title": "BsCountdownService",
+          "text": "The options of create() are the inputs above from duration to clearOnFinish. Its autoStart is false. In two tabs, each has its own countdown, and both say when it is finished.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "create",
+              "(id, options) => BsCountdownTimer",
+              "Makes one, or gives the one that already has this name."
+            ],
+            [
+              "get",
+              "(id) => BsCountdownTimer | undefined",
+              ""
+            ],
+            [
+              "start, pause, resume, reset, stop",
+              "(id) => void",
+              "reset goes back to the beginning, and one that runs goes on from there. stop ends it."
+            ],
+            [
+              "getSnapshot",
+              "(id) => BsCountdownSnapshot | null",
+              "How it is now."
+            ],
+            [
+              "remove",
+              "(id) => void",
+              "Forgets it, but not what is kept in the browser."
+            ]
+          ]
+        },
+        {
+          "title": "BsCountdownTimer",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "status, remainingMs, durationMs, progress, parts, level, activeThreshold",
+              "Signal",
+              "As of the last tick."
+            ],
+            [
+              "events",
+              "Observable<BsCountdownEvent>",
+              "Everything that happens to it, with its type."
+            ],
+            [
+              "start, pause, resume, reset, stop, snapshot, clearPersisted, setServerTimeOffset, configure",
+              "method",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ countdown })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "layout, format, locale, numerals, interval, timezone, parse, storage, itemClass, labelClass",
+              "as above",
+              "For all countdowns."
+            ],
+            [
+              "labels",
+              "{ left: (time) => string, finished: string }",
+              "What screen readers hear."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-countdown-color",
+              "var(--bs-theme-fg-emphasis)",
+              "Of the text after a threshold."
+            ],
+            [
+              "--ngxb-countdown-gap",
+              "0.5rem",
+              "Between the boxes, and above the bar."
+            ],
+            [
+              "--ngxb-countdown-card-bg, --ngxb-countdown-card-border-color",
+              "var(--bs-bg-1), var(--bs-border-color)",
+              ""
+            ],
+            [
+              "--ngxb-countdown-card-radius, --ngxb-countdown-card-padding",
+              "var(--bs-radius-5), 0.75rem 0.5rem",
+              ""
+            ],
+            [
+              "--ngxb-countdown-number-size",
+              "1.75rem",
+              ""
+            ],
+            [
+              "--ngxb-countdown-label-color",
+              "var(--bs-fg-2)",
+              ""
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Pause, resume, and load the page again",
+          "text": "With a persistKey, it is kept in the browser. Start it, load the page again, and it goes on, without the time in between. While it is paused, it stays as it is.",
+          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      #countdown=\"bsCountdown\"\n      class=\"fs-2xl mb-3\"\n      aria-label=\"Until the kettle boils\"\n      persistKey=\"demo-kettle\"\n      [duration]=\"{ minutes: 5 }\"\n      [autoStart]=\"false\"\n      [thresholds]=\"{ warning: '50%', danger: '10%' }\"\n    />\n    <div class=\"d-flex flex-wrap gap-2\">\n      @if (countdown.status() === 'running') {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.pause()\">\n          Pause\n        </button>\n      } @else {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.start()\">\n          {{ countdown.status() === 'paused' ? 'Resume' : 'Start' }}\n        </button>\n      }\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.reset()\">\n        Reset\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.stop()\">\n        Stop\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\">It is {{ countdown.status() }}.</p>\n  `,\n})\nexport class BasicExample {}\n"
+        },
+        {
+          "id": "time-zones",
+          "title": "Until a moment, anywhere",
+          "text": "With Z or an offset, a text is one moment for everyone. Without, it is what the clock on the wall shows, here or in the timezone that you name.",
+          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-time-zones-example',\n  imports: [BsCountdown],\n  template: `\n    <table class=\"table mb-0\">\n      <thead>\n        <tr>\n          <th scope=\"col\">New year {{ year }}</th>\n          <th scope=\"col\">Still</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (place of places; track place.name) {\n          <tr>\n            <th scope=\"row\" class=\"fw-normal\">\n              {{ place.name }}<br /><code>{{ place.text }}</code>\n            </th>\n            <td>\n              <bs-countdown\n                [attr.aria-label]=\"place.name\"\n                [until]=\"place.text\"\n                [timezone]=\"place.zone\"\n              />\n            </td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class TimeZonesExample {\n  protected readonly year = new Date().getUTCFullYear() + 1;\n  private readonly start = `${this.year}-01-01T00:00:00`;\n\n  protected readonly places = [\n    { name: 'In UTC', text: `${this.start}Z` },\n    { name: 'With +03:30', text: `${this.start}+03:30` },\n    { name: 'With -05:00', text: `${this.start}-05:00` },\n    { name: 'In Europe/Berlin', text: this.start, zone: 'Europe/Berlin' },\n    { name: 'In Asia/Tehran', text: this.start, zone: 'Asia/Tehran' },\n    { name: 'Where you are', text: this.start },\n  ];\n}\n"
+        },
+        {
+          "id": "looks",
+          "title": "How it looks, and what happens",
+          "text": "Thresholds change its colour and are reached once each. Screen readers hear of these and of the end, and not of every second.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCountdown, BsCountdownLayout } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-looks-example',\n  imports: [BsCountdown, FormsModule],\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <label>\n        Layout\n        <select class=\"form-control\" [(ngModel)]=\"layout\">\n          @for (value of layouts; track value) {\n            <option>{{ value }}</option>\n          }\n        </select>\n      </label>\n      <label>\n        Format\n        <select class=\"form-control\" [(ngModel)]=\"format\">\n          @for (value of formats; track value) {\n            <option>{{ value }}</option>\n          }\n        </select>\n      </label>\n      <label>\n        Digits\n        <select class=\"form-control\" [(ngModel)]=\"locale\">\n          <option value=\"en-US\">0123</option>\n          <option value=\"fa-IR\">۰۱۲۳</option>\n          <option value=\"ar-EG\">٠١٢٣</option>\n        </select>\n      </label>\n    </div>\n    <bs-countdown\n      #countdown=\"bsCountdown\"\n      class=\"mb-3\"\n      aria-label=\"Until the bell rings\"\n      [duration]=\"30_000\"\n      [thresholds]=\"[15_000, 5_000]\"\n      [layout]=\"layout()\"\n      [format]=\"format()\"\n      [locale]=\"locale()\"\n      [interval]=\"format() === 'mm:ss.S' ? 100 : 1000\"\n      (started)=\"write('started')\"\n      (thresholdReached)=\"\n        write($event.threshold.level + ' at ' + $event.threshold.at / 1000 + ' s')\n      \"\n      (finished)=\"write('finished')\"\n    />\n    <div>\n      <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"again(countdown)\">\n        Again\n      </button>\n    </div>\n    <ol class=\"mt-3 mb-0\">\n      @for (line of log(); track $index) {\n        <li>{{ line }}</li>\n      }\n    </ol>\n  `,\n})\nexport class LooksExample {\n  protected readonly layouts: BsCountdownLayout[] = ['ring', 'cards', 'bar', 'inline'];\n  protected readonly formats = ['auto', 'DD:HH:mm:ss', 'mm:ss.S', 'compact'];\n\n  protected readonly layout = signal<BsCountdownLayout>('ring');\n  protected readonly format = signal('auto');\n  protected readonly locale = signal('en-US');\n  protected readonly log = signal<string[]>([]);\n\n  protected write(line: string): void {\n    this.log.update((log) => [...log, line]);\n  }\n\n  protected again(countdown: BsCountdown): void {\n    this.log.set([]);\n    countdown.stop();\n    countdown.start();\n  }\n}\n"
+        },
+        {
+          "id": "service",
+          "title": "Several with a name",
+          "text": "The BsCountdownService has countdowns that go on from page to page. bs-countdown can show them, or you only read their signals.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsCountdown, BsCountdownService } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-service-example',\n  imports: [BsCountdown],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-3 mb-3\">\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary font-tabular-nums\"\n        [disabled]=\"code.status() === 'running'\"\n        (click)=\"code.start()\"\n      >\n        {{\n          code.status() === 'running'\n            ? 'Send it again in ' + code.parts().seconds + ' s'\n            : 'Send a code'\n        }}\n      </button>\n    </div>\n    <div class=\"d-flex flex-wrap align-items-center gap-3\">\n      <span>You are signed in for <bs-countdown [timer]=\"session\" />.</span>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"stay()\">Stay</button>\n    </div>\n  `,\n})\nexport class ServiceExample {\n  private readonly countdowns = inject(BsCountdownService);\n  protected readonly code = this.countdowns.create('demo-code', { duration: { seconds: 30 } });\n  protected readonly session = this.countdowns.create('demo-session', {\n    duration: { minutes: 15 },\n    thresholds: [{ at: 60_000, level: 'danger' }],\n    autoStart: true,\n  });\n\n  protected stay(): void {\n    this.countdowns.reset('demo-session');\n  }\n}\n"
+        },
+        {
+          "id": "template",
+          "title": "Your own words",
+          "text": "A template has the parts, the text, the status and the threshold that was reached.",
+          "source": "import { Component } from '@angular/core';\nimport { BsCountdown, BsCountdownContent } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-template-example',\n  imports: [BsCountdown, BsCountdownContent],\n  template: `\n    <bs-countdown [duration]=\"{ hours: 2, minutes: 5 }\">\n      <ng-template\n        bsCountdownContent\n        let-hours=\"hours\"\n        let-minutes=\"minutes\"\n        let-status=\"status\"\n        let-formatted=\"formatted\"\n      >\n        @if (status === 'completed') {\n          The sale is over.\n        } @else {\n          The sale ends in <strong>{{ hours }} hours and {{ minutes }} minutes</strong> ({{\n            formatted\n          }}).\n        }\n      </ng-template>\n    </bs-countdown>\n  `,\n})\nexport class TemplateExample {}\n"
+        }
+      ]
+    },
+    {
       "name": "datepicker",
       "import": "@whiteink/ngxb/datepicker",
       "description": "A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several",

@@ -950,6 +950,314 @@ export declare class BsCopyButton {
     }, never, never, true, never>;
 }
 
+// whiteink-ngxb-countdown
+type BsCountdownDuration = number | {
+    days?: number;
+    hours?: number;
+    minutes?: number;
+    seconds?: number;
+    milliseconds?: number;
+};
+type BsCountdownUntil = Date | number | string | {
+    unix: number;
+};
+type BsCountdownParser = (text: string, timezone?: string) => BsCountdownUntil | null;
+interface BsCountdownParts {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    milliseconds: number;
+}
+type BsCountdownLevel = 'danger' | 'normal' | 'warning';
+type BsCountdownAt = `${number}%` | number;
+interface BsCountdownThreshold {
+    at: BsCountdownAt;
+    level?: BsCountdownLevel;
+}
+type BsCountdownThresholds = readonly (BsCountdownAt | BsCountdownThreshold)[] | {
+    warning?: BsCountdownAt;
+    danger?: BsCountdownAt;
+};
+interface Mark {
+    at: number;
+    level: BsCountdownLevel;
+}
+type BsCountdownStatus = 'completed' | 'idle' | 'paused' | 'running';
+interface BsCountdownStorage {
+    getItem(key: string): null | string;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+}
+interface BsCountdownOptions {
+    duration?: BsCountdownDuration;
+    until?: BsCountdownUntil;
+    timezone?: string;
+    parse?: BsCountdownParser;
+    interval?: number;
+    thresholds?: BsCountdownThresholds;
+    persistKey?: string;
+    storage?: 'local' | 'session' | BsCountdownStorage;
+    clearOnFinish?: boolean;
+    serverTimeOffsetMs?: number;
+    autoStart?: boolean;
+}
+type BsCountdownMark = Readonly<Mark>;
+interface BsCountdownSnapshot extends BsCountdownParts {
+    status: BsCountdownStatus;
+    remainingMs: number;
+    progress: number;
+    level: BsCountdownLevel;
+    activeThreshold: BsCountdownMark | null;
+}
+type BsCountdownEvent = {
+    type: 'finished';
+    snapshot: BsCountdownSnapshot;
+    expiredWhileOffline: boolean;
+} | {
+    type: 'paused' | 'reset' | 'resumed' | 'started' | 'stopped' | 'tick';
+    snapshot: BsCountdownSnapshot;
+} | {
+    type: 'threshold';
+    snapshot: BsCountdownSnapshot;
+    threshold: BsCountdownMark;
+};
+type Page = Pick<Window & typeof globalThis, 'document' | 'localStorage' | 'sessionStorage'> | null;
+export declare class BsCountdownTimer {
+    readonly status: Signal<BsCountdownStatus>;
+    readonly remainingMs: Signal<number>;
+    readonly durationMs: Signal<number>;
+    readonly progress: Signal<number>;
+    readonly parts: Signal<BsCountdownParts>;
+    readonly activeThreshold: Signal<BsCountdownMark | null>;
+    readonly level: Signal<BsCountdownLevel>;
+    readonly events: Observable<BsCountdownEvent>;
+    constructor(options: BsCountdownOptions, page: Page);
+    configure(options: BsCountdownOptions): void;
+    setServerTimeOffset(serverTimeOffsetMs: number): void;
+    start(): void;
+    pause(): void;
+    resume(): void;
+    reset(): void;
+    stop(): void;
+    snapshot(): BsCountdownSnapshot;
+    clearPersisted(): void;
+    restore(): boolean;
+    destroy(): void;
+}
+export type BsCountdownLayout = 'bar' | 'cards' | 'inline' | 'ring';
+export type BsCountdownNumerals = 'arab' | 'arabext' | 'latn';
+export interface BsCountdownLabels {
+    left: (time: string) => string;
+    finished: string;
+}
+export interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {
+    layout?: BsCountdownLayout;
+    format?: string;
+    locale?: string;
+    numerals?: BsCountdownNumerals;
+    itemClass?: string;
+    labelClass?: string;
+    labels?: Partial<BsCountdownLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        countdown?: BsCountdownConfig;
+    }
+}
+export declare const timerDefaults: ({ interval, parse, storage, timezone }?: BsCountdownConfig) => {
+    interval: number | undefined;
+    parse: BsCountdownParser | undefined;
+    storage: "local" | "session" | BsCountdownStorage | undefined;
+    timezone: string | undefined;
+};
+export declare class BsCountdownService {
+    constructor();
+    create(id: string, options: BsCountdownOptions): BsCountdownTimer;
+    get(id: string): BsCountdownTimer | undefined;
+    start(id: string): void;
+    pause(id: string): void;
+    resume(id: string): void;
+    reset(id: string): void;
+    stop(id: string): void;
+    getSnapshot(id: string): BsCountdownSnapshot | null;
+    remove(id: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsCountdownContext extends BsCountdownSnapshot {
+    $implicit: BsCountdownSnapshot;
+    formatted: string;
+}
+export declare class BsCountdownContent {
+    readonly template: TemplateRef<BsCountdownContext>;
+    static ngTemplateContextGuard(_: BsCountdownContent, context: unknown): context is BsCountdownContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCountdownContent, "ng-template[bsCountdownContent]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCountdown {
+    readonly duration: import("@angular/core").InputSignal<BsCountdownDuration | undefined>;
+    readonly until: import("@angular/core").InputSignal<BsCountdownUntil | undefined>;
+    readonly timezone: import("@angular/core").InputSignal<string | undefined>;
+    readonly parse: import("@angular/core").InputSignal<BsCountdownParser | undefined>;
+    readonly timer: import("@angular/core").InputSignal<BsCountdownTimer | undefined>;
+    readonly autoStart: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly interval: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly thresholds: import("@angular/core").InputSignal<BsCountdownThresholds | undefined>;
+    readonly persistKey: import("@angular/core").InputSignal<string | undefined>;
+    readonly storage: import("@angular/core").InputSignal<"local" | "session" | BsCountdownStorage>;
+    readonly clearOnFinish: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly serverTimeOffsetMs: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly layout: import("@angular/core").InputSignal<BsCountdownLayout>;
+    readonly format: import("@angular/core").InputSignal<string>;
+    readonly locale: import("@angular/core").InputSignal<string>;
+    readonly numerals: import("@angular/core").InputSignal<BsCountdownNumerals | undefined>;
+    readonly ringSize: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly itemClass: import("@angular/core").InputSignal<string>;
+    readonly labelClass: import("@angular/core").InputSignal<string>;
+    readonly announce: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly started: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly paused: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly resumed: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly resetDone: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly stopped: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly tick: import("@angular/core").OutputEmitterRef<BsCountdownSnapshot>;
+    readonly thresholdReached: import("@angular/core").OutputEmitterRef<{
+        threshold: BsCountdownMark;
+        snapshot: BsCountdownSnapshot;
+    }>;
+    readonly finished: import("@angular/core").OutputEmitterRef<{
+        snapshot: BsCountdownSnapshot;
+        expiredWhileOffline: boolean;
+    }>;
+    readonly status: import("@angular/core").Signal<BsCountdownStatus>;
+    readonly remainingMs: import("@angular/core").Signal<number>;
+    readonly progress: import("@angular/core").Signal<number>;
+    readonly level: import("@angular/core").Signal<BsCountdownLevel>;
+    readonly formatted: import("@angular/core").Signal<string>;
+    constructor();
+    start(): void;
+    pause(): void;
+    resume(): void;
+    reset(): void;
+    stop(): void;
+    clearPersisted(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCountdown, "bs-countdown", [
+        "bsCountdown"
+    ], {
+        "duration": {
+            "alias": "duration";
+            "required": false;
+            "isSignal": true;
+        };
+        "until": {
+            "alias": "until";
+            "required": false;
+            "isSignal": true;
+        };
+        "timezone": {
+            "alias": "timezone";
+            "required": false;
+            "isSignal": true;
+        };
+        "parse": {
+            "alias": "parse";
+            "required": false;
+            "isSignal": true;
+        };
+        "timer": {
+            "alias": "timer";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoStart": {
+            "alias": "autoStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "interval": {
+            "alias": "interval";
+            "required": false;
+            "isSignal": true;
+        };
+        "thresholds": {
+            "alias": "thresholds";
+            "required": false;
+            "isSignal": true;
+        };
+        "persistKey": {
+            "alias": "persistKey";
+            "required": false;
+            "isSignal": true;
+        };
+        "storage": {
+            "alias": "storage";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearOnFinish": {
+            "alias": "clearOnFinish";
+            "required": false;
+            "isSignal": true;
+        };
+        "serverTimeOffsetMs": {
+            "alias": "serverTimeOffsetMs";
+            "required": false;
+            "isSignal": true;
+        };
+        "layout": {
+            "alias": "layout";
+            "required": false;
+            "isSignal": true;
+        };
+        "format": {
+            "alias": "format";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "numerals": {
+            "alias": "numerals";
+            "required": false;
+            "isSignal": true;
+        };
+        "ringSize": {
+            "alias": "ringSize";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelClass": {
+            "alias": "labelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "announce": {
+            "alias": "announce";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "started": "started";
+        "paused": "paused";
+        "resumed": "resumed";
+        "resetDone": "resetDone";
+        "stopped": "stopped";
+        "tick": "tick";
+        "thresholdReached": "thresholdReached";
+        "finished": "finished";
+    }, [
+        "content"
+    ], never, true, never>;
+}
+export type { BsCountdownAt, BsCountdownDuration, BsCountdownEvent, BsCountdownLevel, BsCountdownMark, BsCountdownOptions, BsCountdownParser, BsCountdownParts, BsCountdownSnapshot, BsCountdownStatus, BsCountdownStorage, BsCountdownThreshold, BsCountdownThresholds, BsCountdownUntil };
+
 // whiteink-ngxb-datepicker
 interface BsDateStruct {
     year: number;

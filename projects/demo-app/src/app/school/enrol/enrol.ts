@@ -10,6 +10,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { BsCountdown } from '@whiteink/ngxb/countdown';
 import { BsAutocomplete } from '@whiteink/ngxb/autocomplete';
 import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
@@ -39,6 +40,7 @@ const CODE = '123456';
 @Component({
   selector: 'app-school-enrol',
   imports: [
+    BsCountdown,
     BsAutocomplete,
     BsCombobox,
     BsFileUpload,

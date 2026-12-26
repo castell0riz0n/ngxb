@@ -27,6 +27,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         title: 'Timeline',
         load: () => import('./pages/timeline/page').then((module) => module.PAGE),
       },
+      {
+        id: 'countdown',
+        title: 'Countdown',
+        load: () => import('./pages/countdown/page').then((module) => module.PAGE),
+      },
     ],
   },
   {

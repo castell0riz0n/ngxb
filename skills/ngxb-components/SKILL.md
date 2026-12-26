@@ -135,6 +135,19 @@ Settings: `provideBsConfig({ copyButton: … })`, a `BsCopyButtonConfig`.
 | `BsCopyButton` | `bs-copy-button` | `text*` `size` `aria-label` | `copySuccess` `copyError` |
 | `BsCopy` | `[bsCopy]` | `bsCopy*` `copiedDuration` | `copySuccess` `copyError` |
 
+## @whiteink/ngxb/countdown
+
+`<bs-countdown>` and `BsCountdownService`: time that runs out, in any time zone, also after the page is loaded again.
+
+Settings: `provideBsConfig({ countdown: … })`, a `BsCountdownConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCountdown` | `bs-countdown` | `duration` `until` `timezone` `parse` `timer` `autoStart` `interval` `thresholds` `persistKey` `storage` `clearOnFinish` `serverTimeOffsetMs` `layout` `format` `locale` `numerals` `ringSize` `itemClass` `labelClass` `announce` | `started` `paused` `resumed` `resetDone` `stopped` `tick` `thresholdReached` `finished` |
+| `BsCountdownContent` | `ng-template[bsCountdownContent]` |  |  |
+
+Also: `BsCountdownService`, `BsCountdownTimer`, `timerDefaults`.
+
 ## @whiteink/ngxb/datepicker
 
 A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several.

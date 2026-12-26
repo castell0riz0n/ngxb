@@ -18,6 +18,17 @@
   </ol>
 </div>
 
+<p>
+  We keep a place for you for
+  <bs-countdown
+    aria-label="Time to enrol"
+    persistKey="school-enrol"
+    storage="session"
+    [duration]="{ minutes: 20 }"
+    [thresholds]="[{ at: 120_000, level: 'warning' }]"
+  />.
+</p>
+
 <form novalidate (submit)="$event.preventDefault(); next()">
   @switch (active()) {
     @case (0) {

@@ -5,6 +5,7 @@ Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new m
 ## Not released yet
 
 - New: `@whiteink/ngxb/fab`, a round button that floats over the page or a part of it. In a `bs-fab-menu`, it opens some actions.
+- New: `@whiteink/ngxb/countdown`, with `<bs-countdown>` and `BsCountdownService`. It counts for a length of time or until a moment in any time zone, tells when thresholds are reached, and goes on after the page is loaded again.
 - Button: `[bsButton]` shows that it is busy, done or failed. `action` takes a function with a promise or an observable, `disabledReason` says why it cannot be used, and nothing moves meanwhile.
 
 ## 0.2.0, 2026-12-26
