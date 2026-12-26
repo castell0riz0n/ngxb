@@ -3,6 +3,7 @@ import { BasicExample } from './examples/basic';
 import { ColumnsExample } from './examples/columns';
 import { CompactExample } from './examples/compact';
 import { CustomExample } from './examples/custom';
+import { EditingExample } from './examples/editing';
 import { LooksExample } from './examples/looks';
 import { ServerExample } from './examples/server';
 import { SOURCES } from './sources';
@@ -42,6 +43,13 @@ export const EXAMPLES: Example[] = [
     text: 'Pull the end of a head to change its width, or press twice to fit it. A right click, a long press or Shift and F10 on a head opens a menu that does the same, and moves the column. The view is one object: keep it, and the grid is the same after a reload. The totals are of all rows that pass the filters.',
     component: ColumnsExample,
     source: SOURCES['columns'],
+  },
+  {
+    id: 'editing',
+    title: 'Edit the cells',
+    text: 'Click a cell, or press Enter or F2 on it. Enter writes, Escape leaves it as it was, and a field stays open when the focus goes elsewhere. The grid never changes your data: it tells what someone wrote, and revert() takes it back when a server says no. Try to empty a name.',
+    component: EditingExample,
+    source: SOURCES['editing'],
   },
   {
     id: 'looks',

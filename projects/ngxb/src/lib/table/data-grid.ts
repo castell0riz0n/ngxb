@@ -45,6 +45,7 @@ import {
   BsGridToolbar,
   BsRowDetail,
 } from './column';
+import { GridEditor } from './grid-editor';
 import { GridField } from './grid-field';
 import { GridFilter } from './grid-filter';
 import { writeCsv } from './csv';
@@ -91,6 +92,7 @@ export class GridStick {
     BsMenuToggle,
     BsPagination,
     BsSearchInput,
+    GridEditor,
     GridField,
     GridFilter,
     GridStick,
@@ -185,6 +187,8 @@ export class BsDataGrid<T = unknown> {
    * From a server, it also asks for the first rows.
    */
   readonly queryChange = output<BsGridQueryState>();
+  /** Someone has written another value into a cell that is `editable`. */
+  readonly cellEdit = output<BsCellEdit<T>>();
   /** Someone wants to load again after an error. */
   readonly retry = output();
 
@@ -426,6 +430,19 @@ export class BsDataGrid<T = unknown> {
       });
       isFirst = false;
     });
+    effect(() => {
+      const ids = new Set(this.rows().map(this.rowId()));
+      const data = new Set(this.data());
+      untracked(() => {
+        if (this.editors().some(({ id }) => !ids.has(id))) {
+          this.editors.update((all) => all.filter(({ id }) => ids.has(id)));
+        }
+        // A new object for the row says what the app has.
+        if (this.written().some(({ row }) => !data.has(row))) {
+          this.written.update((all) => all.filter(({ row }) => data.has(row)));
+        }
+      });
+    });
     let known = new Set<unknown>();
     effect(() => {
       const ids = new Set(this.data().map(this.rowId()));
@@ -462,6 +479,12 @@ export class BsDataGrid<T = unknown> {
           console.warn(
             'bs-data-grid: set `rowId`. The rows of a server are new objects each time, and what ' +
               'is chosen would be lost.',
+          );
+        }
+        if (this.rowId() === itself && this.columns().some((column) => column.editable())) {
+          console.warn(
+            'bs-data-grid: set `rowId`. An edit makes a new object of the row, and the focus would ' +
+              'be lost.',
           );
         }
       });
@@ -666,13 +689,90 @@ export class BsDataGrid<T = unknown> {
     return this.textOf(column, column.read(row));
   }
 
-  private textOf(column: BsColumn<T>, value: unknown): string {
+  protected textOf(column: BsColumn<T>, value: unknown): string {
     const type = column.type();
     if (type === 'date') return this.dates.write(value);
     if (type === 'boolean') return value ? this.labels.yes : this.labels.no;
     const options = column.filterOptions();
     if (typeof value === 'number' && !options.length) return this.write(value);
     return textOf({ read: () => value, options }, null);
+  }
+
+  /** Which cells have a field now. More than one can: none closes by itself. */
+  private readonly editors = signal<readonly CellPlace[]>([]);
+  /** What someone has written, and `data` does not have yet. */
+  private readonly written = signal<readonly WrittenCell<T>[]>([]);
+
+  protected isEdited(column: BsColumn<T>, row: T): boolean {
+    const editors = this.editors();
+    return !!editors.length && editors.some(this.isAt(column, row));
+  }
+
+  private isAt(column: BsColumn<T>, row: T) {
+    const id = this.rowId()(row);
+    return (place: CellPlace) => place.id === id && place.field === column.field();
+  }
+
+  protected valueOf(column: BsColumn<T>, row: T): unknown {
+    const field = column.field();
+    const own = this.written().find((one) => one.row === row && one.field === field);
+    return own ? own.value : column.read(row);
+  }
+
+  protected isEmpty(column: BsColumn<T>, row: T): boolean {
+    const value = this.valueOf(column, row);
+    return value == null || value === '';
+  }
+
+  protected openEditor(column: BsColumn<T>, row: T): void {
+    this.editors.update((all) => [...all, { id: this.rowId()(row), field: column.field() }]);
+    this.focusCell(column, row);
+  }
+
+  protected closeEditor(column: BsColumn<T>, row: T): void {
+    const isIt = this.isAt(column, row);
+    this.editors.update((all) => all.filter((one) => !isIt(one)));
+    this.focusCell(column, row);
+  }
+
+  /** With Escape, and not when the focus only goes elsewhere. */
+  protected onLeave(event: unknown, column: BsColumn<T>, row: T): void {
+    if (event instanceof KeyboardEvent) this.closeEditor(column, row);
+  }
+
+  protected commit(column: BsColumn<T>, row: T, value: unknown): void {
+    const field = column.field();
+    const previous = this.valueOf(column, row);
+    if (!isSame(value ?? '', previous ?? '')) {
+      const own: WrittenCell<T> = { row, field, value };
+      const others = this.written().filter((one) => one.row !== row || one.field !== field);
+      this.written.set([...others, own]);
+      const revert = () => this.written.update((all) => all.filter((one) => one !== own));
+      this.cellEdit.emit({ row, field, value, previous, revert });
+    }
+    this.closeEditor(column, row);
+  }
+
+  /** The editor or the button of a cell, also when its row has moved. */
+  private focusCell(column: BsColumn<T>, row: T): void {
+    const id = this.rowId()(row);
+    const before = this.rows().indexOf(row);
+    const focus = () => {
+      const table = this.table().nativeElement;
+      const rows = table.querySelectorAll<HTMLTableRowElement>('tr[data-row]');
+      const index = this.rows().findIndex((one) => this.rowId()(one) === id);
+      const cell = (rows[index] ?? rows[Math.min(before, rows.length - 1)])?.cells[
+        this.extra() + this.shown().indexOf(column)
+      ];
+      const target =
+        cell?.querySelector<HTMLElement>('bs-grid-editor :is(input, button, select, textarea)') ??
+        cell?.querySelector<HTMLElement>('[bsGridCellWidget]') ??
+        cell ??
+        table.querySelector<HTMLElement>('[tabindex="0"]');
+      target?.focus();
+      if (target instanceof HTMLInputElement) target.select();
+    };
+    afterNextRender(focus, { injector: this.injector });
   }
 
   protected toggleSort(column: BsColumn<T>, event: MouseEvent): void {
@@ -784,6 +884,17 @@ export class BsDataGrid<T = unknown> {
   }
 }
 
+/** What someone has written into a cell. */
+export interface BsCellEdit<T = unknown> {
+  row: T;
+  field: string;
+  /** Put it into `data`: until the row is a new object there, only the cell shows it. */
+  value: unknown;
+  previous: unknown;
+  /** Shows what was there before, such as when a server says no. */
+  revert: () => void;
+}
+
 export interface BsCsvOptions {
   /** Default is `all`. */
   rows?: 'all' | 'page' | 'selected';
@@ -800,6 +911,17 @@ const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(
 
 /** The row is known by itself. */
 const itself = (row: unknown) => row;
+
+interface CellPlace {
+  id: unknown;
+  field: string;
+}
+
+interface WrittenCell<T> {
+  row: T;
+  field: string;
+  value: unknown;
+}
 
 interface SortOrder {
   place: number;

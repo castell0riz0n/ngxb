@@ -1,6 +1,7 @@
 export {
   BsCell,
   BsColumn,
+  BsEditCell,
   BsFilterCell,
   BsFooterCell,
   BsGridEmpty,
@@ -10,9 +11,14 @@ export {
   BsGridToolbar,
   BsHeaderCell,
 } from './column';
-export type { BsCellContext, BsGridErrorContext, BsGridFilterRef } from './column';
+export type {
+  BsCellContext,
+  BsEditCellContext,
+  BsGridErrorContext,
+  BsGridFilterRef,
+} from './column';
 export { BsDataGrid } from './data-grid';
-export type { BsCsvOptions } from './data-grid';
+export type { BsCellEdit, BsCsvOptions } from './data-grid';
 export type { BsGridConfig, BsGridDensity, BsGridLabels } from './labels';
 export type {
   BsGridAggregate,

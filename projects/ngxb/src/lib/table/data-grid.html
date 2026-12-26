@@ -253,7 +253,46 @@
               [style.text-align]="column.align()"
               [style.max-width]="resizable() ? widthOf(column) : null"
             >
-              @if (column.interactive()) {
+              @if (isEdited(column, row)) {
+                <div
+                  bsGridCellWidget
+                  bsGridField
+                  widgetType="complex"
+                  role="group"
+                  [attr.aria-label]="column.header()"
+                  (deactivated)="onLeave($event, column, row)"
+                >
+                  <bs-grid-editor
+                    [type]="column.type()"
+                    [label]="column.header()"
+                    [labels]="labels"
+                    [choices]="column.filterOptions()"
+                    [locale]="currentLocale()"
+                    [slot]="column.editCell()"
+                    [row]="row"
+                    [value]="valueOf(column, row)"
+                    (commit)="commit(column, row, $event)"
+                    (cancel)="closeEditor(column, row)"
+                  />
+                </div>
+              } @else if (column.canEdit(row)) {
+                <button
+                  type="button"
+                  bsGridCellWidget
+                  class="edit"
+                  [attr.aria-label]="
+                    isEmpty(column, row) ? labels.emptyCell(column.header()) : null
+                  "
+                  [attr.aria-description]="labels.edit"
+                  (click)="openEditor(column, row)"
+                  (keydown.f2)="openEditor(column, row)"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="cell"
+                    [ngTemplateOutletContext]="{ column, row }"
+                  />
+                </button>
+              } @else if (column.interactive()) {
                 <div
                   bsGridCellWidget
                   bsGridField
@@ -406,10 +445,10 @@
   @if (column.cell(); as slot) {
     <ng-container
       [ngTemplateOutlet]="slot.template"
-      [ngTemplateOutletContext]="{ $implicit: row, value: column.read(row) }"
+      [ngTemplateOutletContext]="{ $implicit: row, value: valueOf(column, row) }"
     />
   } @else {
-    {{ text(column, row) }}
+    {{ textOf(column, valueOf(column, row)) }}
   }
 </ng-template>
 

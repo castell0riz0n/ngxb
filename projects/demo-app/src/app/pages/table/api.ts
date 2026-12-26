@@ -25,6 +25,12 @@ export const API: ApiTable[] = [
       ['error', 'unknown', '', 'Whatever went wrong. A text and a button stand for the rows.'],
       ['retry', 'void', '', 'Someone has pressed that button.'],
       [
+        'cellEdit',
+        'BsCellEdit<T>',
+        '',
+        'Someone has written into a cell: row, field, value, previous and revert(). Put the value into data yourself.',
+      ],
+      [
         'selectable',
         "false | 'single' | 'multiple'",
         'false',
@@ -127,6 +133,12 @@ export const API: ApiTable[] = [
       ['filterOptions', '{ value, label }[]', '[]', 'The choices, and what the cells show.'],
       ['compare', '(a, b) => number', '', 'Another order, as for Array.sort.'],
       [
+        'editable',
+        'boolean | ((row: T) => boolean)',
+        'false',
+        'A click, Enter or F2 opens a field for the type of the column. A function tells for each row.',
+      ],
+      [
         'interactive',
         'boolean',
         'false',
@@ -161,6 +173,11 @@ export const API: ApiTable[] = [
     rows: [
       ['[bsCell]="rows"', 'the row, value', 'The cells of a column. The rows give the type.'],
       ['bsHeaderCell', '', 'The head of a column.'],
+      [
+        '[bsEditCell]="rows"',
+        'the row, value, commit, cancel',
+        'The field of a column that is editable. Call commit(value) or cancel().',
+      ],
       ['bsFooterCell', 'the total', 'What stands under a column that has a total.'],
       ['bsFilterCell', '{ value(), set(filter) }', 'The filter of a column.'],
       ['[bsRowDetail]="rows"', 'the row', 'More about a row, under it.'],
@@ -210,6 +227,11 @@ export const API: ApiTable[] = [
         '--ngxb-data-grid-header-font-size, --ngxb-data-grid-header-font-weight',
         'as other cells, bold',
         '',
+      ],
+      [
+        '--ngxb-data-grid-edit-color',
+        'primary',
+        'The frame around a cell to edit, under the mouse.',
       ],
       ['--ngxb-data-grid-footer-bg', 'as other cells', 'The row with the totals.'],
       ['--ngxb-data-grid-row-stripe-bg', 'none', 'Every other row.'],

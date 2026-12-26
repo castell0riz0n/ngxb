@@ -14885,7 +14885,7 @@
     {
       "name": "table",
       "import": "@whiteink/ngxb/table",
-      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV",
+      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, editing, CSV",
       "config": {
         "key": "grid",
         "type": "BsGridConfig"
@@ -15142,6 +15142,11 @@
               "description": "Something about the rows to show has changed. Once for all that changes together. From a server, it also asks for the first rows."
             },
             {
+              "name": "cellEdit",
+              "type": "BsCellEdit<T>",
+              "description": "Someone has written another value into a cell that is `editable`."
+            },
+            {
               "name": "retry",
               "type": "void",
               "description": "Someone wants to load again after an error."
@@ -15234,6 +15239,12 @@
               "description": "Its cells have buttons, links or fields. Enter goes into them and Escape comes back."
             },
             {
+              "name": "editable",
+              "type": "EditableOf<T>",
+              "default": "false",
+              "description": "Whether someone can change its values: with a click, Enter or F2. A function tells for each row. The grid asks for it with `cellEdit`, and never changes `data` itself."
+            },
+            {
               "name": "exportValue",
               "type": "((row: T) => string) | undefined",
               "description": "What a CSV file gets in place of the value. Default: the value."
@@ -15290,6 +15301,21 @@
               "description": "How narrow someone can make it, in pixels."
             }
           ]
+        },
+        {
+          "name": "BsEditCell",
+          "kind": "directive",
+          "generics": "T = unknown",
+          "description": "The field for a column that is `editable`. Pass the rows to it for the type of `$implicit`.",
+          "selector": "ng-template[bsEditCell]",
+          "inputs": [
+            {
+              "name": "bsEditCell",
+              "type": "\"\" | readonly T[]",
+              "default": "''"
+            }
+          ],
+          "context": "BsEditCellContext<T>"
         },
         {
           "name": "BsFilterCell",
@@ -15357,9 +15383,20 @@
           "code": "interface BsCellContext<T = unknown> {\n    $implicit: T;\n    /** What the column reads from the row. */\n    value: any;\n}"
         },
         {
+          "name": "BsCellEdit",
+          "kind": "interface",
+          "description": "What someone has written into a cell.",
+          "code": "interface BsCellEdit<T = unknown> {\n    row: T;\n    field: string;\n    /** Put it into `data`: until the row is a new object there, only the cell shows it. */\n    value: unknown;\n    previous: unknown;\n    /** Shows what was there before, such as when a server says no. */\n    revert: () => void;\n}"
+        },
+        {
           "name": "BsCsvOptions",
           "kind": "interface",
           "code": "interface BsCsvOptions {\n    /** Default is `all`. */\n    rows?: 'all' | 'page' | 'selected';\n    /** Default is `export.csv`. */\n    filename?: string;\n}"
+        },
+        {
+          "name": "BsEditCellContext",
+          "kind": "interface",
+          "code": "interface BsEditCellContext<T = unknown> extends BsCellContext<T> {\n    /** Writes a value and closes the field. */\n    commit: (value: unknown) => void;\n    /** Closes it, as Escape does. */\n    cancel: () => void;\n}"
         },
         {
           "name": "BsGridConfig",
@@ -15380,7 +15417,7 @@
         {
           "name": "BsGridLabels",
           "kind": "interface",
-          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n    /** The head of the row with the totals. */\n    total: string;\n    /** The name of the menu of a column. */\n    columnMenu: (header: string) => string;\n    moveStart: string;\n    moveEnd: string;\n    narrower: string;\n    wider: string;\n    fit: string;\n    hide: string;\n}"
+          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n    /** For screen readers, what pressing a cell does. */\n    edit: string;\n    /** The name of a cell to edit that has no value. */\n    emptyCell: (header: string) => string;\n    save: string;\n    cancel: string;\n    /** The head of the row with the totals. */\n    total: string;\n    /** The name of the menu of a column. */\n    columnMenu: (header: string) => string;\n    moveStart: string;\n    moveEnd: string;\n    narrower: string;\n    wider: string;\n    fit: string;\n    hide: string;\n}"
         },
         {
           "name": "BsGridNumberFilter",
@@ -15485,6 +15522,12 @@
               "void",
               "",
               "Someone has pressed that button."
+            ],
+            [
+              "cellEdit",
+              "BsCellEdit<T>",
+              "",
+              "Someone has written into a cell: row, field, value, previous and revert(). Put the value into data yourself."
             ],
             [
               "selectable",
@@ -15738,6 +15781,12 @@
               "Another order, as for Array.sort."
             ],
             [
+              "editable",
+              "boolean | ((row: T) => boolean)",
+              "false",
+              "A click, Enter or F2 opens a field for the type of the column. A function tells for each row."
+            ],
+            [
               "interactive",
               "boolean",
               "false",
@@ -15822,6 +15871,11 @@
               "bsHeaderCell",
               "",
               "The head of a column."
+            ],
+            [
+              "[bsEditCell]=\"rows\"",
+              "the row, value, commit, cancel",
+              "The field of a column that is editable. Call commit(value) or cancel()."
             ],
             [
               "bsFooterCell",
@@ -15933,6 +15987,11 @@
               ""
             ],
             [
+              "--ngxb-data-grid-edit-color",
+              "primary",
+              "The frame around a cell to edit, under the mouse."
+            ],
+            [
               "--ngxb-data-grid-footer-bg",
               "as other cells",
               "The row with the totals."
@@ -16019,6 +16078,12 @@
           "title": "Columns that people arrange, and totals",
           "text": "Pull the end of a head to change its width, or press twice to fit it. A right click, a long press or Shift and F10 on a head opens a menu that does the same, and moves the column. The view is one object: keep it, and the grid is the same after a reload. The totals are of all rows that pass the filters.",
           "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsColumn,\n  BsDataGrid,\n  BsFooterCell,\n  BsGridToolbar,\n  BsGridViewState,\n} from '@whiteink/ngxb/table';\n\ninterface Order {\n  id: number;\n  item: string;\n  day: string;\n  pieces: number;\n  price: number;\n}\n\nconst ITEMS = ['Rope', 'Lamp', 'Anchor', 'Compass', 'Bell', 'Flag', 'Bucket'];\nconst KEY = 'ngxb-example-view';\nconst FIRST: BsGridViewState = {\n  sort: [],\n  filters: {},\n  pageSize: 5,\n  density: 'comfortable',\n  hidden: [],\n  widths: { item: '11rem' },\n  order: [],\n};\n\n@Component({\n  selector: 'app-columns-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      aria-label=\"Orders\"\n      resizable\n      reorderable\n      showColumns\n      showDensity\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [pageSize]=\"5\"\n      [pageSizeOptions]=\"[5, 10, 30]\"\n      [view]=\"view()\"\n      (viewChange)=\"keep($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" width=\"11rem\" sortable filterable />\n      <ng-container bsColumn=\"day\" header=\"Day\" type=\"date\" sortable />\n      <ng-container\n        bsColumn=\"pieces\"\n        header=\"Pieces\"\n        type=\"number\"\n        sortable\n        filterable\n        aggregate=\"sum\"\n      />\n      <ng-container bsColumn=\"price\" header=\"Price in €\" type=\"number\" sortable [aggregate]=\"worth\">\n        <ng-template bsFooterCell let-total>{{ total.toFixed(2) }} for all pieces</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <button type=\"button\" class=\"btn-outline theme-secondary btn-sm\" (click)=\"reset()\">\n          As at first\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class ColumnsExample {\n  protected readonly orders: Order[] = Array.from({ length: 30 }, (_, index) => ({\n    id: index,\n    item: ITEMS[index % 7],\n    day: `2026-12-${String(1 + ((index * 11) % 28)).padStart(2, '0')}`,\n    pieces: 1 + ((index * 5) % 12),\n    price: 4.5 + ((index * 17) % 60),\n  }));\n  protected readonly byId = (order: Order) => order.id;\n  /** What a total is can also be a function of the rows that pass the filters. */\n  protected readonly worth = (orders: readonly Order[]) =>\n    orders.reduce((sum, { pieces, price }) => sum + pieces * price, 0);\n\n  protected readonly view = signal(this.read());\n\n  protected keep(view: Partial<BsGridViewState> | undefined): void {\n    this.view.set(view);\n    // Your app may also send it to a server.\n    localStorage.setItem(KEY, JSON.stringify(view));\n  }\n\n  protected reset(): void {\n    this.view.set(FIRST);\n  }\n\n  private read(): Partial<BsGridViewState> | undefined {\n    const text = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);\n    return text ? JSON.parse(text) : undefined;\n  }\n}\n"
+        },
+        {
+          "id": "editing",
+          "title": "Edit the cells",
+          "text": "Click a cell, or press Enter or F2 on it. Enter writes, Escape leaves it as it was, and a field stays open when the focus goes elsewhere. The grid never changes your data: it tells what someone wrote, and revert() takes it back when a server says no. Try to empty a name.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCellEdit, BsColumn, BsDataGrid, BsEditCell } from '@whiteink/ngxb/table';\n\ninterface Item {\n  id: number;\n  item: string;\n  shelf: string;\n  pieces: number;\n  checked: string | null;\n  isLocked?: boolean;\n}\n\n@Component({\n  selector: 'app-editing-example',\n  imports: [BsColumn, BsDataGrid, BsEditCell],\n  template: `\n    <bs-data-grid\n      aria-label=\"Stock\"\n      [data]=\"items()\"\n      [rowId]=\"byId\"\n      [paginate]=\"false\"\n      (cellEdit)=\"save($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" sortable [editable]=\"isOpen\" />\n      <ng-container\n        bsColumn=\"shelf\"\n        header=\"Shelf\"\n        type=\"select\"\n        [filterOptions]=\"shelves\"\n        [editable]=\"isOpen\"\n      />\n      <ng-container bsColumn=\"pieces\" header=\"Pieces\" type=\"number\" [editable]=\"isOpen\">\n        <ng-template [bsEditCell]=\"items()\" let-item let-commit=\"commit\" let-cancel=\"cancel\">\n          <div class=\"btn-group btn-group-sm\">\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              aria-label=\"One less\"\n              (click)=\"commit(item.pieces - 1)\"\n            >\n              −\n            </button>\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              aria-label=\"One more\"\n              (click)=\"commit(item.pieces + 1)\"\n            >\n              +\n            </button>\n            <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"cancel()\">\n              Close\n            </button>\n          </div>\n        </ng-template>\n      </ng-container>\n      <ng-container bsColumn=\"checked\" header=\"Counted on\" type=\"date\" [editable]=\"isOpen\" />\n    </bs-data-grid>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ said() }}</p>\n  `,\n})\nexport class EditingExample {\n  protected readonly items = signal<Item[]>([\n    { id: 1, item: 'Rope', shelf: 'a', pieces: 12, checked: '2026-12-01' },\n    { id: 2, item: 'Lamp', shelf: 'b', pieces: 1, checked: null },\n    { id: 3, item: 'Anchor', shelf: 'a', pieces: 3, checked: '2026-11-20', isLocked: true },\n    { id: 4, item: 'Compass', shelf: 'c', pieces: 7, checked: '2026-12-15' },\n  ]);\n  protected readonly shelves = [\n    { value: 'a', label: 'By the door' },\n    { value: 'b', label: 'Under the window' },\n    { value: 'c', label: 'Cellar' },\n  ];\n  protected readonly said = signal('The anchor is locked.');\n  protected readonly byId = (item: Item) => item.id;\n  protected readonly isOpen = (item: Item) => !item.isLocked;\n\n  protected async save({ row, field, value, revert }: BsCellEdit<Item>): Promise<void> {\n    this.said.set('Saving');\n    // Here, your app would ask its server. The cell shows the new value meanwhile.\n    await new Promise((resolve) => setTimeout(resolve, 600));\n    if (value === '' || Number(value) < 0) {\n      revert();\n      this.said.set(`${row.item}: the server does not take this.`);\n      return;\n    }\n    this.items.update((all) =>\n      all.map((one) => (one.id === row.id ? { ...one, [field]: value } : one)),\n    );\n    this.said.set(`${row.item} is saved.`);\n  }\n}\n"
         },
         {
           "id": "looks",

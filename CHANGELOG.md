@@ -12,6 +12,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `@whiteink/ngxb/sparkline`, numbers as a line or as bars in the height of a text.
 - Data grid: it can be styled. `--ngxb-data-grid-*` variables for colours, room, stripes and the row under the mouse; `appearance`; `tableClass`, `headerClass`, `toolbarClass` and `rowClass`, and on a column `headerClass`, `cellClass` and `align`. `rowClass` and `cellClass` also take a function. The `width` of a column can be read back with `[(width)]`.
 - Data grid: totals under the columns with `aggregate`, `totals` and `bsFooterCell`; `resizable` and `reorderable` columns, with the pointer or in the menu of a head; and `[(view)]`, one object with all that people have set up, to keep and bring back.
+- Data grid: cells can be edited, with `editable` on a column, `bsEditCell` for a field of your own, and `(cellEdit)`, whose `revert()` takes back what a server refuses.
 - Fixed: `theme-slate-indigo.css` on a part of the page left links, check boxes, fields and the focus ring in the colours of Bootstrap.
 
 ## 1.0.0-beta.1, 2026-12-26

@@ -29,6 +29,27 @@ export class BsCell<T = unknown> {
   }
 }
 
+export interface BsEditCellContext<T = unknown> extends BsCellContext<T> {
+  /** Writes a value and closes the field. */
+  commit: (value: unknown) => void;
+  /** Closes it, as Escape does. */
+  cancel: () => void;
+}
+
+/** The field for a column that is `editable`. Pass the rows to it for the type of `$implicit`. */
+@Directive({ selector: 'ng-template[bsEditCell]' })
+export class BsEditCell<T = unknown> {
+  readonly bsEditCell = input<readonly T[] | ''>('');
+  readonly template = inject<TemplateRef<BsEditCellContext<T>>>(TemplateRef);
+
+  static ngTemplateContextGuard<T>(
+    _: BsEditCell<T>,
+    context: unknown,
+  ): context is BsEditCellContext<T> {
+    return true;
+  }
+}
+
 /** Draws the head of a column. Around it is the button that sorts, if there is one. */
 @Directive({ selector: 'ng-template[bsHeaderCell]' })
 export class BsHeaderCell {
@@ -121,6 +142,8 @@ export class BsRowDetail<T = unknown> {
   }
 }
 
+type EditableOf<T> = boolean | ((row: T) => boolean);
+
 /** A column of `bs-data-grid`. Put it on an `ng-container`. */
 @Directive({ selector: '[bsColumn]', exportAs: 'bsColumn' })
 export class BsColumn<T = unknown> {
@@ -139,6 +162,13 @@ export class BsColumn<T = unknown> {
   readonly compare = input<(a: never, b: never) => number>();
   /** Its cells have buttons, links or fields. Enter goes into them and Escape comes back. */
   readonly interactive = input(false, { transform: booleanAttribute });
+  /**
+   * Whether someone can change its values: with a click, Enter or F2. A function tells for each
+   * row. The grid asks for it with `cellEdit`, and never changes `data` itself.
+   */
+  readonly editable = input<EditableOf<T>, EditableOf<T> | '' | 'true' | 'false'>(false, {
+    transform: (value) => (typeof value === 'function' ? value : booleanAttribute(value)),
+  });
   /** What a CSV file gets in place of the value. */
   readonly exportValue = input<(row: T) => string>();
   /** The side at which it stays in view when the table scrolls. */
@@ -165,12 +195,20 @@ export class BsColumn<T = unknown> {
   /** @internal */
   readonly filterCell = contentChild(BsFilterCell);
   /** @internal */
+  readonly editCell = contentChild(BsEditCell);
+  /** @internal */
   readonly footerCell = contentChild(BsFooterCell);
 
   /** @internal */
   classOf(row: T): string {
     const classes = this.cellClass() ?? '';
     return typeof classes === 'function' ? classes(row, this.read(row)) : classes;
+  }
+
+  /** @internal */
+  canEdit(row: T): boolean {
+    const editable = this.editable();
+    return typeof editable === 'function' ? editable(row) : editable;
   }
 
   /** @internal */

@@ -54,6 +54,12 @@ export class Harbour {
     this.calls.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
   }
 
+  changeCargo(number: string, change: Partial<Cargo>): void {
+    this.cargo.update((all) =>
+      all.map((one) => (one.number === number ? { ...one, ...change } : one)),
+    );
+  }
+
   release(numbers: readonly unknown[]): void {
     this.cargo.update((all) =>
       all.map((one): Cargo =>

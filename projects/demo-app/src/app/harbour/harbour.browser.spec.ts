@@ -134,6 +134,23 @@ describe('The harbour', () => {
     await expect.element(page.getByText(/^Released KQ-4112/)).toBeVisible();
   });
 
+  it('takes a new weight, and not one that is too much for the crane', async () => {
+    const harbour = await open('harbour/manifest');
+    const { number, weight } = harbour.cargo()[0];
+    const cell = () => all('tr[data-row]')[0].querySelector<HTMLButtonElement>('.edit.edit')!;
+    const write = async (text: string) => {
+      await userEvent.click(cell());
+      await userEvent.fill(all('bs-grid-editor input')[0], text);
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => cell().textContent!.trim()).toBe(text);
+    };
+    await write('900');
+    await expect.element(page.getByText(/The crane lifts 500 tonnes at most/)).toBeVisible();
+    await expect.poll(() => cell().textContent!.trim()).toBe(`${weight}`);
+    await write('120');
+    await expect.poll(() => harbour.cargo()[0]).toMatchObject({ number, weight: 120 });
+  });
+
   it('changes the same call in the plan and in the fields', async () => {
     const harbour = await open('harbour/berths');
     const vesna = () => harbour.calls().find(({ id }) => id === 'vesna')!;

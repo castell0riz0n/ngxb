@@ -32,6 +32,12 @@ export interface BsGridLabels {
   /** The box and the button of a row, whose number is written as in the grid. */
   selectRow: (row: string) => string;
   details: (row: string) => string;
+  /** For screen readers, what pressing a cell does. */
+  edit: string;
+  /** The name of a cell to edit that has no value. */
+  emptyCell: (header: string) => string;
+  save: string;
+  cancel: string;
   /** The head of the row with the totals. */
   total: string;
   /** The name of the menu of a column. */
@@ -92,6 +98,10 @@ export const DEFAULT_LABELS: BsGridLabels = {
   selectPage: 'Select all rows of this page',
   selectRow: (row) => `Select row ${row}`,
   details: (row) => `Details of row ${row}`,
+  edit: 'Edit',
+  emptyCell: (header) => `${header}, empty`,
+  save: 'Save',
+  cancel: 'Cancel',
   total: 'Total',
   columnMenu: (header) => `Column ${header}`,
   moveStart: 'Move towards the start',

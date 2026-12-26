@@ -107,6 +107,14 @@ th {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A field may be wider than its column, and then lies over the next one. */
+.cut td:has(bs-grid-editor) {
+  overflow: visible;
+}
+bs-grid-editor {
+  position: relative;
+  background: var(--bs-table-bg);
+}
 .exact {
   inline-size: auto;
 }
@@ -140,7 +148,7 @@ td {
   vertical-align: middle;
 }
 /* Room for the ring around what has focus, which the box that scrolls would cut off. */
-:is(td, th, [role='group'], .sort, .toggle):focus-visible {
+:is(td, th, [role='group'], .sort, .toggle, .edit):focus-visible {
   outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
   outline-offset: calc(-1 * var(--bs-focus-ring-width));
 }
@@ -214,6 +222,27 @@ td {
 }
 .toggle[aria-expanded='true'] svg {
   rotate: 90deg;
+}
+/* As large as its cell, so that it is easy to hit. */
+.edit {
+  display: block;
+  inline-size: calc(100% + 2 * var(--bs-table-cell-padding-x));
+  min-block-size: 1lh;
+  padding: var(--bs-table-cell-padding-y) var(--bs-table-cell-padding-x);
+  margin: calc(-1 * var(--bs-table-cell-padding-y)) calc(-1 * var(--bs-table-cell-padding-x));
+  overflow: inherit;
+  text-overflow: inherit;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  cursor: text;
+  background: none;
+  border: 0;
+  border-radius: var(--bs-radius-3);
+}
+.edit:hover {
+  box-shadow: inset 0 0 0 1px var(--ngxb-data-grid-edit-color, var(--bs-primary-base));
 }
 .sort {
   display: inline-flex;

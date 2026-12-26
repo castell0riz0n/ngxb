@@ -23,7 +23,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/fab`            | `[bsFab]` and `bs-fab-menu`: a round button that floats over the page, by itself or with a menu of actions                  |
 | `@whiteink/ngxb/file-upload`    | `bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures  |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
-| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV                 |
+| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, editing, CSV                |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
 | `@whiteink/ngxb/menu`           | Menus and submenus beside a button                                                                                          |

@@ -4588,6 +4588,22 @@ export declare class BsCell<T = unknown> {
         };
     }, {}, never, never, true, never>;
 }
+interface BsEditCellContext<T = unknown> extends BsCellContext<T> {
+    commit: (value: unknown) => void;
+    cancel: () => void;
+}
+export declare class BsEditCell<T = unknown> {
+    readonly bsEditCell: import("@angular/core").InputSignal<"" | readonly T[]>;
+    readonly template: TemplateRef<BsEditCellContext<T>>;
+    static ngTemplateContextGuard<T>(_: BsEditCell<T>, context: unknown): context is BsEditCellContext<T>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsEditCell<any>, "ng-template[bsEditCell]", never, {
+        "bsEditCell": {
+            "alias": "bsEditCell";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
 export declare class BsHeaderCell {
     readonly template: TemplateRef<void>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsHeaderCell, "ng-template[bsHeaderCell]", never, {}, {}, never, never, true, never>;
@@ -4651,6 +4667,7 @@ export declare class BsRowDetail<T = unknown> {
         };
     }, {}, never, never, true, never>;
 }
+type EditableOf<T> = ((row: T) => boolean) | boolean;
 export declare class BsColumn<T = unknown> {
     readonly field: import("@angular/core").InputSignal<string>;
     readonly header: import("@angular/core").InputSignal<string>;
@@ -4661,6 +4678,7 @@ export declare class BsColumn<T = unknown> {
     readonly filterOptions: import("@angular/core").InputSignal<readonly BsGridOption[]>;
     readonly compare: import("@angular/core").InputSignal<((a: never, b: never) => number) | undefined>;
     readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<EditableOf<T>, "" | "false" | "true" | EditableOf<T>>;
     readonly exportValue: import("@angular/core").InputSignal<((row: T) => string) | undefined>;
     readonly sticky: import("@angular/core").InputSignal<"end" | "start" | null>;
     readonly width: import("@angular/core").ModelSignal<string | undefined>;
@@ -4674,8 +4692,10 @@ export declare class BsColumn<T = unknown> {
     readonly cell: Signal<BsCell<any> | undefined>;
     readonly headerCell: Signal<BsHeaderCell | undefined>;
     readonly filterCell: Signal<BsFilterCell | undefined>;
+    readonly editCell: Signal<BsEditCell<any> | undefined>;
     readonly footerCell: Signal<BsFooterCell | undefined>;
     classOf(row: T): string;
+    canEdit(row: T): boolean;
     read(row: T): unknown;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsColumn<any>, "[bsColumn]", [
         "bsColumn"
@@ -4722,6 +4742,11 @@ export declare class BsColumn<T = unknown> {
         };
         "interactive": {
             "alias": "interactive";
+            "required": false;
+            "isSignal": true;
+        };
+        "editable": {
+            "alias": "editable";
             "required": false;
             "isSignal": true;
         };
@@ -4782,6 +4807,7 @@ export declare class BsColumn<T = unknown> {
         "cell",
         "headerCell",
         "filterCell",
+        "editCell",
         "footerCell"
     ], never, true, never>;
 }
@@ -4807,6 +4833,10 @@ interface BsGridLabels {
     selectPage: string;
     selectRow: (row: string) => string;
     details: (row: string) => string;
+    edit: string;
+    emptyCell: (header: string) => string;
+    save: string;
+    cancel: string;
     total: string;
     columnMenu: (header: string) => string;
     moveStart: string;
@@ -4873,6 +4903,7 @@ export declare class BsDataGrid<T = unknown> {
     readonly density: import("@angular/core").ModelSignal<BsGridDensity>;
     readonly view: import("@angular/core").ModelSignal<Partial<BsGridViewState> | undefined>;
     readonly queryChange: import("@angular/core").OutputEmitterRef<BsGridQueryState>;
+    readonly cellEdit: import("@angular/core").OutputEmitterRef<BsCellEdit<T>>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
     readonly insets: import("@angular/core").Signal<{
         start: (null | string)[];
@@ -5099,6 +5130,7 @@ export declare class BsDataGrid<T = unknown> {
         "density": "densityChange";
         "view": "viewChange";
         "queryChange": "queryChange";
+        "cellEdit": "cellEdit";
         "retry": "retry";
     }, [
         "columns",
@@ -5109,6 +5141,13 @@ export declare class BsDataGrid<T = unknown> {
         "detail"
     ], never, true, never>;
 }
+interface BsCellEdit<T = unknown> {
+    row: T;
+    field: string;
+    value: unknown;
+    previous: unknown;
+    revert: () => void;
+}
 interface BsCsvOptions {
     rows?: 'all' | 'page' | 'selected';
     filename?: string;
@@ -5117,7 +5156,7 @@ interface SortOrder {
     place: number;
     name: 'ascending' | 'descending';
 }
-export type { BsCellContext, BsCsvOptions, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState };
+export type { BsCellContext, BsCellEdit, BsCsvOptions, BsEditCellContext, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState };
 
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };

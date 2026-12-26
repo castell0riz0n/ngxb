@@ -1,7 +1,7 @@
 <h1>Manifest</h1>
 <p class="lead-in">
   {{ held() }} of {{ harbour.cargo().length }} consignments are held. Choose some and release them,
-  or open a row to see why.
+  or open a row to see why. What is not released can still be changed: click its weight or its day.
 </p>
 
 <bs-data-grid
@@ -22,6 +22,7 @@
   [(density)]="harbour.density"
   [(view)]="harbour.view"
   [(globalSearch)]="search"
+  (cellEdit)="write($event)"
 >
   <ng-template bsGridToolbar>
     <span data-part="toast">
@@ -85,6 +86,7 @@
     sortable
     filterable
     aggregate="sum"
+    [editable]="isOpen"
     [cellClass]="heavy"
   />
   <ng-container
@@ -102,8 +104,21 @@
       {{ total | currency: 'EUR' : 'symbol' : '1.0-0' }}
     </ng-template>
   </ng-container>
-  <ng-container bsColumn="due" header="Leaves by" type="date" width="10rem" sortable />
-  <ng-container bsColumn="receiver" header="Receiver" sortable [(hidden)]="noReceiver" />
+  <ng-container
+    bsColumn="due"
+    header="Leaves by"
+    type="date"
+    width="10rem"
+    sortable
+    [editable]="isOpen"
+  />
+  <ng-container
+    bsColumn="receiver"
+    header="Receiver"
+    sortable
+    [editable]="isOpen"
+    [(hidden)]="noReceiver"
+  />
 
   <ng-template [bsRowDetail]="harbour.cargo()" let-cargo>
     <p class="mb-0">
