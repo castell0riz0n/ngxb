@@ -293,6 +293,18 @@ Settings: `provideBsConfig({ popover: … })`, a `BsPopoverConfig`.
 | --- | --- | --- | --- |
 | `BsPopover` | `[bsPopover]` | `bsPopover` `popoverTitle` `popoverClass` `disablePopover` `autoClose` `sheetOnMobile` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
 
+## @whiteink/ngxb/progress
+
+A bar, several in one bar, and a ring that tell how much is done.
+
+Settings: `provideBsConfig({ progress: … })`, a `BsProgressConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCircularProgress` | `bs-circular-progress` | `size` `strokeWidth` `status` `showValue` `value` `locale` |  |
+| `BsProgress` | `bs-progress` | `max` `variant` `striped` `animated` `label` `formatter` `value` `locale` |  |
+| `BsProgressStacked` | `bs-progress-stacked` |  |  |
+
 ## @whiteink/ngxb/range
 
 Fills the track of a range, shows its value and marks, and a range with two thumbs.

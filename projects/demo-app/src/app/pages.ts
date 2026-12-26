@@ -175,6 +175,16 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
     ],
   },
   {
+    title: 'Feedback',
+    pages: [
+      {
+        id: 'progress',
+        title: 'Progress',
+        load: () => import('./pages/progress/page').then((module) => module.PAGE),
+      },
+    ],
+  },
+  {
     title: 'Contents',
     pages: [
       {

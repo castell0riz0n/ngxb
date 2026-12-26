@@ -8292,6 +8292,310 @@
       ]
     },
     {
+      "name": "progress",
+      "import": "@whiteink/ngxb/progress",
+      "description": "A bar, several in one bar, and a ring that tell how much is done",
+      "config": {
+        "key": "progress",
+        "type": "BsProgressConfig"
+      },
+      "exports": [
+        {
+          "name": "BsCircularProgress",
+          "kind": "component",
+          "description": "A ring that fills. What stands in the tag takes the place of the number in its middle.",
+          "selector": "bs-circular-progress",
+          "inputs": [
+            {
+              "name": "size",
+              "type": "number",
+              "default": "48",
+              "description": "In pixels."
+            },
+            {
+              "name": "strokeWidth",
+              "type": "number",
+              "default": "4",
+              "description": "How thick the ring is, in pixels."
+            },
+            {
+              "name": "status",
+              "type": "BsCircularProgressStatus",
+              "default": "'active'",
+              "description": "The color, and the sign in the middle: a check mark or an exclamation mark."
+            },
+            {
+              "name": "showValue",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether the percentage stands in the middle."
+            },
+            {
+              "name": "value",
+              "type": "null | number",
+              "default": "null",
+              "description": "How far it is. With `null`, nobody knows, and it moves."
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "The language that the number is written in.",
+              "default": "LOCALE_ID"
+            }
+          ]
+        },
+        {
+          "name": "BsProgress",
+          "kind": "component",
+          "description": "A bar that tells how much of something is done.",
+          "selector": "bs-progress",
+          "inputs": [
+            {
+              "name": "max",
+              "type": "number",
+              "default": "100",
+              "description": "The value when all is done."
+            },
+            {
+              "name": "variant",
+              "type": "string | undefined",
+              "description": "A color of Bootstrap, such as `success`."
+            },
+            {
+              "name": "striped",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws stripes."
+            },
+            {
+              "name": "animated",
+              "type": "boolean",
+              "default": "false",
+              "description": "Lets the stripes move."
+            },
+            {
+              "name": "label",
+              "type": "BsProgressLabel",
+              "default": "'none'",
+              "description": "Where the number stands. Inside, a short bar cuts it off."
+            },
+            {
+              "name": "formatter",
+              "type": "((value: number, max: number) => string) | undefined",
+              "description": "Writes the number, also for screen readers. Default is a percentage."
+            },
+            {
+              "name": "value",
+              "type": "null | number",
+              "default": "null",
+              "description": "How far it is. With `null`, nobody knows, and it moves."
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "The language that the number is written in.",
+              "default": "LOCALE_ID"
+            }
+          ]
+        },
+        {
+          "name": "BsProgressStacked",
+          "kind": "directive",
+          "description": "Holds several `bs-progress`, one after the other. Each is as wide as its value.",
+          "selector": "bs-progress-stacked"
+        },
+        {
+          "name": "BsProgressConfig",
+          "kind": "interface",
+          "code": "interface BsProgressConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n}"
+        },
+        {
+          "name": "BsCircularProgressStatus",
+          "kind": "type",
+          "code": "type BsCircularProgressStatus = 'active' | 'error' | 'muted' | 'success';"
+        },
+        {
+          "name": "BsProgressLabel",
+          "kind": "type",
+          "code": "type BsProgressLabel = 'end' | 'inside' | 'none' | 'top';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-progress",
+          "text": "A bar. Name it with aria-label or aria-labelledby.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "number | null",
+              "null",
+              "How far it is. With null, nobody knows, and it moves."
+            ],
+            [
+              "max",
+              "number",
+              "100",
+              "The value when all is done."
+            ],
+            [
+              "variant",
+              "string",
+              "",
+              "A color of Bootstrap, such as success or danger."
+            ],
+            [
+              "striped",
+              "boolean",
+              "false",
+              "Draws stripes."
+            ],
+            [
+              "animated",
+              "boolean",
+              "false",
+              "Lets the stripes move. Not with reduced motion."
+            ],
+            [
+              "label",
+              "'none' | 'inside' | 'end' | 'top'",
+              "'none'",
+              "Where the number stands."
+            ],
+            [
+              "formatter",
+              "(value: number, max: number) => string",
+              "",
+              "Writes the number, also for screen readers. By default, a percentage."
+            ],
+            [
+              "locale",
+              "string",
+              "LOCALE_ID",
+              "The language that the number is written in."
+            ]
+          ]
+        },
+        {
+          "title": "bs-progress-stacked",
+          "text": "Holds several bs-progress. Each fills as much of the bar as its value.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "label=\"inside\"",
+              "The only place where each can write its number."
+            ]
+          ]
+        },
+        {
+          "title": "bs-circular-progress",
+          "text": "A ring. It has value and locale as above, and always ends at 100.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "size",
+              "number",
+              "48",
+              "In pixels."
+            ],
+            [
+              "strokeWidth",
+              "number",
+              "4",
+              "How thick the ring is, in pixels."
+            ],
+            [
+              "status",
+              "'active' | 'success' | 'error' | 'muted'",
+              "'active'",
+              "The color, and the sign in the middle: a check mark or an exclamation mark."
+            ],
+            [
+              "showValue",
+              "boolean",
+              "true",
+              "Whether the percentage stands in the middle."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ progress })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "locale",
+              "string",
+              "The language of the numbers, for the whole app."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables of .progress and .progress-stacked",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--bs-progress-height, --bs-progress-border-radius",
+              "Size and corners."
+            ],
+            [
+              "--bs-progress-bg, --bs-progress-bar-bg",
+              "The color of what is left, and of the bar."
+            ],
+            [
+              "--bs-progress-bar-transition",
+              "How the bar grows."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Where the number stands",
+          "text": "At the end, above, or in the bar, which cuts it off while the bar is short. It is written in the language of the page.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsProgress } from '@whiteink/ngxb/progress';\n\n@Component({\n  selector: 'app-progress-basic-example',\n  imports: [BsProgress, FormsModule],\n  template: `\n    <div class=\"d-grid gap-4\">\n      <bs-progress aria-label=\"Photos\" [value]=\"value()\" label=\"end\" [locale]=\"locale()\" />\n      <bs-progress\n        aria-label=\"Films\"\n        [value]=\"value()\"\n        label=\"inside\"\n        variant=\"success\"\n        [locale]=\"locale()\"\n      />\n      <bs-progress\n        aria-label=\"Rooms\"\n        [value]=\"rooms()\"\n        [max]=\"8\"\n        label=\"top\"\n        striped\n        [formatter]=\"ofRooms\"\n      />\n      <div>\n        <label class=\"form-label\" for=\"how-far\">How far it is</label>\n        <input class=\"form-range\" id=\"how-far\" type=\"range\" [(ngModel)]=\"value\" />\n      </div>\n    </div>\n  `,\n})\nexport class BasicExample {\n  protected readonly locale = signal('en');\n  protected readonly value = signal(64);\n  protected readonly rooms = signal(3);\n\n  protected ofRooms(value: number, max: number): string {\n    return `${value} of ${max} rooms are clean`;\n  }\n}\n"
+        },
+        {
+          "id": "stacked",
+          "title": "Several in one bar",
+          "text": "Each is as wide as its value, and has a name of its own for screen readers.",
+          "source": "import { Component } from '@angular/core';\nimport { BsProgress, BsProgressStacked } from '@whiteink/ngxb/progress';\n\n@Component({\n  selector: 'app-progress-stacked-example',\n  imports: [BsProgress, BsProgressStacked],\n  template: `\n    <bs-progress-stacked>\n      <bs-progress aria-label=\"Photos\" [value]=\"35\" label=\"inside\" />\n      <bs-progress aria-label=\"Films\" [value]=\"25\" label=\"inside\" variant=\"success\" />\n      <bs-progress aria-label=\"Mail\" [value]=\"10\" label=\"inside\" variant=\"danger\" />\n    </bs-progress-stacked>\n  `,\n})\nexport class StackedExample {}\n"
+        },
+        {
+          "id": "circular",
+          "title": "A ring",
+          "text": "The status gives it a color, and a sign when it has ended. What you put into the tag takes the place of the number.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCircularProgress } from '@whiteink/ngxb/progress';\n\n@Component({\n  selector: 'app-progress-circular-example',\n  imports: [BsCircularProgress, FormsModule],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-4 mb-4\">\n      <bs-circular-progress\n        aria-label=\"Upload\"\n        [value]=\"value()\"\n        [status]=\"status()\"\n        [locale]=\"locale()\"\n      />\n      <bs-circular-progress aria-label=\"Failed upload\" [value]=\"40\" status=\"error\" />\n      <bs-circular-progress\n        aria-label=\"Canceled upload\"\n        [value]=\"40\"\n        status=\"muted\"\n        [locale]=\"locale()\"\n      />\n      <bs-circular-progress aria-label=\"Storage\" [value]=\"value()\" [size]=\"96\" [strokeWidth]=\"8\">\n        <span class=\"fs-sm\">Storage</span>\n      </bs-circular-progress>\n    </div>\n    <label class=\"form-label\" for=\"ring\">How far it is</label>\n    <input class=\"form-range\" id=\"ring\" type=\"range\" [(ngModel)]=\"value\" />\n  `,\n})\nexport class CircularExample {\n  protected readonly locale = signal('en');\n  protected readonly value = signal(64);\n  protected readonly status = computed(() => (this.value() === 100 ? 'success' : 'active'));\n}\n"
+        },
+        {
+          "id": "unknown",
+          "title": "Nobody knows how long it takes",
+          "text": "With null as the value, the bar and the ring move, and screen readers hear no number.",
+          "source": "import { Component } from '@angular/core';\nimport { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';\n\n@Component({\n  selector: 'app-progress-unknown-example',\n  imports: [BsCircularProgress, BsProgress],\n  template: `\n    <div class=\"d-flex align-items-center gap-4\">\n      <bs-progress class=\"flex-fill\" aria-label=\"Looking for rooms\" [value]=\"null\" />\n      <bs-circular-progress aria-label=\"Looking for flights\" [value]=\"null\" />\n    </div>\n  `,\n})\nexport class UnknownExample {}\n"
+        }
+      ]
+    },
+    {
       "name": "range",
       "import": "@whiteink/ngxb/range",
       "description": "Fills the track of a range, shows its value and marks, and a range with two thumbs",
@@ -12409,7 +12713,7 @@
       "docs": [
         {
           "title": "What to use",
-          "text": "For what is not here or in the list of components, such as cards, badges, spinners and progress bars, use the markup in Bootstrap’s own documentation.",
+          "text": "For what is not here or in the list of components, such as cards, badges and breadcrumbs, use the markup in Bootstrap’s own documentation.",
           "columns": [
             "In Bootstrap",
             "With this library"

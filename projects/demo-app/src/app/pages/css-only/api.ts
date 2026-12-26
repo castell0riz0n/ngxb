@@ -3,7 +3,7 @@ import type { ApiTable } from '../../shared/api-tables';
 export const API: ApiTable[] = [
   {
     title: 'What to use',
-    text: 'For what is not here or in the list of components, such as cards, badges, spinners and progress bars, use the markup in Bootstrap’s own documentation.',
+    text: 'For what is not here or in the list of components, such as cards, badges and breadcrumbs, use the markup in Bootstrap’s own documentation.',
     columns: ['In Bootstrap', 'With this library'],
     codeColumns: 0,
     rows: [

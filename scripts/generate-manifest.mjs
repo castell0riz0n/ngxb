@@ -265,6 +265,7 @@ function withoutDemo(path) {
         'inject(DemoSettings).calendar;',
         'signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale="fa".',
       )
+      .replace('inject(DemoSettings).locale;', "signal('en');")
       .replace('inject(DemoSettings);', "{ locale: signal('en') };")
       .replace(/^import { ([^}]+) } from '@angular\/core';/m, (_, names) => {
         const all = new Set([...names.split(', '), 'signal']);

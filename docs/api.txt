@@ -2205,6 +2205,108 @@ export declare class BsPopover extends ɵTipBase {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-progress
+interface BsProgressConfig {
+    locale?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        progress?: BsProgressConfig;
+    }
+}
+declare abstract class BsProgressBase {
+    readonly value: import("@angular/core").InputSignalWithTransform<null | number, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsProgressBase, never, never, {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export type BsProgressLabel = 'end' | 'inside' | 'none' | 'top';
+export declare class BsProgressStacked {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsProgressStacked, "bs-progress-stacked", never, {}, {}, never, never, true, never>;
+}
+export declare class BsProgress extends BsProgressBase {
+    readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly variant: import("@angular/core").InputSignal<string | undefined>;
+    readonly striped: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly animated: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<BsProgressLabel>;
+    readonly formatter: import("@angular/core").InputSignal<((value: number, max: number) => string) | undefined>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsProgress, "bs-progress", never, {
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "striped": {
+            "alias": "striped";
+            "required": false;
+            "isSignal": true;
+        };
+        "animated": {
+            "alias": "animated";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "formatter": {
+            "alias": "formatter";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export type BsCircularProgressStatus = 'active' | 'error' | 'muted' | 'success';
+export declare class BsCircularProgress extends BsProgressBase {
+    readonly size: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly strokeWidth: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly status: import("@angular/core").InputSignal<BsCircularProgressStatus>;
+    readonly showValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCircularProgress, "bs-circular-progress", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "strokeWidth": {
+            "alias": "strokeWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "status": {
+            "alias": "status";
+            "required": false;
+            "isSignal": true;
+        };
+        "showValue": {
+            "alias": "showValue";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export type { BsProgressConfig };
+
 // whiteink-ngxb-range
 export interface BsRangeLabels {
     from: string;
