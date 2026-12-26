@@ -27,7 +27,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: NGXB 0.2.0, Angular 22.3.4, Bootstrap 6.0.0-alpha.2
+      placeholder: NGXB 1.0.0, Angular 22.3.4, Bootstrap 6.0.0-alpha.2
     validations:
       required: true
   - type: input
