@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns: ['@angular/*']
+      others:
+        patterns: ['*']
+        exclude-patterns: ['@angular/*']
+    ignore:
+      # The library is made for exactly one version of Bootstrap. A new one is work, not an update.
+      - dependency-name: bootstrap
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

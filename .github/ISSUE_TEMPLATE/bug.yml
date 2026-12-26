@@ -1,0 +1,49 @@
+name: Something does not work
+description: A component does something wrong.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: '@whiteink/ngxb/datepicker'
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The smallest template that shows it, or the example of the demo, and what you do then.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: NGXB 0.1.0, Angular 22.3.4, Bootstrap 6.0.0-alpha.2
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      description: Also the screen reader, if it is about one.
+      placeholder: Safari 26 on iOS
+    validations:
+      required: true
+  - type: checkboxes
+    id: also
+    attributes:
+      label: Does it depend on one of these?
+      options:
+        - label: Right to left
+        - label: A calendar other than the Gregorian one
+        - label: Rendering on a server
+        - label: The keyboard or a screen reader

@@ -12,6 +12,7 @@
     "test:demo": "ng test demo-app --watch=false && ng run demo-app:test-browser --watch=false",
     "build:lib": "ng build @whiteink/ngxb && node scripts/check-dist.mjs",
     "build:demo": "ng build demo-app",
+    "check:format": "prettier --check \"projects/**/*.{ts,html,scss}\" \"scripts/*.mjs\" \"tools/mcp-server/{src,test}/*\"",
     "check:api": "node scripts/check-api.mjs",
     "check:package": "node scripts/check-package.mjs",
     "check:server": "node scripts/check-server.mjs",

@@ -1,0 +1,69 @@
+# Contributing
+
+Thank you for helping. Everybody here keeps to the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Without code
+
+- **Something does not work, or is missing:** [open an issue](https://github.com/castell0riz0n/ngxb/issues/new/choose).
+- **A question:** ask in the [discussions](https://github.com/castell0riz0n/ngxb/discussions/categories/q-a).
+- **A security problem:** [report it privately](https://github.com/castell0riz0n/ngxb/security/advisories/new), not in an issue.
+- **You have an iPhone, an Android phone or a screen reader:** nothing has been tried on real devices yet. [The list](docs/device-checklist.md) says what to do and what should happen. Tell us in an issue what you saw, also when all was well.
+
+## With code
+
+Before you write something large, open an issue, so that we agree on it first.
+
+1. Fork the repository and make a branch from `main`. You need Node 24.
+2. Install, and get the browsers for the tests:
+
+   ```bash
+   npm ci
+   npx playwright install
+   ```
+
+3. Start the demo, which uses the built library:
+
+   ```bash
+   npm run build:lib
+   npm start -- demo-app
+   ```
+
+4. Write a test that fails, then the change that makes it pass. Tests that need a browser end in `.browser.spec.ts`, all others in `.spec.ts`.
+5. Run the checks below, and open a pull request.
+
+| Folder | Contents |
+| --- | --- |
+| `projects/ngxb/src/lib/<name>` | One part of the library, with its tests |
+| `projects/demo-app/src/app/pages/<name>` | Its page in the demo: examples and API tables |
+| `skills`, `ngxb-manifest.json` | What AI agents read. `npm run generate:ai-manifest` writes a part of it |
+
+### What a change keeps to
+
+- No JavaScript of Bootstrap, and no new dependency at runtime.
+- Standalone, with signals and `OnPush`, and without Zone.js. It renders on a server.
+- It works from left to right and from right to left: logical CSS properties, and tests in both directions.
+- It works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.
+- A new part comes with a page in the demo and a row in the [library's README](projects/ngxb/README.md).
+
+[AGENTS.md](AGENTS.md) says the same in short, for people who work with an AI agent. That is welcome, as long as you have read and understood what you send.
+
+### Checks
+
+GitHub runs all of these for a pull request. Here you need only those that fit your change:
+
+```bash
+npm run check:format
+npm run test:unit
+npm run test:browser -- --browsers chromium
+npm run build:lib
+npm run test:demo
+npm run check:api
+npm run check:ai
+```
+
+- `check:api` fails when a public type changed. If that was the point, run `npm run check:api -- --update` and commit the file.
+- `check:ai` fails when `ngxb-manifest.json` is out of date. Run `npm run generate:ai-manifest` and commit what it writes.
+
+## Licence
+
+What you contribute is under the [MIT licence](LICENSE) of this project.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/castell0riz0n/ngxb/discussions/categories/q-a
+    about: How to do something with the library.
+  - name: Security problem
+    url: https://github.com/castell0riz0n/ngxb/security/advisories/new
+    about: Please report it here, where only the maintainers can read it.

@@ -1,0 +1,20 @@
+name: Something is missing
+description: A new component, or something an existing one cannot do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to build?
+      description: The page or the form you have in mind, rather than the name of an input.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could it look in a template?
+      render: html

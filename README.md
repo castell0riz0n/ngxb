@@ -1,8 +1,14 @@
 # NGXB
 
+[![npm](https://img.shields.io/npm/v/@whiteink/ngxb)](https://www.npmjs.com/package/@whiteink/ngxb) [![CI](https://github.com/castell0riz0n/ngxb/actions/workflows/ci.yml/badge.svg)](https://github.com/castell0riz0n/ngxb/actions/workflows/ci.yml) [![MIT licence](https://img.shields.io/npm/l/@whiteink/ngxb)](LICENSE)
+
 Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of its JavaScript.
 
 The components go from dialogs and menus to fields for numbers and money, and a datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars. The [demo](https://castell0riz0n.github.io/ngxb/) shows them all. The list, and how to use them, is in the [library's README](projects/ngxb/README.md).
+
+```bash
+npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
+```
 
 ## What is here
 
@@ -72,3 +78,16 @@ The server reads `ngxb-manifest.json`. After a change of the library, an example
 npm run build:lib
 npm run generate:ai-manifest
 ```
+
+## Contributing
+
+You are welcome to help, also without code: report what does not work, propose what is missing, or [try the components on a phone or with a screen reader](docs/device-checklist.md), which nobody has done yet.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up the project, what a change has to keep to and which checks it must pass.
+- [Issues](https://github.com/castell0riz0n/ngxb/issues/new/choose) are for bugs and ideas, [discussions](https://github.com/castell0riz0n/ngxb/discussions) for questions.
+- Please [report security problems privately](https://github.com/castell0riz0n/ngxb/security/advisories/new).
+- Everybody keeps to the [code of conduct](CODE_OF_CONDUCT.md). [CHANGELOG.md](CHANGELOG.md) says what each version brought.
+
+## Licence
+
+[MIT](LICENSE)
