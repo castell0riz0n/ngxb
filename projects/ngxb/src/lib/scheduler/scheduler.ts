@@ -295,7 +295,7 @@ export class BsScheduler<T = unknown, D = unknown> {
       this.firstDayOfWeek() ?? this.dates.firstDayOfWeek ?? this.ctx().calendar.getFirstDayOfWeek(),
   );
 
-  private readonly time = ɵinjectClock({ ticks: true });
+  private readonly time = ɵinjectClock();
   protected readonly today = computed(() => dayOf(toStamp(this.time.today())));
   private readonly shownDay = computed(() => this.adapter.fromModel(this.date()) ?? this.today());
   private readonly shownDate = computed(() => this.ctx().calendar.fromJulianDay(this.shownDay()));

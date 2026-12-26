@@ -7,7 +7,7 @@ const seen: string[] = [];
 
 @Component({ template: '{{ write() }}' })
 class Host {
-  readonly clock = ɵinjectClock({ ticks: false });
+  readonly clock = ɵinjectClock();
   write(): string {
     const text = this.clock.today().toDateString();
     seen.push(text);
@@ -32,7 +32,7 @@ describe('ɵinjectClock', () => {
   it('tells the browser the day of the server, but no time', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const now = new Date();
-    const clock = TestBed.runInInjectionContext(() => ɵinjectClock({ ticks: false }));
+    const clock = TestBed.runInInjectionContext(() => ɵinjectClock());
     expect(clock.now()).toBeNull();
     expect(TestBed.inject(TransferState).get(KEY, [])).toEqual([
       now.getFullYear(),

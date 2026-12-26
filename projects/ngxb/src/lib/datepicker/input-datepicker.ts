@@ -189,6 +189,10 @@ export class BsInputDatepicker<V, D> extends BsDatepickerBase<V, D> {
     if (this.invalidText() === null) this.typed.set(null);
   }
 
+  protected override isInUse(): boolean {
+    return this.isOpen();
+  }
+
   protected onReset({ target }: Event): void {
     if (target !== this.input.form) return;
     // The browser empties the input after this event, whatever the value is.

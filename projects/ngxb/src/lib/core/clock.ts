@@ -16,13 +16,10 @@ const TODAY = makeStateKey<[year: number, month: number, day: number]>('ngxb-tod
 
 /**
  * What time it is. A server can be in another time zone, or have drawn the page days ago, so a
- * browser takes over the page with the server's day and only then looks at its own clock. It does
- * so once, or with `ticks` every minute.
+ * browser takes over the page with the server's day and only then looks at its own clock, every
+ * minute.
  */
-export function ɵinjectClock({ ticks }: { ticks: boolean }): {
-  now: Signal<Date | null>;
-  today: Signal<Date>;
-} {
+export function ɵinjectClock(): { now: Signal<Date | null>; today: Signal<Date> } {
   const state = inject(TransferState);
   const app = inject(ApplicationRef);
   const destroyRef = inject(DestroyRef);
@@ -43,7 +40,6 @@ export function ɵinjectClock({ ticks }: { ticks: boolean }): {
   afterNextRender(() => {
     const tick = () => now.set(new Date());
     tick();
-    if (!ticks) return;
     const timer = setInterval(tick, 60_000);
     destroyRef.onDestroy(() => clearInterval(timer));
   });

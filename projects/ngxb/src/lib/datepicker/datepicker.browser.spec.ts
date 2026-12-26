@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { provideBsConfig, provideBsScopedConfig } from '@whiteink/ngxb';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { cal, freezeToday, render } from '../../../testing/datepicker';
 import { BsCalendarInput, BsDateStruct } from './calendars/calendar';
@@ -17,6 +17,7 @@ import { BsCalendarHijri } from './calendars/hijri';
 import { BsCalendarJalali } from './calendars/jalali';
 import { BsDatepicker } from './datepicker';
 import type { BsDateRange, BsDayInfo } from './datepicker-base';
+import { BsInputDatepicker } from './input-datepicker';
 
 @Component({
   imports: [BsDatepicker],
@@ -101,6 +102,12 @@ class ServerHost implements AfterViewInit {
   }
 }
 
+@Component({
+  imports: [BsInputDatepicker],
+  template: `<input bsDatepicker aria-label="Date" locale="en" />`,
+})
+class InputHost {}
+
 describe('<bs-datepicker>', () => {
   freezeToday();
 
@@ -122,6 +129,71 @@ describe('<bs-datepicker>', () => {
     ])('stays at %s', async (_, setup) => {
       await render(ServerHost, setup);
       expect(cal.heading()).toBe('November 2026');
+    });
+  });
+
+  describe('after midnight', () => {
+    /** Goes on by a minute, from half a minute before the end of a day. */
+    const passMidnight = async (fixture: ComponentFixture<unknown>) => {
+      vi.advanceTimersByTime(60_000);
+      await fixture.whenStable();
+    };
+    const startAt = (day: number) =>
+      vi.useFakeTimers({
+        toFake: ['Date', 'setInterval', 'clearInterval'],
+        now: new Date(2026, 11, day, 23, 59, 30),
+      });
+
+    it('marks the new day, and keeps the focus', async () => {
+      startAt(25);
+      const fixture = await render(SingleHost);
+      expect(cal.marked('data-vc-date-today')).toEqual(['2026-12-25']);
+      const button = cal.day('2026-12-10');
+      button.focus();
+      await passMidnight(fixture);
+      expect(cal.marked('data-vc-date-today')).toEqual(['2026-12-26']);
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('goes on to the next month, also after a day in use', async () => {
+      startAt(30);
+      const fixture = await render(SingleHost);
+      cal.day('2026-12-10').focus();
+      await passMidnight(fixture);
+      cal.day('2026-12-10').blur();
+      vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 30));
+      await passMidnight(fixture);
+      expect(cal.heading()).toBe('January 2027');
+      expect(cal.marked('data-vc-date-today')).toEqual(['2027-01-01']);
+    });
+
+    it('does not take the month away from who has the focus in it', async () => {
+      startAt(31);
+      const fixture = await render(SingleHost);
+      const button = cal.day('2026-12-10');
+      button.focus();
+      await passMidnight(fixture);
+      expect(cal.heading()).toBe('December 2026');
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('does not take the month away from a range that is half chosen', async () => {
+      startAt(31);
+      const fixture = await render(RangeHost);
+      cal.day('2026-12-10').click();
+      (document.activeElement as HTMLElement).blur();
+      await passMidnight(fixture);
+      expect(cal.heading()).toBe('December 2026');
+    });
+
+    it('does not take the month away from an open popup', async () => {
+      startAt(31);
+      const fixture = await render(InputHost);
+      document.querySelector('input')!.click();
+      await fixture.whenStable();
+      expect(cal.heading()).toBe('December 2026');
+      await passMidnight(fixture);
+      expect(cal.heading()).toBe('December 2026');
     });
   });
 

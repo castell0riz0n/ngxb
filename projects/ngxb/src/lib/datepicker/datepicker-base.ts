@@ -158,7 +158,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** The days the form last validated, and whether `markDisabled` refused one of them. */
   private validated = { days: '', isDisabled: false };
 
-  private readonly clock = ɵinjectClock({ ticks: false });
+  private readonly clock = ɵinjectClock();
   /** @internal */
   readonly today = linkedSignal(() =>
     this.cal().toJulianDay(this.cal().fromGregorian(this.clock.today())),
@@ -166,7 +166,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /**
    * A day in the first month shown. Follows a value set from outside, keeps a selected day in view
    * when the calendar changes, and moves inside limits that arrive later. Without a selected day it
-   * goes along when a browser has another today than the server.
+   * goes along with today: after midnight, or when a browser has another one than the server.
    * @internal
    */
   readonly visibleDay = linkedSignal<ViewSource, number>({
@@ -186,10 +186,14 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
         if (selected !== undefined && this.isMonthShown(selected, day, before.calendar)) {
           return this.isMonthShown(selected, day, now.calendar) ? day : selected;
         }
-        // The month of a server's today, which nobody has left.
+        // Nobody has left the month of today.
         const isInitial = day === Math.max(before.min, Math.min(before.today, before.max));
         if (selected === undefined && now.today !== before.today && isInitial) {
-          return this.getInitialDay();
+          const next = this.getInitialDay();
+          const [from, to] = [day, next].map((jdn) => now.calendar.fromJulianDay(jdn));
+          const isSameMonth = from.year === to.year && from.month === to.month;
+          // Another month would take away the focus, or the first day of a range.
+          return isSameMonth || !this.isInUse() ? next : day;
         }
         const isSameLimits = now.min === before.min && now.max === before.max;
         return isSameLimits ? day : Math.max(now.min, Math.min(day, now.max));
@@ -320,6 +324,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
 
   protected touch(): void {
     this.onTouched();
+  }
+
+  /** Whether someone is about to choose a day. */
+  protected isInUse(): boolean {
+    return this.pending() !== null;
   }
 
   /** Called when a choice leaves nothing more to choose. */

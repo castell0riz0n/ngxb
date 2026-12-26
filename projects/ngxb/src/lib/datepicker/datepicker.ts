@@ -24,6 +24,10 @@ import { BsDatepickerBase, provideDatepicker } from './datepicker-base';
 export class BsDatepicker<V, D> extends BsDatepickerBase<V, D> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+  protected override isInUse(): boolean {
+    return super.isInUse() || this.host.contains(this.host.ownerDocument.activeElement);
+  }
+
   protected onFocusOut({ relatedTarget }: FocusEvent): void {
     if (!this.host.contains(relatedTarget as Node | null)) this.touch();
   }
