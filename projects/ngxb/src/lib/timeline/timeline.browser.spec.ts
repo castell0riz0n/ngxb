@@ -133,6 +133,8 @@ describe('BsTimeline', () => {
     expect(ITEMS[0].start).toEqual(day(22));
     expect(item('a').getBoundingClientRect().left).toBeCloseTo(left + 120, 0);
     // The end of a drag is not a click.
+    el('.track').click();
+    expect(page.host.slots).toEqual([]);
     item('a').click();
     expect(page.host.clicks).toEqual([]);
 

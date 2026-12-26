@@ -807,6 +807,8 @@ export class BsTimeline<T = unknown> {
   }
 
   protected onSlot(event: MouseEvent, laneId: string | number | undefined): void {
+    // Where a drag ends outside the item, the browser clicks the track.
+    if (this.dragged) return;
     const track = event.currentTarget as HTMLElement;
     const { start, end } = this.range();
     const step = this.step();
@@ -863,8 +865,11 @@ export class BsTimeline<T = unknown> {
       if (key.key !== 'Escape') return;
       key.stopPropagation();
       stop();
-      this.dragged = started;
-      setTimeout(() => (this.dragged = false));
+      if (!started) return;
+      // The button is still down. Letting it go is not a click either.
+      this.dragged = true;
+      const done = () => setTimeout(() => (this.dragged = false));
+      this.document.addEventListener('pointerup', done, { once: true });
     };
     this.document.addEventListener('pointermove', onMove);
     this.document.addEventListener('pointerup', onUp);
