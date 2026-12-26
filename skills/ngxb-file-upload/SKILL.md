@@ -55,6 +55,32 @@ export class Photos {
 
 A function with a Promise passes `context.signal` on, or cancel does not stop anything: `fetch(url, { method: 'POST', body: file, signal: context.signal })`. `fetch` does not fail for a status such as 413, so throw when `response.ok` is false.
 
+## Pictures and icons
+
+- `showPreview` is on: PNG, JPEG, GIF, WebP, AVIF and BMP are shown small. SVG is not, because it can hold scripts. `previewZoom` shows them larger in a dialog.
+- `summary` adds one ring for all files, by their sizes.
+- One icon in one place is a template with its name: `dropzone`, `upload`, `cancel`, `retry`, `remove`, `success`, `error` or `file`. The same for the whole app are classes of an icon font, in the settings.
+
+```html
+<bs-file-upload aria-label="Photos" multiple previewZoom summary [uploadFn]="send">
+  <ng-template bsUploadIcon="dropzone"><i class="bi bi-camera" aria-hidden="true"></i></ng-template>
+</bs-file-upload>
+```
+
+```ts
+import { provideBsConfig } from '@whiteink/ngxb';
+import '@whiteink/ngxb/file-upload';
+
+export const icons = provideBsConfig({
+  fileUpload: {
+    icons: { remove: 'bi bi-trash' },
+    fileIcons: { '.pdf': 'bi bi-file-pdf', 'video/*': 'bi bi-film' },
+  },
+});
+```
+
+`ng-template[bsUploadItem]` draws a whole row of the list and gets `upload`, `cancel`, `retry` and `remove`.
+
 ## In a form
 
 - With `multiple` the value is an array, else one file or `null`. `valueMapper` decides what stands for a file, such as `(file) => file.response.id`.

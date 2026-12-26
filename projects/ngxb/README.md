@@ -18,7 +18,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |
 | `@whiteink/ngxb/drawer`         | Panels from a side of the window, also for a navbar that collapses                                                          |
 | `@whiteink/ngxb/empty-state`    | `bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show                                    |
-| `@whiteink/ngxb/file-upload`    | `bs-file-upload`: takes files by a drop or from the picker, with limits, folders and a list, in every kind of form          |
+| `@whiteink/ngxb/file-upload`    | `bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures  |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, sticky columns, CSV                 |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |

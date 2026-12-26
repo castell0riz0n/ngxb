@@ -176,7 +176,7 @@ Also: `BsDrawerService`, `BsActiveDrawer`.
 
 ## @whiteink/ngxb/file-upload
 
-`bs-file-upload`: takes files by a drop or from the picker, with limits, folders and a list, in every kind of form.
+`bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures.
 
 Settings: `provideBsConfig({ fileUpload: … })`, a `BsFileUploadConfig`.
 

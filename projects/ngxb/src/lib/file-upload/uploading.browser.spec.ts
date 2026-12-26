@@ -410,7 +410,11 @@ describe('bs-file-upload with a url', () => {
     expect(first.request.headers.get('X-Trip')).toBe('7');
     expect(((first.request.body as FormData).get('photo') as File).name).toBe('a.txt');
     const files = () => page.host.upload().files();
+    const shown = () => document.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow');
+    expect(shown(), 'it only turns until it hears how far it is').toBeNull();
     first.event({ type: HttpEventType.UploadProgress, loaded: 60, total: 120 });
+    await page.settle();
+    expect(shown()).toBe('50');
     expect(files()[0].progress).toBe(50);
     first.event({ type: HttpEventType.DownloadProgress, loaded: 1, total: 120 });
     expect(files()[0].progress, 'the answer is not the file').toBe(50);

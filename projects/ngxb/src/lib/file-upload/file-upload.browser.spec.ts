@@ -320,14 +320,20 @@ describe('bs-file-upload', () => {
         <b id="name">Photos</b>
         <bs-file-upload aria-labelledby="name" />
         <bs-file-upload aria-label="Photos" />
+        <label for="tickets">Tickets</label>
+        <bs-file-upload inputId="tickets" />
       `,
     })
     class Named {}
     await Page.open(Named);
-    const [first, second] = document.querySelectorAll('.dropzone');
-    const ids = first.getAttribute('aria-labelledby')!.split(' ');
-    const texts = ids.map((id) => document.getElementById(id)!.textContent.trim());
-    expect(texts).toEqual(['Photos', 'Drop files here or browse']);
+    const [first, second, third] = document.querySelectorAll('.dropzone');
+    const texts = (button: Element) =>
+      button
+        .getAttribute('aria-labelledby')
+        ?.split(' ')
+        .map((id) => document.getElementById(id)!.textContent.trim());
+    expect(texts(first)).toEqual(['Photos', 'Drop files here or browse']);
+    expect(texts(third)).toEqual(['Tickets', 'Drop files here or browse']);
     expect(second.ariaLabel).toBe('Photos, Drop files here or browse');
     await expectAccessible();
   });

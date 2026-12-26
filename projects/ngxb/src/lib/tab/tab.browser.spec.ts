@@ -196,12 +196,25 @@ describe('[bsTabList]', () => {
     document.documentElement.dir = dir;
     const page = await Page.open(Host);
     tab('Plan').focus();
+    // In Firefox, the focus was twice on the page after the last key, and nobody knows why.
+    const log: string[] = [];
+    const note = (event: Event) => {
+      const { type, target, defaultPrevented } = event;
+      const { key, relatedTarget } = event as KeyboardEvent & FocusEvent;
+      const nameOf = (it: unknown) =>
+        it instanceof HTMLElement ? (it.dataset['tab'] ?? it.tagName) : String(it);
+      const state = `prevented ${defaultPrevented}, window ${document.hasFocus()}`;
+      log.push(`${type} ${key} at ${nameOf(target)}, to ${nameOf(relatedTarget)}, ${state}`);
+    };
+    const types = ['keydown', 'focusin', 'focusout', 'focus', 'blur', 'mousedown'];
+    for (const type of types) window.addEventListener(type, note);
+    onTestFinished(() => types.forEach((type) => window.removeEventListener(type, note)));
     const steps = [next, next, next, previous, '{Home}', '{End}', '{ArrowDown}'];
     const seen = [];
     for (const key of steps) {
       await page.press(key);
       seen.push(focused());
-      expect(drawn()).toEqual([focused()]);
+      expect(drawn(), log.join('\n')).toEqual([focused()]);
     }
     expect(seen).toEqual(['The map', 'Cost', 'Plan', 'Cost', 'Plan', 'Cost', 'Cost']);
     await page.press('{Tab}');

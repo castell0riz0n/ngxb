@@ -172,6 +172,38 @@ describe('the icons of bs-file-upload', () => {
   });
 });
 
+describe('the looks of bs-file-upload', () => {
+  it.each([
+    ['light', 'ltr'],
+    ['dark', 'rtl'],
+  ])('are accessible in %s, %s', async (theme, dir) => {
+    const { documentElement: html } = document;
+    html.setAttribute('data-bs-theme', theme);
+    html.dir = dir;
+    onTestFinished(() => {
+      html.removeAttribute('data-bs-theme');
+      html.dir = '';
+    });
+    const page = await Page.open(Host, (host) => {
+      host.previewZoom.set(true);
+      host.summary.set(true);
+      host.uploadFn.set((_, context) => {
+        context.progress(1);
+        return new Promise(() => {});
+      });
+    });
+    await choose(page, await picture(), file('b.pdf'));
+    await vi.waitFor(() => expect(image()!.naturalWidth).toBe(3));
+    const [small, name, remove] = ['.zoom', '.name bdi', 'button:last-child'].map((selector) =>
+      rows()[0].querySelector(selector)!.getBoundingClientRect(),
+    );
+    expect(small.left < name.left).toBe(dir === 'ltr');
+    expect(name.left < remove.left).toBe(dir === 'ltr');
+    expect(document.querySelector('.summary')).not.toBeNull();
+    await expectAccessible();
+  });
+});
+
 describe('the summary of bs-file-upload', () => {
   it('counts all files by their sizes', async () => {
     const contexts: BsUploadContext[] = [];

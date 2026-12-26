@@ -6,19 +6,26 @@ import { userEvent } from 'vitest/browser';
 export const el = <E extends HTMLElement = HTMLElement>(selector: string): E =>
   document.querySelector<E>(selector)!;
 
+/** Where it was seen last. At the start of a file, nobody knows. */
+let mouse = '';
+window.addEventListener('pointermove', (event) => (mouse = `${event.clientX},${event.clientY}`), {
+  capture: true,
+});
+
 /**
  * Puts the mouse in the bottom left corner. Where an earlier test left it, it would enter what
  * appears there. `userEvent.unhover` moves it to the middle, where dialogs open.
  */
-export function parkMouse(): Promise<void> {
-  const park = () =>
-    userEvent.hover(document.documentElement, {
-      position: { x: 0, y: window.innerHeight - 1 },
-      force: true,
-      timeout: 5_000,
-    });
-  // With many tests at once, the first move sometimes never ends in WebKit.
-  return park().catch(park);
+export async function parkMouse(): Promise<void> {
+  const [x, y] = [0, window.innerHeight - 1];
+  if (mouse === `${x},${y}`) return;
+  const html = document.documentElement;
+  try {
+    await userEvent.hover(html, { position: { x, y }, force: true, timeout: 5_000 });
+  } catch (error) {
+    // With many tests at once, WebKit sometimes never ends the move. The test can still pass.
+    console.warn('The mouse could not be put away.', error);
+  }
 }
 
 /** What a test does to a component, waiting each time until everything is drawn. */

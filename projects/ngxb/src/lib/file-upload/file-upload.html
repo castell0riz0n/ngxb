@@ -13,7 +13,7 @@
     [id]="inputId()"
     [disabled]="isDisabled()"
     [attr.aria-label]="name()"
-    [attr.aria-labelledby]="ariaLabelledby() ? ariaLabelledby() + ' ' + textId : null"
+    [attr.aria-labelledby]="labelledBy()"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="showInvalid() || null"
     (click)="browse()"

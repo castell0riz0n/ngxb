@@ -5121,7 +5121,7 @@
     {
       "name": "file-upload",
       "import": "@whiteink/ngxb/file-upload",
-      "description": "`bs-file-upload`: takes files by a drop or from the picker, with limits, folders and a list, in every kind of form",
+      "description": "`bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures",
       "config": {
         "key": "fileUpload",
         "type": "BsFileUploadConfig"

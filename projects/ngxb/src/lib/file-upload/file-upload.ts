@@ -223,6 +223,12 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
     const own = this.ariaLabel();
     return own && `${own}, ${this.labels.dropzone} ${this.labels.browse}`;
   });
+  /** Of each `<label for>`. */
+  private readonly ownLabels = signal('');
+  protected readonly labelledBy = computed(() => {
+    const ids = this.ariaLabelledby() || (this.ariaLabel() ? '' : this.ownLabels());
+    return ids ? `${ids} ${this.textId}` : null;
+  });
   /** For screen readers. */
   protected readonly news = signal('');
 
@@ -277,6 +283,11 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
       () => [this.isPending(), this.failedCount()],
       () => this.onValidatorChange(),
     );
+    afterNextRender(() => {
+      const labels = [...(this.button()?.nativeElement.labels ?? [])];
+      labels.forEach((label, index) => (label.id ||= `${this.textId}-label-${index}`));
+      this.ownLabels.set(labels.map(({ id }) => id).join(' '));
+    });
     inject(DestroyRef).onDestroy(() => {
       this.isGone = true;
       this.forget(untracked(this.list));
