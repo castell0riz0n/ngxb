@@ -1,0 +1,87 @@
+@if (dropzone(); as dropzone) {
+  <ng-container
+    [ngTemplateOutlet]="dropzone.template"
+    [ngTemplateOutletContext]="{ browse: open, dragging: isDragging() }"
+  />
+} @else {
+  <button
+    #button
+    type="button"
+    class="dropzone"
+    [class.is-dragging]="isDragging()"
+    [class.is-invalid]="showInvalid()"
+    [id]="inputId()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showInvalid() || null"
+    (click)="browse()"
+  >
+    <svg class="edge" aria-hidden="true"><rect width="100%" height="100%" /></svg>
+    <svg class="sign" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 10.5v-8M4.75 5.5 8 2.25l3.25 3.25M2.5 10.5v3h11v-3" />
+    </svg>
+    <span>
+      {{ labels.dropzone }} <span class="browse">{{ labels.browse }}</span>
+    </span>
+  </button>
+}
+<input
+  #input
+  type="file"
+  hidden
+  [multiple]="multiple()"
+  [accept]="accept()"
+  [disabled]="isDisabled()"
+  [attr.webkitdirectory]="directory() ? '' : null"
+  (change)="onChoose()"
+/>
+@if (messages().length) {
+  <ul class="messages" [id]="messagesId">
+    @for (message of messages(); track message) {
+      <li>
+        <bdi>{{ message }}</bdi>
+      </li>
+    }
+  </ul>
+}
+@if (files().length) {
+  <ul class="files">
+    @for (item of files(); track item.id) {
+      <li [attr.data-id]="item.id" animate.leave="is-leaving">
+        @if (itemSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="contextOf(item)"
+          />
+        } @else {
+          <div class="file">
+            <span class="kind" dir="ltr" aria-hidden="true">
+              <svg viewBox="0 0 32 40"><path d="M3 1.5h18l8.5 8.5v28.5H3zM21 1.5V10h8.5" /></svg>
+              {{ extensionOf(item) }}
+            </span>
+            <span class="text">
+              <span class="name"
+                ><bdi>{{ item.path }}</bdi></span
+              >
+              <small
+                ><bdi>{{ sizeOf(item) }}</bdi></small
+              >
+            </span>
+            <button
+              type="button"
+              class="btn-icon btn-sm btn-text theme-secondary"
+              [disabled]="isDisabled()"
+              [attr.aria-label]="labels.remove(item.name)"
+              (click)="removeAndMove(item.id)"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+            </button>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}
+<span class="visually-hidden" role="status">{{ news() }}</span>

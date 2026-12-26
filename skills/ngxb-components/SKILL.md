@@ -174,6 +174,18 @@ Also: `BsDrawerService`, `BsActiveDrawer`.
 | --- | --- | --- | --- |
 | `BsEmptyState` | `bs-empty-state` | `title*` `description` `headingLevel` `compact` |  |
 
+## @whiteink/ngxb/file-upload
+
+`bs-file-upload`: takes files by a drop or from the picker, with limits, folders and a list, in every kind of form.
+
+Settings: `provideBsConfig({ fileUpload: … })`, a `BsFileUploadConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsFileUpload` | `bs-file-upload` | `value↔` `multiple` `accept` `maxFileSize` `maxFiles` `directory` `disabled` `valueMapper` `showInvalid` `locale` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `fileAdded` `fileRemoved` `fileRejected` |
+| `BsUploadDropzone` | `ng-template[bsUploadDropzone]` |  |  |
+| `BsUploadItem` | `ng-template[bsUploadItem]` |  |  |
+
 ## @whiteink/ngxb/grid
 
 `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys.

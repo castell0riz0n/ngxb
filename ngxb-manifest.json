@@ -5119,6 +5119,427 @@
       ]
     },
     {
+      "name": "file-upload",
+      "import": "@whiteink/ngxb/file-upload",
+      "description": "`bs-file-upload`: takes files by a drop or from the picker, with limits, folders and a list, in every kind of form",
+      "config": {
+        "key": "fileUpload",
+        "type": "BsFileUploadConfig"
+      },
+      "exports": [
+        {
+          "name": "BsFileUpload",
+          "kind": "component",
+          "generics": "R = unknown, V = BsUploadFile<R>",
+          "description": "Takes files, by a drop or from the picker of the system. The limits help the person. A server has to check type, size and number again.",
+          "selector": "bs-file-upload",
+          "exportAs": "bsFileUpload",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "V | V[] | null",
+              "default": "null",
+              "model": true,
+              "description": "The files in the list: an array with `multiple`, else one or `null`. An app can only empty it."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "default": "false",
+              "description": "Without it, a new file takes the place of the last one."
+            },
+            {
+              "name": "accept",
+              "type": "string",
+              "default": "''",
+              "description": "As the attribute of an input: `.png`, `image/*`, `application/pdf`."
+            },
+            {
+              "name": "maxFileSize",
+              "type": "number | undefined",
+              "description": "In bytes, for each file."
+            },
+            {
+              "name": "maxFiles",
+              "type": "number | undefined",
+              "description": "With `multiple`."
+            },
+            {
+              "name": "directory",
+              "type": "boolean",
+              "default": "false",
+              "description": "Takes a folder with everything in it."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "valueMapper",
+              "type": "((file: BsUploadFile<R>) => V) | undefined",
+              "description": "What is in the form. Default is the file of the list."
+            },
+            {
+              "name": "showInvalid",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws the red border. A form binds `invalid` itself, before anyone has touched the field."
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "For sizes, such as `'de-DE'`.",
+              "default": "LOCALE_ID"
+            },
+            {
+              "name": "inputId",
+              "type": "string",
+              "description": "For the `for` of a label. Default: generated."
+            },
+            {
+              "name": "aria-label",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "null | string",
+              "default": "null"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "fileAdded",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "fileRemoved",
+              "type": "BsUploadFile<R>",
+              "description": "Not when a form is reset."
+            },
+            {
+              "name": "fileRejected",
+              "type": "BsUploadRejection"
+            }
+          ],
+          "members": [
+            {
+              "name": "files",
+              "type": "Signal<readonly BsUploadFile<R>[]>"
+            },
+            {
+              "name": "rejections",
+              "type": "Signal<readonly BsUploadRejection[]>",
+              "description": "Those of the last drop or choice."
+            },
+            {
+              "name": "isDragging",
+              "type": "Signal<boolean>",
+              "description": "Whether files are held over it."
+            },
+            {
+              "name": "browse",
+              "type": "() => void",
+              "description": "Opens the picker of the system."
+            },
+            {
+              "name": "clear",
+              "type": "() => void",
+              "description": "Empties the list."
+            },
+            {
+              "name": "remove",
+              "type": "(id: string) => void"
+            }
+          ]
+        },
+        {
+          "name": "BsUploadDropzone",
+          "kind": "directive",
+          "description": "In place of the button that files are dropped on. It needs a button of its own.",
+          "selector": "ng-template[bsUploadDropzone]",
+          "context": "BsUploadDropzoneContext"
+        },
+        {
+          "name": "BsUploadItem",
+          "kind": "directive",
+          "description": "In place of what stands in the list for each file.",
+          "selector": "ng-template[bsUploadItem]",
+          "context": "BsUploadItemContext"
+        },
+        {
+          "name": "BsFileUploadConfig",
+          "kind": "interface",
+          "code": "interface BsFileUploadConfig {\n    /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsFileUploadLabels>;\n}"
+        },
+        {
+          "name": "BsFileUploadLabels",
+          "kind": "interface",
+          "code": "interface BsFileUploadLabels {\n    /** Before `browse`, in the area where files can be dropped. */\n    dropzone: string;\n    browse: string;\n    remove: (name: string) => string;\n    /** The limit is written out, such as `5 MB`. */\n    tooLarge: (name: string, max: string) => string;\n    wrongType: (name: string) => string;\n    tooMany: (max: number) => string;\n    added: (count: number) => string;\n}"
+        },
+        {
+          "name": "BsUploadDropzoneContext",
+          "kind": "interface",
+          "code": "interface BsUploadDropzoneContext {\n    /** Opens the picker of the system. */\n    browse: () => void;\n    /** Whether files are held over it. */\n    dragging: boolean;\n}"
+        },
+        {
+          "name": "BsUploadFile",
+          "kind": "interface",
+          "description": "One file in the list. A new object whenever something about it changes.",
+          "code": "interface BsUploadFile<R = unknown> {\n    readonly id: string;\n    readonly file: File;\n    readonly name: string;\n    readonly size: number;\n    readonly type: string;\n    /** Where it was in its folder, when a folder was chosen. */\n    readonly path: string;\n    readonly status: BsUploadStatus;\n    /** 0 to 100. */\n    readonly progress: number;\n    readonly response?: R;\n    readonly error?: unknown;\n}"
+        },
+        {
+          "name": "BsUploadItemContext",
+          "kind": "interface",
+          "code": "interface BsUploadItemContext {\n    $implicit: BsUploadFile;\n    remove: () => void;\n}"
+        },
+        {
+          "name": "BsUploadRejection",
+          "kind": "interface",
+          "description": "A file that did not get into the list.",
+          "code": "interface BsUploadRejection {\n    file: File;\n    reason: 'count' | 'size' | 'type';\n}"
+        },
+        {
+          "name": "BsUploadStatus",
+          "kind": "type",
+          "code": "type BsUploadStatus = 'canceled' | 'error' | 'queued' | 'success' | 'uploading';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Which files",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "multiple",
+              "boolean",
+              "false",
+              "Without it, a new file takes the place of the last one."
+            ],
+            [
+              "accept",
+              "string",
+              "",
+              "As the attribute of an input: .png, image/*, application/pdf."
+            ],
+            [
+              "maxFileSize",
+              "number",
+              "",
+              "In bytes, for each file."
+            ],
+            [
+              "maxFiles",
+              "number",
+              "",
+              "With multiple."
+            ],
+            [
+              "directory",
+              "boolean",
+              "false",
+              "Takes a folder with everything in it. Use it with multiple."
+            ]
+          ]
+        },
+        {
+          "title": "In a form",
+          "text": "Works in every kind of form. The value is an array with multiple, else one file or null. A form can empty the list, but not fill it: a file cannot be made from what a form stores. In a signal form, required takes an empty array for a value, so use minLength(path, 1) with multiple.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "BsUploadFile[] | BsUploadFile | null",
+              "null",
+              "Two-way, for use without a form."
+            ],
+            [
+              "valueMapper",
+              "(file) => unknown",
+              "",
+              "What stands in the form for a file, such as its name."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              ""
+            ],
+            [
+              "showInvalid",
+              "boolean",
+              "false",
+              "Draws the red border."
+            ],
+            [
+              "inputId",
+              "string",
+              "generated",
+              "For the for of a label."
+            ],
+            [
+              "locale",
+              "string",
+              "LOCALE_ID",
+              "For sizes."
+            ]
+          ]
+        },
+        {
+          "title": "Outputs, signals and methods",
+          "text": "As #upload=\"bsFileUpload\".",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "(fileAdded), (fileRemoved)",
+              "BsUploadFile",
+              "fileRemoved is silent when a form is reset."
+            ],
+            [
+              "(fileRejected)",
+              "{ file, reason }",
+              "The reason is 'type', 'size' or 'count'."
+            ],
+            [
+              "files()",
+              "BsUploadFile[]",
+              "The list."
+            ],
+            [
+              "rejections()",
+              "{ file, reason }[]",
+              "Those of the last drop or choice."
+            ],
+            [
+              "isDragging()",
+              "boolean",
+              "Whether files are held over it."
+            ],
+            [
+              "browse()",
+              "void",
+              "Opens the picker. Browsers allow it only after a press."
+            ],
+            [
+              "remove(id), clear()",
+              "void",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "BsUploadFile",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "id",
+              "string",
+              "Made up by the component."
+            ],
+            [
+              "file",
+              "File",
+              "What the browser gave."
+            ],
+            [
+              "name, size, type",
+              "string, number, string",
+              "Those of the file."
+            ],
+            [
+              "path",
+              "string",
+              "Where it was in its folder. Else its name."
+            ]
+          ]
+        },
+        {
+          "title": "Templates",
+          "columns": [
+            "Name",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "ng-template[bsUploadDropzone]",
+              "browse, dragging",
+              "In place of the button. It needs one of its own."
+            ],
+            [
+              "ng-template[bsUploadItem]",
+              "$implicit, remove",
+              "In place of a row of the list."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ fileUpload })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "locale",
+              "string",
+              "For sizes."
+            ],
+            [
+              "labels",
+              "Partial<BsFileUploadLabels>",
+              "All texts, also those for screen readers."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "With limits",
+          "text": "At most three pictures or PDFs of up to 2 MB. What does not fit is named, and the rest gets in.",
+          "source": "import { Component } from '@angular/core';\nimport { BsFileUpload } from '@whiteink/ngxb/file-upload';\n\n@Component({\n  selector: 'app-file-upload-basic-example',\n  imports: [BsFileUpload],\n  template: `\n    <label class=\"form-label\" for=\"upload-basic\">Photos and tickets</label>\n    <bs-file-upload\n      inputId=\"upload-basic\"\n      multiple\n      accept=\"image/*,.pdf\"\n      maxFiles=\"3\"\n      [maxFileSize]=\"2 * 1024 * 1024\"\n    />\n  `,\n})\nexport class BasicExample {}\n"
+        },
+        {
+          "id": "folder",
+          "title": "A whole folder",
+          "text": "Everything in it is listed with its place, also from the folders inside.",
+          "source": "import { Component } from '@angular/core';\nimport { BsFileUpload } from '@whiteink/ngxb/file-upload';\n\n@Component({\n  selector: 'app-file-upload-folder-example',\n  imports: [BsFileUpload],\n  template: `\n    <bs-file-upload #upload=\"bsFileUpload\" aria-label=\"Folder of a trip\" directory multiple />\n    @if (upload.files().length > 1) {\n      <button type=\"button\" class=\"btn-outline theme-secondary mt-3\" (click)=\"upload.clear()\">\n        Remove all {{ upload.files().length }}\n      </button>\n    }\n  `,\n})\nexport class FolderExample {}\n"
+        },
+        {
+          "id": "form",
+          "title": "In a form",
+          "text": "Without an address to send them to, the form holds the files and sends them itself.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsFileUpload, BsUploadFile } from '@whiteink/ngxb/file-upload';\n\n@Component({\n  selector: 'app-file-upload-form-example',\n  imports: [BsFileUpload, ReactiveFormsModule],\n  template: `\n    <form [formGroup]=\"form\" (ngSubmit)=\"send()\">\n      <label class=\"form-label\" for=\"upload-passport\">Copy of your passport</label>\n      <bs-file-upload\n        inputId=\"upload-passport\"\n        accept=\"image/*,.pdf\"\n        formControlName=\"passport\"\n        [showInvalid]=\"isMissing()\"\n      />\n      @if (isMissing()) {\n        <p class=\"fg-danger mt-2 mb-0\" role=\"alert\">Choose a file first.</p>\n      }\n      <div class=\"d-flex align-items-center gap-3 mt-4\">\n        <button type=\"submit\" class=\"btn-solid theme-primary\">Send</button>\n        <span aria-live=\"polite\">{{ sent() }}</span>\n      </div>\n    </form>\n  `,\n})\nexport class FormExample {\n  protected readonly form = new FormGroup({\n    passport: new FormControl<BsUploadFile | null>(null, Validators.required),\n  });\n  protected readonly sent = signal('');\n  protected readonly isMissing = signal(false);\n\n  protected send(): void {\n    this.isMissing.set(this.form.invalid);\n    const { passport } = this.form.value;\n    if (!passport) return;\n    // In an app: put it in a FormData and send that.\n    const body = new FormData();\n    body.append('passport', passport.file);\n    this.sent.set(`${passport.name} is on its way`);\n    this.form.reset();\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "grid",
       "import": "@whiteink/ngxb/grid",
       "description": "`table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys",

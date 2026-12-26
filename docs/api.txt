@@ -1339,6 +1339,173 @@ export declare class BsEmptyState {
     ], true, never>;
 }
 
+// whiteink-ngxb-file-upload
+export type BsUploadStatus = 'canceled' | 'error' | 'queued' | 'success' | 'uploading';
+export interface BsUploadFile<R = unknown> {
+    readonly id: string;
+    readonly file: File;
+    readonly name: string;
+    readonly size: number;
+    readonly type: string;
+    readonly path: string;
+    readonly status: BsUploadStatus;
+    readonly progress: number;
+    readonly response?: R;
+    readonly error?: unknown;
+}
+export interface BsUploadRejection {
+    file: File;
+    reason: 'count' | 'size' | 'type';
+}
+export interface BsFileUploadLabels {
+    dropzone: string;
+    browse: string;
+    remove: (name: string) => string;
+    tooLarge: (name: string, max: string) => string;
+    wrongType: (name: string) => string;
+    tooMany: (max: number) => string;
+    added: (count: number) => string;
+}
+export interface BsFileUploadConfig {
+    locale?: string;
+    labels?: Partial<BsFileUploadLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        fileUpload?: BsFileUploadConfig;
+    }
+}
+export interface BsUploadDropzoneContext {
+    browse: () => void;
+    dragging: boolean;
+}
+export declare class BsUploadDropzone {
+    readonly template: TemplateRef<BsUploadDropzoneContext>;
+    static ngTemplateContextGuard(_: BsUploadDropzone, context: unknown): context is BsUploadDropzoneContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsUploadDropzone, "ng-template[bsUploadDropzone]", never, {}, {}, never, never, true, never>;
+}
+export interface BsUploadItemContext {
+    $implicit: BsUploadFile;
+    remove: () => void;
+}
+export declare class BsUploadItem {
+    readonly template: TemplateRef<BsUploadItemContext>;
+    static ngTemplateContextGuard(_: BsUploadItem, context: unknown): context is BsUploadItemContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsUploadItem, "ng-template[bsUploadItem]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<V | V[] | null>;
+    readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly accept: import("@angular/core").InputSignal<string>;
+    readonly maxFileSize: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly maxFiles: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly directory: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly valueMapper: import("@angular/core").InputSignal<((file: BsUploadFile<R>) => V) | undefined>;
+    readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly inputId: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<null | string>;
+    readonly fileAdded: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly fileRemoved: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly fileRejected: import("@angular/core").OutputEmitterRef<BsUploadRejection>;
+    readonly files: import("@angular/core").Signal<readonly BsUploadFile<R>[]>;
+    readonly rejections: import("@angular/core").Signal<readonly BsUploadRejection[]>;
+    readonly isDragging: import("@angular/core").Signal<boolean>;
+    constructor();
+    browse(): void;
+    clear(): void;
+    remove(id: string): void;
+    writeValue(value: V | V[] | null): void;
+    registerOnChange(fn: (value: V | V[] | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsFileUpload<any, any>, "bs-file-upload", [
+        "bsFileUpload"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "multiple": {
+            "alias": "multiple";
+            "required": false;
+            "isSignal": true;
+        };
+        "accept": {
+            "alias": "accept";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxFileSize": {
+            "alias": "maxFileSize";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxFiles": {
+            "alias": "maxFiles";
+            "required": false;
+            "isSignal": true;
+        };
+        "directory": {
+            "alias": "directory";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "valueMapper": {
+            "alias": "valueMapper";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInvalid": {
+            "alias": "showInvalid";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "inputId": {
+            "alias": "inputId";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledby": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDescribedby": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "fileAdded": "fileAdded";
+        "fileRemoved": "fileRemoved";
+        "fileRejected": "fileRejected";
+    }, [
+        "dropzone",
+        "itemSlot"
+    ], never, true, never>;
+}
+
 // whiteink-ngxb-grid
 export declare class BsGrid {
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsGrid, "table[bsGrid]", never, {}, {}, never, never, true, [

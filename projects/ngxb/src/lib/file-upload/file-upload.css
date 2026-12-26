@@ -1,0 +1,178 @@
+:host {
+  /* Else the hidden news could stick out of what scrolls around it. */
+  position: relative;
+  display: block;
+}
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  padding: 1.5rem 1rem;
+  color: var(--bs-fg-2);
+  background: var(--bs-bg-body);
+  border: 0;
+  border-radius: var(--bs-radius-5);
+  transition: background-color 0.15s;
+}
+.dropzone:focus-visible {
+  outline: var(--bs-focus-ring);
+  outline-offset: var(--bs-focus-ring-offset);
+}
+.dropzone:disabled {
+  opacity: 0.6;
+}
+.edge {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+/* Half of it is cut off. A dashed border could not move. */
+.edge rect {
+  rx: var(--bs-radius-5);
+  fill: none;
+  stroke: var(--bs-border-color);
+  stroke-width: calc(2 * var(--bs-border-width));
+  stroke-dasharray: 6 4;
+  transition: stroke 0.15s;
+}
+.dropzone:hover:enabled .edge rect {
+  stroke: var(--bs-fg-3);
+}
+.dropzone.is-invalid .edge rect {
+  stroke: var(--bs-danger-bg);
+}
+.dropzone.is-dragging {
+  background: var(--bs-primary-bg-subtle);
+}
+.dropzone.is-dragging .browse {
+  color: inherit;
+}
+.dropzone.is-dragging .edge rect {
+  stroke: var(--bs-primary-bg);
+  stroke-width: calc(4 * var(--bs-border-width));
+  animation: run 0.5s linear infinite;
+}
+/* Else what is held over a child would leave the button. */
+.dropzone > * {
+  pointer-events: none;
+}
+@keyframes run {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+svg {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign {
+  font-size: 1.75rem;
+  stroke-width: 1;
+}
+.browse {
+  color: var(--bs-link-color);
+  text-decoration: underline;
+}
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.messages {
+  max-block-size: 10rem;
+  margin-block-start: 0.5rem;
+  overflow: auto;
+  font-size: var(--bs-font-size-sm);
+  color: var(--bs-danger-fg);
+}
+.files {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+.files > li {
+  min-inline-size: 0;
+}
+.file {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  border: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-radius-5);
+}
+.kind {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding-block-end: 0.5rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bs-fg-2);
+}
+.kind svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+small {
+  display: block;
+  color: var(--bs-fg-2);
+}
+.is-leaving {
+  pointer-events: none;
+  animation: leave 0.2s ease-in forwards;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropzone,
+  .edge rect {
+    transition: none;
+  }
+  .dropzone.is-dragging .edge rect,
+  .is-leaving {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .edge rect {
+    stroke: ButtonBorder;
+  }
+  .dropzone.is-dragging .edge rect {
+    stroke: Highlight;
+  }
+}
