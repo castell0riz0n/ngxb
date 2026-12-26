@@ -263,7 +263,9 @@ export class CalendarView {
   protected readonly footer: BsCalendarFooterContext = {
     $implicit: {
       chooseToday: () => this.picker.chooseDay(this.picker.today()),
-      clear: () => this.picker.clear(),
+      clear: () => {
+        if (!this.picker.isDisabled()) this.picker.clear();
+      },
     },
   };
 

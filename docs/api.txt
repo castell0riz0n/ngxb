@@ -44,7 +44,7 @@ export declare class BsAlertDismiss {
 // whiteink-ngxb-aria
 
 // whiteink-ngxb-autocomplete
-export { BsAutocomplete, type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
+export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-avatar
 export type BsAvatarSize = 'lg' | 'sm' | 'xl' | 'xs';
@@ -5439,7 +5439,7 @@ interface SortOrder {
 export type { BsCellContext, BsCellEdit, BsCsvOptions, BsEditCellContext, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState, BsGroupHeaderContext };
 
 // whiteink-ngxb-tags-input
-export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
+export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
 
 // whiteink-ngxb-time-input
 type BsHourCycle = 'h12' | 'h23';

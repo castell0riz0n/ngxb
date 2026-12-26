@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "package": "@whiteink/ngxb",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entries": [
     {
       "name": "accordion",
@@ -464,13 +464,6 @@
               "default": "''"
             }
           ]
-        },
-        {
-          "name": "BsComboboxEmpty",
-          "kind": "directive",
-          "description": "What stands in the menu of a combobox when nothing is found. Only to look at: screen readers read out `labels.noResults`, and what can be pressed does not belong here.",
-          "selector": "ng-template[bsComboboxEmpty]",
-          "context": "{ $implicit: string; }"
         },
         {
           "name": "BsComboboxLoading",
@@ -17115,6 +17108,12 @@
               "type": "(options?: FocusOptions | undefined) => void"
             }
           ]
+        },
+        {
+          "name": "BsComboboxLoading",
+          "kind": "directive",
+          "description": "The same while it is `loading`.",
+          "selector": "ng-template[bsComboboxLoading]"
         },
         {
           "name": "BsOption",

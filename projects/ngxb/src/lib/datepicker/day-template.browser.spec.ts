@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { TestBed } from '@angular/core/testing';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { cal, freezeToday, render } from '../../../testing/datepicker';
 import { BsCalendarInput } from './calendars/calendar';
@@ -156,6 +156,8 @@ describe('footer template', () => {
         #picker="bsDatepicker"
         aria-label="Day"
         [footerTemplate]="footer"
+        [maxDate]="max()"
+        [disabled]="isOff()"
         [(value)]="value"
       />
       <button id="open" (click)="picker.open()">Open</button>
@@ -163,6 +165,8 @@ describe('footer template', () => {
   })
   class FooterHost {
     readonly value = signal<string | null>('2026-12-01');
+    readonly max = signal<string | null>(null);
+    readonly isOff = signal(false);
   }
 
   it('stands below the days, chooses today and empties the value', async () => {
@@ -177,6 +181,35 @@ describe('footer template', () => {
     await expectAccessible();
     await press('now');
     expect(fixture.componentInstance.value()).toBe('2026-12-25');
+  });
+
+  it('can be reached with Tab and pressed with a real click', async () => {
+    const fixture = await render(FooterHost);
+    await userEvent.click(page.getByRole('textbox', { name: 'Day' }));
+    await userEvent.keyboard('{ArrowDown}');
+    const now = () => document.querySelector('#now');
+    for (let i = 0; i < 8 && document.activeElement !== now(); i++) await userEvent.tab();
+    expect(document.activeElement).toBe(now());
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(fixture.componentInstance.value()).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Today' }));
+    expect(fixture.componentInstance.value()).toBe('2026-12-25');
+  });
+
+  it('neither chooses a day that is not allowed nor empties a field that is off', async () => {
+    const fixture = await render(FooterHost);
+    const { value, max, isOff } = fixture.componentInstance;
+    max.set('2026-12-10');
+    document.querySelector<HTMLElement>('#open')!.click();
+    await fixture.whenStable();
+    const [now, none] = ['#now', '#none'].map((id) => document.querySelector<HTMLElement>(id)!);
+    now.click();
+    expect(value()).toBe('2026-12-01');
+    isOff.set(true);
+    fixture.detectChanges();
+    none.click();
+    expect(value()).toBe('2026-12-01');
   });
 });
 

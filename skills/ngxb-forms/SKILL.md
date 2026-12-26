@@ -65,7 +65,7 @@ import { BsNumberField } from '@whiteink/ngxb/number-input';
 
 ## Lists
 
-`options` takes texts, numbers or objects. For objects, set `optionLabel`, and `optionValue` if the value is not the whole object. For options from a server, load them at `(searchChange)` and set `[loading]`; the example `server` of `combobox` is complete. `ng-template[bsOption]` draws an option.
+`options` takes texts, numbers or objects. For objects, set `optionLabel`, and `optionValue` if the value is not the whole object. For options from a server, load them at `(searchChange)` and set `[loading]`; the example `server` of `combobox` is complete. `ng-template[bsOption]` draws an option. `[bsComboboxEmpty]`, which gets what was typed, and `[bsComboboxLoading]` draw what stands there when nothing is found, or not yet. Only to look at, so no buttons in them.
 
 ## Languages
 

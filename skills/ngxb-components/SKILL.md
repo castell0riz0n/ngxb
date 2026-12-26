@@ -38,7 +38,6 @@ Settings: `provideBsConfig({ alert: … })`, a `BsAlertConfig`.
 | --- | --- | --- | --- |
 | `BsAutocomplete` | `bs-autocomplete` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
-| `BsComboboxEmpty` | `ng-template[bsComboboxEmpty]` |  |  |
 | `BsComboboxLoading` | `ng-template[bsComboboxLoading]` |  |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
@@ -583,6 +582,7 @@ Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 | --- | --- | --- | --- |
 | `BsHighlight` | `[bsHighlight]` | `bsHighlight*` `query` |  |
 | `BsTagsInput` | `bs-tags-input` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
+| `BsComboboxLoading` | `ng-template[bsComboboxLoading]` |  |  |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 

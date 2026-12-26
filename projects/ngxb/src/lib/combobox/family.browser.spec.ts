@@ -636,6 +636,10 @@ it('speaks your language', async () => {
       >
       <ng-template bsComboboxLoading><i>One moment</i></ng-template>
     </bs-select>
+    <label for="city">City</label>
+    <bs-autocomplete inputId="city" [options]="[]" [loading]="true">
+      <ng-template bsComboboxLoading><u>Asking</u></ng-template>
+    </bs-autocomplete>
   `,
 })
 class EmptyHost {
@@ -652,4 +656,8 @@ it('has places for what stands there when nothing is found, or not yet', async (
   await page.settle();
   expect(el('.combobox-no-results').textContent!.trim()).toBe('One moment');
   await expectAccessible();
+  await page.press('{Escape}');
+  await page.click('#city');
+  await page.press('o');
+  expect(el('.combobox-no-results u').textContent).toBe('Asking');
 });

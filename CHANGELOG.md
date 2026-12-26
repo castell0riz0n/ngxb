@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Not released yet
+## 1.1.0, not released yet
 
 - New: `@whiteink/ngxb/command`, a palette of commands: people press Control+K, type a few letters and press Enter. The search of this site, the school and the harbour use it.
 - New: `@whiteink/ngxb/sortable`, lists that people put in order with the mouse, a finger, the keyboard or two clicks.
