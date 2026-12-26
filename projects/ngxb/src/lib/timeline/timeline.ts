@@ -348,6 +348,11 @@ type Mode = 'move' | 'start' | 'end';
       flex: none;
       inline-size: calc(var(--slots) * var(--ngxb-timeline-slot-size));
       block-size: calc(var(--rows) * var(--ngxb-timeline-row-size) + 0.5rem);
+      background: repeating-linear-gradient(
+        to right,
+        var(--ngxb-timeline-border-color) 0 var(--bs-border-width),
+        transparent var(--bs-border-width) var(--ngxb-timeline-slot-size)
+      );
     }
     .weekend,
     .now {
@@ -484,6 +489,11 @@ type Mode = 'move' | 'start' | 'end';
       inline-size: auto;
       min-inline-size: calc(var(--rows) * var(--ngxb-timeline-label-size));
       block-size: calc(var(--slots) * var(--ngxb-timeline-slot-size));
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--ngxb-timeline-border-color) 0 var(--bs-border-width),
+        transparent var(--bs-border-width) var(--ngxb-timeline-slot-size)
+      );
     }
     .vertical :is(.weekend, .now) {
       inset-block: auto;
@@ -707,7 +717,7 @@ export class BsTimeline<T = unknown> {
           ? `${ɵformatNumber((at % DAY) / 60, this.loc(), 2)}:${ɵformatNumber(0, this.loc(), 2)}`
           : groups.length
             ? ɵformatNumber(this.cal().fromJulianDay(jdn).day, this.loc())
-            : this.format(ɵjulianDayToDate(jdn), { weekday: 'short', day: 'numeric' });
+            : this.format(ɵjulianDayToDate(jdn), { weekday: 'narrow', day: 'numeric' });
         return { at, text, today: !subDay && jdn === today };
       }),
     };
