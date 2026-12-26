@@ -12,6 +12,7 @@ import { el, Page } from '../../../testing/dom';
 import {
   BsScheduler,
   BsSchedulerChange,
+  BsSchedulerDayTemplate,
   BsSchedulerEvent,
   BsSchedulerEventTemplate,
   BsSchedulerExternalDrop,
@@ -20,6 +21,7 @@ import {
   BsSchedulerResource,
   BsSchedulerSlot,
   BsSchedulerSlotTemplate,
+  BsSchedulerToolbarTemplate,
   BsSchedulerView,
 } from './public-api';
 
@@ -135,6 +137,35 @@ async function drag(page: Page<unknown>, target: Element, from: Point, to: Point
   if (isDone) send('pointerup', document.body, to);
   else await userEvent.keyboard('{Escape}');
   await page.settle();
+}
+
+@Component({
+  imports: [BsScheduler, BsSchedulerDayTemplate, BsSchedulerToolbarTemplate],
+  template: `
+    <bs-scheduler
+      aria-label="Plan"
+      locale="en-GB"
+      style="--ngxb-scheduler-now-color: rgb(1, 2, 3); --ngxb-scheduler-today-bg: rgb(4, 5, 6)"
+      [secondaryCalendar]="jalali"
+      [(view)]="view"
+      [(date)]="date"
+    >
+      <ng-template bsSchedulerToolbar let-plan let-title="title">
+        <h2>{{ title }}</h2>
+        <button type="button" id="on" (click)="plan.move(1)">On</button>
+        <button type="button" id="today" (click)="plan.goToToday()">Today</button>
+        <button type="button" id="week" (click)="plan.view.set('week')">Week</button>
+      </ng-template>
+      <ng-template bsSchedulerDay let-day let-outside="outside" let-today="today">
+        <small>{{ day.getDate() }}{{ outside ? ' other' : '' }}{{ today ? ' today' : '' }}</small>
+      </ng-template>
+    </bs-scheduler>
+  `,
+})
+class SlotsHost {
+  readonly jalali = new BsCalendarJalali();
+  readonly view = signal<BsSchedulerView>('month');
+  readonly date = signal<string | null>('2026-12-22');
 }
 
 describe('scheduler', () => {
@@ -468,5 +499,41 @@ describe('scheduler', () => {
   it.each(['month', 'week', 'day'] as const)('is accessible: %s', async (view) => {
     await Page.open(Host, (host) => host.view.set(view));
     await expectAccessible();
+  });
+
+  it('tells about two clicks on an empty place', async () => {
+    const page = await Page.open(Host);
+    const { x, y } = pointAt(23, 9.25);
+    document
+      .elementFromPoint(x, y)!
+      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: x, clientY: y }));
+    expect(page.host.log).toEqual(['double slot']);
+  });
+
+  it('takes a toolbar, more in the days, a second calendar and colours of the app', async () => {
+    const page = await Page.open(SlotsHost);
+    const day = (date: number) => cellOf(date).textContent!.replace(/\s+/g, ' ').trim();
+    expect(el('h2').textContent).toBe('December 2026');
+    expect(document.querySelector('.toolbar')).toBeNull();
+    // 22 December is the first of Dey.
+    expect(day(22)).toBe('22122');
+    expect(
+      cellOf(22)
+        .getAttribute('aria-labelledby')!
+        .split(' ')
+        .map((id) => el(`#${id}`)),
+    ).toEqual([cellOf(22), cellOf(22).querySelector('div')]);
+    expect(day(31)).toBe('311031');
+    expect(document.querySelector('.month')!.textContent).toContain('30 other');
+    // The name has the whole date, and not the small number of the second calendar.
+    await expectAccessible(['label-content-name-mismatch']);
+    await page.click('#on');
+    expect(el('h2').textContent).toBe('January 2027');
+    await page.click('#today');
+    expect(document.querySelectorAll('.month small').length).toBeGreaterThan(27);
+    expect(document.querySelector('.month')!.textContent).toContain(' today');
+    await page.click('#week');
+    expect(getComputedStyle(el('.now')).borderBlockStartColor).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(el('.column.today')).backgroundColor).toBe('rgb(4, 5, 6)');
   });
 });

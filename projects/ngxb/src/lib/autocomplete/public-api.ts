@@ -1,6 +1,8 @@
 // The same component: its tag, bs-autocomplete, sets the defaults.
 export {
   BsCombobox as BsAutocomplete,
+  BsComboboxEmpty,
+  BsComboboxLoading,
   BsHighlight,
   BsOption,
   BsOptionGroup,

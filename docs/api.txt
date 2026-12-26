@@ -44,7 +44,7 @@ export declare class BsAlertDismiss {
 // whiteink-ngxb-aria
 
 // whiteink-ngxb-autocomplete
-export { BsAutocomplete, type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
+export { BsAutocomplete, type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-avatar
 export type BsAvatarSize = 'lg' | 'sm' | 'xl' | 'xs';
@@ -593,6 +593,19 @@ export declare class BsComboboxTrigger<T = unknown> {
         };
     }, {}, never, never, true, never>;
 }
+export declare class BsComboboxEmpty {
+    readonly template: TemplateRef<{
+        $implicit: string;
+    }>;
+    static ngTemplateContextGuard(_: BsComboboxEmpty, context: unknown): context is {
+        $implicit: string;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsComboboxEmpty, "ng-template[bsComboboxEmpty]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsComboboxLoading {
+    readonly template: TemplateRef<any>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsComboboxLoading, "ng-template[bsComboboxLoading]", never, {}, {}, never, never, true, never>;
+}
 export interface BsComboboxLabels {
     remove: (label: string) => string;
     removed: (label: string) => string;
@@ -822,6 +835,8 @@ export declare class BsCombobox<T, V = T> implements ControlValueAccessor {
     }, [
         "optionTemplate",
         "groupTemplate",
+        "emptyTemplate",
+        "loadingTemplate",
         "triggerTemplate"
     ], never, true, never>;
 }
@@ -1594,6 +1609,16 @@ export declare class BsDayTemplate {
     static ngTemplateContextGuard(_: BsDayTemplate, context: unknown): context is BsDayContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsDayTemplate, "ng-template[bsDay]", never, {}, {}, never, never, true, never>;
 }
+export interface BsCalendarFooterContext {
+    $implicit: {
+        chooseToday(): void;
+        clear(): void;
+    };
+}
+export declare class BsCalendarFooter {
+    static ngTemplateContextGuard(_: BsCalendarFooter, context: unknown): context is BsCalendarFooterContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCalendarFooter, "ng-template[bsCalendarFooter]", never, {}, {}, never, never, true, never>;
+}
 interface BsDateRange<D> {
     start: D;
     end: D;
@@ -1616,6 +1641,7 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly secondaryCalendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
     readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
     readonly dayTemplate: import("@angular/core").InputSignal<TemplateRef<BsDayContext<D>> | null | undefined>;
+    readonly footerTemplate: import("@angular/core").InputSignal<TemplateRef<BsCalendarFooterContext> | null | undefined>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").ModelSignal<V>;
     readonly labels: BsDatepickerLabels;
@@ -1708,6 +1734,11 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
         };
         "dayTemplate": {
             "alias": "dayTemplate";
+            "required": false;
+            "isSignal": true;
+        };
+        "footerTemplate": {
+            "alias": "footerTemplate";
             "required": false;
             "isSignal": true;
         };
@@ -2956,11 +2987,13 @@ export declare class BsMoneyField<V extends BsMoney | null | number = BsMoney | 
 }
 
 // whiteink-ngxb-multiselect
-export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsMultiselect, BsOption, type BsOptionContext, BsOptionGroup };
+export { type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsComboboxTrigger, BsHighlight, BsMultiselect, BsOption, type BsOptionContext, BsOptionGroup };
 
 // whiteink-ngxb-nav-overflow
 export interface BsNavOverflowConfig {
     moreText?: string;
+    panelClass?: string;
+    itemClass?: string;
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -2970,6 +3003,8 @@ declare module '@whiteink/ngxb' {
 export declare class BsNavOverflow {
     readonly moreText: import("@angular/core").InputSignal<string | undefined>;
     readonly menuPlacement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start">;
+    readonly panelClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly itemClass: import("@angular/core").InputSignal<string | undefined>;
     constructor();
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsNavOverflow, "[bsNavOverflow]", never, {
         "moreText": {
@@ -2979,6 +3014,16 @@ export declare class BsNavOverflow {
         };
         "menuPlacement": {
             "alias": "menuPlacement";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
             "required": false;
             "isSignal": true;
         };
@@ -4227,7 +4272,7 @@ export declare class BsSearchInput {
 }
 
 // whiteink-ngxb-select
-export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
+export { type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
 
 // whiteink-ngxb-skeleton
 export type BsSkeletonShape = 'card' | 'circle' | 'rect' | 'text';
@@ -5405,6 +5450,8 @@ export interface BsTimeInputConfig {
     locale?: string;
     hourCycle?: BsHourCycle;
     step?: number;
+    panelClass?: string;
+    itemClass?: string;
     labels?: Partial<BsTimeInputLabels>;
 }
 declare module '@whiteink/ngxb' {
@@ -5488,6 +5535,8 @@ export declare class BsTimeField extends ɵFieldBase<null | string> implements V
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
     readonly hourCycle: import("@angular/core").InputSignal<BsHourCycle | undefined>;
     readonly showList: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly itemClass: import("@angular/core").InputSignal<string>;
     constructor();
     writeValue(value: null | string): void;
     registerOnValidatorChange(fn: () => void): void;
@@ -5527,6 +5576,16 @@ export declare class BsTimeField extends ɵFieldBase<null | string> implements V
         };
         "showList": {
             "alias": "showList";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
             "required": false;
             "isSignal": true;
         };
@@ -5627,6 +5686,15 @@ export declare class BsTimelineItemTemplate<T = unknown> {
         $implicit: BsTimelineItem<T>;
     };
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimelineItemTemplate<any>, "ng-template[bsTimelineItem]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsTimelineLaneTemplate {
+    readonly template: TemplateRef<{
+        $implicit: BsTimelineLane;
+    }>;
+    static ngTemplateContextGuard(_: BsTimelineLaneTemplate, context: unknown): context is {
+        $implicit: BsTimelineLane;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimelineLaneTemplate, "ng-template[bsTimelineLane]", never, {}, {}, never, never, true, never>;
 }
 interface Times {
     start: number;
@@ -5757,7 +5825,8 @@ export declare class BsTimeline<T = unknown> {
         "itemDrop": "itemDrop";
         "itemResize": "itemResize";
     }, [
-        "template"
+        "template",
+        "laneTemplate"
     ], never, true, never>;
 }
 export type { BsTimelineScale };

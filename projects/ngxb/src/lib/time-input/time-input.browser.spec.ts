@@ -51,6 +51,8 @@ class Host {
         [minTime]="min()"
         [maxTime]="max()"
         [disabled]="disabled()"
+        panelClass="my-list"
+        itemClass="my-time"
         [showList]="showList()"
         [(value)]="value"
       />
@@ -178,6 +180,8 @@ describe('<bs-time-input>', () => {
     expect(items().length).toBe(19);
     expect(text(items()[0])).toBe('08:00');
     expect(text(document.activeElement)).toBe('09:00');
+    expect(document.activeElement!.closest('.menu.my-list')).not.toBeNull();
+    expect(items().every((one) => one.matches('.my-time'))).toBe(true);
     await expectAccessible();
     await page.press('{ArrowDown}{Enter}');
     expect(page.host.value()).toBe('09:30');

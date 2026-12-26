@@ -87,13 +87,14 @@ import { BsHourCycle, LAST_MINUTE, toMinutes, toValue } from './time-text';
       }
       <span class="visually-hidden" role="status">{{ time().stepText() }}</span>
     </div>
-    <div #menu="bsMenu" #list bsMenu [anchor]="field">
+    <div #menu="bsMenu" #list bsMenu [anchor]="field" [class]="panelClass()">
       <!-- A list for each field would be long. -->
       @if (menu.open()) {
         @for (option of options(); track option) {
           <button
             type="button"
             class="menu-item"
+            [class]="itemClass()"
             [class.active]="option === chosen()"
             [attr.aria-current]="option === chosen() || null"
             (click)="write(option); onTouched()"
@@ -141,7 +142,12 @@ export class BsTimeField extends ɵFieldBase<string | null> implements Validator
   /** The button with the list of times. */
   readonly showList = input(true, { transform: booleanAttribute });
 
-  protected readonly label = ɵinjectBsConfig().timeInput?.labels?.choose ?? 'Choose a time';
+  private readonly config = ɵinjectBsConfig().timeInput ?? {};
+  /** Classes for the list that opens. */
+  readonly panelClass = input(this.config.panelClass ?? '');
+  /** Classes for each time in it. */
+  readonly itemClass = input(this.config.itemClass ?? '');
+  protected readonly label = this.config.labels?.choose ?? 'Choose a time';
   private readonly drawn = viewChild(BsTimeInput);
   protected readonly time = viewChild.required(BsTimeInput);
   private readonly menu = viewChild.required(BsMenu);

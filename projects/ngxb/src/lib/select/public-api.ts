@@ -2,6 +2,8 @@
 export {
   BsCombobox as BsSelect,
   BsComboboxTrigger,
+  BsComboboxEmpty,
+  BsComboboxLoading,
   BsHighlight,
   BsOption,
   BsOptionGroup,

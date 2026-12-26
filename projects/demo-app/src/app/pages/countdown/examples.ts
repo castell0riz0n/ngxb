@@ -1,6 +1,7 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { LooksExample } from './examples/looks';
+import { ServerClockExample } from './examples/server-clock';
 import { ServiceExample } from './examples/service';
 import { TemplateExample } from './examples/template';
 import { TimeZonesExample } from './examples/time-zones';
@@ -20,6 +21,13 @@ export const EXAMPLES: Example[] = [
     text: 'With Z or an offset, a text is one moment for everyone. Without, it is what the clock on the wall shows, here or in the timezone that you name.',
     component: TimeZonesExample,
     source: SOURCES['time-zones'],
+  },
+  {
+    id: 'server-clock',
+    title: 'With the clock of the server',
+    text: 'The clock of a visitor can be wrong. With serverTimeOffsetMs, an offer ends for everyone when it ends on the server, here in ten minutes.',
+    component: ServerClockExample,
+    source: SOURCES['server-clock'],
   },
   {
     id: 'looks',

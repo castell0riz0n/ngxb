@@ -183,6 +183,8 @@ export class BsSchedulerToolbarTemplate {
   }
 }
 
+let lastId = 0;
+
 /** Events in a month, a week or a day, in any of the four calendars. */
 @Component({
   selector: 'bs-scheduler',
@@ -267,6 +269,7 @@ export class BsScheduler<T = unknown, D = unknown> {
   protected readonly eventContent = computed(() => this.eventDirective()?.template);
   protected readonly dayContent = computed(() => this.dayDirective()?.template);
   protected readonly slotContent = computed(() => this.slotDirective()?.template);
+  protected readonly uid = `bs-scheduler-${++lastId}-`;
   protected readonly toolbar = computed(() => this.toolbarDirective()?.template);
 
   protected readonly steps = [

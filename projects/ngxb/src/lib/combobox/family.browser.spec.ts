@@ -4,7 +4,15 @@ import { provideBsConfig } from '@whiteink/ngxb';
 import { TestBed } from '@angular/core/testing';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
-import { BsCombobox, BsComboboxTrigger, BsHighlight, BsOption, BsOptionGroup } from './public-api';
+import {
+  BsCombobox,
+  BsComboboxEmpty,
+  BsComboboxLoading,
+  BsComboboxTrigger,
+  BsHighlight,
+  BsOption,
+  BsOptionGroup,
+} from './public-api';
 
 interface City {
   id: number;
@@ -202,7 +210,7 @@ describe('bs-select', () => {
     expect(field().value).toBe('');
     await page.press('x');
     expect(isOpen()).toBe(true);
-    expect(el('.combobox-no-results').textContent).toBe('No results');
+    expect(el('.combobox-no-results').textContent!.trim()).toBe('No results');
     await page.press('{Backspace}');
     expect(page.host.value()).toBe(3);
     await page.press('{Escape}');
@@ -565,7 +573,7 @@ describe('bs-autocomplete', () => {
     const page = await Page.open(TextHost, (host) => host.loading.set(true));
     await page.click('#street');
     await page.press('x');
-    expect(el('.combobox-no-results').textContent).toBe('Loading…');
+    expect(el('.combobox-no-results').textContent!.trim()).toBe('Loading…');
   });
 });
 
@@ -616,4 +624,32 @@ it('speaks your language', async () => {
   expect(options()[0]).toBe('همه');
   expect(field().placeholder).toBe('جستجو');
   expect(clear().ariaLabel).toBe('پاک کردن');
+});
+
+@Component({
+  imports: [BsCombobox, BsComboboxEmpty, BsComboboxLoading],
+  template: `
+    <label for="land">Land</label>
+    <bs-select inputId="land" search [options]="[]" [loading]="loading()">
+      <ng-template bsComboboxEmpty let-query
+        ><b>No “{{ query }}”</b></ng-template
+      >
+      <ng-template bsComboboxLoading><i>One moment</i></ng-template>
+    </bs-select>
+  `,
+})
+class EmptyHost {
+  readonly loading = signal(false);
+}
+
+it('has places for what stands there when nothing is found, or not yet', async () => {
+  const page = await Page.open(EmptyHost);
+  await page.click('#land');
+  await page.press('xy');
+  expect(el('.combobox-no-results b').textContent).toBe('No “xy”');
+  expect(el('[role=status]').textContent).toContain('No results');
+  page.host.loading.set(true);
+  await page.settle();
+  expect(el('.combobox-no-results').textContent!.trim()).toBe('One moment');
+  await expectAccessible();
 });

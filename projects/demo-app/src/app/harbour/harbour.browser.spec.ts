@@ -200,6 +200,31 @@ describe('The harbour', () => {
     await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 19, 18, 30));
   });
 
+  it('cancels a call and makes a new one in the menus of the plan', async () => {
+    const harbour = await open('harbour/berths');
+    const ships = () => harbour.calls().map(({ ship }) => ship);
+    await userEvent.click(page.getByRole('button', { name: /^Marit/ }), { button: 'right' });
+    await userEvent.click(page.getByRole('menuitem', { name: 'Cancel the call' }));
+    expect(ships()).not.toContain('Marit');
+    expect(harbour.queue().map(({ ship }) => ship)).not.toContain('Marit');
+    await press('Undo');
+    await expect.poll(ships).toContain('Marit');
+
+    const track = all('.lane .track').at(-1)!;
+    const { left, top } = track.getBoundingClientRect();
+    track.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: left + 5,
+        clientY: top + 5,
+      }),
+    );
+    await userEvent.click(page.getByRole('menuitem', { name: 'New call here' }));
+    expect(harbour.calls().at(-1)).toMatchObject({ ship: 'New ship 1', berth: 'At anchor' });
+    await expect.element(page.getByRole('heading', { name: 'New ship 1' })).toBeVisible();
+  });
+
   it('takes a ship that declares its arrival into the plan', async () => {
     const harbour = await open('harbour/declare');
     const field = (name: string) => page.getByRole('textbox', { name });

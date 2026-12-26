@@ -40,6 +40,12 @@ export const API: ApiTable[] = [
       ['secondaryLocale', 'string', "'en'", 'Language of the second calendar.'],
       ['dayTemplate', 'TemplateRef<BsDayContext>', 'none', 'Contents of each day.'],
       [
+        'footerTemplate',
+        'TemplateRef<BsCalendarFooterContext>',
+        'none',
+        'Stands below the days, such as buttons. $implicit has chooseToday() and clear().',
+      ],
+      [
         'dayNote',
         '(date, info) => string | null',
         'none',

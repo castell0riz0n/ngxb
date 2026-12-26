@@ -56,6 +56,18 @@ export class Harbour {
     this.calls.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
   }
 
+  /** Gives what brings it back. */
+  cancelCall(id: string): () => void {
+    const [calls, queue] = [this.calls(), this.queue()];
+    const isOther = (call: Call) => call.id !== id;
+    this.calls.set(calls.filter(isOther));
+    this.queue.set(queue.filter(isOther));
+    return () => {
+      this.calls.set(calls);
+      this.queue.set(queue);
+    };
+  }
+
   changeCargo(number: string, change: Partial<Cargo>): void {
     this.cargo.update((all) =>
       all.map((one) => (one.number === number ? { ...one, ...change } : one)),

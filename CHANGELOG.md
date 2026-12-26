@@ -16,6 +16,14 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - Fixed: `bs-time-input` drops a wrong text when a form sets no value, and marks a time with seconds in its list.
 - Fixed: a splitter side by side inside one that is stacked has its own bar, and a sparkline draws a value that stands alone between gaps.
 - `invalidText()` of the datepickers can be read: what was typed, if that is no date.
+- Timeline: `bsTimelineLane`, a template for the names of the lanes. It scrolls to its `date`, also with the button for today.
+- Fixed: the headers of the timeline write the days of `new BsCalendarHijri(1)` and of calendars that the browser does not know, and the names of your own `BsDatepickerI18n`.
+- Comboboxes: `bsComboboxEmpty` and `bsComboboxLoading`, templates for a menu in which nothing is found, or not yet.
+- Datepicker: `footerTemplate` with `bsCalendarFooter`, for buttons below the days.
+- `panelClass` and `itemClass` for `bs-time-input` and `bsNavOverflow`.
+- Scheduler: `--ngxb-scheduler-grid-color`, `-today-bg`, `-now-color` and `-selected-bg`.
+- Fixed: a context menu asks a function for its items once, when it opens. It asked again after an action, when what it was about could be gone.
+- Fixed: screen readers read out what a `bsSchedulerDay` template writes into a day.
 
 ## 1.0.0, 2026-12-26
 
@@ -44,7 +52,7 @@ From this version on, only a new major version changes what already works. All t
 
 - New: `@whiteink/ngxb/context-menu`, a menu at the mouse after a right click or a long press, with `[bsContextMenu]` or `BsContextMenuService`.
 - New: `@whiteink/ngxb/scheduler`, a calendar of events by the month, the week or the day. Events can be moved and resized with the mouse, a finger or the keyboard, and `revert()` puts them back.
-- New: `@whiteink/ngxb/timeline`, items in lanes along the time, across or down, from quarters of an hour to months, or as a list of what happened. `dependsOn` draws lines from item to item.
+- New: `@whiteink/ngxb/timeline`, items in lanes along the time, across or down, from hours to months, or as a list of what happened. `dependsOn` draws lines from item to item.
 - New: `@whiteink/ngxb/themes/theme-slate-indigo.css`, a theme for `<html data-ngxb-theme="slate-indigo">`, light and dark. The demo has a studio to make your own.
 - Datepicker: a page from a server in another time zone, or drawn on an earlier day, now begins with the server's today and then changes to the day of the browser. A calendar that stays open marks the new day after midnight.
 - `bsNavOverflow`: the button for more links no longer sticks out by a part of a pixel, which let a phone scroll sideways.

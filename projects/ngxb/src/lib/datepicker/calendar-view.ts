@@ -14,7 +14,7 @@ import {
 import { BsDateIsoAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsDateStruct, mod } from './calendars/calendar';
 import { BsDatepickerBase } from './datepicker-base';
-import type { BsDayContext } from './day-template';
+import type { BsCalendarFooterContext, BsDayContext } from './day-template';
 import { BsDatepickerI18n, BsI18nContext } from './i18n';
 import { moveByKey } from './key-movement';
 import { buildMonth, DayCell } from './month-grid';
@@ -81,6 +81,9 @@ interface Choice {
       inset-inline-end: 0.1875rem;
       font-size: 0.5625rem;
       line-height: 1;
+    }
+    .bs-datepicker-footer {
+      margin-block-start: 0.5rem;
     }
     @media (forced-colors: active) {
       [data-vc-arrow]::before {
@@ -256,6 +259,13 @@ export class CalendarView {
       },
     };
   });
+
+  protected readonly footer: BsCalendarFooterContext = {
+    $implicit: {
+      chooseToday: () => this.picker.chooseDay(this.picker.today()),
+      clear: () => this.picker.clear(),
+    },
+  };
 
   constructor() {
     let shown = this.picker.shownMonths();

@@ -57,7 +57,7 @@ provideBsConfig({
 
 ## One date, a range or several
 
-`mode` is `single`, `range` or `multiple`. The value is a date, `{ start, end }` or an array. `minDate`, `maxDate` and `[markDisabled]` set limits, `displayMonths` shows more months, and `ng-template[bsDay]` draws a day.
+`mode` is `single`, `range` or `multiple`. The value is a date, `{ start, end }` or an array. `minDate`, `maxDate` and `[markDisabled]` set limits, `displayMonths` shows more months, and `ng-template[bsDay]` draws a day. `[footerTemplate]` with `ng-template[bsCalendarFooter]` puts buttons below the days: its `$implicit` has `chooseToday()` and `clear()`.
 
 ## Store something else
 

@@ -5,7 +5,7 @@ import { BsMenu, BsMenuCheck, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { page as browser, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
-import { BsContextMenu, BsContextMenuItem } from './public-api';
+import { BsContextMenu, BsContextMenuItem, BsContextMenuService } from './public-api';
 
 @Component({
   imports: [BsContextMenu, BsMenu, BsMenuCheck, BsMenuToggle],
@@ -159,6 +159,25 @@ describe('context menu', () => {
     expect(focused()).toBe('At 321');
     await page.press('{Enter}');
     expect(page.host.log).toEqual(['at 321']);
+  });
+
+  it('asks for its items once, also when an action takes away what they are about', async () => {
+    const rows = signal([{ id: 7, name: 'Budget' }]);
+    const seen: number[] = [];
+    const service = TestBed.inject(BsContextMenuService);
+    const page = await Page.open(Host);
+    const remove = (id: number): BsContextMenuItem<number>[] => {
+      seen.push(id);
+      // There is none after the action.
+      const { name } = rows().find((row) => row.id === id)!;
+      return [{ label: `Delete ${name}`, action: () => rows.set([]) }];
+    };
+    service.open({ target: el('#items'), clientX: 20, clientY: 20 }, remove, 7);
+    await page.settle();
+    itemWith('Delete Budget').click();
+    await page.settle();
+    expect(rows()).toEqual([]);
+    expect(seen).toEqual([7]);
   });
 
   it('leaves the menu of the browser alone when it has none', async () => {

@@ -45,6 +45,15 @@ Use Chrome on Android and Safari on the iPhone, held upright. In the demo, menus
 - [ ] Touch the dark part. The sheet closes, and nothing behind it is pressed.
 - [ ] On an iPhone without a home button, the last row and the buttons are clear of the line at the bottom.
 
+### A finger in place of a mouse
+
+- [ ] **Context menu, "Items".** Hold a finger on it. The menu opens, and the page neither scrolls nor selects a text.
+- [ ] **Scheduler, "Everything together".** Swipe over the events: the page scrolls. Tap an event, then pull it to another hour: it moves.
+- [ ] **Timeline, "Basic".** Pull a bar with a finger. The bar moves and the page does not.
+- [ ] **Sortable list, "What comes first".** Pull a handle: the item moves and the page does not. Pull the rest of an item: the page scrolls.
+- [ ] **Command palette, "Commands of an app".** Press the button. The keyboard comes up, and the first results are above it.
+- [ ] **Floating button** on an iPhone without a home button: it is clear of the line at the bottom, also when the phone is held sideways.
+
 ## 2. Safari on a Mac
 
 The tests use WebKit, which is Safari's engine but not Safari. Version 26 or later is needed.

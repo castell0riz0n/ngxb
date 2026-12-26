@@ -1,4 +1,13 @@
 import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+  BsCalendar,
+  BsCalendarHijri,
+  BsCalendarInput,
+  BsDatepickerI18n,
+  BsDatepickerI18nIntl,
+  BsDateStruct,
+} from '@whiteink/ngxb/datepicker';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
 import {
@@ -6,6 +15,7 @@ import {
   BsTimelineChange,
   BsTimelineItem,
   BsTimelineItemTemplate,
+  BsTimelineLaneTemplate,
   BsTimelinePlace,
   BsTimelineScale,
   BsTimelineSlot,
@@ -37,7 +47,7 @@ const ITEMS: BsTimelineItem[] = [
 ];
 
 @Component({
-  imports: [BsTimeline, BsTimelineItemTemplate],
+  imports: [BsTimeline, BsTimelineItemTemplate, BsTimelineLaneTemplate],
   template: `
     <div [dir]="dir()" style="width: 600px">
       <bs-timeline
@@ -45,6 +55,7 @@ const ITEMS: BsTimelineItem[] = [
         [items]="items()"
         [lanes]="lanes"
         showNavigation
+        [calendar]="calendar()"
         [weekendDays]="weekendDays()"
         [monthRange]="1"
         [(date)]="date"
@@ -54,6 +65,7 @@ const ITEMS: BsTimelineItem[] = [
         [editable]="editable()"
         [itemMenu]="[{ label: 'Delete' }]"
         [slotMenu]="slotMenu"
+        (itemDoubleClick)="clicks.push('double ' + $event.item.id)"
         (itemClick)="clicks.push($event.item.id)"
         (slotClick)="slots.push($event)"
         (itemDrop)="drops.push($event)"
@@ -62,6 +74,11 @@ const ITEMS: BsTimelineItem[] = [
         <ng-template bsTimelineItem let-item
           ><i>{{ item.title }}</i></ng-template
         >
+        @if (hasLaneSlot()) {
+          <ng-template bsTimelineLane let-lane
+            ><b>{{ lane.title }}</b> ({{ lane.id }})</ng-template
+          >
+        }
       </bs-timeline>
     </div>
   `,
@@ -81,11 +98,27 @@ class Host {
   readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
   readonly layout = signal<'grid' | 'feed' | 'feed-alternating'>('grid');
   readonly editable = signal(true);
+  readonly calendar = signal<BsCalendarInput | undefined>(undefined);
+  readonly hasLaneSlot = signal(false);
   readonly weekendDays = signal<number[] | undefined>(undefined);
   readonly clicks: unknown[] = [];
   readonly slots: BsTimelineSlot[] = [];
   readonly drops: BsTimelineChange[] = [];
   readonly resizes: BsTimelineChange[] = [];
+}
+
+/** A calendar that browsers do not know: thirteen months of 28 days. */
+class Even extends BsCalendar {
+  readonly id = 'even';
+  readonly defaultDir = 'ltr';
+  getMonths = () => 13;
+  getDaysInMonth = () => 28;
+  toJulianDay = ({ year, month, day }: BsDateStruct) => year * 364 + (month - 1) * 28 + day - 1;
+  fromJulianDay = (jdn: number) => ({
+    year: Math.floor(jdn / 364),
+    month: Math.floor((jdn % 364) / 28) + 1,
+    day: (jdn % 28) + 1,
+  });
 }
 
 const item = (id: string) => el(`[data-id="${id}"]`);
@@ -112,10 +145,9 @@ describe('BsTimeline', () => {
   it('shows lanes, items below each other, a milestone, and passes axe', async () => {
     await Page.open(Host);
 
-    expect([...document.querySelectorAll('.label')].map((label) => label.textContent)).toEqual([
-      'Anna',
-      'Omid',
-    ]);
+    expect(
+      [...document.querySelectorAll('.label')].map((label) => label.textContent!.trim()),
+    ).toEqual(['Anna', 'Omid']);
     expect(item('a').getAttribute('aria-label')).toContain('Paint, Dec 22, 2026 – Dec 23, 2026');
     expect(item('a').getAttribute('aria-label')).toContain('Anna');
     // The two overlap, so the second is lower.
@@ -436,6 +468,87 @@ describe('BsTimeline', () => {
     expect(entries[0].querySelector('.when')!.textContent).toBe('Dec 21, 2026');
     await page.click(entries[1].querySelector<HTMLElement>('.what')!);
     expect(page.host.clicks).toEqual(['a']);
+    await expectAccessible();
+  });
+
+  it('writes the days of a Hijri calendar that is moved by a day', async () => {
+    const page = await Page.open(Host, (host) => host.calendar.set(new BsCalendarHijri()));
+    const days = () =>
+      [...document.querySelectorAll('.ticks:last-child .tick')].map((tick) => tick.textContent!);
+    const numbers = () => days().map((text) => Number(/\d+/.exec(text)![0]));
+    const before = numbers();
+    const title = el('.title').textContent!;
+    page.host.calendar.set(new BsCalendarHijri(1));
+    await page.settle();
+    expect(numbers().slice(0, -1)).toEqual(before.slice(1));
+    expect(el('.title').textContent).not.toBe(title);
+    expect(days()[0]).toContain('M');
+  });
+
+  it('writes a calendar that the browser does not know, and names of the app', async () => {
+    class Names extends BsDatepickerI18nIntl {
+      override getMonthShortName = (month: number) => `Moon${month}`;
+    }
+    TestBed.configureTestingModule({
+      providers: [{ provide: BsDatepickerI18n, useClass: Names }],
+    });
+    await Page.open(Host, (host) => host.calendar.set(new Even()));
+    const { year, month, day } = new Even().fromJulianDay(2461396);
+    expect(el('.title').textContent).toContain(`Moon${month} ${day}, ${year}`);
+  });
+
+  it.each([
+    ['ltr', 'horizontal'],
+    ['rtl', 'horizontal'],
+    ['ltr', 'vertical'],
+  ] as const)('scrolls to its date: %s, %s', async (dir, way) => {
+    const page = await Page.open(Host, (host) => {
+      host.dir.set(dir);
+      host.orientation.set(way);
+      host.scale.set('month-grid');
+    });
+    const scroller = el('.scroller');
+    if (way === 'vertical') scroller.style.maxBlockSize = '300px';
+    /** How far the tick of a day is from where the time begins. */
+    const distance = (date: number) => {
+      const tick = document.querySelectorAll('.ticks:last-child .tick')[date - 1];
+      const [box, corner] = [tick, el('.corner')].map((it) => it.getBoundingClientRect());
+      if (way === 'vertical') return Math.abs(box.top - corner.bottom);
+      return Math.abs(dir === 'ltr' ? box.left - corner.right : box.right - corner.left);
+    };
+    page.host.date.set(day(12));
+    await page.settle();
+    expect(distance(12)).toBeLessThan(2);
+    page.host.date.set(day(5));
+    await page.settle();
+    expect(distance(5)).toBeLessThan(2);
+  });
+
+  it('draws the names of lanes, the progress and the line of now as told', async () => {
+    const now = new Date();
+    const page = await Page.open(Host, (host) => {
+      host.hasLaneSlot.set(true);
+      host.date.set(now);
+      host.items.set([
+        {
+          id: 'p',
+          title: 'Half',
+          start: now,
+          end: new Date(+now + 864e5),
+          progress: 0.5,
+          laneId: 1,
+        },
+      ]);
+    });
+    expect(el('.label').textContent!.trim()).toBe('Anna (1)');
+    expect(el('.label b')).not.toBeNull();
+    const [bar, fill] = [item('p'), el('.fill')].map((it) => it.getBoundingClientRect().width);
+    expect(fill / bar).toBeCloseTo(0.5, 1);
+    const [line, track] = [el('.now'), el('.track')].map((it) => it.getBoundingClientRect().left);
+    expect(line).toBeGreaterThanOrEqual(track);
+    expect(line).toBeLessThanOrEqual(track + 60);
+    item('p').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(page.host.clicks).toEqual(['double p']);
     await expectAccessible();
   });
 });

@@ -202,6 +202,12 @@
   }
 </div>
 
+@if (picker.footerTemplate(); as template) {
+  <div class="bs-datepicker-footer">
+    <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="footer" />
+  </div>
+}
+
 <div class="visually-hidden" role="status">
   {{ picker.selection().pending === null ? '' : picker.labels.chooseEndDate }}
 </div>

@@ -53,3 +53,26 @@ export class BsComboboxTrigger<T = unknown> {
     return true;
   }
 }
+
+/**
+ * What stands in the menu of a combobox when nothing is found. Only to look at: screen readers
+ * read out `labels.noResults`, and what can be pressed does not belong here.
+ */
+@Directive({ selector: 'ng-template[bsComboboxEmpty]' })
+export class BsComboboxEmpty {
+  /** `$implicit` is what was typed. */
+  readonly template = inject<TemplateRef<{ $implicit: string }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsComboboxEmpty,
+    context: unknown,
+  ): context is { $implicit: string } {
+    return true;
+  }
+}
+
+/** The same while it is `loading`. */
+@Directive({ selector: 'ng-template[bsComboboxLoading]' })
+export class BsComboboxLoading {
+  readonly template = inject(TemplateRef);
+}

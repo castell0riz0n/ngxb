@@ -39,6 +39,9 @@ export interface BsTimeInputConfig {
   hourCycle?: BsHourCycle;
   /** In minutes. Default 15. */
   step?: number;
+  /** Classes for the list that opens, and for each time in it. */
+  panelClass?: string;
+  itemClass?: string;
   labels?: Partial<BsTimeInputLabels>;
 }
 

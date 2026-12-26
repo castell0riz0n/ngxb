@@ -2,13 +2,14 @@ import { Component, signal } from '@angular/core';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
+import { expectAccessible } from '../../../testing/a11y';
 import { cal, freezeToday, render } from '../../../testing/datepicker';
 import { BsCalendarInput } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsCalendarJalali } from './calendars/jalali';
 import { BsDatepicker } from './datepicker';
 import type { BsDateRange, BsDayInfo } from './datepicker-base';
-import { BsDayContext, BsDayTemplate } from './day-template';
+import { BsCalendarFooter, BsDayContext, BsDayTemplate } from './day-template';
 import { BsInputDatepicker } from './input-datepicker';
 
 const content = (iso: string) => cal.day(iso).textContent!.trim();
@@ -137,6 +138,45 @@ describe('day template', () => {
     fixture.nativeElement.querySelector('button').click();
     await fixture.whenStable();
     expect(content('2026-12-25')).toBe('25!');
+  });
+});
+
+describe('footer template', () => {
+  freezeToday();
+
+  @Component({
+    imports: [BsInputDatepicker, BsCalendarFooter],
+    template: `
+      <ng-template #footer bsCalendarFooter let-calendar>
+        <button id="now" class="btn-outline" (click)="calendar.chooseToday()">Today</button>
+        <button id="none" class="btn-outline" (click)="calendar.clear()">Clear</button>
+      </ng-template>
+      <input
+        bsDatepicker
+        #picker="bsDatepicker"
+        aria-label="Day"
+        [footerTemplate]="footer"
+        [(value)]="value"
+      />
+      <button id="open" (click)="picker.open()">Open</button>
+    `,
+  })
+  class FooterHost {
+    readonly value = signal<string | null>('2026-12-01');
+  }
+
+  it('stands below the days, chooses today and empties the value', async () => {
+    const fixture = await render(FooterHost);
+    const press = async (id: string) => {
+      document.querySelector<HTMLElement>(`#${id}`)!.click();
+      await fixture.whenStable();
+    };
+    await press('open');
+    await press('none');
+    expect(fixture.componentInstance.value()).toBeNull();
+    await expectAccessible();
+    await press('now');
+    expect(fixture.componentInstance.value()).toBe('2026-12-25');
   });
 });
 

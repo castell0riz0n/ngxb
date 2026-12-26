@@ -8,7 +8,7 @@ import { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';
   template: `
     <div class="box position-relative border rounded-3 p-3">
       <p class="mb-0" role="status">{{ last() }}</p>
-      <bs-fab-menu scope="container">
+      <bs-fab-menu scope="container" sheetOnMobile>
         <button class="btn-solid theme-primary" aria-label="Add something" bsFab>
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
         </button>

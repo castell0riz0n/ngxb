@@ -6,7 +6,7 @@
   gap: 0.75rem;
   block-size: 44rem;
   min-block-size: 0;
-  --line: var(--bs-border-width) solid var(--bs-border-color);
+  --line: var(--bs-border-width) solid var(--ngxb-scheduler-grid-color, var(--bs-border-color));
 }
 :host(.fullscreen) {
   position: fixed;
@@ -56,10 +56,17 @@
   color: var(--bs-fg-2);
 }
 .chosen {
-  background-color: color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body));
+  background-color: var(
+    --ngxb-scheduler-selected-bg,
+    color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body))
+  );
 }
 
 /* Month */
+/* What an app writes into a day stands in the day itself. */
+.extra {
+  display: contents;
+}
 .names {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -111,7 +118,10 @@
   background-color: var(--bs-bg-1);
 }
 .cell.chosen {
-  background-color: color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body));
+  background-color: var(
+    --ngxb-scheduler-selected-bg,
+    color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body))
+  );
 }
 .cell:focus-visible,
 .cursor:focus-visible,
@@ -297,14 +307,20 @@ button.day-name:enabled:hover {
   transform: translateY(-50%);
 }
 .hours > .area {
-  background-image: linear-gradient(var(--bs-border-color) 1px, transparent 1px);
+  background-image: linear-gradient(
+    var(--ngxb-scheduler-grid-color, var(--bs-border-color)) 1px,
+    transparent 1px
+  );
   background-size: 100% calc(100% / var(--slots));
 }
 .column + .column {
   border-inline-start: var(--line);
 }
 .column.today {
-  background-color: color-mix(in oklab, var(--bs-primary-bg) 5%, transparent);
+  background-color: var(
+    --ngxb-scheduler-today-bg,
+    color-mix(in oklab, var(--bs-primary-bg) 5%, transparent)
+  );
 }
 .area > :is(.slot, .chosen, .block, .now, .cursor) {
   position: absolute;
@@ -343,7 +359,7 @@ button.day-name:enabled:hover {
 }
 .now {
   z-index: 2;
-  border-block-start: 2px solid var(--bs-danger-bg);
+  border-block-start: 2px solid var(--ngxb-scheduler-now-color, var(--bs-danger-bg));
 }
 /* In narrow days the title is worth more than the time, which the popover and screen readers have. */
 @container (width < 45rem) {

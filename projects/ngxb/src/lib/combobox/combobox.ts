@@ -36,7 +36,13 @@ import {
   ɵtransitionsEnd,
 } from '@whiteink/ngxb';
 import { BsHighlight } from './highlight';
-import { BsComboboxTrigger, BsOption, BsOptionGroup } from './option';
+import {
+  BsComboboxEmpty,
+  BsComboboxLoading,
+  BsComboboxTrigger,
+  BsOption,
+  BsOptionGroup,
+} from './option';
 
 export interface BsComboboxLabels {
   /** The button in a chip. */
@@ -262,6 +268,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   private readonly stack = inject(BsOverlayStackService);
   protected readonly optionTemplate = contentChild(BsOption);
   protected readonly groupTemplate = contentChild(BsOptionGroup);
+  protected readonly emptyTemplate = contentChild(BsComboboxEmpty);
+  protected readonly loadingTemplate = contentChild(BsComboboxLoading);
   protected readonly triggerTemplate = contentChild(BsComboboxTrigger);
   /** What stands around the control, if anything does. */
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');

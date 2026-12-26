@@ -1,11 +1,11 @@
 import { Component, computed, resource, signal } from '@angular/core';
-import { BsCombobox } from '@whiteink/ngxb/combobox';
+import { BsCombobox, BsComboboxEmpty } from '@whiteink/ngxb/combobox';
 
 const COUNTRIES = ['Argentina', 'Armenia', 'Iceland', 'India', 'Iran', 'Italy', 'Japan', 'Jordan'];
 
 @Component({
   selector: 'app-server-example',
-  imports: [BsCombobox],
+  imports: [BsCombobox, BsComboboxEmpty],
   template: `
     <label class="form-label" for="country">Country</label>
     <bs-combobox
@@ -16,7 +16,9 @@ const COUNTRIES = ['Argentina', 'Armenia', 'Iceland', 'India', 'Iran', 'Italy', 
       [loading]="countries.isLoading()"
       [(value)]="country"
       (searchChange)="query.set($event)"
-    />
+    >
+      <ng-template bsComboboxEmpty let-text>No country with “{{ text }}” in its name</ng-template>
+    </bs-combobox>
   `,
 })
 export class ServerExample {

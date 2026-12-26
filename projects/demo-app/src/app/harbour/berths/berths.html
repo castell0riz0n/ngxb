@@ -28,11 +28,14 @@
       [calendar]="settings.calendar()"
       [locale]="settings.locale()"
       [itemMenu]="menu"
+      [slotMenu]="placeMenu"
       (itemClick)="harbour.call.set($event.item.id + '')"
       (itemDrop)="move($event)"
       (itemResize)="move($event)"
     />
-    <p class="form-text">A right click on a ship, or a long press, opens its menu.</p>
+    <p class="form-text">
+      A right click, or a long press, opens a menu: on a ship, and on a free place.
+    </p>
   </div>
 
   <section class="call" aria-labelledby="call-title">

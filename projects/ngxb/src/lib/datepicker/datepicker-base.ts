@@ -31,7 +31,7 @@ import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsDatepickerLabels, DEFAULT_LABELS } from './config';
-import type { BsDayContext } from './day-template';
+import type { BsCalendarFooterContext, BsDayContext } from './day-template';
 import { BsI18nContext, withNumerals } from './i18n';
 import { BsDatepickerMode, choose, Selection } from './selection';
 
@@ -85,6 +85,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly secondaryLocale = input<string>();
   /** Replaces the contents of each day. Put `bsDay` on the template for typed variables. */
   readonly dayTemplate = input<TemplateRef<BsDayContext<D>> | null>();
+  /** Stands below the days. Put `bsCalendarFooter` on the template for typed variables. */
+  readonly footerTemplate = input<TemplateRef<BsCalendarFooterContext> | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** A date, `{ start, end }` or an array of dates, depending on `mode`. */

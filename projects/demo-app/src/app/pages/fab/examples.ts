@@ -16,7 +16,7 @@ export const EXAMPLES: Example[] = [
   {
     id: 'menu',
     title: 'A menu of actions',
-    text: 'A click opens it, the arrow keys go through it, and Escape closes it. The button turns by itself, from a plus to a cross.',
+    text: 'A click opens it, the arrow keys go through it, and Escape closes it. The button turns by itself, from a plus to a cross. In a narrow window it is a sheet at the bottom.',
     component: MenuExample,
     source: SOURCES['menu'],
   },

@@ -466,6 +466,19 @@
           ]
         },
         {
+          "name": "BsComboboxEmpty",
+          "kind": "directive",
+          "description": "What stands in the menu of a combobox when nothing is found. Only to look at: screen readers read out `labels.noResults`, and what can be pressed does not belong here.",
+          "selector": "ng-template[bsComboboxEmpty]",
+          "context": "{ $implicit: string; }"
+        },
+        {
+          "name": "BsComboboxLoading",
+          "kind": "directive",
+          "description": "The same while it is `loading`.",
+          "selector": "ng-template[bsComboboxLoading]"
+        },
+        {
           "name": "BsOption",
           "kind": "directive",
           "generics": "T = unknown",
@@ -2286,6 +2299,19 @@
           ]
         },
         {
+          "name": "BsComboboxEmpty",
+          "kind": "directive",
+          "description": "What stands in the menu of a combobox when nothing is found. Only to look at: screen readers read out `labels.noResults`, and what can be pressed does not belong here.",
+          "selector": "ng-template[bsComboboxEmpty]",
+          "context": "{ $implicit: string; }"
+        },
+        {
+          "name": "BsComboboxLoading",
+          "kind": "directive",
+          "description": "The same while it is `loading`.",
+          "selector": "ng-template[bsComboboxLoading]"
+        },
+        {
           "name": "BsComboboxTrigger",
           "kind": "directive",
           "generics": "T = unknown",
@@ -2547,7 +2573,7 @@
           ]
         },
         {
-          "title": "ng-template[bsOptionGroup], ng-template[bsComboboxTrigger], [bsHighlight]",
+          "title": "Other templates, and [bsHighlight]",
           "columns": [
             "Name",
             "Gets",
@@ -2563,6 +2589,16 @@
               "bsComboboxTrigger",
               "$implicit: T[]",
               "Draws the chosen options in the button, in place of the text or the chips. Write [bsComboboxTrigger]=\"options\" to give the variable its type."
+            ],
+            [
+              "bsComboboxEmpty",
+              "$implicit: string",
+              "Stands in the menu when nothing is found, and gets what was typed. Only to look at: screen readers read out labels.noResults."
+            ],
+            [
+              "bsComboboxLoading",
+              "",
+              "The same while it is loading, with labels.loading."
             ],
             [
               "[bsHighlight]",
@@ -2641,7 +2677,7 @@
           "id": "server",
           "title": "Options from a server",
           "text": "Turn the filter off and change the options yourself. A chosen value keeps its label after its option is gone.",
-          "source": "import { Component, computed, resource, signal } from '@angular/core';\nimport { BsCombobox } from '@whiteink/ngxb/combobox';\n\nconst COUNTRIES = ['Argentina', 'Armenia', 'Iceland', 'India', 'Iran', 'Italy', 'Japan', 'Jordan'];\n\n@Component({\n  selector: 'app-server-example',\n  imports: [BsCombobox],\n  template: `\n    <label class=\"form-label\" for=\"country\">Country</label>\n    <bs-combobox\n      inputId=\"country\"\n      search\n      [filter]=\"false\"\n      [options]=\"found()\"\n      [loading]=\"countries.isLoading()\"\n      [(value)]=\"country\"\n      (searchChange)=\"query.set($event)\"\n    />\n  `,\n})\nexport class ServerExample {\n  protected readonly country = signal<string | null>(null);\n  protected readonly query = signal('');\n  // Stands in for a request to a server.\n  protected readonly countries = resource({\n    params: () => this.query().toLowerCase(),\n    loader: async ({ params, abortSignal }) => {\n      await new Promise((resolve) => setTimeout(resolve, 500));\n      abortSignal.throwIfAborted();\n      return COUNTRIES.filter((country) => country.toLowerCase().includes(params));\n    },\n  });\n  protected readonly found = computed(() =>\n    this.countries.hasValue() ? this.countries.value() : [],\n  );\n}\n"
+          "source": "import { Component, computed, resource, signal } from '@angular/core';\nimport { BsCombobox, BsComboboxEmpty } from '@whiteink/ngxb/combobox';\n\nconst COUNTRIES = ['Argentina', 'Armenia', 'Iceland', 'India', 'Iran', 'Italy', 'Japan', 'Jordan'];\n\n@Component({\n  selector: 'app-server-example',\n  imports: [BsCombobox, BsComboboxEmpty],\n  template: `\n    <label class=\"form-label\" for=\"country\">Country</label>\n    <bs-combobox\n      inputId=\"country\"\n      search\n      [filter]=\"false\"\n      [options]=\"found()\"\n      [loading]=\"countries.isLoading()\"\n      [(value)]=\"country\"\n      (searchChange)=\"query.set($event)\"\n    >\n      <ng-template bsComboboxEmpty let-text>No country with “{{ text }}” in its name</ng-template>\n    </bs-combobox>\n  `,\n})\nexport class ServerExample {\n  protected readonly country = signal<string | null>(null);\n  protected readonly query = signal('');\n  // Stands in for a request to a server.\n  protected readonly countries = resource({\n    params: () => this.query().toLowerCase(),\n    loader: async ({ params, abortSignal }) => {\n      await new Promise((resolve) => setTimeout(resolve, 500));\n      abortSignal.throwIfAborted();\n      return COUNTRIES.filter((country) => country.toLowerCase().includes(params));\n    },\n  });\n  protected readonly found = computed(() =>\n    this.countries.hasValue() ? this.countries.value() : [],\n  );\n}\n"
         },
         {
           "id": "template",
@@ -4273,13 +4309,19 @@
           "id": "basic",
           "title": "Pause, resume, and load the page again",
           "text": "With a persistKey, it is kept in the browser. Start it, load the page again, and it goes on, without the time in between. While it is paused, it stays as it is.",
-          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      #countdown=\"bsCountdown\"\n      class=\"fs-2xl mb-3\"\n      aria-label=\"Until the kettle boils\"\n      persistKey=\"demo-kettle\"\n      [duration]=\"{ minutes: 5 }\"\n      [autoStart]=\"false\"\n      [thresholds]=\"{ warning: '50%', danger: '10%' }\"\n    />\n    <div class=\"d-flex flex-wrap gap-2\">\n      @if (countdown.status() === 'running') {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.pause()\">\n          Pause\n        </button>\n      } @else {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.start()\">\n          {{ countdown.status() === 'paused' ? 'Resume' : 'Start' }}\n        </button>\n      }\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.reset()\">\n        Reset\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.stop()\">\n        Stop\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\">It is {{ countdown.status() }}.</p>\n  `,\n})\nexport class BasicExample {}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      #countdown=\"bsCountdown\"\n      class=\"fs-2xl mb-3\"\n      aria-label=\"Until the kettle boils\"\n      persistKey=\"demo-kettle\"\n      [duration]=\"{ minutes: 5 }\"\n      [autoStart]=\"false\"\n      [thresholds]=\"{ warning: '50%', danger: '10%' }\"\n      (finished)=\"end.set($event.expiredWhileOffline ? ' It ended while you were away.' : '')\"\n    />\n    <div class=\"d-flex flex-wrap gap-2\">\n      @if (countdown.status() === 'running') {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.pause()\">\n          Pause\n        </button>\n      } @else {\n        <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"countdown.start()\">\n          {{ countdown.status() === 'paused' ? 'Resume' : 'Start' }}\n        </button>\n      }\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.reset()\">\n        Reset\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"countdown.stop()\">\n        Stop\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\">It is {{ countdown.status() }}.{{ end() }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly end = signal('');\n}\n"
         },
         {
           "id": "time-zones",
           "title": "Until a moment, anywhere",
           "text": "With Z or an offset, a text is one moment for everyone. Without, it is what the clock on the wall shows, here or in the timezone that you name.",
           "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-time-zones-example',\n  imports: [BsCountdown],\n  template: `\n    <table class=\"table mb-0\">\n      <thead>\n        <tr>\n          <th scope=\"col\">New year {{ year }}</th>\n          <th scope=\"col\">Still</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (place of places; track place.name) {\n          <tr>\n            <th scope=\"row\" class=\"fw-normal\">\n              {{ place.name }}<br /><code>{{ place.text }}</code>\n            </th>\n            <td>\n              <bs-countdown\n                [attr.aria-label]=\"place.name\"\n                [until]=\"place.text\"\n                [timezone]=\"place.zone\"\n              />\n            </td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class TimeZonesExample {\n  protected readonly year = new Date().getUTCFullYear() + 1;\n  private readonly start = `${this.year}-01-01T00:00:00`;\n\n  protected readonly places = [\n    { name: 'In UTC', text: `${this.start}Z` },\n    { name: 'With +03:30', text: `${this.start}+03:30` },\n    { name: 'With -05:00', text: `${this.start}-05:00` },\n    { name: 'In Europe/Berlin', text: this.start, zone: 'Europe/Berlin' },\n    { name: 'In Asia/Tehran', text: this.start, zone: 'Asia/Tehran' },\n    { name: 'Where you are', text: this.start },\n  ];\n}\n"
+        },
+        {
+          "id": "server-clock",
+          "title": "With the clock of the server",
+          "text": "The clock of a visitor can be wrong. With serverTimeOffsetMs, an offer ends for everyone when it ends on the server, here in ten minutes.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n@Component({\n  selector: 'app-server-clock-example',\n  imports: [BsCountdown],\n  template: `\n    <p>\n      The offer ends in\n      <bs-countdown\n        class=\"fw-semibold\"\n        aria-label=\"Until the offer ends\"\n        [until]=\"offer.until\"\n        [serverTimeOffsetMs]=\"ahead\"\n        (finished)=\"isOver.set(true)\"\n      />.\n    </p>\n    <button type=\"button\" class=\"btn-solid theme-primary\" [disabled]=\"isOver()\">Buy</button>\n  `,\n})\nexport class ServerClockExample {\n  // Stands in for the answer of a server, whose clock is two minutes ahead of this one.\n  protected readonly offer = {\n    now: new Date(Date.now() + 2 * 60_000).toISOString(),\n    until: new Date(Date.now() + 12 * 60_000).toISOString(),\n  };\n  // Work it out as soon as the answer is there.\n  protected readonly ahead = Date.parse(this.offer.now) - Date.now();\n  protected readonly isOver = signal(false);\n}\n"
         },
         {
           "id": "looks",
@@ -4387,6 +4429,11 @@
               "description": "Replaces the contents of each day. Put `bsDay` on the template for typed variables."
             },
             {
+              "name": "footerTemplate",
+              "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
+              "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
+            },
+            {
               "name": "disabled",
               "type": "boolean",
               "default": "false",
@@ -4417,6 +4464,13 @@
               "description": "Empties the value."
             }
           ]
+        },
+        {
+          "name": "BsCalendarFooter",
+          "kind": "directive",
+          "description": "Types the variables of a template that is passed to `footerTemplate`.",
+          "selector": "ng-template[bsCalendarFooter]",
+          "context": "BsCalendarFooterContext"
         },
         {
           "name": "BsDatepickerBase",
@@ -4492,6 +4546,11 @@
               "name": "dayTemplate",
               "type": "TemplateRef<BsDayContext<D>> | null | undefined",
               "description": "Replaces the contents of each day. Put `bsDay` on the template for typed variables."
+            },
+            {
+              "name": "footerTemplate",
+              "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
+              "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
             },
             {
               "name": "disabled",
@@ -4648,6 +4707,11 @@
               "name": "dayTemplate",
               "type": "TemplateRef<BsDayContext<D>> | null | undefined",
               "description": "Replaces the contents of each day. Put `bsDay` on the template for typed variables."
+            },
+            {
+              "name": "footerTemplate",
+              "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
+              "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
             },
             {
               "name": "disabled",
@@ -5274,6 +5338,12 @@
           ]
         },
         {
+          "name": "BsCalendarFooterContext",
+          "kind": "interface",
+          "description": "What a footer template can use.",
+          "code": "interface BsCalendarFooterContext {\n    $implicit: {\n        /** Chooses today, like a click on it. */\n        chooseToday(): void;\n        clear(): void;\n    };\n}"
+        },
+        {
           "name": "BsDateRange",
           "kind": "interface",
           "code": "interface BsDateRange<D> {\n    start: D;\n    end: D;\n}"
@@ -5415,6 +5485,12 @@
               "TemplateRef<BsDayContext>",
               "none",
               "Contents of each day."
+            ],
+            [
+              "footerTemplate",
+              "TemplateRef<BsCalendarFooterContext>",
+              "none",
+              "Stands below the days, such as buttons. $implicit has chooseToday() and clear()."
             ],
             [
               "dayNote",
@@ -5680,6 +5756,12 @@
           "title": "Your own day content",
           "text": "Holidays and prices, matched by the stored date so they hold in every calendar.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian, BsDateStruct, BsDatepicker, BsDayInfo, BsDayTemplate } from '@whiteink/ngxb/datepicker';\n\n@Component({\n  selector: 'app-day-template-example',\n  imports: [BsDatepicker, BsDayTemplate],\n  template: `\n    <ng-template #day bsDay let-text=\"text\" let-value=\"value\" let-note=\"note\">\n      <span class=\"day\" [class.holiday]=\"holidays.has(value)\">\n        {{ text }}\n        <small>{{ note }}</small>\n      </span>\n    </ng-template>\n    <bs-datepicker\n      aria-label=\"Departure date\"\n      [dayTemplate]=\"day\"\n      [dayNote]=\"price\"\n      [calendar]=\"calendar()\"\n      [(value)]=\"date\"\n    />\n    <p class=\"form-text\">\n      Holidays are underlined. The prices are made up, and screen readers read them with the date.\n    </p>\n  `,\n  styles: `\n    .day {\n      display: grid;\n      line-height: 1.1;\n    }\n    .holiday {\n      font-weight: 700;\n      text-decoration: underline;\n    }\n    small {\n      font-size: 0.625rem;\n      font-weight: 400;\n    }\n  `,\n})\nexport class DayTemplateExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>('2026-12-25');\n  // Stored dates mean the same day in every calendar.\n  protected readonly holidays = new Set<unknown>(['2026-12-25', '2027-01-01', '2027-03-21']);\n\n  protected readonly price = (_: BsDateStruct, { value }: BsDayInfo<unknown>) =>\n    `£${40 + ((Number(String(value).slice(-2)) * 7) % 30)}`;\n}\n"
+        },
+        {
+          "id": "footer",
+          "title": "Buttons below the days",
+          "text": "A template for whatever helps to choose. Today and Clear are there for it to call.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarFooter, BsCalendarGregorian, BsInputDatepicker } from '@whiteink/ngxb/datepicker';\n\n@Component({\n  selector: 'app-footer-example',\n  imports: [BsCalendarFooter, BsInputDatepicker],\n  template: `\n    <label class=\"form-label\" for=\"with-footer\">Arrival date</label>\n    <input\n      class=\"form-control\"\n      id=\"with-footer\"\n      bsDatepicker\n      [calendar]=\"calendar()\"\n      [footerTemplate]=\"footer\"\n      [(value)]=\"date\"\n    />\n    <ng-template #footer bsCalendarFooter let-picker>\n      <div class=\"d-flex justify-content-between\">\n        <button type=\"button\" class=\"btn-text btn-sm theme-primary\" (click)=\"picker.chooseToday()\">\n          Today\n        </button>\n        <button type=\"button\" class=\"btn-text btn-sm theme-secondary\" (click)=\"picker.clear()\">\n          Clear\n        </button>\n      </div>\n    </ng-template>\n  `,\n})\nexport class FooterExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly date = signal<string | null>(null);\n}\n"
         },
         {
           "id": "second-calendar",
@@ -7386,8 +7468,8 @@
         {
           "id": "menu",
           "title": "A menu of actions",
-          "text": "A click opens it, the arrow keys go through it, and Escape closes it. The button turns by itself, from a plus to a cross.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-menu-example',\n  imports: [BsFab, BsFabAction, BsFabMenu, RouterLink],\n  template: `\n    <div class=\"box position-relative border rounded-3 p-3\">\n      <p class=\"mb-0\" role=\"status\">{{ last() }}</p>\n      <bs-fab-menu scope=\"container\">\n        <button class=\"btn-solid theme-primary\" aria-label=\"Add something\" bsFab>\n          <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n        </button>\n        <button\n          class=\"btn-solid theme-success\"\n          bsFabAction\n          label=\"Photo\"\n          (click)=\"last.set('A photo')\"\n        >\n          <i class=\"bi bi-camera\" aria-hidden=\"true\"></i>\n        </button>\n        <button class=\"btn-solid theme-warning\" bsFabAction label=\"Film\" disabled>\n          <i class=\"bi bi-film\" aria-hidden=\"true\"></i>\n        </button>\n        <a class=\"btn-solid theme-secondary\" bsFabAction label=\"To the menus\" routerLink=\"/menu\">\n          <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n        </a>\n      </bs-fab-menu>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 20rem;\n    }\n  `,\n})\nexport class MenuExample {\n  protected readonly last = signal('Nothing yet');\n}\n"
+          "text": "A click opens it, the arrow keys go through it, and Escape closes it. The button turns by itself, from a plus to a cross. In a narrow window it is a sheet at the bottom.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-menu-example',\n  imports: [BsFab, BsFabAction, BsFabMenu, RouterLink],\n  template: `\n    <div class=\"box position-relative border rounded-3 p-3\">\n      <p class=\"mb-0\" role=\"status\">{{ last() }}</p>\n      <bs-fab-menu scope=\"container\" sheetOnMobile>\n        <button class=\"btn-solid theme-primary\" aria-label=\"Add something\" bsFab>\n          <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n        </button>\n        <button\n          class=\"btn-solid theme-success\"\n          bsFabAction\n          label=\"Photo\"\n          (click)=\"last.set('A photo')\"\n        >\n          <i class=\"bi bi-camera\" aria-hidden=\"true\"></i>\n        </button>\n        <button class=\"btn-solid theme-warning\" bsFabAction label=\"Film\" disabled>\n          <i class=\"bi bi-film\" aria-hidden=\"true\"></i>\n        </button>\n        <a class=\"btn-solid theme-secondary\" bsFabAction label=\"To the menus\" routerLink=\"/menu\">\n          <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n        </a>\n      </bs-fab-menu>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 20rem;\n    }\n  `,\n})\nexport class MenuExample {\n  protected readonly last = signal('Nothing yet');\n}\n"
         },
         {
           "id": "playground",
@@ -10180,6 +10262,19 @@
           ]
         },
         {
+          "name": "BsComboboxEmpty",
+          "kind": "directive",
+          "description": "What stands in the menu of a combobox when nothing is found. Only to look at: screen readers read out `labels.noResults`, and what can be pressed does not belong here.",
+          "selector": "ng-template[bsComboboxEmpty]",
+          "context": "{ $implicit: string; }"
+        },
+        {
+          "name": "BsComboboxLoading",
+          "kind": "directive",
+          "description": "The same while it is `loading`.",
+          "selector": "ng-template[bsComboboxLoading]"
+        },
+        {
           "name": "BsComboboxTrigger",
           "kind": "directive",
           "generics": "T = unknown",
@@ -10336,13 +10431,23 @@
               "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\"",
               "default": "'bottom-end'",
               "description": "Side of the menu. It flips if needed."
+            },
+            {
+              "name": "panelClass",
+              "type": "string | undefined",
+              "description": "Classes for the menu that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string | undefined",
+              "description": "Classes for each link in it."
             }
           ]
         },
         {
           "name": "BsNavOverflowConfig",
           "kind": "interface",
-          "code": "interface BsNavOverflowConfig {\n    /** The text of the button. Default `'More'`. */\n    moreText?: string;\n}"
+          "code": "interface BsNavOverflowConfig {\n    /** The text of the button. Default `'More'`. */\n    moreText?: string;\n    /** Classes for the menu that opens, and for each link in it. */\n    panelClass?: string;\n    itemClass?: string;\n}"
         }
       ],
       "docs": [
@@ -10361,6 +10466,12 @@
               "string",
               "'More'",
               "The text of the button."
+            ],
+            [
+              "panelClass, itemClass",
+              "string",
+              "",
+              "Classes for the menu, and for each link in it."
             ],
             [
               "menuPlacement",
@@ -10382,6 +10493,11 @@
               "moreText",
               "string",
               "The text of every such button, in your language."
+            ],
+            [
+              "panelClass, itemClass",
+              "string",
+              "As the inputs above."
             ]
           ]
         },
@@ -13050,7 +13166,7 @@
             [
               "rangeSelect",
               "BsSchedulerSlot",
-              "Several places, after a drag or Shift, arrows, Enter."
+              "Several places, after a drag with the mouse or Shift, arrows, Enter. A finger scrolls instead, and its tap is a slotClick."
             ],
             [
               "eventDrop",
@@ -13120,6 +13236,18 @@
             [
               "--ngxb-scheduler-event-radius",
               "The corners of events."
+            ],
+            [
+              "--ngxb-scheduler-grid-color",
+              "The lines."
+            ],
+            [
+              "--ngxb-scheduler-today-bg, --ngxb-scheduler-now-color",
+              "Today, and the line of now."
+            ],
+            [
+              "--ngxb-scheduler-selected-bg",
+              "What a drag over empty places chooses."
             ]
           ]
         },
@@ -13823,6 +13951,19 @@
               "type": "(options?: FocusOptions | undefined) => void"
             }
           ]
+        },
+        {
+          "name": "BsComboboxEmpty",
+          "kind": "directive",
+          "description": "What stands in the menu of a combobox when nothing is found. Only to look at: screen readers read out `labels.noResults`, and what can be pressed does not belong here.",
+          "selector": "ng-template[bsComboboxEmpty]",
+          "context": "{ $implicit: string; }"
+        },
+        {
+          "name": "BsComboboxLoading",
+          "kind": "directive",
+          "description": "The same while it is `loading`.",
+          "selector": "ng-template[bsComboboxLoading]"
         },
         {
           "name": "BsComboboxTrigger",
@@ -17124,6 +17265,16 @@
               "description": "The button with the list of times."
             },
             {
+              "name": "panelClass",
+              "type": "string",
+              "description": "Classes for the list that opens."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "Classes for each time in it."
+            },
+            {
               "name": "disabled",
               "type": "boolean",
               "default": "false",
@@ -17252,7 +17403,7 @@
         {
           "name": "BsTimeInputConfig",
           "kind": "interface",
-          "code": "interface BsTimeInputConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    /** Default is what the language uses. */\n    hourCycle?: BsHourCycle;\n    /** In minutes. Default 15. */\n    step?: number;\n    labels?: Partial<BsTimeInputLabels>;\n}"
+          "code": "interface BsTimeInputConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    /** Default is what the language uses. */\n    hourCycle?: BsHourCycle;\n    /** In minutes. Default 15. */\n    step?: number;\n    /** Classes for the list that opens, and for each time in it. */\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsTimeInputLabels>;\n}"
         },
         {
           "name": "BsTimeInputLabels",
@@ -17335,6 +17486,12 @@
               "boolean",
               "true",
               "The button with the list of times from minTime to maxTime."
+            ],
+            [
+              "panelClass, itemClass",
+              "string",
+              "",
+              "Classes for the list, and for each time in it."
             ],
             [
               "inputId",
@@ -17592,6 +17749,13 @@
           "context": "{ $implicit: BsTimelineItem<T>; }"
         },
         {
+          "name": "BsTimelineLaneTemplate",
+          "kind": "directive",
+          "description": "What is inside the name of a lane, in place of its title.",
+          "selector": "ng-template[bsTimelineLane]",
+          "context": "{ $implicit: BsTimelineLane; }"
+        },
+        {
           "name": "BsTimelineChange",
           "kind": "interface",
           "description": "An item was moved or resized. The timeline shows it there until `items` changes or `revert()` is called.",
@@ -17789,6 +17953,10 @@
             [
               "<ng-template bsTimelineItem let-item>",
               "What is inside an item, in place of its title."
+            ],
+            [
+              "<ng-template bsTimelineLane let-lane>",
+              "The name of a lane, in place of its title."
             ]
           ]
         },
@@ -19511,7 +19679,7 @@
               "bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input",
               "combobox",
               "panelClass, itemClass",
-              "bsOption, bsOptionGroup, bsComboboxTrigger",
+              "bsOption, bsOptionGroup, bsComboboxTrigger, bsComboboxEmpty, bsComboboxLoading",
               "",
               "--bs-combobox-*, --bs-menu-*"
             ],
@@ -19519,7 +19687,7 @@
               "input[bsDatepicker]",
               "datepicker",
               "panelClass",
-              "dayTemplate",
+              "dayTemplate, footerTemplate",
               "",
               "--bs-datepicker-*"
             ],
@@ -19540,10 +19708,26 @@
               "--ngxb-data-grid-*"
             ],
             [
+              "bs-time-input",
+              "timeInput",
+              "panelClass, itemClass",
+              "",
+              "",
+              "--bs-menu-*"
+            ],
+            [
+              "bsNavOverflow",
+              "navOverflow",
+              "panelClass, itemClass",
+              "",
+              "",
+              "--bs-menu-*"
+            ],
+            [
               "bs-timeline",
               "timeline",
               "itemClass",
-              "bsTimelineItem",
+              "bsTimelineItem, bsTimelineLane",
               "",
               "--ngxb-timeline-*"
             ],
@@ -19669,6 +19853,32 @@
               "5. CSS",
               "Variables and the theme",
               "What none of the above changed"
+            ]
+          ]
+        },
+        {
+          "title": "Themes of the package",
+          "text": "CSS files in node_modules/@whiteink/ngxb/themes, to load after the CSS of Bootstrap. Each has light and dark. The Theme Studio writes one with your own colours.",
+          "columns": [
+            "File",
+            "On <html>, or a part of the page",
+            "What it is"
+          ],
+          "rows": [
+            [
+              "theme-signal.css",
+              "data-ngxb-theme=\"signal\"",
+              "Concrete, ink and cobalt, with round corners."
+            ],
+            [
+              "theme-slate-indigo.css",
+              "data-ngxb-theme=\"slate-indigo\"",
+              "Slate greys and indigo."
+            ],
+            [
+              "focus-fill.css",
+              "data-ngxb-focus=\"fill\"",
+              "A colour in place of the outline shows what has the keyboard. It goes with every theme."
             ]
           ]
         },
