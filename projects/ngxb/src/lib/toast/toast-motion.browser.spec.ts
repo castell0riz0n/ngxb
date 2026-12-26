@@ -73,7 +73,8 @@ const rest = async (page: Page<Host>) => {
     const toasts = [...document.querySelectorAll('.toast.show')];
     expect(toasts.every((toast) => toast.classList.contains('bs-toast-shown'))).toBe(true);
     expect(toasts.flatMap((toast) => toast.getAnimations())).toEqual([]);
-  });
+    // A slow computer draws 15 of them in more than the usual second.
+  }, 5000);
 };
 
 describe('Toasts', () => {

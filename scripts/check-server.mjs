@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { basename, dirname, extname, join } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
 
 const OUTPUT = 'dist/demo-app-server/browser';
@@ -20,13 +20,14 @@ if (status || /error|warning/i.test(text)) {
 }
 const pages = readFileSync('projects/demo-app/src/app/pages.ts', 'utf8').match(/^ +id: '/gm).length;
 // With a heading, and nothing beside the app that would stay when it starts in the browser.
-const drawn = globSync(`${OUTPUT}/*/index.html`).filter((file) => {
+const drawn = globSync(`${OUTPUT}/{,*/}index.html`).filter((file) => {
   const [page, rest] = readFileSync(file, 'utf8').split('</app-root>');
   return page.includes('<h1') && !/<(div|dialog)\b/.test(rest);
 });
 // And those in open.ts, with how much is open there. The button of a menu or a list counts too.
 const OPEN = { open: 7, opened: 10 };
-const expected = pages + Object.keys(OPEN).length;
+// The home page has no name.
+const expected = 1 + pages + Object.keys(OPEN).length;
 if (drawn.length !== expected) {
   console.error(`Only ${drawn.length} of ${expected} pages were drawn as they should.`);
   process.exit(1);
@@ -110,7 +111,7 @@ async function check(id, viewport) {
 
 // A server cannot know the width. On a phone, menus and lists are sheets.
 const jobs = drawn.flatMap((file) =>
-  [1280, 390].map((width) => ({ id: basename(dirname(file)), width })),
+  [1280, 390].map((width) => ({ id: relative(OUTPUT, dirname(file)), width })),
 );
 let failed = 0;
 // Two at a time, with two tabs each. Many more slow each other down.

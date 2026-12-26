@@ -281,4 +281,7 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
   },
 ];
 
+/** Pages about something else than one entry point of the library. */
+export const WITHOUT_ENTRY = ['playground', 'utilities', 'css-only'];
+
 export const PAGES: PageLink[] = GROUPS.flatMap(({ pages }) => pages);

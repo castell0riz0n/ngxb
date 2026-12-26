@@ -1,3 +1,9 @@
+// The blue and the red of printed calendars. Only for the frame, the home page and the school: the
+// examples look as Bootstrap makes them.
+:root {
+  --lapis: light-dark(#26339b, #aab4ff);
+}
+
 // Fields in the examples are as wide as a date needs, not as wide as the page.
 .live
   :is(

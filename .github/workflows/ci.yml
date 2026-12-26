@@ -65,4 +65,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:browser -- --browsers ${{ matrix.browser }}
+      - run: npm run test:browser -- --browsers ${{ matrix.browser }} --runner-config scripts/vitest.ci.mjs

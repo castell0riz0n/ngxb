@@ -1,5 +1,18 @@
 <h1>{{ heading() }}</h1>
 <p>{{ page().intro }}</p>
+@if (entry(); as entry) {
+  <p class="entry">
+    <span>
+      Import from <code>{{ '@whiteink/ngxb/' + entry }}</code>
+      <bs-copy-button
+        size="xs"
+        [text]="'@whiteink/ngxb/' + entry"
+        aria-label="Copy the address for the import"
+      />
+    </span>
+    <a [href]="source + '/' + entry"><i class="bi bi-github" aria-hidden="true"></i> Source</a>
+  </p>
+}
 
 <div class="nav nav-underline" bsTabList #tabs="bsTabList" [attr.aria-label]="heading()">
   <button class="nav-link" bsTab="examples">Examples</button>

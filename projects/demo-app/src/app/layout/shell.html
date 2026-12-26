@@ -1,0 +1,136 @@
+<a class="visually-hidden-focusable skip" href="#main" (click)="skip($event, main)">
+  Skip to content
+</a>
+<header>
+  <button
+    type="button"
+    class="btn-text btn-icon components"
+    aria-haspopup="dialog"
+    aria-label="All pages"
+    (click)="openList()"
+  >
+    <i class="bi bi-list" aria-hidden="true"></i>
+  </button>
+  <a class="brand" routerLink="/">
+    <app-mark />
+    NGXB
+  </a>
+  <a class="version" [href]="links.changelog" [attr.aria-label]="'Version ' + version">
+    {{ version }}
+  </a>
+  <nav class="places" aria-label="Site">
+    <a
+      routerLink="/datepicker"
+      [class.current]="isComponent()"
+      [attr.aria-current]="isComponent() || null"
+      >Components</a
+    >
+  </nav>
+  <div class="tools">
+    <button
+      type="button"
+      class="btn-text"
+      popoverTitle="How the examples look"
+      popoverClass="display"
+      placement="bottom-end"
+      aria-label="Display"
+      [bsPopover]="display"
+      sheetOnMobile
+    >
+      <i class="bi bi-sliders" aria-hidden="true"></i>
+      <span class="name">Display</span>
+    </button>
+    <a class="btn-text btn-icon" [href]="links.npm" aria-label="npm">
+      <app-npm-icon />
+    </a>
+    <a class="btn-text btn-icon" [href]="links.github" aria-label="GitHub">
+      <i class="bi bi-github" aria-hidden="true"></i>
+    </a>
+  </div>
+</header>
+<ng-template #display><app-display-settings /></ng-template>
+
+<nav #nav class="list" [class.beside]="isComponent()" aria-label="Components">
+  <dialog bsDrawer responsive="lg" aria-label="Pages" [(open)]="listOpen">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Pages</h2>
+      <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <bs-search-input
+          aria-label="Find a component"
+          placeholder="Find a component"
+          shortcut="/"
+          size="sm"
+          debounce="0"
+          [(value)]="search"
+        />
+        @for (group of groups(); track group.title) {
+          <h3 class="h6" [id]="'group-' + $index">{{ group.title }}</h3>
+          <ul class="nav flex-column" [attr.aria-labelledby]="'group-' + $index">
+            @for (page of group.pages; track page.id) {
+              <li>
+                <a
+                  class="nav-link"
+                  [routerLink]="'/' + page.id"
+                  routerLinkActive="active"
+                  (isActiveChange)="$event && showCurrent()"
+                  ariaCurrentWhenActive="page"
+                  bsDrawerDismiss
+                  >{{ page.title }}</a
+                >
+              </li>
+            }
+          </ul>
+        } @empty {
+          <p class="nothing">No component has “{{ search() }}” in its name.</p>
+        }
+      </div>
+    </div>
+  </dialog>
+</nav>
+
+<div #page class="page">
+  <main #main id="main" tabindex="-1"><router-outlet /></main>
+  <footer>
+    <div class="about">
+      <a class="brand" routerLink="/"><app-mark /> NGXB</a>
+      <p>
+        Version {{ version }}, for Angular {{ angular }} and Bootstrap {{ bootstrap }}. Free to use
+        under the <a [href]="links.licence">MIT licence</a>.
+      </p>
+    </div>
+    <ul>
+      <li>
+        <a [href]="links.npm"><app-npm-icon /> npm</a>
+      </li>
+      <li>
+        <a [href]="links.changelog"
+          ><i class="bi bi-clock-history" aria-hidden="true"></i> Changelog</a
+        >
+      </li>
+      <li>
+        <a [href]="links.skills"><i class="bi bi-robot" aria-hidden="true"></i> For AI agents</a>
+      </li>
+    </ul>
+    <ul>
+      <li>
+        <a [href]="links.github"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>
+      </li>
+      <li>
+        <a [href]="links.discussions"
+          ><i class="bi bi-chat" aria-hidden="true"></i> Ask a question</a
+        >
+      </li>
+      <li>
+        <a [href]="links.issues"><i class="bi bi-bug" aria-hidden="true"></i> Report a problem</a>
+      </li>
+      <li>
+        <a [href]="links.contributing"
+          ><i class="bi bi-people" aria-hidden="true"></i> Contribute</a
+        >
+      </li>
+    </ul>
+  </footer>
+</div>

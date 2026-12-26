@@ -11,9 +11,11 @@ import {
   Type,
 } from '@angular/core';
 import { BsConfig, provideBsConfig } from '@whiteink/ngxb';
+import { BsCopyButton } from '@whiteink/ngxb/copy-button';
 import { BsTab, BsTabList, BsTabPanel } from '@whiteink/ngxb/tab';
 import type { Locale } from '../core/labels';
 import { DomSanitizer } from '@angular/platform-browser';
+import { LINKS } from '../layout/links';
 import { DemoSettings } from '../core/settings';
 import { ApiTable, ApiTables } from './api-tables';
 import { CodeBlock } from './code-block';
@@ -38,13 +40,16 @@ export interface DemoPage {
 /** The page of one component: live examples, its API, and the source of the examples. */
 @Component({
   selector: 'app-component-page',
-  imports: [ApiTables, BsTab, BsTabList, BsTabPanel, CodeBlock, NgComponentOutlet],
+  imports: [ApiTables, BsCopyButton, BsTab, BsTabList, BsTabPanel, CodeBlock, NgComponentOutlet],
   templateUrl: './component-page.html',
   styleUrl: './component-page.scss',
 })
 export class ComponentPage {
   readonly heading = input.required<string>();
   readonly page = input.required<DemoPage>();
+  /** Where it is imported from, after the name of the package. */
+  readonly entry = input('');
+  protected readonly source = LINKS.source;
 
   private readonly settings = inject(DemoSettings);
   private readonly document = inject(DOCUMENT);

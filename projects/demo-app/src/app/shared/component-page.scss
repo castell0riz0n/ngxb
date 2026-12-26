@@ -3,6 +3,14 @@
   max-inline-size: 64rem;
 }
 
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  margin-block-end: 1.5rem;
+}
+
 section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);

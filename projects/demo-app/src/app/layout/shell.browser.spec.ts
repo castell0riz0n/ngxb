@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { page, userEvent } from 'vitest/browser';
+import library from '../../../../ngxb/package.json';
+import { expectAccessible } from '../../../../ngxb/testing/a11y';
 import { appConfig } from '../app.config';
 import { DemoSettings } from '../core/settings';
 import { PAGES } from '../pages';
@@ -9,7 +11,8 @@ import { Shell } from './shell';
 const el = <E extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<E>(selector)!;
 const nav = () => el('nav[aria-label=Components]');
-const main = () => el('main');
+/** The page with its footer. It scrolls by itself on a wide screen. */
+const main = () => el('.page');
 const root = document.documentElement;
 
 async function open(address: string, width: number, dir: 'ltr' | 'rtl' = 'ltr') {
@@ -97,7 +100,90 @@ describe('Shell in a browser', () => {
     });
   });
 
+  it('leads to npm, GitHub and what people need there', async () => {
+    await open('/menu', 1280);
+    const links = (part: string) =>
+      [...document.querySelectorAll<HTMLAnchorElement>(`${part} a[href^="https:"]`)].map((link) => [
+        link.textContent!.trim() || link.ariaLabel,
+        link.href.replace('https://github.com/castell0riz0n/ngxb', 'repo:'),
+      ]);
+    expect(Object.fromEntries(links('header'))).toEqual({
+      npm: 'https://www.npmjs.com/package/@whiteink/ngxb',
+      GitHub: 'repo:',
+      [library.version]: 'repo:/blob/main/CHANGELOG.md',
+    });
+    const footer = Object.fromEntries(links('footer'));
+    expect(footer['npm']).toBe('https://www.npmjs.com/package/@whiteink/ngxb');
+    expect(footer['GitHub']).toBe('repo:');
+    expect(footer['Report a problem']).toBe('repo:/issues/new/choose');
+    expect(footer['Contribute']).toBe('repo:/blob/main/CONTRIBUTING.md');
+    expect(el('footer').textContent).toContain(library.version);
+    expect(el('footer').textContent).toContain(library.peerDependencies.bootstrap);
+  });
+
+  it('changes how the examples are shown from one button', async () => {
+    const { fixture } = await open('/menu', 1280);
+    const settings = TestBed.inject(DemoSettings);
+    await userEvent.click(page.getByRole('button', { name: 'Display' }));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Theme' }), 'dark');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Direction' }), 'rtl');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Language' }), 'fa');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Calendar' }), 'jalali');
+    await fixture.whenStable();
+    expect([settings.theme(), settings.dir(), settings.locale(), settings.calendar().id]).toEqual([
+      'dark',
+      'rtl',
+      'fa',
+      'jalali',
+    ]);
+    settings.theme.set('auto');
+    settings.setDir('ltr');
+    await fixture.whenStable();
+  });
+
+  it('finds a component by a part of its name', async () => {
+    await open('/menu', 1280);
+    const names = () =>
+      [...nav().querySelectorAll('.nav-link')].map((link) => link.textContent!.trim());
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Find a component' }), 'INPUT');
+    await vi.waitFor(() => expect(names().length).toBeLessThan(10));
+    expect(names()).toContain('Money input');
+    expect(names().every((name) => /input/i.test(name))).toBe(true);
+    expect(nav().querySelectorAll('h3').length).toBe(2);
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Find a component' }), 'xyz');
+    await vi.waitFor(() => expect(nav().textContent).toContain('No component has “xyz”'));
+  });
+
+  it.each([
+    ['ltr', 'light'],
+    ['rtl', 'dark'],
+  ] as const)('has no problems for assistive technology, %s, %s', async (dir, theme) => {
+    const { fixture } = await open('/menu', 1280, dir);
+    TestBed.inject(DemoSettings).theme.set(theme);
+    await userEvent.click(page.getByRole('button', { name: 'Display' }));
+    await fixture.whenStable();
+    // The list is a dialog only on a small screen. Beside the page it says that it is none.
+    await expectAccessible(['aria-allowed-role']);
+    TestBed.inject(DemoSettings).theme.set('auto');
+    await fixture.whenStable();
+  });
+
   describe.each(['ltr', 'rtl'] as const)('on a phone, %s', (dir) => {
+    it('has one row at the top, with everything in the window', async () => {
+      await open('/menu', 360, dir);
+      const parts = [...document.querySelectorAll('header :is(a, button)')].filter(
+        (part) => part.checkVisibility() && !part.matches('.skip'),
+      );
+      expect(parts.length).toBe(5);
+      const middles = parts.map((part) => {
+        const { top, bottom, left, right } = part.getBoundingClientRect();
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(360);
+        return (top + bottom) / 2;
+      });
+      expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(2);
+    });
+
     it('lists the pages in a drawer from the start, and scrolls as a whole', async () => {
       const { fixture } = await open('/css-only', 390, dir);
       expect(root.scrollHeight).toBeGreaterThan(window.innerHeight);

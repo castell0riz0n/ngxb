@@ -255,6 +255,8 @@ describe('how bs-data-grid looks', () => {
       host.sticky.set(true);
       host.room.set(760);
     });
+    // The grid knows how wide its columns are one frame after it is there.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     scroller().scrollLeft = 9999;
     rows()[1].cells[4].focus();
     const { cells } = rows()[1];

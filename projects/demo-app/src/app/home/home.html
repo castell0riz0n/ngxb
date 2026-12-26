@@ -1,0 +1,120 @@
+<section class="hero">
+  <div class="words">
+    <h1>Angular components for Bootstrap 6, in both directions and four calendars</h1>
+    <p>
+      NGXB has {{ count }} parts, from dialogs and menus to a data grid and a file upload. They use
+      Bootstrap’s CSS and none of its JavaScript. They need Angular {{ angular }} and Bootstrap
+      {{ bootstrap }}, which is an alpha version.
+    </p>
+    <p class="install">
+      <code>{{ install }}</code>
+      <bs-copy-button size="sm" [text]="install" aria-label="Copy the command to install" />
+    </p>
+    <p class="actions">
+      <a class="btn-solid main" routerLink="/datepicker">See the components</a>
+      <a class="btn-outline theme-secondary" [href]="links.github">
+        <i class="bi bi-github" aria-hidden="true"></i> GitHub
+      </a>
+    </p>
+  </div>
+
+  <div class="day">
+    <div class="sheets" role="group" aria-label="Calendar">
+      @for (item of sheets(); track item.sheet.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="item.sheet === front()"
+          (click)="front.set(item.sheet)"
+        >
+          <span class="month" [lang]="item.sheet.locale" dir="auto">{{ item.text.month }}</span>
+          <span class="number" [lang]="item.sheet.locale">{{ item.text.day }}</span>
+          <span class="weekday" [lang]="item.sheet.locale" dir="auto">{{ item.text.name }}</span>
+          <span class="calendar"
+            >{{ item.sheet.name }}<span class="visually-hidden"> calendar</span></span
+          >
+        </button>
+      }
+    </div>
+    <div class="picker" [dir]="front().id === 'gregorian' ? 'ltr' : 'rtl'" [lang]="front().locale">
+      @for (sheet of [front()]; track sheet.id) {
+        <bs-datepicker [calendar]="calendar()" [locale]="sheet.locale" [(value)]="date" />
+      }
+    </div>
+    <p class="stored">
+      One day, four ways to print it. Pick another, or press a sheet to use its calendar. Your app
+      always gets <code>'{{ date() }}'</code>.
+    </p>
+  </div>
+</section>
+
+<section aria-labelledby="start">
+  <h2 id="start">Start in three steps</h2>
+  <ol>
+    <li>
+      <h3>Install it, with Bootstrap</h3>
+      <app-code-block [code]="install" />
+    </li>
+    <li>
+      <h3>Add Bootstrap’s CSS in <code>angular.json</code>, and leave its JavaScript out</h3>
+      <app-code-block [code]="styles" />
+    </li>
+    <li>
+      <h3>Import what you use, each from its own address</h3>
+      <app-code-block [code]="example" />
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="why">
+  <h2 id="why">What you can count on</h2>
+  <dl>
+    <div>
+      <dt>Made for today’s Angular</dt>
+      <dd>Standalone, signals and OnPush, without Zone.js. Pages can be drawn on a server.</dd>
+    </div>
+    <div>
+      <dt>Left to right and right to left</dt>
+      <dd>Both are tested alike, in Chromium, Firefox and WebKit.</dd>
+    </div>
+    <div>
+      <dt>The keyboard is enough</dt>
+      <dd>Every part works with it, and passes the automatic checks of axe.</dd>
+    </div>
+    <div>
+      <dt>Every form of Angular</dt>
+      <dd>Fields work with Signal Forms, reactive forms and ngModel.</dd>
+    </div>
+    <div>
+      <dt>AI agents can read it</dt>
+      <dd>
+        The repository has <a [href]="links.skills">skills and an MCP server</a> with the exact
+        names and tested examples.
+      </dd>
+    </div>
+    <div>
+      <dt>What is not tried yet</dt>
+      <dd>
+        Real phones, Safari itself and screen readers. You can
+        <a [href]="links.contributing">help with that</a>.
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section aria-labelledby="all">
+  <h2 id="all">All components</h2>
+  <div class="all">
+    @for (group of groups; track group.title) {
+      <div>
+        <h3>{{ group.title }}</h3>
+        <ul>
+          @for (page of group.pages; track page.id) {
+            <li>
+              <a [routerLink]="'/' + page.id">{{ page.title }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>

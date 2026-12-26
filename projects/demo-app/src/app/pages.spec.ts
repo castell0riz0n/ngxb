@@ -6,7 +6,8 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import library from '../../../ngxb/package.json';
 import { routes } from './app.routes';
-import { PAGES } from './pages';
+import { LINKS } from './layout/links';
+import { PAGES, WITHOUT_ENTRY } from './pages';
 
 const classesOf = (text: string) =>
   new Set([...text.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, name]) => name.replaceAll('\\', '')));
@@ -45,6 +46,10 @@ describe('pages', () => {
     const harness = await RouterTestingHarness.create(`/${id}`);
     const element = harness.routeNativeElement!;
     expect(element.querySelector('h1')?.textContent).toBe(page.title);
+    const entry = library.exports[`./${id}` as keyof typeof library.exports];
+    const from = element.querySelector('.entry');
+    expect(from?.querySelector('code')?.textContent).toBe(entry && `@whiteink/ngxb/${id}`);
+    expect(from?.querySelector('a')?.href).toBe(entry && `${LINKS.source}/${id}`);
     expect(element.querySelectorAll('[role=tabpanel] > section').length).toBe(examples.length);
     expect(handleError).not.toHaveBeenCalled();
   });
@@ -57,10 +62,6 @@ describe('pages', () => {
     // Only for the library itself.
     const inside = ['aria'];
     expect(entries.filter((entry) => !ids.includes(entry))).toEqual(inside);
-    expect(ids.filter((id) => !entries.includes(id))).toEqual([
-      'playground',
-      'utilities',
-      'css-only',
-    ]);
+    expect(ids.filter((id) => !entries.includes(id))).toEqual(WITHOUT_ENTRY);
   });
 });
