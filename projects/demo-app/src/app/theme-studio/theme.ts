@@ -112,7 +112,8 @@ export function themeVariables(choices: ThemeChoices): [name: string, value: str
     if (color === DEFAULTS.colors[name]) {
       // Bootstrap's own blue, green and red have white text, which does not reach 4.5 to 1.
       if (WHITE_TEXT.includes(name) && readableOn(color) !== '#ffffff') {
-        out.push([`--bs-${name}-contrast`, readableOn(color)]);
+        // With the colour, so that the pair also holds inside another theme.
+        out.push([`--bs-${name}-bg`, color], [`--bs-${name}-contrast`, readableOn(color)]);
       }
       continue;
     }

@@ -77,8 +77,26 @@ describe('ThemeStudio', () => {
     const studio = await open();
     const css = studio.querySelector('.export')!.textContent;
     expect(css).toContain('--bs-primary-bg: #aa00aa;');
-    expect(css).not.toContain('--bs-danger-bg');
+    expect(css).toContain('--bs-danger-bg: #e62845;');
     expect(css).not.toContain('red');
+  });
+
+  it.each(['light', 'dark'] as const)('is accessible in slate indigo, %s', async (theme) => {
+    const studio = await open();
+    const settings = TestBed.inject(DemoSettings);
+    settings.preset.set('slate-indigo');
+    settings.theme.set(theme);
+    await settle();
+    await expect
+      .poll(() => getComputedStyle(studio.querySelector('.controls .theme-primary')!).borderColor)
+      .not.toBe('');
+    expect(getComputedStyle(document.documentElement).getPropertyValue('--bs-primary-bg')).toBe(
+      '#4f46e5',
+    );
+    await expectAccessible();
+    settings.preset.set('none');
+    settings.theme.set('auto');
+    await settle();
   });
 
   it.each(['ltr', 'rtl'] as const)('fits and is accessible, %s, with the guide', async (dir) => {

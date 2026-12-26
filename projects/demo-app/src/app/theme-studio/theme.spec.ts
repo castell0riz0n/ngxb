@@ -18,8 +18,11 @@ describe('theme', () => {
 
   it('changes only the text on the three colours of Bootstrap that white cannot be read on', () => {
     expect(themeVariables(DEFAULTS)).toEqual([
+      ['--bs-primary-bg', '#0087fe'],
       ['--bs-primary-contrast', '#000000'],
+      ['--bs-success-bg', '#00b15a'],
       ['--bs-success-contrast', '#000000'],
+      ['--bs-danger-bg', '#e62845'],
       ['--bs-danger-contrast', '#000000'],
     ]);
   });

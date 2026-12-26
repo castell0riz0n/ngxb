@@ -23,6 +23,15 @@ describe('DemoSettings', () => {
     expect(settings.dir()).toBe('ltr');
   });
 
+  it('sets the theme of the library beside light and dark', () => {
+    const settings = start({ theme: 'dark', preset: 'slate-indigo' });
+    expect(root.getAttribute('data-ngxb-theme')).toBe('slate-indigo');
+    expect(root.getAttribute('data-bs-theme')).toBe('dark');
+    settings.preset.set('none');
+    TestBed.tick();
+    expect(root.hasAttribute('data-ngxb-theme')).toBe(false);
+  });
+
   it('restores theme, calendar, locale and direction', () => {
     const settings = start({ theme: 'dark', calendar: 'jalali', locale: 'fa', dir: 'rtl' });
     expect(settings.theme()).toBe('dark');
