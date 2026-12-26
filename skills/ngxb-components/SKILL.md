@@ -348,6 +348,18 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/spinner
+
+A service and [bsSpinner]: covers the page, or a part of it, while something is going on.
+
+Settings: `provideBsConfig({ spinner: … })`, a `BsSpinnerConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSpinner` | `[bsSpinner]` | `bsSpinner*` `spinnerOptions` |  |
+
+Also: `BsSpinnerService`.
+
 ## @whiteink/ngxb/stepper
 
 `[bsStepper]`, `[bsStep]` and `button[bsStepButton]`: the steps of something longer, in order if need be.

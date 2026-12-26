@@ -2531,6 +2531,65 @@ export declare class BsSearchInput {
 // whiteink-ngxb-select
 export { type BsComboboxConfig, type BsComboboxLabels, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
 
+// whiteink-ngxb-spinner
+export interface BsSpinnerLook {
+    type?: 'bars' | 'border' | 'dots' | 'grow';
+    size?: 'lg' | 'md' | 'sm';
+    variant?: string;
+    blur?: boolean;
+    backdropOpacity?: number;
+    delay?: number;
+}
+export interface BsSpinnerOptions extends BsSpinnerLook {
+    text?: (() => string) | string;
+    template?: TemplateRef<unknown>;
+}
+export interface BsSpinnerLabels {
+    loading: string;
+}
+export interface BsSpinnerConfig extends BsSpinnerLook {
+    labels?: Partial<BsSpinnerLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        spinner?: BsSpinnerConfig;
+    }
+}
+export declare class BsSpinnerService {
+    constructor();
+    show(name?: string, options?: BsSpinnerOptions): void;
+    hide(name?: string, { force }?: {
+        force?: boolean;
+    }): void;
+    isShown(name?: string): Signal<boolean>;
+    optionsOf(name: string): BsSpinnerOptions | undefined;
+    withSpinner<T>(work: Promise<T>, options?: BsSpinnerOptions & {
+        name?: string;
+    }): Promise<T>;
+    withSpinner<T>(work: Observable<T>, options?: BsSpinnerOptions & {
+        name?: string;
+    }): Observable<T>;
+    draw(element: HTMLElement, options: () => BsSpinnerOptions, directives?: DirectiveWithBindings<unknown>[]): ComponentRef<unknown>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsSpinner {
+    readonly bsSpinner: import("@angular/core").InputSignal<boolean | null | string | undefined>;
+    readonly spinnerOptions: import("@angular/core").InputSignal<BsSpinnerOptions>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSpinner, "[bsSpinner]", never, {
+        "bsSpinner": {
+            "alias": "bsSpinner";
+            "required": true;
+            "isSignal": true;
+        };
+        "spinnerOptions": {
+            "alias": "spinnerOptions";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
 // whiteink-ngxb-stepper
 export declare class BsStepper {
     readonly active: import("@angular/core").ModelSignal<number>;

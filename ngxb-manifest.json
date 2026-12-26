@@ -9557,6 +9557,240 @@
       ]
     },
     {
+      "name": "spinner",
+      "import": "@whiteink/ngxb/spinner",
+      "description": "A service and [bsSpinner]: covers the page, or a part of it, while something is going on",
+      "config": {
+        "key": "spinner",
+        "type": "BsSpinnerConfig"
+      },
+      "exports": [
+        {
+          "name": "BsSpinner",
+          "kind": "directive",
+          "description": "Covers its element with a spinner, and keeps what is in it from being used meanwhile.",
+          "selector": "[bsSpinner]",
+          "inputs": [
+            {
+              "name": "bsSpinner",
+              "type": "boolean | null | string | undefined",
+              "required": true,
+              "description": "A name for `BsSpinnerService`, or whether it is shown."
+            },
+            {
+              "name": "spinnerOptions",
+              "type": "BsSpinnerOptions",
+              "default": "{}",
+              "description": "How it looks and what it says. With a name, those of `show()` win."
+            }
+          ]
+        },
+        {
+          "name": "BsSpinnerService",
+          "kind": "service",
+          "description": "Shows that something is going on, over the page or over an element with `[bsSpinner]`.",
+          "members": [
+            {
+              "name": "show",
+              "type": "(name?: string | undefined, options?: BsSpinnerOptions | undefined) => void",
+              "description": "Shows it until `hide` was called as often as this. The latest options hold."
+            },
+            {
+              "name": "hide",
+              "type": "(name?: string | undefined, { force }?: undefined | { force?: boolean | undefined; }) => void",
+              "description": "With `force`, it goes even if others still need it."
+            },
+            {
+              "name": "isShown",
+              "type": "(name?: string | undefined) => Signal<boolean>",
+              "description": "Whether it can be seen, so not during its `delay`."
+            },
+            {
+              "name": "withSpinner",
+              "type": "{ <T>(work: Promise<T>, options?: (BsSpinnerOptions & { name?: string | undefined; }) | undefined): Promise<T>; <T>(work: Observable<T>, options?: (BsSpinnerOptions & { name?: string | undefined; }) | undefined): Observable<T>; }",
+              "description": "Shows it until the Promise settles, or while someone listens to the Observable."
+            }
+          ]
+        },
+        {
+          "name": "BsSpinnerConfig",
+          "kind": "interface",
+          "code": "interface BsSpinnerConfig extends BsSpinnerLook {\n    labels?: Partial<BsSpinnerLabels>;\n}"
+        },
+        {
+          "name": "BsSpinnerLabels",
+          "kind": "interface",
+          "code": "interface BsSpinnerLabels {\n    /** For screen readers, where there is no text. */\n    loading: string;\n}"
+        },
+        {
+          "name": "BsSpinnerLook",
+          "kind": "interface",
+          "code": "interface BsSpinnerLook {\n    /** Default `'border'`. */\n    type?: 'bars' | 'border' | 'dots' | 'grow';\n    /** Default `'md'`. */\n    size?: 'lg' | 'md' | 'sm';\n    /** A color of Bootstrap, such as `primary`. */\n    variant?: string;\n    /** Blurs what is under it. */\n    blur?: boolean;\n    /** From 0 to 1, how much it hides what is under it. Default 0.85. */\n    backdropOpacity?: number;\n    /** Milliseconds before it appears, so that quick work does not make it flash. */\n    delay?: number;\n}"
+        },
+        {
+          "name": "BsSpinnerOptions",
+          "kind": "interface",
+          "code": "interface BsSpinnerOptions extends BsSpinnerLook {\n    /** Stands under the spinner. A function is read as a signal, so the text can change. */\n    text?: (() => string) | string;\n    /** Takes the place of the spinner, but not of the text. */\n    template?: TemplateRef<unknown>;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "BsSpinnerService",
+          "text": "The name is \"global\" unless you give another one. That one covers the page, also over dialogs. On a server, nothing happens.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "show(name?, options?)",
+              "void",
+              "Shows it until hide() was called as often. The latest options hold."
+            ],
+            [
+              "hide(name?, { force }?)",
+              "void",
+              "With force, it goes even if others still need it."
+            ],
+            [
+              "isShown(name?)",
+              "Signal<boolean>",
+              "Whether it can be seen. Not during its delay."
+            ],
+            [
+              "withSpinner(work, options?)",
+              "Promise<T> or Observable<T>",
+              "Shows it until the Promise settles, or while someone listens to the Observable. The options also take a name."
+            ]
+          ]
+        },
+        {
+          "title": "BsSpinnerOptions",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "text",
+              "string | (() => string)",
+              "",
+              "Stands under the spinner. A function is read as a signal. Without a text, screen readers hear the one from the settings."
+            ],
+            [
+              "type",
+              "'border' | 'grow' | 'dots' | 'bars'",
+              "'border'",
+              "How it moves."
+            ],
+            [
+              "size",
+              "'sm' | 'md' | 'lg'",
+              "'md'",
+              ""
+            ],
+            [
+              "variant",
+              "string",
+              "",
+              "A color of Bootstrap, such as primary."
+            ],
+            [
+              "blur",
+              "boolean",
+              "false",
+              "Blurs what is under it."
+            ],
+            [
+              "backdropOpacity",
+              "number",
+              "0.85",
+              "From 0 to 1, how much it hides what is under it."
+            ],
+            [
+              "delay",
+              "number",
+              "0",
+              "Milliseconds before it appears."
+            ],
+            [
+              "template",
+              "TemplateRef",
+              "",
+              "Takes the place of the spinner, but not of the text."
+            ]
+          ]
+        },
+        {
+          "title": "[bsSpinner]=\"name\" or [bsSpinner]=\"isLoading()\"",
+          "text": "Covers its element, which is aria-busy meanwhile. What is in it cannot be used. If the element scrolls, put it on one around it.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "spinnerOptions",
+              "BsSpinnerOptions",
+              "{}",
+              "How it looks and what it says. With a name, the options of show() win."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ spinner })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "type, size, variant, blur, backdropOpacity, delay",
+              "as above",
+              "What holds where the options say nothing."
+            ],
+            [
+              "labels",
+              "{ loading }",
+              "What screen readers hear when there is no text."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "page",
+          "title": "Over the page",
+          "text": "Shown from code. The text is a function, so it changes while the spinner is there. It goes by itself after three seconds.",
+          "source": "import { Component, DestroyRef, inject, signal } from '@angular/core';\nimport { BsSpinnerService } from '@whiteink/ngxb/spinner';\n\n@Component({\n  selector: 'app-spinner-page-example',\n  template: `\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"save()\">Save the trip</button>\n  `,\n})\nexport class PageExample {\n  private readonly spinner = inject(BsSpinnerService);\n  private readonly left = signal(3);\n  private timer?: ReturnType<typeof setInterval>;\n\n  constructor() {\n    inject(DestroyRef).onDestroy(() => this.stop());\n  }\n\n  protected save(): void {\n    this.left.set(3);\n    this.spinner.show('global', {\n      text: () => `Saving. ${this.left()} seconds left`,\n      blur: true,\n      variant: 'primary',\n    });\n    this.timer = setInterval(() => {\n      this.left.update((left) => left - 1);\n      if (!this.left()) this.stop();\n    }, 1000);\n  }\n\n  private stop(): void {\n    if (!this.timer) return;\n    clearInterval(this.timer);\n    this.timer = undefined;\n    this.spinner.hide();\n  }\n}\n"
+        },
+        {
+          "id": "cards",
+          "title": "Over a part",
+          "text": "Each part listens to its own name. The first one needs two pieces of work, and stays covered until both are done.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsSpinner, BsSpinnerService } from '@whiteink/ngxb/spinner';\n\nconst wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));\n\n@Component({\n  selector: 'app-spinner-cards-example',\n  imports: [BsSpinner],\n  template: `\n    <div class=\"d-flex flex-wrap gap-4\">\n      <div class=\"card flex-fill\" bsSpinner=\"prices\">\n        <div class=\"card-body\">\n          <h3 class=\"fs-md\">Prices</h3>\n          <p>A night costs €84 on average.</p>\n          <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"loadPrices()\">\n            Load prices\n          </button>\n        </div>\n      </div>\n      <div class=\"card flex-fill\" bsSpinner=\"weather\">\n        <div class=\"card-body\">\n          <h3 class=\"fs-md\">Weather</h3>\n          <p>It will rain on Sunday.</p>\n          <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"loadWeather()\">\n            Load weather\n          </button>\n        </div>\n      </div>\n    </div>\n  `,\n})\nexport class CardsExample {\n  private readonly spinner = inject(BsSpinnerService);\n\n  protected loadPrices(): void {\n    this.spinner.withSpinner(wait(1000), { name: 'prices', text: 'Loading prices' });\n    this.spinner.withSpinner(wait(2500), { name: 'prices', text: 'Loading prices and taxes' });\n  }\n\n  protected loadWeather(): void {\n    this.spinner.withSpinner(wait(1500), { name: 'weather', type: 'dots' });\n  }\n}\n"
+        },
+        {
+          "id": "work",
+          "title": "As long as the work takes",
+          "text": "withSpinner takes a Promise or an Observable, and hides the spinner also after an error. With a delay, quick work does not make it flash.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsSpinner, BsSpinnerService } from '@whiteink/ngxb/spinner';\nimport { map, timer } from 'rxjs';\n\n@Component({\n  selector: 'app-spinner-work-example',\n  imports: [BsSpinner],\n  template: `\n    <div class=\"p-4 border rounded-5 mb-4\" bsSpinner=\"search\">\n      <p class=\"mb-0\" aria-live=\"polite\">{{ found() }}</p>\n    </div>\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"search(100)\">\n        A quick search\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"search(1500)\">\n        A slow search\n      </button>\n    </div>\n  `,\n})\nexport class WorkExample {\n  private readonly spinner = inject(BsSpinnerService);\n  protected readonly found = signal('Nothing found yet');\n\n  protected search(ms: number): void {\n    // In an app, this is a request of HttpClient.\n    const request = timer(ms).pipe(map(() => `${ms / 100} rooms found`));\n    this.spinner\n      .withSpinner(request, { name: 'search', delay: 200, text: 'Looking for rooms' })\n      .subscribe((found) => this.found.set(found));\n  }\n}\n"
+        },
+        {
+          "id": "looks",
+          "title": "Other looks",
+          "text": "With a boolean, it needs no service. The type, the size and the color can also be set for the whole app.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsSpinner, BsSpinnerOptions } from '@whiteink/ngxb/spinner';\n\n@Component({\n  selector: 'app-spinner-looks-example',\n  imports: [BsSpinner, FormsModule],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-end gap-4 mb-4\">\n      <div>\n        <label class=\"form-label\" for=\"spinner-type\">Type</label>\n        <select class=\"form-control\" id=\"spinner-type\" [(ngModel)]=\"type\">\n          @for (type of types; track type) {\n            <option [value]=\"type\">{{ type }}</option>\n          }\n        </select>\n      </div>\n      <label class=\"d-flex gap-2 mb-2\">\n        <input type=\"checkbox\" class=\"check\" [(ngModel)]=\"isLoading\" />\n        Loading\n      </label>\n    </div>\n    <div class=\"p-6 border rounded-5\" [bsSpinner]=\"isLoading()\" [spinnerOptions]=\"options()\">\n      <p>The night train leaves at 21:40 and arrives at 7:15.</p>\n      <button type=\"button\" class=\"btn-outline theme-primary\">Book a bed</button>\n    </div>\n  `,\n})\nexport class LooksExample {\n  protected readonly types = ['border', 'grow', 'dots', 'bars'] as const;\n  protected readonly type = signal<(typeof this.types)[number]>('bars');\n  protected readonly isLoading = signal(true);\n  protected readonly options = computed<BsSpinnerOptions>(() => ({\n    type: this.type(),\n    size: 'lg',\n    variant: 'success',\n  }));\n}\n"
+        }
+      ]
+    },
+    {
       "name": "stepper",
       "import": "@whiteink/ngxb/stepper",
       "description": "`[bsStepper]`, `[bsStep]` and `button[bsStepButton]`: the steps of something longer, in order if need be",
