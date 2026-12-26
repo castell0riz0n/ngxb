@@ -1,0 +1,59 @@
+/* Near the top, so that the field stays where it is while the list grows and shrinks. */
+.dialog {
+  --bs-dialog-width: var(--ngxb-command-width, 36rem);
+  max-block-size: min(
+    var(--ngxb-command-height, 28rem),
+    100% - var(--ngxb-command-offset, 12vh) - 1rem
+  );
+  margin-block-start: var(--ngxb-command-offset, 12vh);
+  overflow: hidden;
+}
+.form-control {
+  flex: none;
+  min-block-size: 3.25rem;
+  padding-inline: 1rem;
+  /* Below 16 pixels, an iPhone would zoom. */
+  font-size: max(1rem, 16px);
+  border: 0;
+  border-block-end: var(--bs-border-width) solid var(--bs-border-color-translucent);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+/* The field is the only thing that ever has the focus. The filled row shows where it is. */
+.form-control:focus {
+  outline: 0;
+  box-shadow: none;
+}
+.menu {
+  position: static;
+  display: block;
+  min-block-size: 0;
+  max-inline-size: none;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+}
+.menu-item {
+  min-block-size: 2.5rem;
+  scroll-margin-block: 2rem 0.25rem;
+}
+.hint {
+  margin-inline-start: auto;
+  font-size: var(--bs-font-size-xs);
+  color: var(--bs-fg-3);
+}
+.active .hint {
+  color: inherit;
+}
+@media (max-width: 575.98px) {
+  .dialog {
+    --ngxb-command-offset: 0.5rem;
+    max-inline-size: calc(100% - 1rem);
+  }
+  .menu-item {
+    min-block-size: 2.75rem;
+  }
+}

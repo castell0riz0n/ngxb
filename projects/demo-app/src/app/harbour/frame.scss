@@ -76,3 +76,10 @@
     font-size: 1rem;
   }
 }
+
+// Where there is no keyboard, its keys only take room.
+@media (max-width: 767.98px) {
+  .tools kbd {
+    display: none;
+  }
+}

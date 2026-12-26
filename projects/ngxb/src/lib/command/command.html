@@ -1,0 +1,92 @@
+<dialog bsDialog scrollable [attr.aria-label]="labels.title" [(open)]="open" (hidden)="onHidden()">
+  <input
+    class="form-control"
+    type="text"
+    role="combobox"
+    autofocus
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    enterkeyhint="go"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    aria-expanded="true"
+    [placeholder]="placeholder() ?? labels.placeholder"
+    [value]="query()"
+    [attr.aria-label]="labels.title"
+    [attr.aria-controls]="id"
+    [attr.aria-activedescendant]="activeId()"
+    (input)="onInput($event)"
+    (compositionend)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  />
+  <!-- A press in it must not take the focus from the field, nor Tab, which stops at what scrolls. -->
+  <div class="menu show" tabindex="-1" (mousedown)="$event.preventDefault()">
+    <div
+      role="listbox"
+      [id]="id"
+      [attr.aria-label]="labels.title"
+      [attr.aria-busy]="loading() || null"
+    >
+      @if (isDrawn()) {
+        @for (group of groups(); track group.name) {
+          @if (group.name) {
+            <div role="group" [attr.aria-label]="group.name">
+              <div class="menu-header" aria-hidden="true">{{ group.name }}</div>
+              <ng-container
+                [ngTemplateOutlet]="items"
+                [ngTemplateOutletContext]="{ $implicit: group }"
+              />
+            </div>
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="items"
+              [ngTemplateOutletContext]="{ $implicit: group }"
+            />
+          }
+        }
+      }
+    </div>
+    @if (loading()) {
+      <div class="combobox-no-results" aria-hidden="true">{{ labels.loading }}</div>
+    } @else if (isDrawn() && !count()) {
+      <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
+    }
+  </div>
+  <span class="visually-hidden" role="status">{{ status() }}</span>
+</dialog>
+
+<ng-template #items let-group>
+  @for (command of $any(group).commands; track command.id) {
+    @let index = group.start + $index;
+    <div
+      class="menu-item"
+      role="option"
+      [id]="id + '-' + index"
+      [class.active]="index === activeIndex()"
+      [class.disabled]="command.disabled"
+      [attr.aria-selected]="index === activeIndex()"
+      [attr.aria-disabled]="command.disabled || null"
+      (click)="choose(command)"
+    >
+      @if (item(); as custom) {
+        <ng-container
+          [ngTemplateOutlet]="custom.template"
+          [ngTemplateOutletContext]="{
+            $implicit: command,
+            active: index === activeIndex(),
+            query: query(),
+          }"
+        />
+      } @else {
+        @if (command.iconClass) {
+          <i [class]="command.iconClass" aria-hidden="true"></i>
+        }
+        <span [bsHighlight]="command.label" [query]="query()"></span>
+        @if (command.hint) {
+          <span class="hint">{{ command.hint }}</span>
+        }
+      }
+    </div>
+  }
+</ng-template>

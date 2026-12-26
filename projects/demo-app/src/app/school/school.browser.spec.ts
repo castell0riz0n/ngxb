@@ -80,6 +80,20 @@ describe('The school', () => {
     await expect.poll(() => school.students().length).toBe(48);
   });
 
+  it('goes to a student with the shortcut, and only opens its own palette', async () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    const school = await open('school');
+    const { name } = school.students()[5];
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await expect.element(page.getByRole('combobox', { name: 'Commands' })).toHaveFocus();
+    await userEvent.keyboard(`${name}{Enter}`);
+    await expect.poll(() => TestBed.inject(Router).url).toContain('/school/students?find=');
+    await expect
+      .poll(() => all('app-school-students tbody tr').map((row) => row.textContent))
+      .toEqual([expect.stringContaining(name)]);
+    vi.restoreAllMocks();
+  });
+
   describe('Overview', () => {
     it('lists who has to be called until everybody is', async () => {
       const school = await open('school');

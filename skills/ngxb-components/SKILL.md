@@ -116,6 +116,17 @@ Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/command
+
+`<bs-command>`: a palette of all that an app can do, opened with a shortcut and searched by typing.
+
+Settings: `provideBsConfig({ command: … })`, a `BsCommandConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCommandPalette` | `bs-command` | `commands*` `open↔` `query↔` `shortcut` `placeholder` `loading` `filtered` | `run` |
+| `BsCommandItem` | `ng-template[bsCommandItem]` |  |  |
+
 ## @whiteink/ngxb/context-menu
 
 `[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger.

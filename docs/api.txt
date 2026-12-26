@@ -843,6 +843,102 @@ export declare class BsHighlight {
 }
 export {};
 
+// whiteink-ngxb-command
+export interface BsCommand {
+    id: string;
+    label: string;
+    group?: string;
+    keywords?: readonly string[];
+    hint?: string;
+    iconClass?: string;
+    disabled?: boolean;
+    action?: () => void;
+}
+export interface BsCommandLabels {
+    title: string;
+    placeholder: string;
+    noResults: string;
+    loading: string;
+    results: (count: number) => string;
+}
+export interface BsCommandConfig {
+    shortcut?: string;
+    labels?: Partial<BsCommandLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        command?: BsCommandConfig;
+    }
+}
+export interface BsCommandItemContext {
+    $implicit: BsCommand;
+    active: boolean;
+    query: string;
+}
+export declare class BsCommandItem {
+    readonly template: TemplateRef<BsCommandItemContext>;
+    static ngTemplateContextGuard(_: BsCommandItem, context: unknown): context is BsCommandItemContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCommandItem, "ng-template[bsCommandItem]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsCommandPalette {
+    readonly commands: import("@angular/core").InputSignal<readonly BsCommand[]>;
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly query: import("@angular/core").ModelSignal<string>;
+    readonly shortcut: import("@angular/core").InputSignal<string | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly filtered: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly run: import("@angular/core").OutputEmitterRef<BsCommand>;
+    readonly shortcutLabel: import("@angular/core").Signal<string>;
+    readonly ariaShortcut: import("@angular/core").Signal<null | string>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsCommandPalette, "bs-command", [
+        "bsCommand"
+    ], {
+        "commands": {
+            "alias": "commands";
+            "required": true;
+            "isSignal": true;
+        };
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "query": {
+            "alias": "query";
+            "required": false;
+            "isSignal": true;
+        };
+        "shortcut": {
+            "alias": "shortcut";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+        "filtered": {
+            "alias": "filtered";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "query": "queryChange";
+        "run": "run";
+    }, [
+        "item"
+    ], never, true, never>;
+}
+
 // whiteink-ngxb-context-menu
 interface BsContextMenuItem<T = unknown> {
     type?: 'checkbox' | 'divider' | 'header' | 'item' | 'radio';
@@ -6196,5 +6292,9 @@ export declare abstract class ɵDialogOpener {
 export interface ɵDragHandlers {
     onMove: (event: PointerEvent) => void;
     onEnd: (isDone: boolean, event?: PointerEvent) => void;
+}
+export interface ɵShortcut {
+    aria: Signal<null | string>;
+    label: Signal<string>;
 }
 export {};

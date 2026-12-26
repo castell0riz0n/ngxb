@@ -2658,6 +2658,351 @@
       ]
     },
     {
+      "name": "command",
+      "import": "@whiteink/ngxb/command",
+      "description": "`<bs-command>`: a palette of all that an app can do, opened with a shortcut and searched by typing",
+      "config": {
+        "key": "command",
+        "type": "BsCommandConfig"
+      },
+      "exports": [
+        {
+          "name": "BsCommandPalette",
+          "kind": "component",
+          "description": "A palette of commands: people press a shortcut, type a few letters, and press Enter.",
+          "selector": "bs-command",
+          "exportAs": "bsCommand",
+          "inputs": [
+            {
+              "name": "commands",
+              "type": "readonly BsCommand[]",
+              "required": true,
+              "description": "Required. What people can find."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Two-way. Set it from a button, too: not everybody has keys."
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "default": "''",
+              "model": true,
+              "description": "What was typed. Empty again once it is closed."
+            },
+            {
+              "name": "shortcut",
+              "type": "string | undefined",
+              "description": "Such as `Control+K`, which is ⌘K on a Mac. `''` for none.",
+              "default": "'Control+K'"
+            },
+            {
+              "name": "placeholder",
+              "type": "string | undefined",
+              "description": "The text in the empty field. Default: of the settings."
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "default": "false",
+              "description": "More of them are on their way."
+            },
+            {
+              "name": "filtered",
+              "type": "boolean",
+              "default": "false",
+              "description": "The app has searched already, for one on its server. Shows all in the given order."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "run",
+              "type": "BsCommand"
+            }
+          ],
+          "members": [
+            {
+              "name": "shortcutLabel",
+              "type": "Signal<string>",
+              "description": "For a `<kbd>` on the button that opens it."
+            },
+            {
+              "name": "ariaShortcut",
+              "type": "Signal<null | string>",
+              "description": "For the `aria-keyshortcuts` of that button."
+            }
+          ]
+        },
+        {
+          "name": "BsCommandItem",
+          "kind": "directive",
+          "description": "Draws each command of a palette.",
+          "selector": "ng-template[bsCommandItem]",
+          "context": "BsCommandItemContext"
+        },
+        {
+          "name": "BsCommand",
+          "kind": "interface",
+          "description": "Something that people can find by its name and do.",
+          "code": "interface BsCommand {\n    /** Different for each. */\n    id: string;\n    label: string;\n    /** The heading it stands under. */\n    group?: string;\n    /** Other words that find it. They are not shown. */\n    keywords?: readonly string[];\n    /** A short text at the end, such as its own shortcut. */\n    hint?: string;\n    /** Classes of an icon, such as `bi bi-gear`. */\n    iconClass?: string;\n    disabled?: boolean;\n    /** Called once the palette closes. `(run)` tells of it, too. */\n    action?: () => void;\n}"
+        },
+        {
+          "name": "BsCommandConfig",
+          "kind": "interface",
+          "code": "interface BsCommandConfig {\n    /** Default `Control+K`, which is ⌘K on a Mac. `''` for none. */\n    shortcut?: string;\n    labels?: Partial<BsCommandLabels>;\n}"
+        },
+        {
+          "name": "BsCommandItemContext",
+          "kind": "interface",
+          "code": "interface BsCommandItemContext {\n    $implicit: BsCommand;\n    /** The arrow keys are on it. */\n    active: boolean;\n    /** What was typed. */\n    query: string;\n}"
+        },
+        {
+          "name": "BsCommandLabels",
+          "kind": "interface",
+          "code": "interface BsCommandLabels {\n    /** The name of the dialog and of its field. */\n    title: string;\n    placeholder: string;\n    noResults: string;\n    loading: string;\n    /** Read out while people type. */\n    results: (count: number) => string;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "<bs-command>",
+          "text": "It shows nothing until it is open. exportAs bsCommand.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "commands",
+              "readonly BsCommand[]",
+              "",
+              "Required. What people can find."
+            ],
+            [
+              "open",
+              "boolean",
+              "false",
+              "Two-way. Set it from a button, too: not everybody has keys."
+            ],
+            [
+              "query",
+              "string",
+              "''",
+              "Two-way. What was typed. Empty again once it is closed."
+            ],
+            [
+              "shortcut",
+              "string",
+              "'Control+K'",
+              "The keys that open and close it. Control is ⌘ on a Mac. '' for none. It does nothing while another dialog is open."
+            ],
+            [
+              "placeholder",
+              "string",
+              "of the settings",
+              "The text in the empty field."
+            ],
+            [
+              "loading",
+              "boolean",
+              "false",
+              "Says that more are on their way."
+            ],
+            [
+              "filtered",
+              "boolean",
+              "false",
+              "The app has searched already. Shows all, in your order."
+            ],
+            [
+              "(run)",
+              "BsCommand",
+              "",
+              "One was chosen. Its own action is called right after."
+            ],
+            [
+              "shortcutLabel()",
+              "string",
+              "",
+              "Such as Ctrl+K or ⌘K, for a kbd on your button."
+            ],
+            [
+              "ariaShortcut()",
+              "string | null",
+              "",
+              "The same for aria-keyshortcuts."
+            ]
+          ]
+        },
+        {
+          "title": "BsCommand",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "id",
+              "string",
+              "Different for each."
+            ],
+            [
+              "label",
+              "string",
+              "What it does, in a few words."
+            ],
+            [
+              "group",
+              "string",
+              "The heading it stands under. Those without one come first."
+            ],
+            [
+              "keywords",
+              "readonly string[]",
+              "Other words that find it. They are not shown."
+            ],
+            [
+              "hint",
+              "string",
+              "A short text at the end of the row, such as its own shortcut."
+            ],
+            [
+              "iconClass",
+              "string",
+              "Classes of an icon, such as 'bi bi-gear'."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "It is there, but cannot be chosen."
+            ],
+            [
+              "action",
+              "() => void",
+              "What it does. Or listen to (run)."
+            ]
+          ]
+        },
+        {
+          "title": "ng-template bsCommandItem",
+          "text": "Draws each row.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "$implicit",
+              "BsCommand",
+              "The command."
+            ],
+            [
+              "active",
+              "boolean",
+              "The arrow keys are on it."
+            ],
+            [
+              "query",
+              "string",
+              "What was typed, for bsHighlight."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-command-width",
+              "36rem",
+              "As wide as it gets."
+            ],
+            [
+              "--ngxb-command-height",
+              "28rem",
+              "As high as it gets. The list scrolls."
+            ],
+            [
+              "--ngxb-command-offset",
+              "12vh",
+              "How far it is from the top. 0.5rem on a phone."
+            ]
+          ]
+        },
+        {
+          "title": "Settings",
+          "text": "provideBsConfig({ command: { … } }).",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "shortcut",
+              "'Control+K'",
+              "For all that have none of their own."
+            ],
+            [
+              "labels.title",
+              "'Commands'",
+              "The name of the dialog and of its field."
+            ],
+            [
+              "labels.placeholder",
+              "'What do you want to do?'",
+              "The text in the empty field."
+            ],
+            [
+              "labels.noResults",
+              "'Nothing found'",
+              "Shown and read out."
+            ],
+            [
+              "labels.loading",
+              "'Loading…'",
+              "Shown and read out."
+            ],
+            [
+              "labels.results",
+              "(count) => '3 results'",
+              "Read out while people type."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Commands of an app",
+          "text": "Press the shortcut or the button, type a few letters, and press Enter. Words of the name and the keywords count, in any order: try “size” or “let new”.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCommandPalette],\n  template: `\n    <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"open.set(true)\">\n      What do you want to do?\n      @if (palette.shortcutLabel()) {\n        <kbd>{{ palette.shortcutLabel() }}</kbd>\n      }\n    </button>\n    <bs-command\n      #palette=\"bsCommand\"\n      shortcut=\"Control+Shift+K\"\n      [commands]=\"commands\"\n      [(open)]=\"open\"\n      (run)=\"done.set($event.label)\"\n    />\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ done() ? 'Done: ' + done() : 'Nothing done yet' }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly open = signal(false);\n  protected readonly done = signal('');\n  protected readonly commands: BsCommand[] = [\n    {\n      id: 'new',\n      label: 'New letter',\n      group: 'Letters',\n      iconClass: 'bi bi-envelope',\n      keywords: ['write', 'mail'],\n      hint: 'N',\n    },\n    {\n      id: 'search',\n      label: 'Search the letters',\n      group: 'Letters',\n      iconClass: 'bi bi-search',\n      hint: '/',\n    },\n    {\n      id: 'send',\n      label: 'Send again',\n      group: 'Letters',\n      iconClass: 'bi bi-send',\n      disabled: true,\n    },\n    {\n      id: 'dark',\n      label: 'Dark colours',\n      group: 'Look',\n      iconClass: 'bi bi-moon',\n      keywords: ['night', 'theme'],\n    },\n    {\n      id: 'bigger',\n      label: 'Bigger letters',\n      group: 'Look',\n      iconClass: 'bi bi-type',\n      keywords: ['font', 'size', 'zoom'],\n    },\n  ];\n}\n"
+        },
+        {
+          "id": "server",
+          "title": "Searched on a server",
+          "text": "With filtered, it shows what the app gives it. Listen to query, and set loading while the answer is on its way.",
+          "source": "import { Component, effect, signal, untracked } from '@angular/core';\nimport { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';\n\nconst PLACES = ['Bergen', 'Bremen', 'Bristol', 'Porto', 'Piraeus', 'Split', 'Riga', 'Turku'];\n\n@Component({\n  selector: 'app-server-example',\n  imports: [BsCommandPalette],\n  template: `\n    <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"open.set(true)\">\n      Find a port\n    </button>\n    <bs-command\n      filtered\n      shortcut=\"\"\n      placeholder=\"The name of a port\"\n      [commands]=\"found()\"\n      [loading]=\"loading()\"\n      [(open)]=\"open\"\n      [(query)]=\"query\"\n      (run)=\"chosen.set($event.label)\"\n    />\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ chosen() || 'No port yet' }}</p>\n  `,\n})\nexport class ServerExample {\n  protected readonly open = signal(false);\n  protected readonly query = signal('');\n  protected readonly loading = signal(false);\n  protected readonly found = signal<BsCommand[]>([]);\n  protected readonly chosen = signal('');\n\n  constructor() {\n    effect((onCleanup) => {\n      const query = this.query().trim().toLowerCase();\n      if (!this.open()) return;\n      untracked(() => this.loading.set(true));\n      // As a server would answer. An answer to an older question is not waited for.\n      const timer = setTimeout(() => {\n        const places = PLACES.filter((name) => name.toLowerCase().includes(query));\n        this.found.set(places.map((label) => ({ id: label, label })));\n        this.loading.set(false);\n      }, 400);\n      onCleanup(() => clearTimeout(timer));\n    });\n  }\n}\n"
+        },
+        {
+          "id": "rows",
+          "title": "Rows of your own",
+          "text": "A template draws each row. It gets the command, what was typed, and whether the arrow keys are on it.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsAvatar } from '@whiteink/ngxb/avatar';\nimport { BsHighlight } from '@whiteink/ngxb/combobox';\nimport { BsCommand, BsCommandItem, BsCommandPalette } from '@whiteink/ngxb/command';\n\n@Component({\n  selector: 'app-rows-example',\n  imports: [BsAvatar, BsCommandItem, BsCommandPalette, BsHighlight],\n  template: `\n    <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"open.set(true)\">\n      Call someone\n    </button>\n    <bs-command\n      shortcut=\"\"\n      placeholder=\"Name or place\"\n      [commands]=\"people\"\n      [(open)]=\"open\"\n      (run)=\"called.set($event.label)\"\n    >\n      <ng-template bsCommandItem let-person let-query=\"query\">\n        <bs-avatar size=\"sm\" [name]=\"person.label\" />\n        <span>\n          <span [bsHighlight]=\"person.label\" [query]=\"query\"></span>\n          <small class=\"d-block\">{{ person.hint }}</small>\n        </span>\n      </ng-template>\n    </bs-command>\n    <p class=\"mt-3 mb-0\" role=\"status\">\n      {{ called() ? 'Calling ' + called() : 'Nobody called yet' }}\n    </p>\n  `,\n})\nexport class RowsExample {\n  protected readonly open = signal(false);\n  protected readonly called = signal('');\n  protected readonly people: BsCommand[] = [\n    { id: '1', label: 'Ingrid Moe', hint: 'Bergen', keywords: ['Bergen'] },\n    { id: '2', label: 'Tomas Reis', hint: 'Porto', keywords: ['Porto'] },\n    { id: '3', label: 'Eleni Vasil', hint: 'Piraeus', keywords: ['Piraeus'] },\n  ];\n}\n"
+        }
+      ]
+    },
+    {
       "name": "context-menu",
       "import": "@whiteink/ngxb/context-menu",
       "description": "`[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger",

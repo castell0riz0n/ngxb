@@ -11,10 +11,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsSearchField } from '@whiteink/ngxb/search-input';
+import { SECTIONS as HARBOUR } from '../harbour/sections';
 import { GROUPS, PAGES } from '../pages';
+import { WORDS } from '../pages-words';
+import { SECTIONS as SCHOOL } from '../school/sections';
 import { DisplaySettings } from './display-settings';
 import { ANGULAR, BOOTSTRAP, LINKS, VERSION } from './links';
 import { Mark } from './mark';
@@ -24,6 +28,7 @@ import { NpmIcon } from './npm-icon';
 @Component({
   selector: 'app-shell',
   imports: [
+    BsCommandPalette,
     BsDrawer,
     BsDrawerDismiss,
     BsPopover,
@@ -39,6 +44,7 @@ import { NpmIcon } from './npm-icon';
   styleUrl: './shell.scss',
 })
 export class Shell {
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
@@ -50,6 +56,35 @@ export class Shell {
   /** On a small screen the list is a drawer. */
   protected readonly listOpen = signal(false);
   protected readonly search = signal('');
+  protected readonly isFinding = signal(false);
+  protected readonly commands: BsCommand[] = [
+    ...GROUPS.flatMap(({ title, pages }) =>
+      pages.map((page) => ({
+        id: page.id,
+        label: page.title,
+        group: title,
+        keywords: [...WORDS[page.id], page.id],
+      })),
+    ),
+    ...SCHOOL.map(({ id, title, description }) => ({
+      id,
+      label: title,
+      group: 'School demo',
+      keywords: ['school', description],
+    })),
+    ...HARBOUR.map(({ id, title, description }) => ({
+      id,
+      label: title,
+      group: 'Harbour demo',
+      keywords: ['harbour', description],
+    })),
+    {
+      id: 'theme-studio',
+      label: 'Theme studio',
+      group: 'Tools',
+      keywords: ['colours', 'css variables', 'dark'],
+    },
+  ];
   protected readonly groups = computed(() => {
     const text = this.search().trim().toLowerCase();
     return GROUPS.map(({ title, pages }) => ({
@@ -66,18 +101,20 @@ export class Shell {
 
   constructor() {
     let last = '';
-    inject(Router)
-      .events.pipe(takeUntilDestroyed())
-      .subscribe((event) => {
-        if (!(event instanceof NavigationEnd)) return;
-        const [path] = event.urlAfterRedirects.split(/[?#]/);
-        if (path === last) return;
-        last = path;
-        this.place.set(path.split('/')[1]);
-        // The page scrolls by itself on a wide screen, and with the window on a small one.
-        this.page().nativeElement.scrollTop = 0;
-        this.document.documentElement.scrollTop = 0;
-      });
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (!(event instanceof NavigationEnd)) return;
+      const [path] = event.urlAfterRedirects.split(/[?#]/);
+      if (path === last) return;
+      last = path;
+      this.place.set(path.split('/')[1]);
+      // The page scrolls by itself on a wide screen, and with the window on a small one.
+      this.page().nativeElement.scrollTop = 0;
+      this.document.documentElement.scrollTop = 0;
+    });
+  }
+
+  protected go({ id }: BsCommand): void {
+    this.router.navigateByUrl(`/${id}`);
   }
 
   protected openList(): void {

@@ -97,6 +97,17 @@ describe('The harbour', () => {
     await expect.element(page.getByText(/^Aurora Bay may leave/)).toBeVisible();
   });
 
+  it('goes to a ship, and inspects, from its palette', async () => {
+    const harbour = await open('harbour');
+    await press(/^Go to/);
+    await userEvent.keyboard('marit{Enter}');
+    await expect.poll(() => TestBed.inject(Router).url).toBe('/harbour/berths');
+    expect(harbour.call()).toBe('marit');
+    await press(/^Go to/);
+    await userEvent.keyboard('inspect{Enter}');
+    await expect.element(button('Inspect')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('lets the water fall with the time', async () => {
     await open('harbour');
     const hull = all('.ship')[0];

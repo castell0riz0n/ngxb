@@ -53,6 +53,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/menu/page').then((module) => module.PAGE),
       },
       {
+        id: 'command',
+        title: 'Command palette',
+        load: () => import('./pages/command/page').then((module) => module.PAGE),
+      },
+      {
         id: 'context-menu',
         title: 'Context menu',
         load: () => import('./pages/context-menu/page').then((module) => module.PAGE),

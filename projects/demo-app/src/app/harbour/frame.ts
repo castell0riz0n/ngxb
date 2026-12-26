@@ -19,6 +19,7 @@ import {
 } from '@angular/router';
 import { BS_APPEARANCE } from '@whiteink/ngxb';
 import { BsButtonToggle } from '@whiteink/ngxb/button';
+import { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { filter, map } from 'rxjs';
 import { DemoSettings } from '../core/settings';
@@ -34,6 +35,7 @@ import { Harbour } from './store';
   selector: 'app-harbour',
   imports: [
     BsButtonToggle,
+    BsCommandPalette,
     BsDrawer,
     BsDrawerDismiss,
     CodeBlock,
@@ -77,6 +79,39 @@ export class HarbourFrame {
 
   protected readonly isInspecting = signal(false);
   protected readonly isLookOpen = signal(false);
+  protected readonly commandsOpen = signal(false);
+  protected readonly commands = computed<BsCommand[]>(() => [
+    {
+      id: 'inspect',
+      label: this.isInspecting() ? 'Stop inspecting' : 'Inspect the parts of this page',
+      keywords: ['how', 'code', 'source'],
+      iconClass: 'bi bi-search',
+      action: () => this.isInspecting.update((is) => !is),
+    },
+    {
+      id: 'look',
+      label: 'Change the look',
+      keywords: ['theme', 'colours', 'dark', 'density', 'direction'],
+      iconClass: 'bi bi-palette',
+      action: () => this.isLookOpen.set(true),
+    },
+    ...SECTIONS.map(({ id, title, description }) => ({
+      id,
+      label: title,
+      group: 'Pages',
+      keywords: [description],
+      action: () => this.router.navigateByUrl(`/${id}`),
+    })),
+    ...this.harbour.calls().map(({ id, ship }) => ({
+      id: `call-${id}`,
+      label: ship,
+      group: 'Ships in the plan',
+      action: () => {
+        this.harbour.call.set(id);
+        this.router.navigateByUrl('/harbour/berths');
+      },
+    })),
+  ]);
   /** The part in the drawer, or nothing. Another page has other parts. */
   protected readonly shown = linkedSignal({ source: this.section, computation: () => '' });
 

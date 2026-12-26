@@ -128,6 +128,10 @@ Say why it is empty, and give the one button that changes it. A search without a
 - `<bs-rating>` is a form control with `number | null`. `step="0.5"` gives halves. `readonly` shows an average such as `4.3`, to the nearest half.
 - Progress, spinner and rating need a name for screen readers: `aria-label` or `aria-labelledby` on the progress and the rating.
 
+## Command palette
+
+`<bs-command [commands]="commands" [(open)]="open" />` opens with Control+K, or ⌘K on a Mac. Put a button beside it that sets `open`, since not everybody has a keyboard. A command is `{ id, label, group?, keywords?, hint?, iconClass?, disabled?, action? }`: give it the other words that people may type as `keywords`. For a search on a server, set `filtered`, listen to `query` and set `loading`. One palette per page has the shortcut: give any other `shortcut=""`.
+
 ## Sparkline
 
 `<bs-sparkline [values]="visitors" aria-label="From 81 on Monday to 132 today" />` draws numbers as a line, or as bars with `type="bar"`, in the height of a text. Say in the `aria-label` what it shows. Leave the label out only when the same stands beside it. `null` leaves a gap, and `min` and `max` give several the same scale. It is no chart: for axes and values to point at, use a library for charts.
