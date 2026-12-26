@@ -97,7 +97,12 @@
     </ng-template>
     <ng-container bsColumn="name" header="Name" width="15rem" sticky="start" sortable>
       <ng-template [bsCell]="found()" let-student>
-        <span class="who">
+        <span
+          class="who"
+          [bsContextMenu]="actions"
+          [bsContextMenuData]="student"
+          [bsContextMenuLabel]="student.name"
+        >
           <bs-avatar size="sm" [name]="student.name" aria-hidden="true" /> {{ student.name }}
         </span>
       </ng-template>
@@ -157,7 +162,11 @@
 } @else {
   <ul class="cards">
     @for (student of cards(); track student.number) {
-      <li>
+      <li
+        [bsContextMenu]="actions"
+        [bsContextMenuData]="student"
+        [bsContextMenuLabel]="student.name"
+      >
         <bs-avatar size="lg" [name]="student.name" aria-hidden="true" />
         <div class="person">
           <button type="button" class="open" (click)="open(student)">{{ student.name }}</button>

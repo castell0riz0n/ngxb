@@ -695,6 +695,75 @@ export declare class BsHighlight {
 }
 export {};
 
+// whiteink-ngxb-context-menu
+interface BsContextMenuItem<T = unknown> {
+    type?: 'checkbox' | 'divider' | 'header' | 'item' | 'radio';
+    label?: string;
+    icon?: string;
+    shortcut?: string;
+    checked?: boolean;
+    disabled?: boolean;
+    danger?: boolean;
+    items?: readonly BsContextMenuItem<T>[];
+    action?: (data: T) => void;
+}
+type BsContextMenuContent<T = unknown> = ((data: T) => readonly BsContextMenuItem<T>[]) | TemplateRef<{
+    $implicit: T;
+}> | readonly BsContextMenuItem<T>[];
+type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;
+interface BsContextMenuOptions {
+    ariaLabel?: string;
+    sheetOnMobile?: BsSheetOnMobile;
+}
+interface BsContextMenuRef {
+    close(): void;
+}
+export declare class BsContextMenuService {
+    open<T>(event: BsContextMenuPoint, content: BsContextMenuContent<T>, data: T, options?: BsContextMenuOptions): BsContextMenuRef;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsContextMenu<T> {
+    readonly bsContextMenu: import("@angular/core").InputSignal<BsContextMenuContent<T> | null | undefined>;
+    readonly bsContextMenuData: import("@angular/core").InputSignal<T | undefined>;
+    readonly bsContextMenuDataAt: import("@angular/core").InputSignal<((point: BsContextMenuPoint) => T) | null | undefined>;
+    readonly bsContextMenuLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly contextMenuOpen: import("@angular/core").OutputEmitterRef<T>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsContextMenu<any>, "[bsContextMenu]", [
+        "bsContextMenu"
+    ], {
+        "bsContextMenu": {
+            "alias": "bsContextMenu";
+            "required": true;
+            "isSignal": true;
+        };
+        "bsContextMenuData": {
+            "alias": "bsContextMenuData";
+            "required": false;
+            "isSignal": true;
+        };
+        "bsContextMenuDataAt": {
+            "alias": "bsContextMenuDataAt";
+            "required": false;
+            "isSignal": true;
+        };
+        "bsContextMenuLabel": {
+            "alias": "bsContextMenuLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "contextMenuOpen": "contextMenuOpen";
+    }, never, never, true, never>;
+}
+export type { BsContextMenuContent, BsContextMenuItem, BsContextMenuOptions, BsContextMenuPoint, BsContextMenuRef };
+
 // whiteink-ngxb-copy-button
 export interface BsCopyButtonLabels {
     copy: string;

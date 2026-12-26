@@ -3,6 +3,7 @@ import { BsAvatar } from '@whiteink/ngxb/avatar';
 import { BsBottomSheetDismiss, BsBottomSheetTag } from '@whiteink/ngxb/bottom-sheet';
 import { BsButtonToggle } from '@whiteink/ngxb/button';
 import { BsCollapse, BsCollapseToggle } from '@whiteink/ngxb/collapse';
+import { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';
 import { BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsEmptyState } from '@whiteink/ngxb/empty-state';
 import { BsMultiselect } from '@whiteink/ngxb/multiselect';
@@ -28,6 +29,7 @@ import { StudentDetails } from './student-details';
     BsCollapse,
     BsCollapseToggle,
     BsColumn,
+    BsContextMenu,
     BsDataGrid,
     BsEmptyState,
     BsGridToolbar,
@@ -83,6 +85,18 @@ export class Students {
   /** Whose actions are in the sheet. */
   protected readonly current = signal<Student | null>(null);
   protected readonly sheetOpen = signal(false);
+
+  /** After a right click. The same can be done with the buttons. */
+  protected readonly actions: BsContextMenuItem<Student>[] = [
+    { label: 'Open the details', icon: 'bi bi-person', action: (student) => this.open(student) },
+    { type: 'divider' },
+    {
+      label: 'Remove from the school',
+      icon: 'bi bi-trash',
+      danger: true,
+      action: (student) => this.remove(student),
+    },
+  ];
 
   constructor() {
     afterNextRender(() => {

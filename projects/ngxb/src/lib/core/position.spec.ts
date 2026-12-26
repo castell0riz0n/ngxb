@@ -33,6 +33,22 @@ describe('ɵcomputePosition', () => {
   it('shifts back from the left edge', () =>
     expect(at({ placement: 'bottom-end' }, { x: 0 }).x).toBe(8));
 
+  describe('at a point', () => {
+    const point = (x: number, y: number, rtl = false) => at({ rtl }, { x, y, width: 0, height: 0 });
+
+    it('starts right there', () => expect(point(500, 100)).toMatchObject({ x: 500, y: 100 }));
+    it('goes to the left in RTL', () => expect(point(500, 100, true).x).toBe(200));
+    it('flips near the edges', () => {
+      expect(point(1200, 100).x).toBe(900);
+      expect(point(100, 100, true).x).toBe(100);
+      expect(point(500, 700)).toMatchObject({ side: 'top', y: 380 });
+    });
+    it('stays in the window when neither side fits', () =>
+      expect(
+        at({ viewport: { width: 320, height: 800 } }, { x: 160, y: 100, width: 0, height: 0 }).x,
+      ).toBe(12));
+  });
+
   it('keeps the gap that is asked for', () => {
     expect(at({ gap: 10 })).toMatchObject({ y: 150, maxHeight: 642 });
     expect(at({ gap: 10, placement: 'top' }, { y: 500 }).y).toBe(170);

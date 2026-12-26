@@ -111,6 +111,16 @@ Settings: `provideBsConfig({ combobox: … })`, a `BsComboboxConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/context-menu
+
+`[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsContextMenu` | `[bsContextMenu]` | `bsContextMenu*` `bsContextMenuData` `bsContextMenuDataAt` `bsContextMenuLabel` `sheetOnMobile` | `contextMenuOpen` |
+
+Also: `BsContextMenuService`.
+
 ## @whiteink/ngxb/copy-button
 
 `[bsCopy]` and `bs-copy-button`: copy a text to the clipboard, and say that it is copied.

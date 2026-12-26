@@ -53,6 +53,7 @@
     "./carousel": "./src/lib/carousel/public-api.ts",
     "./collapse": "./src/lib/collapse/public-api.ts",
     "./combobox": "./src/lib/combobox/public-api.ts",
+    "./context-menu": "./src/lib/context-menu/public-api.ts",
     "./copy-button": "./src/lib/copy-button/public-api.ts",
     "./datepicker": "./src/lib/datepicker/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",

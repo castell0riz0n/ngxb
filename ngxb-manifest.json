@@ -2334,6 +2334,277 @@
       ]
     },
     {
+      "name": "context-menu",
+      "import": "@whiteink/ngxb/context-menu",
+      "description": "`[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger",
+      "exports": [
+        {
+          "name": "BsContextMenu",
+          "kind": "directive",
+          "generics": "T",
+          "description": "Opens a menu on a right click, on the keys for it, or when a finger rests on the element.",
+          "selector": "[bsContextMenu]",
+          "exportAs": "bsContextMenu",
+          "inputs": [
+            {
+              "name": "bsContextMenu",
+              "type": "BsContextMenuContent<T> | null | undefined",
+              "required": true,
+              "description": "Without one, the browser shows its own."
+            },
+            {
+              "name": "bsContextMenuData",
+              "type": "T | undefined",
+              "description": "What the template and the actions get."
+            },
+            {
+              "name": "bsContextMenuDataAt",
+              "type": "((point: BsContextMenuPoint) => T) | null | undefined",
+              "description": "Works the data out from where it opens, for an area with no element for each part."
+            },
+            {
+              "name": "bsContextMenuLabel",
+              "type": "string | undefined",
+              "description": "The name for screen readers.",
+              "default": "'Context menu'"
+            },
+            {
+              "name": "sheetOnMobile",
+              "type": "BsSheetOnMobile",
+              "default": "'auto'",
+              "description": "As for a menu: a sheet at the bottom of a small window."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "contextMenuOpen",
+              "type": "T",
+              "description": "Before it opens."
+            }
+          ]
+        },
+        {
+          "name": "BsContextMenuService",
+          "kind": "service",
+          "description": "Opens a menu at a point of the window. Only one is open at a time.",
+          "members": [
+            {
+              "name": "open",
+              "type": "<T>(event: BsContextMenuPoint, content: BsContextMenuContent<T>, data: T, options?: BsContextMenuOptions | undefined) => BsContextMenuRef",
+              "description": "Opens it where the event happened, and focuses its first item."
+            }
+          ]
+        },
+        {
+          "name": "BsContextMenuItem",
+          "kind": "interface",
+          "description": "An item of a context menu. With `items`, it opens a submenu.",
+          "code": "interface BsContextMenuItem<T = unknown> {\n    /** Default `'item'`. A divider needs no label. */\n    type?: 'checkbox' | 'divider' | 'header' | 'item' | 'radio';\n    label?: string;\n    /** Classes of an icon, such as `bi bi-trash`. */\n    icon?: string;\n    /** As in `aria-keyshortcuts`, such as `Control+D`. Only shown: the app listens for the keys. */\n    shortcut?: string;\n    /** Of a checkbox or a radio item. The action changes it. */\n    checked?: boolean;\n    disabled?: boolean;\n    /** For what cannot be undone. */\n    danger?: boolean;\n    items?: readonly BsContextMenuItem<T>[];\n    /** Gets what the menu was opened for. The menu closes. */\n    action?: (data: T) => void;\n}"
+        },
+        {
+          "name": "BsContextMenuOptions",
+          "kind": "interface",
+          "code": "interface BsContextMenuOptions {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
+        },
+        {
+          "name": "BsContextMenuRef",
+          "kind": "interface",
+          "code": "interface BsContextMenuRef {\n    close(): void;\n}"
+        },
+        {
+          "name": "BsContextMenuContent",
+          "kind": "type",
+          "description": "A template with `.menu-item` buttons, items, or a function that makes them for the data.",
+          "code": "type BsContextMenuContent<T = unknown> = ((data: T) => readonly BsContextMenuItem<T>[]) | TemplateRef<{\n    $implicit: T;\n}> | readonly BsContextMenuItem<T>[];"
+        },
+        {
+          "name": "BsContextMenuPoint",
+          "kind": "type",
+          "description": "Where the menu opens. A `MouseEvent` is one.",
+          "code": "type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Inputs",
+          "text": "For [bsContextMenu], on any element. One inside another wins.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsContextMenu",
+              "BsContextMenuContent<T> | null",
+              "",
+              "Items, a function that makes them for the data, or a template with menu-item buttons. With null, the browser shows its own menu."
+            ],
+            [
+              "bsContextMenuData",
+              "T",
+              "none",
+              "What the template, the function and the actions get."
+            ],
+            [
+              "bsContextMenuDataAt",
+              "(point: BsContextMenuPoint) => T",
+              "none",
+              "Works the data out from clientX and clientY, for an area with no element for each part."
+            ],
+            [
+              "bsContextMenuLabel",
+              "string",
+              "'Context menu'",
+              "The name for screen readers."
+            ],
+            [
+              "sheetOnMobile",
+              "boolean | 'auto'",
+              "'auto'",
+              "As for a menu: a sheet at the bottom of a small window."
+            ]
+          ]
+        },
+        {
+          "title": "Outputs",
+          "columns": [
+            "Name",
+            "When"
+          ],
+          "rows": [
+            [
+              "contextMenuOpen",
+              "Before it opens, with the data. A good moment to choose the row."
+            ]
+          ]
+        },
+        {
+          "title": "BsContextMenuItem",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "type",
+              "'item' | 'checkbox' | 'radio' | 'divider' | 'header'",
+              "What it is. Default 'item'."
+            ],
+            [
+              "label",
+              "string",
+              "The text. A divider needs none."
+            ],
+            [
+              "icon",
+              "string",
+              "Classes of an icon, such as bi bi-trash."
+            ],
+            [
+              "shortcut",
+              "string",
+              "Such as Control+D. Only shown and read out: the app listens for the keys."
+            ],
+            [
+              "checked",
+              "boolean",
+              "Of a checkbox or a radio item. The action changes it."
+            ],
+            [
+              "disabled, danger",
+              "boolean",
+              "Cannot be chosen; cannot be undone."
+            ],
+            [
+              "items",
+              "BsContextMenuItem<T>[]",
+              "A submenu, as deep as you like."
+            ],
+            [
+              "action",
+              "(data: T) => void",
+              "What it does. The menu closes."
+            ]
+          ]
+        },
+        {
+          "title": "BsContextMenuService",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "open(event, content, data, options?)",
+              "Opens it where the event happened and returns an object with close(). The options are ariaLabel and sheetOnMobile. Call event.preventDefault() yourself."
+            ]
+          ]
+        },
+        {
+          "title": "Keys and fingers",
+          "columns": [
+            "Key",
+            "Does"
+          ],
+          "rows": [
+            [
+              "Shift+F10, the menu key",
+              "Opens it for the element with focus, which needs a tabindex."
+            ],
+            [
+              "ArrowDown, ArrowUp, Home, End",
+              "Moves between the items."
+            ],
+            [
+              "ArrowRight, ArrowLeft",
+              "Into a submenu and back. The other way round from right to left."
+            ],
+            [
+              "Enter, Space",
+              "Chooses."
+            ],
+            [
+              "Escape",
+              "Closes the submenu, or the menu, and gives focus back."
+            ],
+            [
+              "Half a second with a finger",
+              "Opens it, unless the finger moves."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Items",
+          "text": "One list of items for several files. A function makes it, so that it can tell what is on.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';\n\ninterface File {\n  name: string;\n  isPinned: boolean;\n  size: 'small' | 'large';\n}\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsContextMenu],\n  template: `\n    <ul class=\"list-group\">\n      @for (file of files(); track file.name) {\n        <li\n          class=\"list-group-item\"\n          tabindex=\"0\"\n          [bsContextMenu]=\"items\"\n          [bsContextMenuData]=\"file\"\n          [bsContextMenuLabel]=\"file.name\"\n        >\n          {{ file.name }} {{ file.isPinned ? '(pinned)' : '' }}\n        </li>\n      }\n    </ul>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ last() }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly last = signal('Right click a file, or focus it and press Shift+F10.');\n  protected readonly files = signal<File[]>([\n    { name: 'Budget.xlsx', isPinned: true, size: 'small' },\n    { name: 'Guests.docx', isPinned: false, size: 'large' },\n  ]);\n\n  protected readonly items = (file: File): BsContextMenuItem<File>[] => [\n    { type: 'header', label: 'File' },\n    { label: 'Open', icon: 'bi bi-folder2-open', shortcut: 'Enter', action: this.say('Opened') },\n    { label: 'Copy', icon: 'bi bi-copy', shortcut: 'Control+C', action: this.say('Copied') },\n    { label: 'Share', icon: 'bi bi-share', disabled: true },\n    {\n      label: 'Move to',\n      icon: 'bi bi-arrow-right-square',\n      items: [\n        { label: 'Archive', action: this.say('Archived') },\n        {\n          label: 'Projects',\n          items: [\n            { label: 'Wedding', action: this.say('Moved to Wedding:') },\n            { label: 'House', action: this.say('Moved to House:') },\n          ],\n        },\n      ],\n    },\n    { type: 'divider' },\n    {\n      type: 'checkbox',\n      label: 'Pinned',\n      checked: file.isPinned,\n      action: () => this.change(file, { isPinned: !file.isPinned }),\n    },\n    ...(['small', 'large'] as const).map((size) => ({\n      type: 'radio' as const,\n      label: size === 'small' ? 'Small icon' : 'Large icon',\n      checked: file.size === size,\n      action: () => this.change(file, { size }),\n    })),\n    { type: 'divider' },\n    { label: 'Delete', icon: 'bi bi-trash', danger: true, action: this.say('Deleted') },\n  ];\n\n  private say(done: string) {\n    return ({ name }: File) => this.last.set(`${done} ${name}`);\n  }\n\n  private change(file: File, change: Partial<File>): void {\n    this.files.update((files) =>\n      files.map((other) => (other === file ? { ...file, ...change } : other)),\n    );\n  }\n}\n"
+        },
+        {
+          "id": "template",
+          "title": "Template",
+          "text": "With the parts of a menu, and what the menu was opened for.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsContextMenu } from '@whiteink/ngxb/context-menu';\nimport { BsMenu, BsMenuToggle } from '@whiteink/ngxb/menu';\n\n@Component({\n  selector: 'app-template-example',\n  imports: [BsContextMenu, BsMenu, BsMenuToggle],\n  template: `\n    <div class=\"d-flex gap-2\">\n      @for (name of names; track name) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary\"\n          [bsContextMenu]=\"menu\"\n          [bsContextMenuData]=\"name\"\n        >\n          {{ name }}\n        </button>\n      }\n    </div>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ last() }}</p>\n\n    <ng-template #menu let-name>\n      <div class=\"menu-header\">{{ name }}</div>\n      <button type=\"button\" class=\"menu-item\" (click)=\"last.set('Called ' + name)\">\n        <i class=\"bi bi-telephone menu-item-icon\" aria-hidden=\"true\"></i>\n        <span class=\"menu-item-content\">\n          Call\n          <span class=\"menu-item-description\">On the mobile phone</span>\n        </span>\n      </button>\n      <div class=\"submenu\">\n        <button type=\"button\" class=\"menu-item\" [bsMenuToggle]=\"write\">Write</button>\n        <div bsMenu #write=\"bsMenu\">\n          <button type=\"button\" class=\"menu-item\" (click)=\"last.set('Mail to ' + name)\">\n            Mail\n          </button>\n          <button type=\"button\" class=\"menu-item\" (click)=\"last.set('Letter to ' + name)\">\n            Letter\n          </button>\n        </div>\n      </div>\n    </ng-template>\n  `,\n})\nexport class TemplateExample {\n  protected readonly names = ['Sara', 'Omid'];\n  protected readonly last = signal('Right click a name.');\n}\n"
+        },
+        {
+          "id": "service",
+          "title": "From code",
+          "text": "A drawing has no elements inside it, so it works out itself what was meant.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsContextMenuItem, BsContextMenuService } from '@whiteink/ngxb/context-menu';\n\n@Component({\n  selector: 'app-service-example',\n  template: `\n    <svg\n      viewBox=\"0 0 300 100\"\n      role=\"img\"\n      aria-label=\"A field to put points on\"\n      (contextmenu)=\"open($event)\"\n    >\n      @for (point of points(); track $index) {\n        <circle r=\"4\" [attr.cx]=\"point.x\" [attr.cy]=\"point.y\" />\n      }\n    </svg>\n  `,\n  styles: `\n    svg {\n      display: block;\n      inline-size: 100%;\n      max-inline-size: 30rem;\n      background-color: var(--bs-bg-2);\n      fill: var(--bs-primary-bg);\n    }\n  `,\n})\nexport class ServiceExample {\n  private readonly menu = inject(BsContextMenuService);\n  protected readonly points = signal([{ x: 60, y: 40 }]);\n\n  protected open(event: MouseEvent): void {\n    event.preventDefault();\n    const box = (event.currentTarget as Element).getBoundingClientRect();\n    const point = {\n      x: ((event.clientX - box.left) / box.width) * 300,\n      y: ((event.clientY - box.top) / box.height) * 100,\n    };\n    const items: BsContextMenuItem<typeof point>[] = [\n      { label: 'Put a point here', action: (at) => this.points.update((all) => [...all, at]) },\n      { label: 'Remove all', danger: true, action: () => this.points.set([]) },\n    ];\n    this.menu.open(event, items, point, { ariaLabel: 'Points' });\n  }\n}\n"
+        },
+        {
+          "id": "sheet",
+          "title": "A sheet on a phone",
+          "text": "In a window under 768px, a long press opens a sheet at the bottom.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';\n\n@Component({\n  selector: 'app-sheet-example',\n  imports: [BsContextMenu],\n  template: `\n    <button type=\"button\" class=\"btn-outline theme-secondary\" sheetOnMobile [bsContextMenu]=\"items\">\n      Rest your finger here\n    </button>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ last() }}</p>\n  `,\n})\nexport class SheetExample {\n  protected readonly last = signal('Nothing chosen yet.');\n  protected readonly items: BsContextMenuItem[] = ['Answer', 'Forward', 'Archive'].map((label) => ({\n    label,\n    action: () => this.last.set(`${label} was chosen.`),\n  }));\n}\n"
+        }
+      ]
+    },
+    {
       "name": "copy-button",
       "import": "@whiteink/ngxb/copy-button",
       "description": "`[bsCopy]` and `bs-copy-button`: copy a text to the clipboard, and say that it is copied",

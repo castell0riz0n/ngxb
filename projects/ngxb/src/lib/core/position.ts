@@ -30,7 +30,10 @@ const PADDING = 8;
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
 export function ɵcomputePosition(input: ɵPositionInput): ɵPosition {
-  const { anchor, popup, viewport, placement, rtl, gap = GAP } = input;
+  const { anchor, popup, viewport, placement, rtl } = input;
+  /** Where the mouse is, and not an element. */
+  const isPoint = !anchor.width && !anchor.height;
+  const gap = isPoint ? 0 : (input.gap ?? GAP);
   const [wanted, align] = placement.split('-') as ['bottom' | 'top' | 'start' | 'end', string?];
   const room = {
     top: Math.max(0, anchor.y - gap - PADDING),
@@ -62,7 +65,13 @@ export function ɵcomputePosition(input: ɵPositionInput): ɵPosition {
   const atStart = align && (align === 'start') === (beside || !rtl);
   const along = (start: number, size: number, own: number, limit: number) => {
     const free = size - own;
-    const wish = start + (align ? (atStart ? 0 : free) : free / 2);
+    let wish = start + (align ? (atStart ? 0 : free) : free / 2);
+    // To the other side of the point, so that the popup does not lie under the mouse.
+    if (isPoint && align) {
+      const isInside = (at: number) => at >= PADDING && at + own <= limit - PADDING;
+      const other = start + (atStart ? free : 0);
+      if (!isInside(wish) && isInside(other)) wish = other;
+    }
     return Math.max(PADDING, Math.min(wish, limit - PADDING - own));
   };
   const x = beside

@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new m
 
 ## Not released yet
 
+- New: `@whiteink/ngxb/context-menu`, a menu at the mouse after a right click or a long press, with `[bsContextMenu]` or `BsContextMenuService`.
 - `bsNavOverflow`: the button for more links no longer sticks out by a part of a pixel, which let a phone scroll sideways.
 
 ## 0.1.0, 2026-12-26
