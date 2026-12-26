@@ -141,10 +141,18 @@ describe('Shell in a browser', () => {
     await fixture.whenStable();
   });
 
+  it('leads to the school, and marks it', async () => {
+    await open('/school', 1280);
+    const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', {
+      name: 'School demo',
+    });
+    await expect.element(link).toHaveAttribute('aria-current', 'true');
+  });
+
   it('finds a component by a part of its name', async () => {
     await open('/menu', 1280);
     const names = () =>
-      [...nav().querySelectorAll('.nav-link')].map((link) => link.textContent!.trim());
+      [...nav().querySelectorAll('ul .nav-link')].map((link) => link.textContent!.trim());
     await userEvent.fill(page.getByRole('searchbox', { name: 'Find a component' }), 'INPUT');
     await vi.waitFor(() => expect(names().length).toBeLessThan(10));
     expect(names()).toContain('Money input');

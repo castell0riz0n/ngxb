@@ -25,6 +25,9 @@
       [attr.aria-current]="isComponent() || null"
       >Components</a
     >
+    <a routerLink="/school" [class.current]="isSchool()" [attr.aria-current]="isSchool() || null"
+      >School demo</a
+    >
   </nav>
   <div class="tools">
     <button
@@ -66,6 +69,7 @@
           debounce="0"
           [(value)]="search"
         />
+        <a class="nav-link school" routerLink="/school" bsDrawerDismiss>School demo</a>
         @for (group of groups(); track group.title) {
           <h3 class="h6" [id]="'group-' + $index">{{ group.title }}</h3>
           <ul class="nav flex-column" [attr.aria-labelledby]="'group-' + $index">

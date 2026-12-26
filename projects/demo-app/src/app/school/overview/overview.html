@@ -1,0 +1,117 @@
+<h1>Overview</h1>
+<p class="date">{{ date() }}</p>
+
+<div class="alert theme-warning fg-body" bsAlert>
+  <div>The gym is closed until Tuesday. Sport is outside, so please bring warm clothes.</div>
+  <button type="button" class="btn-close ms-auto" aria-label="Close" bsAlertDismiss></button>
+</div>
+
+<div class="columns">
+  <section aria-labelledby="to-call">
+    <h2 id="to-call">Not here today</h2>
+    @if (toCall().length) {
+      <p>
+        These guardians still have to be called.
+        <a routerLink="/school/students">All students</a>
+      </p>
+      <ul class="people">
+        @for (student of toCall(); track student.number) {
+          <li>
+            <bs-avatar [name]="student.name" aria-hidden="true" />
+            <div class="person">
+              <strong>{{ student.name }}</strong>
+              <span>Class {{ student.group }}, {{ student.guardian }}, </span>
+              <a [href]="'tel:' + student.phone.replaceAll(' ', '')" dir="ltr">{{
+                student.phone
+              }}</a>
+            </div>
+            <button
+              type="button"
+              class="btn-outline theme-secondary btn-sm"
+              [attr.aria-label]="'Called the guardian of ' + student.name"
+              (click)="told(student)"
+            >
+              Called
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <bs-empty-state
+        title="Everybody is accounted for"
+        description="The guardians of all who are not here know it."
+        headingLevel="3"
+      >
+        <i bsEmptyIcon class="bi bi-telephone" aria-hidden="true"></i>
+        <ng-container ngProjectAs="[bsEmptyActions]">
+          <button type="button" class="btn-outline theme-secondary" (click)="school.told.set([])">
+            Start again
+          </button>
+        </ng-container>
+      </bs-empty-state>
+    }
+  </section>
+
+  <div class="side">
+    <section aria-labelledby="attendance">
+      <div class="title">
+        <h2 id="attendance">Attendance</h2>
+        <button
+          class="btn-outline theme-secondary btn-sm"
+          bsButtonToggle
+          [pressed]="isMonth()"
+          (pressedChange)="show($event)"
+        >
+          Whole month
+        </button>
+      </div>
+      <div class="today">
+        <bs-circular-progress
+          size="96"
+          strokeWidth="8"
+          aria-label="Here today"
+          [value]="school.attendance(1)"
+        />
+        <p>{{ here() }} of {{ school.students().length }} students are here today.</p>
+      </div>
+      <h3>By class, {{ isMonth() ? 'the last four weeks' : 'this week' }}</h3>
+      <div class="bars" [attr.aria-busy]="isLoading()">
+        @for (item of attendance(); track item.group) {
+          <span>{{ item.group }}</span>
+          @if (isLoading()) {
+            <bs-skeleton />
+          } @else {
+            <bs-progress label="end" [aria-label]="'Class ' + item.group" [value]="item.percent" />
+          }
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="news">
+      <h2 id="news">News</h2>
+      <div class="carousel" aria-labelledby="news" bsCarousel autoplay interval="7000">
+        <div class="carousel-inner">
+          @for (item of news; track item.title) {
+            <div class="carousel-item" bsCarouselItem>
+              <div class="slide">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.text }}</p>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="controls">
+          <button class="btn-icon btn-sm" bsCarouselPlayPause>
+            <span class="carousel-icon-pause"></span>
+            <span class="carousel-icon-play"></span>
+          </button>
+          <div class="carousel-indicators">
+            @for (item of news; track item.title) {
+              <button [bsCarouselTo]="$index"></button>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

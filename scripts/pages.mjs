@@ -1,27 +1,40 @@
 // GitHub Pages knows only files: gives every page of the built demo one, with its own title and
 // description for those who share a link, and one for wrong addresses.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 const OUTPUT = 'dist/demo-app/browser';
 const index = readFileSync(`${OUTPUT}/index.html`, 'utf8');
 const { entries } = JSON.parse(readFileSync('ngxb-manifest.json', 'utf8'));
+const read = (file) => readFileSync(`projects/demo-app/src/app/${file}`, 'utf8');
+
 const pages = [
-  ...readFileSync('projects/demo-app/src/app/pages.ts', 'utf8').matchAll(
-    /^ +id: '(.+)',\n +title: '(.+)',$/gm,
-  ),
+  ...[...read('pages.ts').matchAll(/^ +id: '(.+)',\n +title: '(.+)',$/gm)].map(([, id, title]) => {
+    const entry = entries.find(({ name }) => name === id);
+    return { id, title, text: entry && `${entry.description.replaceAll('`', '')}.` };
+  }),
+  ...[
+    ...read('school/sections.ts').matchAll(
+      /^ +id: '(.+)',\n +title: '(.+)',\n +description: '(.+)',$/gm,
+    ),
+  ].map(([, id, title, text]) => ({ id, title: `${title}, school demo`, text })),
 ];
 
 const escape = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-for (const [, id, title] of pages) {
-  const description = entries.find(({ name }) => name === id)?.description.replaceAll('`', '');
+for (const { id, title, text } of pages) {
   let page = index.replace(/<title>.*?<\/title>/, `<title>${escape(title)} · NGXB</title>`);
-  if (description) {
+  if (text) {
     page = page.replace(
       /(<meta\s+name="description"\s+content=")[^"]*/,
-      (_, start) => `${start}${escape(description)}.`,
+      (_, start) => start + escape(text),
     );
   }
-  writeFileSync(`${OUTPUT}/${id}.html`, page);
+  // A page with others below it is a folder too, and either may be what is looked for.
+  const files = pages.some((other) => other.id.startsWith(`${id}/`)) ? [id, `${id}/index`] : [id];
+  for (const file of files) {
+    mkdirSync(dirname(`${OUTPUT}/${file}`), { recursive: true });
+    writeFileSync(`${OUTPUT}/${file}.html`, page);
+  }
 }
 writeFileSync(`${OUTPUT}/404.html`, index);
 console.log(`Wrote ${pages.length} pages and 404.html.`);

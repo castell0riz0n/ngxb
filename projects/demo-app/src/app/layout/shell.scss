@@ -133,6 +133,10 @@ bs-search-input {
   margin-block-end: 1.5rem;
 }
 
+.school {
+  margin-block-end: 1.5rem;
+}
+
 .nothing {
   padding-inline: 0.75rem;
   color: var(--bs-fg-2);
@@ -177,6 +181,7 @@ ul {
 
 @media (width >= 1024px) {
   .components,
+  .school,
   .list:not(.beside) {
     display: none;
   }

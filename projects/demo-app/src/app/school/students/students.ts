@@ -1,0 +1,142 @@
+import { afterNextRender, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { BsAvatar } from '@whiteink/ngxb/avatar';
+import { BsBottomSheetDismiss, BsBottomSheetTag } from '@whiteink/ngxb/bottom-sheet';
+import { BsButtonToggle } from '@whiteink/ngxb/button';
+import { BsCollapse, BsCollapseToggle } from '@whiteink/ngxb/collapse';
+import { BsDialogService } from '@whiteink/ngxb/dialog';
+import { BsEmptyState } from '@whiteink/ngxb/empty-state';
+import { BsMultiselect } from '@whiteink/ngxb/multiselect';
+import { BsPagination } from '@whiteink/ngxb/pagination';
+import { BsPopover } from '@whiteink/ngxb/popover';
+import { BsSearchField } from '@whiteink/ngxb/search-input';
+import { BsSelect } from '@whiteink/ngxb/select';
+import { BsCell, BsColumn, BsDataGrid, BsGridToolbar } from '@whiteink/ngxb/table';
+import { BsToastService } from '@whiteink/ngxb/toast';
+import { average, CLUBS, GROUPS, Student } from '../data';
+import { School } from '../store';
+import { StudentDetails } from './student-details';
+
+/** Everybody at the school, as a table to work with, or as cards for a phone. */
+@Component({
+  selector: 'app-school-students',
+  imports: [
+    BsAvatar,
+    BsBottomSheetDismiss,
+    BsBottomSheetTag,
+    BsButtonToggle,
+    BsCell,
+    BsCollapse,
+    BsCollapseToggle,
+    BsColumn,
+    BsDataGrid,
+    BsEmptyState,
+    BsGridToolbar,
+    BsMultiselect,
+    BsPagination,
+    BsPopover,
+    BsSearchField,
+    BsSelect,
+  ],
+  templateUrl: './students.html',
+  styleUrl: './students.scss',
+})
+export class Students {
+  private readonly dialogs = inject(BsDialogService);
+  private readonly toasts = inject(BsToastService);
+  protected readonly school = inject(School);
+  protected readonly groups = GROUPS;
+  protected readonly clubNames = CLUBS;
+  protected readonly feeStates = ['Due', 'Paid'];
+  protected readonly average = average;
+
+  protected readonly search = signal('');
+  protected readonly group = signal<string | null>(null);
+  protected readonly clubs = signal<string[]>([]);
+  protected readonly fees = signal<string | null>(null);
+  protected readonly found = computed(() => {
+    const [text, group, clubs, fees] = [
+      this.search().trim().toLowerCase(),
+      this.group(),
+      this.clubs(),
+      this.fees(),
+    ];
+    return this.school
+      .students()
+      .filter(
+        (student) =>
+          `${student.name} ${student.number}`.toLowerCase().includes(text) &&
+          (!group || student.group === group) &&
+          (!fees || student.fees === fees) &&
+          (!clubs.length || clubs.some((club) => student.clubs.includes(club))),
+      );
+  });
+
+  protected readonly isTable = signal(true);
+  protected readonly page = linkedSignal({ source: this.found, computation: () => 1 });
+  protected readonly pageSize = signal(8);
+  protected readonly cards = computed(() =>
+    this.found().slice((this.page() - 1) * this.pageSize(), this.page() * this.pageSize()),
+  );
+
+  protected readonly chosen = signal<readonly unknown[]>([]);
+  protected readonly byNumber = ({ number }: Student) => number;
+  /** Whose actions are in the sheet. */
+  protected readonly current = signal<Student | null>(null);
+  protected readonly sheetOpen = signal(false);
+
+  constructor() {
+    afterNextRender(() => {
+      if (window.matchMedia?.('(width < 768px)').matches) this.isTable.set(false);
+    });
+  }
+
+  protected clear(): void {
+    this.search.set('');
+    this.group.set(null);
+    this.clubs.set([]);
+    this.fees.set(null);
+  }
+
+  protected remind(): void {
+    const { length } = this.chosen();
+    this.toasts.show(
+      `${length} ${length === 1 ? 'reminder is' : 'reminders are'} ready. This demo sends nothing.`,
+      { header: 'Fees', variant: 'info' },
+    );
+    this.chosen.set([]);
+  }
+
+  protected showActions(student: Student): void {
+    this.current.set(student);
+    this.sheetOpen.set(true);
+  }
+
+  protected async open({ number }: Student): Promise<void> {
+    const answer = await this.dialogs.open<StudentDetails, 'remove'>(StudentDetails, {
+      inputs: { number },
+      ariaLabelledBy: 'student-name',
+      size: 'lg',
+      scrollable: true,
+      sheetOnMobile: true,
+    }).result;
+    const student = this.school.students().find((one) => one.number === number);
+    if (answer.closed && student) await this.remove(student);
+  }
+
+  protected async remove(student: Student): Promise<void> {
+    const isSure = await this.dialogs.confirm({
+      title: `Remove ${student.name}?`,
+      message: 'The grades and the absences go too.',
+      confirmText: 'Remove',
+      variant: 'danger',
+    });
+    if (!isSure) return;
+    const undo = this.school.remove(student);
+    this.chosen.update((chosen) => chosen.filter((number) => number !== student.number));
+    this.toasts.show(`${student.name} is removed.`, {
+      progress: true,
+      delay: 10_000,
+      action: { label: 'Undo', run: undo },
+    });
+  }
+}

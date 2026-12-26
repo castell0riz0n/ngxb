@@ -1,0 +1,221 @@
+<div class="title">
+  <h1>Students</h1>
+  <div class="btn-group" role="group" aria-label="View">
+    <button
+      class="btn-outline theme-secondary btn-sm"
+      bsButtonToggle
+      [pressed]="isTable()"
+      (pressedChange)="isTable.set(true)"
+    >
+      Table
+    </button>
+    <button
+      class="btn-outline theme-secondary btn-sm"
+      bsButtonToggle
+      [pressed]="!isTable()"
+      (pressedChange)="isTable.set(false)"
+    >
+      Cards
+    </button>
+  </div>
+</div>
+
+<div class="filters">
+  <bs-search-input
+    aria-label="Find a student"
+    placeholder="Name or number"
+    shortcut="/"
+    [(value)]="search"
+  />
+  <bs-select
+    aria-label="Class"
+    clearable
+    placeholder="All classes"
+    [options]="groups"
+    [(value)]="group"
+  />
+  <button type="button" class="btn-outline theme-secondary" [bsCollapseToggle]="more">
+    More filters
+  </button>
+</div>
+<div bsCollapse #more="bsCollapse">
+  <div class="filters">
+    <bs-multiselect
+      aria-label="Clubs"
+      placeholder="Any club"
+      clearable
+      [options]="clubNames"
+      [(value)]="clubs"
+    />
+    <bs-select
+      aria-label="Fees"
+      clearable
+      placeholder="Fees open or paid"
+      [options]="feeStates"
+      [(value)]="fees"
+    />
+  </div>
+</div>
+<p class="found" role="status">{{ found().length }} of {{ school.students().length }} students</p>
+
+@if (!found().length) {
+  <bs-empty-state
+    title="No student fits these filters"
+    description="Try fewer of them, or another name."
+    headingLevel="2"
+  >
+    <i bsEmptyIcon class="bi bi-search" aria-hidden="true"></i>
+    <ng-container ngProjectAs="[bsEmptyActions]">
+      <button type="button" class="btn-outline theme-secondary" (click)="clear()">
+        Show everybody
+      </button>
+    </ng-container>
+  </bs-empty-state>
+} @else if (isTable()) {
+  <bs-data-grid
+    aria-label="Students"
+    selectable="multiple"
+    showColumns
+    showExport
+    [data]="found()"
+    [rowId]="byNumber"
+    [showSearch]="false"
+    [enableHeaderFilters]="false"
+    [pageSize]="10"
+    [pageSizeOptions]="[10, 25, 50]"
+    [(selection)]="chosen"
+  >
+    <ng-template bsGridToolbar>
+      <button
+        type="button"
+        class="btn-outline theme-secondary btn-sm"
+        [disabled]="!chosen().length"
+        (click)="remind()"
+      >
+        Remind of the fees ({{ chosen().length }})
+      </button>
+    </ng-template>
+    <ng-container bsColumn="name" header="Name" width="15rem" sticky="start" sortable>
+      <ng-template [bsCell]="found()" let-student>
+        <span class="who">
+          <bs-avatar size="sm" [name]="student.name" aria-hidden="true" /> {{ student.name }}
+        </span>
+      </ng-template>
+    </ng-container>
+    <ng-container bsColumn="number" header="Number" width="8rem" sortable />
+    <ng-container bsColumn="group" header="Class" width="6rem" sortable />
+    <ng-container bsColumn="guardian" header="Guardian" width="13rem" interactive>
+      <ng-template [bsCell]="found()" let-student>
+        <button
+          type="button"
+          class="btn-text btn-sm flush"
+          triggers="click"
+          [popoverTitle]="student.guardian"
+          [bsPopover]="contact"
+        >
+          {{ student.guardian }}
+        </button>
+        <ng-template #contact>
+          <p class="contact">
+            <a [href]="'tel:' + student.phone.replaceAll(' ', '')" dir="ltr">{{ student.phone }}</a>
+            <a [href]="'mailto:' + student.email">{{ student.email }}</a>
+          </p>
+        </ng-template>
+      </ng-template>
+    </ng-container>
+    <ng-container
+      bsColumn="average"
+      header="Average"
+      type="number"
+      width="7rem"
+      sortable
+      [value]="average"
+    />
+    <ng-container bsColumn="fees" header="Fees" width="6rem" sortable>
+      <ng-template [bsCell]="found()" let-student>
+        <span
+          class="badge badge-subtle fg-body"
+          [class]="student.fees === 'Paid' ? 'theme-success' : 'theme-warning'"
+        >
+          {{ student.fees }}
+        </span>
+      </ng-template>
+    </ng-container>
+    <ng-container bsColumn="actions" header="Details" width="6rem" sticky="end" interactive>
+      <ng-template [bsCell]="found()" let-student>
+        <button
+          type="button"
+          class="btn-text btn-sm flush"
+          [attr.aria-label]="'Open ' + student.name"
+          (click)="open(student)"
+        >
+          Open
+        </button>
+      </ng-template>
+    </ng-container>
+  </bs-data-grid>
+} @else {
+  <ul class="cards">
+    @for (student of cards(); track student.number) {
+      <li>
+        <bs-avatar size="lg" [name]="student.name" aria-hidden="true" />
+        <div class="person">
+          <button type="button" class="open" (click)="open(student)">{{ student.name }}</button>
+          <span>Class {{ student.group }}</span>
+          <span>Average {{ average(student) ?? 'not known yet' }}</span>
+        </div>
+        <button
+          type="button"
+          class="btn-text btn-icon"
+          aria-haspopup="dialog"
+          [attr.aria-label]="'Actions for ' + student.name"
+          (click)="showActions(student)"
+        >
+          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+        </button>
+      </li>
+    }
+  </ul>
+  <bs-pagination
+    aria-label="Pages of students"
+    summary
+    [total]="found().length"
+    [pageSizeOptions]="[8, 16, 48]"
+    [(page)]="page"
+    [(pageSize)]="pageSize"
+  />
+}
+
+<bs-bottom-sheet aria-labelledby="actions-title" [(open)]="sheetOpen">
+  @if (current(); as student) {
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="actions-title">{{ student.name }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" bsBottomSheetDismiss></button>
+    </div>
+    <div class="drawer-body actions">
+      <button
+        type="button"
+        class="btn-outline theme-secondary"
+        bsBottomSheetDismiss
+        (click)="open(student)"
+      >
+        Open the details
+      </button>
+      <a
+        class="btn-outline theme-secondary"
+        [href]="'tel:' + student.phone.replaceAll(' ', '')"
+        bsBottomSheetDismiss
+      >
+        Call {{ student.guardian }}
+      </a>
+      <button
+        type="button"
+        class="btn-outline theme-danger"
+        bsBottomSheetDismiss
+        (click)="remove(student)"
+      >
+        Remove from the school
+      </button>
+    </div>
+  }
+</bs-bottom-sheet>

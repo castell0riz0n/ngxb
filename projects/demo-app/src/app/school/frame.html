@@ -1,0 +1,87 @@
+<div class="head">
+  <div>
+    <p class="name">Orchard Road School</p>
+    <p class="note">
+      A demo made with these components. The school and its people are invented, and what you enter
+      stays in your browser.
+    </p>
+  </div>
+  <div class="tools">
+    <button
+      type="button"
+      class="btn-text btn-icon notices"
+      aria-haspopup="dialog"
+      bsTooltip="Notices"
+      [attr.aria-label]="'Notices, ' + newNotices() + ' new'"
+      (click)="noticesOpen.set(true)"
+    >
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      @if (newNotices(); as count) {
+        <span class="count" aria-hidden="true">{{ count }}</span>
+      }
+    </button>
+    <button type="button" class="account" [bsMenuToggle]="menu">
+      <bs-avatar name="Nora Lind" status="online" />
+    </button>
+    <div bsMenu #menu="bsMenu" placement="bottom-end">
+      <p class="menu-header">Nora Lind, head of school</p>
+      <button type="button" class="menu-item" (click)="noticesOpen.set(true)">Notices</button>
+      <hr class="menu-divider" />
+      <button type="button" class="menu-item" (click)="reset()">Bring the sample data back</button>
+    </div>
+  </div>
+</div>
+
+<nav aria-label="School">
+  <div bsNavOverflow>
+    <ul class="nav nav-underline">
+      @for (section of sections; track section.id) {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [routerLink]="'/' + section.id"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+            >{{ section.title }}</a
+          >
+        </li>
+      }
+    </ul>
+  </div>
+</nav>
+
+<div class="section" bsSpinner="school"><router-outlet /></div>
+
+<dialog bsDrawer placement="end" aria-labelledby="notices-title" [(open)]="noticesOpen">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="notices-title">Notices</h2>
+    <button type="button" class="btn-close" aria-label="Close" bsDrawerDismiss></button>
+  </div>
+  <div class="drawer-body">
+    <ul class="list">
+      @for (notice of notices(); track notice.title) {
+        <li>
+          <h3>
+            {{ notice.title }}
+            @if (notice.isNew) {
+              <span class="badge theme-primary">New</span>
+            }
+          </h3>
+          <p>{{ notice.text }}</p>
+          <time [attr.datetime]="notice.day">{{ school.print(notice.day) }}</time>
+        </li>
+      }
+    </ul>
+  </div>
+  <div class="drawer-footer">
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      [disabled]="!newNotices()"
+      (click)="readAll()"
+    >
+      Mark all as read
+    </button>
+  </div>
+</dialog>

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { PAGES, WITHOUT_ENTRY } from './pages';
+import { SECTIONS } from './school/sections';
 
 export const routes: Routes = [
   {
@@ -7,6 +8,16 @@ export const routes: Routes = [
     pathMatch: 'full',
     title: 'NGXB, Angular components for Bootstrap 6',
     loadComponent: () => import('./home/home').then((module) => module.Home),
+  },
+  {
+    path: 'school',
+    loadComponent: () => import('./school/frame').then((module) => module.Frame),
+    children: SECTIONS.map(({ id, title, load }) => ({
+      path: id.replace(/^school\/?/, ''),
+      pathMatch: 'full' as const,
+      title: `${title}, school demo · NGXB`,
+      loadComponent: load,
+    })),
   },
   ...PAGES.map(({ id, title, load }) => ({
     path: id,

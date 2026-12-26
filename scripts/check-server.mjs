@@ -18,9 +18,11 @@ if (status || /error|warning/i.test(text)) {
   console.error(text);
   process.exit(1);
 }
-const pages = readFileSync('projects/demo-app/src/app/pages.ts', 'utf8').match(/^ +id: '/gm).length;
+const pages = ['pages.ts', 'school/sections.ts'].flatMap((file) =>
+  readFileSync(`projects/demo-app/src/app/${file}`, 'utf8').match(/^ +id: '/gm),
+).length;
 // With a heading, and nothing beside the app that would stay when it starts in the browser.
-const drawn = globSync(`${OUTPUT}/{,*/}index.html`).filter((file) => {
+const drawn = globSync(`${OUTPUT}/**/index.html`).filter((file) => {
   const [page, rest] = readFileSync(file, 'utf8').split('</app-root>');
   return page.includes('<h1') && !/<(div|dialog)\b/.test(rest);
 });
@@ -111,7 +113,10 @@ async function check(id, viewport) {
 
 // A server cannot know the width. On a phone, menus and lists are sheets.
 const jobs = drawn.flatMap((file) =>
-  [1280, 390].map((width) => ({ id: relative(OUTPUT, dirname(file)), width })),
+  [1280, 390].map((width) => ({
+    id: relative(OUTPUT, dirname(file)).replaceAll('\\', '/'),
+    width,
+  })),
 );
 let failed = 0;
 // Two at a time, with two tabs each. Many more slow each other down.
