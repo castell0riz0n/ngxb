@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org). Before 1.0.0, a new m
 
 - New: `@whiteink/ngxb/context-menu`, a menu at the mouse after a right click or a long press, with `[bsContextMenu]` or `BsContextMenuService`.
 - New: `@whiteink/ngxb/scheduler`, a calendar of events by the month, the week or the day. Events can be moved and resized with the mouse, a finger or the keyboard, and `revert()` puts them back.
+- New: `@whiteink/ngxb/themes/theme-slate-indigo.css`, a theme for `<html data-ngxb-theme="slate-indigo">`, light and dark. The demo has a studio to make your own.
 - `bsNavOverflow`: the button for more links no longer sticks out by a part of a pixel, which let a phone scroll sideways.
 
 ## 0.1.0, 2026-12-26

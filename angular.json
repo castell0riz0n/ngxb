@@ -38,18 +38,26 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ngxb/tsconfig.spec.json",
-            "exclude": ["**/*.browser.spec.ts"]
+            "exclude": [
+              "**/*.browser.spec.ts"
+            ]
           }
         },
         "test-browser": {
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ngxb/tsconfig.spec.json",
-            "include": ["**/*.browser.spec.ts"],
-            "browsers": ["chromium"],
+            "include": [
+              "**/*.browser.spec.ts"
+            ],
+            "browsers": [
+              "chromium"
+            ],
             "headless": true,
             "browserViewport": "1280x800",
-            "setupFiles": ["projects/ngxb/testing/setup.ts"]
+            "setupFiles": [
+              "projects/ngxb/testing/setup.ts"
+            ]
           }
         }
       }
@@ -89,7 +97,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1MB",
+                  "maximumWarning": "1.1MB",
                   "maximumError": "2MB"
                 },
                 {
@@ -138,14 +146,20 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "exclude": ["**/*.browser.spec.ts"]
+            "exclude": [
+              "**/*.browser.spec.ts"
+            ]
           }
         },
         "test-browser": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "include": ["**/*.browser.spec.ts"],
-            "browsers": ["chromium"],
+            "include": [
+              "**/*.browser.spec.ts"
+            ],
+            "browsers": [
+              "chromium"
+            ],
             "headless": true,
             "browserViewport": "1280x700"
           }
