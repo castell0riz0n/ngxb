@@ -1,4 +1,6 @@
 :host {
+  /* Texts for screen readers are out of the flow, and stay in here. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -54,7 +56,7 @@
   color: var(--bs-fg-2);
 }
 .chosen {
-  background-color: color-mix(in oklch, var(--bs-primary-bg) 20%, var(--bs-bg-body));
+  background-color: color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body));
 }
 
 /* Month */
@@ -71,6 +73,7 @@
   text-align: center;
 }
 .month {
+  container-type: inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -108,7 +111,7 @@
   background-color: var(--bs-bg-1);
 }
 .cell.chosen {
-  background-color: color-mix(in oklch, var(--bs-primary-bg) 20%, var(--bs-bg-body));
+  background-color: color-mix(in oklab, var(--bs-primary-bg) 20%, var(--bs-bg-body));
 }
 .cell:focus-visible,
 .cursor:focus-visible,
@@ -160,10 +163,10 @@
   color: var(--bs-fg-body);
   white-space: nowrap;
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--bs-scheduler-color) 20%, var(--bs-bg-body));
+  background-color: color-mix(in oklab, var(--bs-scheduler-color) 20%, var(--bs-bg-body));
 }
 .event:hover {
-  background-color: color-mix(in oklch, var(--bs-scheduler-color) 30%, var(--bs-bg-body));
+  background-color: color-mix(in oklab, var(--bs-scheduler-color) 30%, var(--bs-bg-body));
 }
 /* A finger can scroll the page from here, until a tap has chosen the event. */
 .movable:focus {
@@ -301,7 +304,7 @@ button.day-name:enabled:hover {
   border-inline-start: var(--line);
 }
 .column.today {
-  background-color: color-mix(in oklch, var(--bs-primary-bg) 5%, transparent);
+  background-color: color-mix(in oklab, var(--bs-primary-bg) 5%, transparent);
 }
 .area > :is(.chosen, .block, .now, .cursor) {
   position: absolute;
@@ -337,6 +340,12 @@ button.day-name:enabled:hover {
 .now {
   z-index: 2;
   border-block-start: 2px solid var(--bs-danger-bg);
+}
+/* In narrow days the title is worth more than the time, which the popover and screen readers have. */
+@container (width < 45rem) {
+  .dot .time {
+    display: none;
+  }
 }
 @media (forced-colors: active) {
   .event {

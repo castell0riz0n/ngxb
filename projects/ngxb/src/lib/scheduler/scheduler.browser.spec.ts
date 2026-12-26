@@ -401,6 +401,17 @@ describe('scheduler', () => {
     expect(document.activeElement?.textContent).toContain('New at 13');
   });
 
+  it('hides nothing outside of itself, where it would make the page longer', async () => {
+    await Page.open(Host);
+    const { bottom } = el('bs-scheduler').getBoundingClientRect();
+    for (const text of document.querySelectorAll('bs-scheduler .visually-hidden')) {
+      expect((text as HTMLElement).offsetParent).not.toBe(document.body);
+    }
+    expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(
+      Math.max(Math.ceil(bottom), window.innerHeight) + 1,
+    );
+  });
+
   it('covers the window until Escape', async () => {
     const page = await Page.open(Host);
     await page.click('[aria-label="Full screen"]');

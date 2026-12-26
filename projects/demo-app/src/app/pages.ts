@@ -22,6 +22,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         title: 'Scheduler',
         load: () => import('./pages/scheduler/page').then((module) => module.PAGE),
       },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        load: () => import('./pages/timeline/page').then((module) => module.PAGE),
+      },
     ],
   },
   {

@@ -4176,6 +4176,201 @@ export type { BsCellContext, BsCsvOptions, BsGridColumnType, BsGridConfig, BsGri
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
 
+// whiteink-ngxb-timeline
+type BsTimelineScale = '12h' | '2h' | '4h' | '6h' | 'day' | 'month-grid';
+interface TimelineGroup {
+    jdn: number;
+    date: BsDateStruct;
+    span: number;
+}
+interface TimelineRange {
+    start: number;
+    end: number;
+    slots: number[];
+    groups: TimelineGroup[];
+    weekends: {
+        at: number;
+        span: number;
+    }[];
+}
+export interface BsTimelineItem<T = unknown> {
+    id: number | string;
+    title: string;
+    start: Date;
+    end?: Date;
+    laneId?: number | string;
+    color?: string;
+    progress?: number;
+    milestone?: boolean;
+    editable?: boolean;
+    data?: T;
+}
+export interface BsTimelineLane {
+    id: number | string;
+    title: string;
+}
+export interface BsTimelineChange<T = unknown> {
+    item: BsTimelineItem<T>;
+    oldStart: Date;
+    oldEnd: Date;
+    newStart: Date;
+    newEnd: Date;
+    oldLaneId: number | string | undefined;
+    newLaneId: number | string | undefined;
+    revert(): void;
+}
+export interface BsTimelinePlace {
+    start: Date;
+    end: Date;
+    laneId: number | string | undefined;
+}
+export interface BsTimelineSlot extends BsTimelinePlace {
+    event: MouseEvent;
+}
+export interface BsTimelineItemEvent<T = unknown> {
+    item: BsTimelineItem<T>;
+    event: Event;
+}
+export interface BsTimelineLabels {
+    timeline: string;
+    item: (title: string, start: string, end: null | string, lane: null | string) => string;
+    moved: (title: string, start: string, end: null | string, lane: null | string) => string;
+}
+export interface BsTimelineConfig {
+    calendar?: BsCalendarInput;
+    locale?: string;
+    numerals?: BsNumerals;
+    firstDayOfWeek?: number;
+    labels?: Partial<BsTimelineLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        timeline?: BsTimelineConfig;
+    }
+}
+export declare class BsTimelineItemTemplate<T = unknown> {
+    readonly template: TemplateRef<{
+        $implicit: BsTimelineItem<T>;
+    }>;
+    static ngTemplateContextGuard<T>(_: BsTimelineItemTemplate<T>, context: unknown): context is {
+        $implicit: BsTimelineItem<T>;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimelineItemTemplate<any>, "ng-template[bsTimelineItem]", never, {}, {}, never, never, true, never>;
+}
+interface Times {
+    start: number;
+    end: number;
+    laneId: number | string | undefined;
+}
+interface Drag extends Times {
+    id: number | string;
+}
+type Mode = 'end' | 'move' | 'start';
+export declare class BsTimeline<T = unknown> {
+    readonly items: import("@angular/core").InputSignal<BsTimelineItem<T>[]>;
+    readonly lanes: import("@angular/core").InputSignal<BsTimelineLane[]>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly layout: import("@angular/core").InputSignal<"feed" | "feed-alternating" | "grid">;
+    readonly scale: import("@angular/core").InputSignal<BsTimelineScale>;
+    readonly date: import("@angular/core").ModelSignal<Date | undefined>;
+    readonly visibleDays: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly monthRange: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly calendar: import("@angular/core").InputSignal<BsCalendarInput | undefined>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly numerals: import("@angular/core").InputSignal<BsNumerals | undefined>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly itemMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelineItem<T>> | null | undefined>;
+    readonly slotMenu: import("@angular/core").InputSignal<BsContextMenuContent<BsTimelinePlace> | null | undefined>;
+    readonly itemClick: import("@angular/core").OutputEmitterRef<BsTimelineItemEvent<T>>;
+    readonly itemDoubleClick: import("@angular/core").OutputEmitterRef<BsTimelineItemEvent<T>>;
+    readonly slotClick: import("@angular/core").OutputEmitterRef<BsTimelineSlot>;
+    readonly itemDrop: import("@angular/core").OutputEmitterRef<BsTimelineChange<T>>;
+    readonly itemResize: import("@angular/core").OutputEmitterRef<BsTimelineChange<T>>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsTimeline<any>, "bs-timeline", never, {
+        "items": {
+            "alias": "items";
+            "required": false;
+            "isSignal": true;
+        };
+        "lanes": {
+            "alias": "lanes";
+            "required": false;
+            "isSignal": true;
+        };
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "layout": {
+            "alias": "layout";
+            "required": false;
+            "isSignal": true;
+        };
+        "scale": {
+            "alias": "scale";
+            "required": false;
+            "isSignal": true;
+        };
+        "date": {
+            "alias": "date";
+            "required": false;
+            "isSignal": true;
+        };
+        "visibleDays": {
+            "alias": "visibleDays";
+            "required": false;
+            "isSignal": true;
+        };
+        "monthRange": {
+            "alias": "monthRange";
+            "required": false;
+            "isSignal": true;
+        };
+        "calendar": {
+            "alias": "calendar";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "numerals": {
+            "alias": "numerals";
+            "required": false;
+            "isSignal": true;
+        };
+        "editable": {
+            "alias": "editable";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemMenu": {
+            "alias": "itemMenu";
+            "required": false;
+            "isSignal": true;
+        };
+        "slotMenu": {
+            "alias": "slotMenu";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "date": "dateChange";
+        "itemClick": "itemClick";
+        "itemDoubleClick": "itemDoubleClick";
+        "slotClick": "slotClick";
+        "itemDrop": "itemDrop";
+        "itemResize": "itemResize";
+    }, [
+        "template"
+    ], never, true, never>;
+}
+export type { BsTimelineScale };
+
 // whiteink-ngxb-toast
 export interface BsToastBehavior {
     autohide?: boolean;

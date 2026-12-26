@@ -22,6 +22,7 @@ Read the one that fits before you use the library in an app or an example.
 - [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms and errors
 - [ngxb-grid](skills/ngxb-grid/SKILL.md): the data grid, also with a server
 - [ngxb-file-upload](skills/ngxb-file-upload/SKILL.md): files from people, and how they are sent
+- [ngxb-scheduler](skills/ngxb-scheduler/SKILL.md): the scheduler, the timeline, context menus and themes
 - [ngxb-feedback](skills/ngxb-feedback/SKILL.md): spinners, progress, skeletons, empty states, confirm, copy, rating
 
 ## Rules

@@ -38,6 +38,9 @@ function* strangers(element) {
   }
 }
 
+const themes = globSync('projects/ngxb/src/lib/themes/*.css').map(
+  (path) => `@whiteink/ngxb/themes/${path.split(/[\\/]/).pop()}`,
+);
 for (const path of globSync('skills/*/SKILL.md')) {
   const text = readFileSync(path, 'utf8');
   const wrong = (what) => problems.push(`${path}: there is no ${what}.`);
@@ -62,8 +65,8 @@ for (const path of globSync('skills/*/SKILL.md')) {
       for (const name of list.split(', '))
         if (!entry?.exports.some((it) => it.name === name)) wrong(`${name} in ${from}`);
     }
-    for (const [from] of part.matchAll(/@whiteink\/ngxb(\/[\w-]+)?/g))
-      if (!entries.some((it) => it.import === from)) wrong(from);
+    for (const [from] of part.matchAll(/@whiteink\/ngxb(\/[\w-]+(\/[\w-]+\.css)?)?/g))
+      if (!entries.some((it) => it.import === from) && !themes.includes(from)) wrong(from);
     for (const [, tag] of part.matchAll(/<(bs-[\w-]+)/g)) if (!tags.has(tag)) wrong(`<${tag}>`);
     for (const [name] of part.matchAll(/(?<![\w-])bs[A-Z]\w*/g))
       if (!inputs.has(name) && !/^(bsDate[A-Z]\w*|bsUploading|bsUploadFailed)$/.test(name))

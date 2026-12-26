@@ -499,6 +499,17 @@ Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/timeline
+
+`bs-timeline`: items in lanes along the time, across or down, to drag and to resize, in four calendars.
+
+Settings: `provideBsConfig({ timeline: … })`, a `BsTimelineConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTimeline` | `bs-timeline` | `items` `lanes` `orientation` `layout` `scale` `date↔` `visibleDays` `monthRange` `calendar` `locale` `numerals` `editable` `itemMenu` `slotMenu` | `itemClick` `itemDoubleClick` `slotClick` `itemDrop` `itemResize` |
+| `BsTimelineItemTemplate` | `ng-template[bsTimelineItem]` |  |  |
+
 ## @whiteink/ngxb/toast
 
 Short messages that slide into a corner of the window, also over dialogs. With kinds, actions and swipes.

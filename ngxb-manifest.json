@@ -14052,6 +14052,449 @@
       ]
     },
     {
+      "name": "timeline",
+      "import": "@whiteink/ngxb/timeline",
+      "description": "`bs-timeline`: items in lanes along the time, across or down, to drag and to resize, in four calendars",
+      "config": {
+        "key": "timeline",
+        "type": "BsTimelineConfig"
+      },
+      "exports": [
+        {
+          "name": "BsTimeline",
+          "kind": "component",
+          "generics": "T = unknown",
+          "description": "Items in lanes along the time: across, down, or as a list of what happened.",
+          "selector": "bs-timeline",
+          "inputs": [
+            {
+              "name": "items",
+              "type": "BsTimelineItem<T>[]",
+              "default": "[]",
+              "description": "id, title, start, and end, which is not included. Also laneId, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
+            },
+            {
+              "name": "lanes",
+              "type": "BsTimelineLane[]",
+              "default": "[]",
+              "description": "Without lanes, all items are in one."
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "default": "'horizontal'",
+              "description": "Which way the time runs."
+            },
+            {
+              "name": "layout",
+              "type": "\"feed\" | \"feed-alternating\" | \"grid\"",
+              "default": "'grid'",
+              "description": "For `vertical`: lanes with the time from the top, or a list of what happened."
+            },
+            {
+              "name": "scale",
+              "type": "BsTimelineScale",
+              "default": "'day'",
+              "description": "How long a column is. Items snap to it. month-grid shows whole months of the calendar."
+            },
+            {
+              "name": "date",
+              "type": "Date | undefined",
+              "model": true,
+              "description": "A day that is shown: the first one, or with `month-grid` one of the first month. Today if not set. Default: today."
+            },
+            {
+              "name": "visibleDays",
+              "type": "number",
+              "default": "7",
+              "description": "How many days are shown. Not for month-grid."
+            },
+            {
+              "name": "monthRange",
+              "type": "number",
+              "default": "1",
+              "description": "How many months `month-grid` shows."
+            },
+            {
+              "name": "calendar",
+              "type": "BsCalendarInput | undefined",
+              "description": "As for the datepicker. Default: Gregorian."
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "The language of days, months and digits.",
+              "default": "LOCALE_ID"
+            },
+            {
+              "name": "numerals",
+              "type": "BsNumerals | undefined",
+              "description": "Digits. Default: the locale's."
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether items can be moved and resized."
+            },
+            {
+              "name": "itemMenu",
+              "type": "BsContextMenuContent<BsTimelineItem<T>> | null | undefined",
+              "description": "A menu after a right click or a long press on an item."
+            },
+            {
+              "name": "slotMenu",
+              "type": "BsContextMenuContent<BsTimelinePlace> | null | undefined",
+              "description": "The same for empty places."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "itemClick",
+              "type": "BsTimelineItemEvent<T>"
+            },
+            {
+              "name": "itemDoubleClick",
+              "type": "BsTimelineItemEvent<T>"
+            },
+            {
+              "name": "slotClick",
+              "type": "BsTimelineSlot"
+            },
+            {
+              "name": "itemDrop",
+              "type": "BsTimelineChange<T>"
+            },
+            {
+              "name": "itemResize",
+              "type": "BsTimelineChange<T>"
+            }
+          ]
+        },
+        {
+          "name": "BsTimelineItemTemplate",
+          "kind": "directive",
+          "generics": "T = unknown",
+          "description": "What is inside an item, in place of its title.",
+          "selector": "ng-template[bsTimelineItem]",
+          "context": "{ $implicit: BsTimelineItem<T>; }"
+        },
+        {
+          "name": "BsTimelineChange",
+          "kind": "interface",
+          "description": "An item was moved or resized. The timeline shows it there until `items` changes or `revert()` is called.",
+          "code": "interface BsTimelineChange<T = unknown> {\n    item: BsTimelineItem<T>;\n    oldStart: Date;\n    oldEnd: Date;\n    newStart: Date;\n    newEnd: Date;\n    oldLaneId: number | string | undefined;\n    newLaneId: number | string | undefined;\n    /** Puts it back. Does nothing once `items` has changed. */\n    revert(): void;\n}"
+        },
+        {
+          "name": "BsTimelineConfig",
+          "kind": "interface",
+          "code": "interface BsTimelineConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    numerals?: BsNumerals;\n    /** 1 = Monday … 7 = Sunday. Decides the days off. */\n    firstDayOfWeek?: number;\n    labels?: Partial<BsTimelineLabels>;\n}"
+        },
+        {
+          "name": "BsTimelineItem",
+          "kind": "interface",
+          "code": "interface BsTimelineItem<T = unknown> {\n    id: number | string;\n    title: string;\n    /** On the user's own clock. */\n    start: Date;\n    /** Not included. A milestone needs none. */\n    end?: Date;\n    laneId?: number | string;\n    /** A CSS colour for the edge, the fill and the diamond. */\n    color?: string;\n    /** From 0 to 1. */\n    progress?: number;\n    /** A point in time, shown as a diamond. */\n    milestone?: boolean;\n    /** `false` keeps this one where it is. */\n    editable?: boolean;\n    data?: T;\n}"
+        },
+        {
+          "name": "BsTimelineItemEvent",
+          "kind": "interface",
+          "code": "interface BsTimelineItemEvent<T = unknown> {\n    item: BsTimelineItem<T>;\n    event: Event;\n}"
+        },
+        {
+          "name": "BsTimelineLabels",
+          "kind": "interface",
+          "code": "interface BsTimelineLabels {\n    /** The name of the whole timeline. */\n    timeline: string;\n    /** What screen readers hear for an item. */\n    item: (title: string, start: string, end: null | string, lane: null | string) => string;\n    /** Said after an item was moved or resized with the keyboard. */\n    moved: (title: string, start: string, end: null | string, lane: null | string) => string;\n}"
+        },
+        {
+          "name": "BsTimelineLane",
+          "kind": "interface",
+          "code": "interface BsTimelineLane {\n    id: number | string;\n    title: string;\n}"
+        },
+        {
+          "name": "BsTimelinePlace",
+          "kind": "interface",
+          "description": "An empty place.",
+          "code": "interface BsTimelinePlace {\n    start: Date;\n    end: Date;\n    laneId: number | string | undefined;\n}"
+        },
+        {
+          "name": "BsTimelineSlot",
+          "kind": "interface",
+          "code": "interface BsTimelineSlot extends BsTimelinePlace {\n    event: MouseEvent;\n}"
+        },
+        {
+          "name": "BsTimelineScale",
+          "kind": "type",
+          "code": "type BsTimelineScale = '12h' | '2h' | '4h' | '6h' | 'day' | 'month-grid';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Inputs",
+          "text": "For bs-timeline.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "items",
+              "BsTimelineItem[]",
+              "[]",
+              "id, title, start, and end, which is not included. Also laneId, color, progress from 0 to 1, milestone, editable and data. The timeline never changes them."
+            ],
+            [
+              "lanes",
+              "BsTimelineLane[]",
+              "[]",
+              "id and title. Without lanes, all items are in one."
+            ],
+            [
+              "orientation",
+              "'horizontal' | 'vertical'",
+              "'horizontal'",
+              "Which way the time runs."
+            ],
+            [
+              "layout",
+              "'grid' | 'feed' | 'feed-alternating'",
+              "'grid'",
+              "For vertical: lanes side by side, or a list of what happened, on one side or on both."
+            ],
+            [
+              "scale",
+              "'month-grid' | 'day' | '12h' | '6h' | '4h' | '2h'",
+              "'day'",
+              "How long a column is. Items snap to it. month-grid shows whole months of the calendar."
+            ],
+            [
+              "date",
+              "Date",
+              "today",
+              "Two-way. The first day that is shown, or with month-grid a day of the first month."
+            ],
+            [
+              "visibleDays",
+              "number",
+              "7",
+              "How many days are shown. Not for month-grid."
+            ],
+            [
+              "monthRange",
+              "number",
+              "1",
+              "How many months month-grid shows."
+            ],
+            [
+              "calendar",
+              "BsCalendarInput",
+              "Gregorian",
+              "As for the datepicker."
+            ],
+            [
+              "locale",
+              "string",
+              "LOCALE_ID",
+              "The language of days, months and digits."
+            ],
+            [
+              "numerals",
+              "'latn' | 'arab' | 'arabext'",
+              "the locale's",
+              "Digits."
+            ],
+            [
+              "editable",
+              "boolean",
+              "true",
+              "Whether items can be moved and resized."
+            ],
+            [
+              "itemMenu",
+              "BsContextMenuContent<BsTimelineItem<T>> | null",
+              "none",
+              "A context menu for items: a list, a function that makes one, or a template."
+            ],
+            [
+              "slotMenu",
+              "BsContextMenuContent<BsTimelinePlace> | null",
+              "none",
+              "For free room, with its start, end and laneId."
+            ]
+          ]
+        },
+        {
+          "title": "Outputs",
+          "columns": [
+            "Name",
+            "When"
+          ],
+          "rows": [
+            [
+              "itemClick, itemDoubleClick",
+              "With item and event. Enter and Space click, too."
+            ],
+            [
+              "slotClick",
+              "A click on free room, with start, end, laneId and event."
+            ],
+            [
+              "itemDrop",
+              "An item was moved. With item, oldStart, oldEnd, newStart, newEnd, oldLaneId, newLaneId and revert(). The timeline shows it at the new place until items changes or revert() is called. If you do neither, it stays there."
+            ],
+            [
+              "itemResize",
+              "An end of an item was pulled. With the same as itemDrop."
+            ]
+          ]
+        },
+        {
+          "title": "Your own content",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "<ng-template bsTimelineItem let-item>",
+              "What is inside an item, in place of its title."
+            ]
+          ]
+        },
+        {
+          "title": "Keys",
+          "text": "On an item. In a right-to-left page, left and right change places.",
+          "columns": [
+            "Key",
+            "Does"
+          ],
+          "rows": [
+            [
+              "Enter, Space",
+              "Clicks the item."
+            ],
+            [
+              "Alt + arrow along the time",
+              "Moves it by one step of the scale."
+            ],
+            [
+              "Alt + Shift + arrow along the time",
+              "Moves its end."
+            ],
+            [
+              "Alt + arrow across the lanes",
+              "Moves it to the next lane."
+            ],
+            [
+              "Escape",
+              "Gives up a drag with the mouse."
+            ]
+          ]
+        },
+        {
+          "title": "App-wide settings",
+          "text": "provideBsConfig({ timeline: { … } }).",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "calendar, locale, numerals",
+              "as above",
+              "as above",
+              "As the inputs above."
+            ],
+            [
+              "firstDayOfWeek",
+              "number",
+              "the calendar's",
+              "1 for Monday to 7 for Sunday. Decides which days are shaded as days off."
+            ],
+            [
+              "labels.timeline",
+              "string",
+              "'Timeline'",
+              "The name of the timeline for screen readers."
+            ],
+            [
+              "labels.item, labels.moved",
+              "(title, start, end, lane) => string",
+              "joined with commas",
+              "What screen readers hear for an item, and after it was moved with the keyboard."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "text": "Set them on bs-timeline.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-timeline-slot-size",
+              "How long a column is. 3rem."
+            ],
+            [
+              "--ngxb-timeline-row-size",
+              "How high an item is. 2rem."
+            ],
+            [
+              "--ngxb-timeline-label-size",
+              "The width of the names of the lanes. 8rem."
+            ],
+            [
+              "--ngxb-timeline-max-height",
+              "Above this it scrolls, and the header stays."
+            ],
+            [
+              "--ngxb-timeline-item-bg, --ngxb-timeline-item-color",
+              "An item, and its edge."
+            ],
+            [
+              "--ngxb-timeline-weekend-bg, --ngxb-timeline-now-color",
+              "Days off, and the line of now."
+            ],
+            [
+              "--ngxb-timeline-grid-color",
+              "The lines."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "text": "Drag an item along the time or to another lane, and pull at its ends. With the keyboard: Alt and the arrow keys.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsContextMenuItem } from '@whiteink/ngxb/context-menu';\nimport {\n  BsTimeline,\n  BsTimelineChange,\n  BsTimelineItem,\n  BsTimelinePlace,\n} from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsTimeline],\n  template: `\n    <bs-timeline\n      [items]=\"items()\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      visibleDays=\"14\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n      [itemMenu]=\"itemMenu\"\n      [slotMenu]=\"slotMenu\"\n      (itemDrop)=\"change($event)\"\n      (itemResize)=\"change($event)\"\n      (itemClick)=\"last.set($event.item.title)\"\n      (slotClick)=\"last.set('A free day of ' + $event.laneId)\"\n    />\n    <p class=\"form-text\">Last click: {{ last() }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 'walls', title: 'Walls' },\n    { id: 'floor', title: 'Floor' },\n    { id: 'kitchen', title: 'Kitchen' },\n  ];\n  protected readonly last = signal('nothing yet');\n  protected readonly items = signal<BsTimelineItem[]>([\n    { id: 1, title: 'Plaster', start: day(21), end: day(24), laneId: 'walls', progress: 1 },\n    { id: 2, title: 'Paint', start: day(24), end: day(28), laneId: 'walls', progress: 0.4 },\n    { id: 3, title: 'Wiring', start: day(22), end: day(26), laneId: 'walls', color: 'orange' },\n    { id: 4, title: 'Tiles', start: day(27), end: day(31), laneId: 'floor' },\n    { id: 5, title: 'Cupboards', start: day(29), end: day(33), laneId: 'kitchen' },\n    { id: 6, title: 'Keys', start: day(34), milestone: true, laneId: 'kitchen', color: 'green' },\n  ]);\n\n  protected readonly itemMenu: BsContextMenuItem<BsTimelineItem>[] = [\n    {\n      label: 'Done',\n      icon: 'bi bi-check-lg',\n      action: (item) =>\n        this.items.update((items) =>\n          items.map((old) => (old.id === item.id ? { ...old, progress: 1 } : old)),\n        ),\n    },\n    {\n      label: 'Delete',\n      icon: 'bi bi-trash',\n      danger: true,\n      action: (item) => this.items.update((items) => items.filter((old) => old.id !== item.id)),\n    },\n  ];\n  protected readonly slotMenu: BsContextMenuItem<BsTimelinePlace>[] = [\n    {\n      label: 'New work here',\n      icon: 'bi bi-plus-lg',\n      action: (place) =>\n        this.items.update((items) => [\n          ...items,\n          { ...place, id: `new-${items.length}`, title: 'New work' },\n        ]),\n    },\n  ];\n\n  /** The timeline never changes the items itself. */\n  protected change({ item, newStart, newEnd, newLaneId }: BsTimelineChange): void {\n    this.items.update((items) =>\n      items.map((old) =>\n        old.id === item.id ? { ...old, start: newStart, end: newEnd, laneId: newLaneId } : old,\n      ),\n    );\n  }\n}\n\nfunction day(date: number): Date {\n  return new Date(2026, 11, date);\n}\n"
+        },
+        {
+          "id": "scales",
+          "title": "Scales",
+          "text": "Whole months, days, or days cut into hours.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsTimeline, BsTimelineItem, BsTimelineScale } from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-scales-example',\n  imports: [BsTimeline],\n  template: `\n    <div class=\"mb-3\" role=\"group\" aria-label=\"Scale\">\n      @for (name of scales; track name) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          [attr.aria-pressed]=\"scale() === name\"\n          (click)=\"scale.set(name)\"\n        >\n          {{ name }}\n        </button>\n      }\n    </div>\n    <bs-timeline\n      [items]=\"items\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      [scale]=\"scale()\"\n      visibleDays=\"3\"\n      monthRange=\"2\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n    />\n  `,\n})\nexport class ScalesExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly scales: BsTimelineScale[] = ['month-grid', 'day', '12h', '6h', '4h', '2h'];\n  protected readonly scale = signal<BsTimelineScale>('6h');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 1, title: 'Room 1' },\n    { id: 2, title: 'Room 2' },\n  ];\n  protected readonly items: BsTimelineItem[] = [\n    { id: 1, title: 'Workshop', start: at(21, 8), end: at(21, 18), laneId: 1 },\n    { id: 2, title: 'Night shift', start: at(21, 22), end: at(22, 6), laneId: 2 },\n    { id: 3, title: 'Fair', start: at(22, 12), end: at(24, 0), laneId: 1 },\n  ];\n}\n\nfunction at(date: number, hours: number): Date {\n  return new Date(2026, 11, date, hours);\n}\n"
+        },
+        {
+          "id": "vertical",
+          "title": "Down the page",
+          "text": "The lanes are side by side, and the time runs from the top.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsTimeline, BsTimelineChange, BsTimelineItem } from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-vertical-example',\n  imports: [BsTimeline],\n  template: `\n    <bs-timeline\n      style=\"--ngxb-timeline-max-height: 24rem; --ngxb-timeline-slot-size: 2.5rem\"\n      orientation=\"vertical\"\n      scale=\"2h\"\n      visibleDays=\"1\"\n      [items]=\"items()\"\n      [lanes]=\"lanes\"\n      [date]=\"start\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n      (itemDrop)=\"change($event)\"\n      (itemResize)=\"change($event)\"\n    />\n  `,\n})\nexport class VerticalExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly start = new Date(2026, 11, 21);\n  protected readonly lanes = [\n    { id: 'a', title: 'Dr Rahimi' },\n    { id: 'b', title: 'Dr Weber' },\n  ];\n  protected readonly items = signal<BsTimelineItem[]>([\n    { id: 1, title: 'Surgery', start: at(8), end: at(12), laneId: 'a' },\n    { id: 2, title: 'Visits', start: at(14), end: at(18), laneId: 'a' },\n    { id: 3, title: 'On call', start: at(10), end: at(20), laneId: 'b' },\n  ]);\n\n  protected change({ item, newStart, newEnd, newLaneId }: BsTimelineChange): void {\n    this.items.update((items) =>\n      items.map((old) =>\n        old.id === item.id ? { ...old, start: newStart, end: newEnd, laneId: newLaneId } : old,\n      ),\n    );\n  }\n}\n\nfunction at(hours: number): Date {\n  return new Date(2026, 11, 21, hours);\n}\n"
+        },
+        {
+          "id": "feed",
+          "title": "What happened",
+          "text": "A list in the order of the time, on one side or on both.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian } from '@whiteink/ngxb/datepicker';\nimport { BsTimeline, BsTimelineItem, BsTimelineItemTemplate } from '@whiteink/ngxb/timeline';\n\n@Component({\n  selector: 'app-feed-example',\n  imports: [BsTimeline, BsTimelineItemTemplate],\n  template: `\n    <bs-timeline\n      orientation=\"vertical\"\n      layout=\"feed-alternating\"\n      [items]=\"items\"\n      [calendar]=\"calendar()\"\n      [locale]=\"locale()\"\n    >\n      <ng-template bsTimelineItem let-item>\n        <strong>{{ item.title }}</strong>\n        <br />\n        {{ item.data }}\n      </ng-template>\n    </bs-timeline>\n  `,\n})\nexport class FeedExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly locale = signal('en');\n  protected readonly items: BsTimelineItem<string>[] = [\n    { id: 1, title: 'Ordered', start: new Date(2026, 11, 14, 9, 30), data: 'Two chairs.' },\n    { id: 2, title: 'Paid', start: new Date(2026, 11, 14, 9, 32), data: 'With a card.' },\n    { id: 3, title: 'Sent', start: new Date(2026, 11, 16, 15, 0), data: 'From Hamburg.' },\n    {\n      id: 4,\n      title: 'Arrived',\n      start: new Date(2026, 11, 19, 11, 15),\n      data: 'A neighbour took it.',\n      milestone: true,\n      color: 'green',\n    },\n  ];\n}\n"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "import": "@whiteink/ngxb/toast",
       "description": "Short messages that slide into a corner of the window, also over dialogs. With kinds, actions and swipes",
