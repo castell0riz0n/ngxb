@@ -337,6 +337,17 @@ Settings: `provideBsConfig({ range: … })`, a `BsRangeConfig`.
 | `BsDualRange` | `bs-dual-range` | `value↔` `min` `max` `step` `minGap` `bubble` `formatter` `list` `disabled` |  |
 | `BsRange` | `input[type=range][bsRange]` | `bubble` `formatter` |  |
 
+## @whiteink/ngxb/rating
+
+`bs-rating`: stars, or icons of your own, to give or to show a number of points, also halves.
+
+Settings: `provideBsConfig({ rating: … })`, a `BsRatingConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsRating` | `bs-rating` | `value↔` `max` `step` `readonly` `disabled` `clearable` `aria-label` `aria-labelledby` |  |
+| `BsRatingIcon` | `ng-template[bsRatingIcon]` |  |  |
+
 ## @whiteink/ngxb/scrollspy
 
 Marks the link to the section that is being read.

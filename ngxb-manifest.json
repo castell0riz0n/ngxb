@@ -9231,6 +9231,223 @@
       ]
     },
     {
+      "name": "rating",
+      "import": "@whiteink/ngxb/rating",
+      "description": "`bs-rating`: stars, or icons of your own, to give or to show a number of points, also halves",
+      "config": {
+        "key": "rating",
+        "type": "BsRatingConfig"
+      },
+      "exports": [
+        {
+          "name": "BsRating",
+          "kind": "component",
+          "description": "Stars to give, or to show, a number of points.",
+          "selector": "bs-rating",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "null | number",
+              "default": "null",
+              "model": true,
+              "description": "Two-way, for use without a form."
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "default": "5",
+              "description": "How many icons there are."
+            },
+            {
+              "name": "step",
+              "type": "0.5 | 1",
+              "default": "1",
+              "description": "`0.5` also gives halves."
+            },
+            {
+              "name": "readonly",
+              "type": "boolean",
+              "default": "false",
+              "description": "Only shows the value, also one between the steps."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "clearable",
+              "type": "boolean",
+              "default": "true",
+              "description": "A press on the current value, Delete or Backspace takes it away."
+            },
+            {
+              "name": "aria-label",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "null | string",
+              "default": "null"
+            }
+          ]
+        },
+        {
+          "name": "BsRatingIcon",
+          "kind": "directive",
+          "description": "An icon of your own in place of the star.",
+          "selector": "ng-template[bsRatingIcon]",
+          "context": "BsRatingIconContext"
+        },
+        {
+          "name": "BsRatingConfig",
+          "kind": "interface",
+          "code": "interface BsRatingConfig {\n    labels?: Partial<BsRatingLabels>;\n}"
+        },
+        {
+          "name": "BsRatingIconContext",
+          "kind": "interface",
+          "code": "interface BsRatingIconContext {\n    /** Which icon, from 0. */\n    $implicit: number;\n    /** How much of it is filled. */\n    fill: 0 | 0.5 | 1;\n}"
+        },
+        {
+          "name": "BsRatingLabels",
+          "kind": "interface",
+          "code": "interface BsRatingLabels {\n    /** What screen readers hear. Without a value, it gets 0. */\n    value: (value: number, max: number) => string;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-rating",
+          "text": "Works in every kind of form. Give it a name with aria-label or aria-labelledby.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "number | null",
+              "null",
+              "Two-way, for use without a form."
+            ],
+            [
+              "max",
+              "number",
+              "5",
+              "How many icons there are."
+            ],
+            [
+              "step",
+              "1 | 0.5",
+              "1",
+              "0.5 also gives halves."
+            ],
+            [
+              "readonly",
+              "boolean",
+              "false",
+              "Only shows the value. Screen readers hear an image."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              ""
+            ],
+            [
+              "clearable",
+              "boolean",
+              "true",
+              "A press on the current value, Delete or Backspace gives null."
+            ]
+          ]
+        },
+        {
+          "title": "Keys",
+          "columns": [
+            "Key",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "ArrowRight, ArrowUp",
+              "One step more. From right to left, ArrowLeft in place of ArrowRight."
+            ],
+            [
+              "ArrowLeft, ArrowDown",
+              "One step less."
+            ],
+            [
+              "Home, End",
+              "The lowest and the highest."
+            ],
+            [
+              "Delete, Backspace",
+              "Nothing chosen."
+            ]
+          ]
+        },
+        {
+          "title": "ng-template[bsRatingIcon]",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "$implicit",
+              "number",
+              "Which icon it is, from 0."
+            ],
+            [
+              "fill",
+              "0 | 0.5 | 1",
+              "How much of it is filled."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ rating })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "labels",
+              "{ value: (value, max) => string }",
+              "What screen readers hear. Default '3 of 5'."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "In a form",
+          "text": "The mouse shows what a press would give. A press on the current star takes it away. The arrow keys work, too.",
+          "source": "import { Component } from '@angular/core';\nimport { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsRating } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-rating-basic-example',\n  imports: [BsRating, ReactiveFormsModule],\n  template: `\n    <div class=\"form-label\" id=\"rating-stay\">How was your stay?</div>\n    <bs-rating class=\"fs-lg\" aria-labelledby=\"rating-stay\" [formControl]=\"stay\" />\n    <p class=\"fg-2 mt-2 mb-0\">\n      {{ stay.valid ? stay.value + ' of 5' : 'Nothing chosen yet' }}\n    </p>\n  `,\n})\nexport class BasicExample {\n  protected readonly stay = new FormControl<number | null>(null, Validators.required);\n}\n"
+        },
+        {
+          "id": "half",
+          "title": "Halves, and only to look at",
+          "text": "With readonly, it also shows a value between the steps, such as an average.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { BsRating } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-rating-half-example',\n  imports: [BsRating],\n  template: `\n    <div class=\"d-flex flex-wrap gap-5\">\n      <div>\n        <div class=\"form-label\" id=\"rating-yours\">Yours</div>\n        <bs-rating step=\"0.5\" aria-labelledby=\"rating-yours\" [(value)]=\"own\" />\n      </div>\n      <div>\n        <div class=\"form-label\" id=\"rating-all\">Of three guests</div>\n        <bs-rating readonly aria-labelledby=\"rating-all\" [value]=\"average()\" />\n      </div>\n    </div>\n  `,\n})\nexport class HalfExample {\n  protected readonly own = signal<number | null>(3.5);\n  protected readonly average = computed(\n    () => Math.round(((4 + 5 + (this.own() ?? 0)) / (this.own() ? 3 : 2)) * 10) / 10,\n  );\n}\n"
+        },
+        {
+          "id": "icons",
+          "title": "Another icon and color",
+          "text": "A template draws each icon and learns how much of it is filled. A theme class changes the color.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsRating, BsRatingIcon } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-rating-icons-example',\n  imports: [BsRating, BsRatingIcon],\n  template: `\n    <bs-rating\n      class=\"theme-danger fs-xl\"\n      max=\"4\"\n      aria-label=\"How much you like it\"\n      [(value)]=\"value\"\n    >\n      <svg\n        *bsRatingIcon=\"let index; let fill = fill\"\n        width=\"1em\"\n        height=\"1em\"\n        viewBox=\"0 0 16 16\"\n        stroke=\"currentColor\"\n        [attr.fill]=\"fill ? 'currentColor' : 'none'\"\n      >\n        <path d=\"M8 13.5 2.6 8.1a3.3 3.3 0 0 1 4.7-4.7l.7.7.7-.7a3.3 3.3 0 0 1 4.7 4.7z\" />\n      </svg>\n    </bs-rating>\n  `,\n})\nexport class IconsExample {\n  protected readonly value = signal<number | null>(2);\n}\n"
+        }
+      ]
+    },
+    {
       "name": "scrollspy",
       "import": "@whiteink/ngxb/scrollspy",
       "description": "Marks the link to the section that is being read",

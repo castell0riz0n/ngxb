@@ -2532,6 +2532,88 @@ export declare class BsRange extends RangeValueAccessor {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-rating
+export interface BsRatingLabels {
+    value: (value: number, max: number) => string;
+}
+export interface BsRatingConfig {
+    labels?: Partial<BsRatingLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        rating?: BsRatingConfig;
+    }
+}
+export interface BsRatingIconContext {
+    $implicit: number;
+    fill: 0 | 0.5 | 1;
+}
+export declare class BsRatingIcon {
+    readonly template: TemplateRef<BsRatingIconContext>;
+    static ngTemplateContextGuard(_: BsRatingIcon, context: unknown): context is BsRatingIconContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsRatingIcon, "ng-template[bsRatingIcon]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsRating implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<null | number>;
+    readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly step: import("@angular/core").InputSignalWithTransform<0.5 | 1, unknown>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
+    writeValue(value: null | number): void;
+    registerOnChange(fn: (value: null | number) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsRating, "bs-rating", never, {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "readonly": {
+            "alias": "readonly";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearable": {
+            "alias": "clearable";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledby": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, [
+        "icon"
+    ], never, true, never>;
+}
+
 // whiteink-ngxb-scrollspy
 export declare class BsScrollSpy {
     readonly topMargin: import("@angular/core").InputSignal<string>;
