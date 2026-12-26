@@ -24,10 +24,10 @@ export class School {
     this.students().filter(({ absences }) => absences.includes(TODAY)),
   );
 
-  /** How many percent of the days people were there, in a class or in all. */
-  attendance(days: number, group?: string): number {
+  /** How many percent of the days people were there, in a class or in all, until some days ago. */
+  attendance(days: number, group?: string, ago = 0): number {
     const students = this.students().filter((student) => !group || student.group === group);
-    const counted = SCHOOL_DAYS.slice(0, days);
+    const counted = SCHOOL_DAYS.slice(ago, ago + days);
     const missed = students.reduce(
       (sum, { absences }) => sum + absences.filter((day) => counted.includes(day)).length,
       0,

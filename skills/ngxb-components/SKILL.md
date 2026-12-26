@@ -460,6 +460,14 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | `BsSkeleton` | `bs-skeleton` | `shape` `lines` `width` `height` `animation` |  |
 | `BsSkeletonRow` | `tr[bsSkeletonRow]` | `columns` `animation` |  |
 
+## @whiteink/ngxb/sparkline
+
+`<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSparkline` | `bs-sparkline` | `values*` `type` `min` `max` `aria-label` |  |
+
 ## @whiteink/ngxb/spinner
 
 A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on.
@@ -471,6 +479,16 @@ Settings: `provideBsConfig({ spinner: … })`, a `BsSpinnerConfig`.
 | `BsSpinner` | `[bsSpinner]` | `bsSpinner*` `spinnerOptions` |  |
 
 Also: `BsSpinnerService`.
+
+## @whiteink/ngxb/splitter
+
+`<bs-splitter>`: two parts beside or above each other, with a bar that people pull to share the room.
+
+Settings: `provideBsConfig({ splitter: … })`, a `BsSplitterConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSplitter` | `bs-splitter` | `orientation` `size↔` `min` `max` `step` `aria-label` |  |
 
 ## @whiteink/ngxb/stepper
 
@@ -533,6 +551,17 @@ Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 | `BsTagsInput` | `bs-tags-input` | `options` `optionLabel` `optionValue` `optionDisabled` `value↔` `search` `multiple` `allowCustom` `maxItems` `filter` `loading` `searchIn` `groupBy` `clearable` `selectAll` `checkboxes` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `itemClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `searchChange` |
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
+
+## @whiteink/ngxb/time-input
+
+`<bs-time-input>` and `input[bsTimeInput]`: a time of the day, typed as people do or chosen from a list.
+
+Settings: `provideBsConfig({ timeInput: … })`, a `BsTimeInputConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTimeField` | `bs-time-input` | `value↔` `minTime` `maxTime` `step` `locale` `hourCycle` `showList` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` |  |
+| `BsTimeInput` | `input[bsTimeInput]` | `value↔` `minTime` `maxTime` `step` `locale` `hourCycle` `disabled` `readonly` |  |
 
 ## @whiteink/ngxb/timeline
 

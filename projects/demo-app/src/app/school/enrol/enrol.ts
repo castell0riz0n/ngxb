@@ -28,6 +28,7 @@ import {
 import { BsStep, BsStepButton, BsStepper } from '@whiteink/ngxb/stepper';
 import { BsStrength } from '@whiteink/ngxb/strength';
 import { BsTagsInput } from '@whiteink/ngxb/tags-input';
+import { BsTimeField } from '@whiteink/ngxb/time-input';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { concatMap, delay, endWith, from, of } from 'rxjs';
 import { DemoSettings } from '../../core/settings';
@@ -57,6 +58,7 @@ const CODE = '123456';
     BsStepper,
     BsStrength,
     BsTagsInput,
+    BsTimeField,
     FormField,
   ],
   templateUrl: './enrol.html',
@@ -93,7 +95,7 @@ export class Enrol {
       previous: '',
       allergies: [] as string[],
     },
-    guardian: { name: '', phone: '', email: '' },
+    guardian: { name: '', phone: '', email: '', call: '16:30' as string | null },
     fees: {
       siblings: 0 as number | null,
       gift: { amount: 20, currency: 'EUR' } as BsMoney | number | null,

@@ -123,6 +123,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/money-input/page').then((module) => module.PAGE),
       },
       {
+        id: 'time-input',
+        title: 'Time input',
+        load: () => import('./pages/time-input/page').then((module) => module.PAGE),
+      },
+      {
         id: 'mask',
         title: 'Mask',
         load: () => import('./pages/mask/page').then((module) => module.PAGE),
@@ -238,6 +243,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/skeleton/page').then((module) => module.PAGE),
       },
       {
+        id: 'sparkline',
+        title: 'Sparkline',
+        load: () => import('./pages/sparkline/page').then((module) => module.PAGE),
+      },
+      {
         id: 'empty-state',
         title: 'Empty state',
         load: () => import('./pages/empty-state/page').then((module) => module.PAGE),
@@ -276,6 +286,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         id: 'scrollspy',
         title: 'Scrollspy',
         load: () => import('./pages/scrollspy/page').then((module) => module.PAGE),
+      },
+      {
+        id: 'splitter',
+        title: 'Splitter',
+        load: () => import('./pages/splitter/page').then((module) => module.PAGE),
       },
       {
         id: 'pagination',

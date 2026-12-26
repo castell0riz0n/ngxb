@@ -13,6 +13,7 @@ import { BsEmptyState } from '@whiteink/ngxb/empty-state';
 import { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';
 import { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';
 import { BsSkeleton } from '@whiteink/ngxb/skeleton';
+import { BsSparkline } from '@whiteink/ngxb/sparkline';
 import { BsTimeline, BsTimelineItem } from '@whiteink/ngxb/timeline';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { DemoSettings } from '../../core/settings';
@@ -38,6 +39,7 @@ import { School, server } from '../store';
     BsFabMenu,
     BsProgress,
     BsSkeleton,
+    BsSparkline,
     BsTimeline,
     RouterLink,
   ],
@@ -54,6 +56,11 @@ export class Overview {
   );
   protected readonly here = computed(
     () => this.school.students().length - this.school.missing().length,
+  );
+
+  /** From four weeks ago until today. */
+  protected readonly days = computed(() =>
+    Array.from({ length: 20 }, (_, ago) => this.school.attendance(1, undefined, 19 - ago)),
   );
 
   protected readonly isMonth = signal(false);

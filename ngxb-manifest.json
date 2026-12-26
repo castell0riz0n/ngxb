@@ -13758,6 +13758,126 @@
       ]
     },
     {
+      "name": "sparkline",
+      "import": "@whiteink/ngxb/sparkline",
+      "description": "`<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text",
+      "exports": [
+        {
+          "name": "BsSparkline",
+          "kind": "component",
+          "description": "How numbers went on, as a line or as bars, as small as a word.",
+          "selector": "bs-sparkline",
+          "inputs": [
+            {
+              "name": "values",
+              "type": "readonly (null | number)[]",
+              "required": true,
+              "description": "From the oldest to the newest. `null` leaves a gap."
+            },
+            {
+              "name": "type",
+              "type": "\"bar\" | \"line\"",
+              "default": "'line'",
+              "description": "Bars begin at zero, up and down."
+            },
+            {
+              "name": "min",
+              "type": "number | undefined",
+              "description": "What stands at the bottom. Default: the least of them, and 0 for bars. Default: the least."
+            },
+            {
+              "name": "max",
+              "type": "number | undefined",
+              "description": "What stands at the top. Default: the most of them. Default: the most."
+            },
+            {
+              "name": "aria-label",
+              "type": "string | undefined",
+              "description": "What it says, such as `Visitors this week, from 12 to 40`. Without it, screen readers leave it out: then the same has to stand beside it."
+            }
+          ]
+        }
+      ],
+      "docs": [
+        {
+          "title": "<bs-sparkline>",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "values",
+              "(number | null)[]",
+              "required",
+              "From the oldest to the newest."
+            ],
+            [
+              "type",
+              "'line' | 'bar'",
+              "'line'",
+              "Bars begin at zero, up and down."
+            ],
+            [
+              "min",
+              "number",
+              "the least",
+              "What stands at the bottom. For bars it is at most 0."
+            ],
+            [
+              "max",
+              "number",
+              "the most",
+              "What stands at the top."
+            ],
+            [
+              "aria-label",
+              "string",
+              "none",
+              "What it says in words. Without it, it is hidden from screen readers."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "text": "It is 6rem wide and one line high. Set inline-size and block-size for another size.",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-sparkline-color",
+              "of the theme class, or primary",
+              "The line and the bars."
+            ],
+            [
+              "--ngxb-sparkline-width",
+              "2px",
+              "How thick the line is."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Beside a number",
+          "text": "With an aria-label it is an image. Without one, screen readers leave it out, so the same has to stand beside it.",
+          "source": "import { Component } from '@angular/core';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsSparkline],\n  template: `\n    <p>\n      Visitors this week: <strong>132</strong>\n      <bs-sparkline class=\"ms-2\" [values]=\"visitors\" aria-label=\"From 81 on Monday to 132 today\" />\n    </p>\n    <p class=\"mb-0\">\n      Letters each day: <strong>4</strong>\n      <bs-sparkline\n        class=\"ms-2\"\n        type=\"bar\"\n        [values]=\"letters\"\n        aria-label=\"Between 0 and 9 letters each day\"\n      />\n    </p>\n  `,\n})\nexport class BasicExample {\n  protected readonly visitors = [81, 94, 90, 118, 109, 125, 132];\n  protected readonly letters = [3, 5, 0, 9, 6, 2, 4];\n}\n"
+        },
+        {
+          "id": "looks",
+          "title": "Colours, limits and gaps",
+          "text": "Its colour comes from a theme class or --ngxb-sparkline-color, its size from CSS. min and max give several the same scale. null leaves a gap.",
+          "source": "import { Component } from '@angular/core';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\n\n@Component({\n  selector: 'app-looks-example',\n  imports: [BsSparkline],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-4\">\n      <bs-sparkline\n        class=\"theme-success\"\n        min=\"0\"\n        max=\"100\"\n        aria-label=\"Port side, from 20 to 90 %\"\n        [values]=\"[20, 45, null, 70, 90]\"\n      />\n      <bs-sparkline\n        class=\"theme-danger\"\n        type=\"bar\"\n        aria-label=\"Gains and losses, 3 of 6 days below zero\"\n        [values]=\"[4, -2, 3, -5, -1, 6]\"\n      />\n      <bs-sparkline\n        style=\"\n          --ngxb-sparkline-color: rebeccapurple;\n          --ngxb-sparkline-width: 4px;\n          inline-size: 12rem;\n          block-size: 3rem;\n        \"\n        aria-label=\"Between 2 and 9\"\n        [values]=\"[2, 9, 4, 7, 3, 8]\"\n      />\n    </div>\n  `,\n})\nexport class LooksExample {}\n"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "import": "@whiteink/ngxb/spinner",
       "description": "A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on",
@@ -13993,6 +14113,166 @@
           "title": "Other looks",
           "text": "With a boolean, it needs no service. The type, the size and the color can also be set for the whole app.",
           "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsSpinner, BsSpinnerOptions } from '@whiteink/ngxb/spinner';\n\n@Component({\n  selector: 'app-spinner-looks-example',\n  imports: [BsSpinner, FormsModule],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-end gap-4 mb-4\">\n      <div>\n        <label class=\"form-label\" for=\"spinner-type\">Type</label>\n        <select class=\"form-control\" id=\"spinner-type\" [(ngModel)]=\"type\">\n          @for (type of types; track type) {\n            <option [value]=\"type\">{{ type }}</option>\n          }\n        </select>\n      </div>\n      <label class=\"d-flex gap-2 mb-2\">\n        <input type=\"checkbox\" class=\"check\" [(ngModel)]=\"isLoading\" />\n        Loading\n      </label>\n    </div>\n    <div class=\"p-6 border rounded-5\" [bsSpinner]=\"isLoading()\" [spinnerOptions]=\"options()\">\n      <p>The night train leaves at 21:40 and arrives at 7:15.</p>\n      <button type=\"button\" class=\"btn-outline theme-primary\">Book a bed</button>\n    </div>\n  `,\n})\nexport class LooksExample {\n  protected readonly types = ['border', 'grow', 'dots', 'bars'] as const;\n  protected readonly type = signal<(typeof this.types)[number]>('bars');\n  protected readonly isLoading = signal(true);\n  protected readonly options = computed<BsSpinnerOptions>(() => ({\n    type: this.type(),\n    size: 'lg',\n    variant: 'success',\n  }));\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "splitter",
+      "import": "@whiteink/ngxb/splitter",
+      "description": "`<bs-splitter>`: two parts beside or above each other, with a bar that people pull to share the room",
+      "config": {
+        "key": "splitter",
+        "type": "BsSplitterConfig"
+      },
+      "exports": [
+        {
+          "name": "BsSplitter",
+          "kind": "component",
+          "description": "Two parts side by side, or one above the other, with a bar between them to change their sizes.",
+          "selector": "bs-splitter",
+          "inputs": [
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "default": "'horizontal'",
+              "description": "`'vertical'` puts one part above the other, and needs a height."
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "default": "50",
+              "model": true,
+              "description": "How much of the room the first part has, in percent."
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "default": "10"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "default": "90"
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "default": "5",
+              "description": "How far an arrow key moves the bar, in percent."
+            },
+            {
+              "name": "aria-label",
+              "type": "string | undefined",
+              "description": "The name of the bar. Say what it makes larger, such as `Width of the list`. Default: of the settings."
+            }
+          ],
+          "content": [
+            "[bsSplitterStart]"
+          ]
+        },
+        {
+          "name": "BsSplitterConfig",
+          "kind": "interface",
+          "code": "interface BsSplitterConfig {\n    /** The name of the bar between the parts, for screen readers. */\n    label?: string;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "<bs-splitter>",
+          "text": "The element with bsSplitterStart is the first part. Everything else is the second.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "size",
+              "number",
+              "50",
+              "Two-way. How much of the room the first part has, in percent."
+            ],
+            [
+              "min, max",
+              "number",
+              "10, 90",
+              "How far the bar goes, in percent."
+            ],
+            [
+              "step",
+              "number",
+              "5",
+              "How far an arrow key moves it, in percent."
+            ],
+            [
+              "orientation",
+              "'horizontal' | 'vertical'",
+              "'horizontal'",
+              "'vertical' puts one part above the other. Give the splitter a height then."
+            ],
+            [
+              "aria-label",
+              "string",
+              "of the settings",
+              "The name of the bar for screen readers."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-splitter-size",
+              "0.75rem",
+              "The room that the bar takes."
+            ],
+            [
+              "--ngxb-splitter-color",
+              "as borders",
+              "The line in the bar."
+            ],
+            [
+              "--ngxb-splitter-active-color",
+              "primary",
+              "The same under the mouse."
+            ]
+          ]
+        },
+        {
+          "title": "Settings",
+          "text": "provideBsConfig({ splitter: { … } }).",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "label",
+              "'Sizes of the two parts'",
+              "The name of a bar without an aria-label."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "A list and what is chosen",
+          "text": "Pull the bar, or give it focus and use the arrow keys, Home and End. Escape puts it back while you pull.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsSplitter } from '@whiteink/ngxb/splitter';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsSplitter],\n  template: `\n    <bs-splitter\n      class=\"border rounded\"\n      aria-label=\"Width of the list\"\n      min=\"20\"\n      max=\"70\"\n      [(size)]=\"size\"\n    >\n      <div bsSplitterStart class=\"p-3\">\n        <strong>Letters</strong>\n        <ul class=\"mb-0\">\n          <li>From the harbour</li>\n          <li>From the school</li>\n        </ul>\n      </div>\n      <div class=\"p-3\">\n        <strong>From the harbour</strong>\n        <p class=\"mb-0\">The crane is repaired. The ship can come tomorrow.</p>\n      </div>\n    </bs-splitter>\n    <p class=\"mt-3 mb-0\">The list has {{ size().toFixed(0) }} % of the room.</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly size = signal(35);\n}\n"
+        },
+        {
+          "id": "nested",
+          "title": "One in another",
+          "text": "A splitter with the orientation vertical needs a height. It can stand in a part of another one.",
+          "source": "import { Component } from '@angular/core';\nimport { BsSplitter } from '@whiteink/ngxb/splitter';\n\n@Component({\n  selector: 'app-nested-example',\n  imports: [BsSplitter],\n  template: `\n    <bs-splitter class=\"border rounded\" style=\"block-size: 18rem\" aria-label=\"Width of the files\">\n      <div bsSplitterStart class=\"p-3\">Files</div>\n      <bs-splitter\n        orientation=\"vertical\"\n        style=\"block-size: 100%\"\n        aria-label=\"Height of the text\"\n        [size]=\"65\"\n      >\n        <div bsSplitterStart class=\"p-3\">Text</div>\n        <div class=\"p-3\">Messages</div>\n      </bs-splitter>\n    </bs-splitter>\n  `,\n})\nexport class NestedExample {}\n"
         }
       ]
     },
@@ -16041,6 +16321,375 @@
           "title": "With proposals",
           "text": "The list proposes some, but any other text is taken as well.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsTagsInput } from '@whiteink/ngxb/tags-input';\n\n@Component({\n  selector: 'app-suggestions-example',\n  imports: [BsTagsInput],\n  template: `\n    <label class=\"form-label\" for=\"skills\">Skills, up to four</label>\n    <bs-tags-input\n      inputId=\"skills\"\n      maxItems=\"4\"\n      placeholder=\"Add a skill\"\n      [options]=\"skills\"\n      [(value)]=\"chosen\"\n    />\n  `,\n})\nexport class SuggestionsExample {\n  protected readonly skills = ['Accounting', 'Design', 'Marketing', 'Photography', 'Writing'];\n  protected readonly chosen = signal<string[]>(['Design']);\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "time-input",
+      "import": "@whiteink/ngxb/time-input",
+      "description": "`<bs-time-input>` and `input[bsTimeInput]`: a time of the day, typed as people do or chosen from a list",
+      "config": {
+        "key": "timeInput",
+        "type": "BsTimeInputConfig"
+      },
+      "exports": [
+        {
+          "name": "BsTimeField",
+          "kind": "component",
+          "description": "A field for a time of the day, with a button that opens a list of times.",
+          "selector": "bs-time-input",
+          "exportAs": "bsTimeField",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "null | string",
+              "default": "null",
+              "model": true,
+              "description": "Such as `'21:30'`, or null for an empty field and for a text that is no time."
+            },
+            {
+              "name": "minTime",
+              "type": "string | undefined",
+              "description": "An earlier time is an error. The list begins there."
+            },
+            {
+              "name": "maxTime",
+              "type": "string | undefined",
+              "description": "A later time is an error. The list ends there."
+            },
+            {
+              "name": "step",
+              "type": "number | undefined",
+              "description": "The minutes between two times of the list, and for the arrow keys. Any minute can be typed.",
+              "default": "15"
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "Such as `'de-DE'`.",
+              "default": "LOCALE_ID"
+            },
+            {
+              "name": "hourCycle",
+              "type": "BsHourCycle | undefined",
+              "description": "9:30 PM or 21:30. Default: of the language."
+            },
+            {
+              "name": "showList",
+              "type": "boolean",
+              "default": "true",
+              "description": "The button with the list of times."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Turns the field off."
+            },
+            {
+              "name": "readonly",
+              "type": "boolean",
+              "default": "false",
+              "description": "It can be read and copied, but not changed."
+            },
+            {
+              "name": "showInvalid",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws the red border. A form binds `invalid` itself, before anyone has touched the field."
+            },
+            {
+              "name": "size",
+              "type": "\"lg\" | \"sm\" | undefined",
+              "description": "As the other fields of Bootstrap."
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "default": "''"
+            },
+            {
+              "name": "inputId",
+              "type": "string",
+              "description": "For the `for` of a label. Default: made up."
+            },
+            {
+              "name": "aria-label",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "null | string",
+              "default": "null"
+            }
+          ],
+          "content": [
+            "[bsFieldStart]",
+            "[bsFieldEnd]"
+          ]
+        },
+        {
+          "name": "BsTimeInput",
+          "kind": "directive",
+          "description": "A field for a time of the day, typed as people do. Its value is a text such as `'09:30'`.",
+          "selector": "input[bsTimeInput]",
+          "exportAs": "bsTimeInput",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "null | string",
+              "default": "null",
+              "model": true,
+              "description": "Such as `'21:30'`, or null for an empty field and for a text that is no time."
+            },
+            {
+              "name": "minTime",
+              "type": "string | undefined",
+              "description": "An earlier time is an error."
+            },
+            {
+              "name": "maxTime",
+              "type": "string | undefined",
+              "description": "A later time is an error."
+            },
+            {
+              "name": "step",
+              "type": "number | undefined",
+              "description": "How many minutes an arrow key goes on. Any minute can be typed.",
+              "default": "15"
+            },
+            {
+              "name": "locale",
+              "type": "string | undefined",
+              "description": "Such as `'de-DE'`.",
+              "default": "LOCALE_ID"
+            },
+            {
+              "name": "hourCycle",
+              "type": "BsHourCycle | undefined",
+              "description": "9:30 PM or 21:30. Default: of the language."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Turns the field off."
+            },
+            {
+              "name": "readonly",
+              "type": "boolean",
+              "default": "false",
+              "description": "It can be read and copied, but not changed."
+            }
+          ],
+          "members": [
+            {
+              "name": "invalidText",
+              "type": "Signal<null | string>",
+              "description": "What was typed, if that is no time."
+            },
+            {
+              "name": "stepText",
+              "type": "Signal<string>",
+              "description": "The text after an arrow key, for screen readers: they only read out what someone types."
+            },
+            {
+              "name": "stepBy",
+              "type": "(steps: number) => void",
+              "description": "Goes on to the next time in steps, or back. An empty field starts at the time that it is."
+            }
+          ]
+        },
+        {
+          "name": "BsTimeInputConfig",
+          "kind": "interface",
+          "code": "interface BsTimeInputConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    /** Default is what the language uses. */\n    hourCycle?: BsHourCycle;\n    /** In minutes. Default 15. */\n    step?: number;\n    labels?: Partial<BsTimeInputLabels>;\n}"
+        },
+        {
+          "name": "BsTimeInputLabels",
+          "kind": "interface",
+          "code": "interface BsTimeInputLabels {\n    /** The button that opens the list. */\n    choose: string;\n}"
+        },
+        {
+          "name": "BsHourCycle",
+          "kind": "type",
+          "description": "`'h23'` writes 21:30, `'h12'` writes 9:30 PM.",
+          "code": "type BsHourCycle = 'h12' | 'h23';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Inputs",
+          "text": "For <bs-time-input> and for your own input[bsTimeInput]. Both work in all kinds of Angular forms.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "string | null",
+              "null",
+              "Two-way. Hours and minutes, such as '21:30'. '21:30:00' from a server is understood, too."
+            ],
+            [
+              "minTime, maxTime",
+              "string",
+              "none",
+              "Such as '08:00'. A time outside of them is an error."
+            ],
+            [
+              "step",
+              "number",
+              "15",
+              "Minutes, for the arrow keys and the list. Any minute can be typed."
+            ],
+            [
+              "locale",
+              "string",
+              "LOCALE_ID",
+              "Such as 'fa-IR'."
+            ],
+            [
+              "hourCycle",
+              "'h12' | 'h23'",
+              "of the language",
+              "9:30 PM or 21:30."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "Turns the field off."
+            ],
+            [
+              "readonly",
+              "boolean",
+              "false",
+              "It can be read and copied, but not changed."
+            ]
+          ]
+        },
+        {
+          "title": "Only <bs-time-input>",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "showList",
+              "boolean",
+              "true",
+              "The button with the list of times from minTime to maxTime."
+            ],
+            [
+              "inputId",
+              "string",
+              "made up",
+              "For the for of a label."
+            ],
+            [
+              "size",
+              "'sm' | 'lg'",
+              "none",
+              "As the other fields of Bootstrap."
+            ],
+            [
+              "showInvalid",
+              "boolean",
+              "false",
+              "Draws the red border."
+            ],
+            [
+              "placeholder, aria-label, aria-labelledby, aria-describedby",
+              "as on an input",
+              "none",
+              "Passed on to the input."
+            ],
+            [
+              "[bsFieldStart], [bsFieldEnd]",
+              "content",
+              "none",
+              "Elements with these attributes stand inside, before and after the time."
+            ]
+          ]
+        },
+        {
+          "title": "Errors in a form",
+          "columns": [
+            "Name",
+            "Content",
+            "When"
+          ],
+          "rows": [
+            [
+              "bsTimeInvalid",
+              "{ text }",
+              "The text is no time. The value is null."
+            ],
+            [
+              "bsTimeMin",
+              "{ min, actual }",
+              "It is earlier than minTime."
+            ],
+            [
+              "bsTimeMax",
+              "{ max, actual }",
+              "It is later than maxTime."
+            ]
+          ]
+        },
+        {
+          "title": "Settings",
+          "text": "provideBsConfig({ timeInput: { … } }).",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "locale, hourCycle, step",
+              "as above",
+              "For all fields that do not say it."
+            ],
+            [
+              "labels",
+              "{ choose: 'Choose a time' }",
+              "The button that opens the list."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "With a list of times",
+          "text": "The arrow keys go on in steps, Alt and the arrow down opens the list. Any minute can be typed.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsTimeField } from '@whiteink/ngxb/time-input';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsTimeField],\n  template: `\n    <label class=\"form-label\" for=\"opens\">The library opens at</label>\n    <bs-time-input inputId=\"opens\" minTime=\"07:00\" maxTime=\"20:00\" step=\"30\" [(value)]=\"opens\" />\n    <p class=\"mt-3 mb-0\">Value: {{ opens() ?? 'null' }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly opens = signal<string | null>('09:30');\n}\n"
+        },
+        {
+          "id": "locale",
+          "title": "Three languages, one value",
+          "text": "The language says whether a day has twice twelve hours. hourCycle says it instead.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsTimeField } from '@whiteink/ngxb/time-input';\n\n@Component({\n  selector: 'app-locale-example',\n  imports: [BsTimeField],\n  template: `\n    @for (language of languages; track language.code) {\n      <label class=\"form-label\" [for]=\"'time-' + language.code\">{{ language.name }}</label>\n      <bs-time-input\n        class=\"mb-3\"\n        [inputId]=\"'time-' + language.code\"\n        [locale]=\"language.code\"\n        [(value)]=\"value\"\n      />\n    }\n    <p class=\"mb-0\">Value: {{ value() ?? 'null' }}</p>\n  `,\n})\nexport class LocaleExample {\n  protected readonly value = signal<string | null>('21:30');\n  protected readonly languages = [\n    { code: 'en-US', name: 'English, United States' },\n    { code: 'de-DE', name: 'Deutsch' },\n    { code: 'fa-IR', name: 'فارسی' },\n  ];\n}\n"
+        },
+        {
+          "id": "directive",
+          "title": "On an input of your own",
+          "text": "In a reactive form. Type 18 or soon: what is no time stays in the field, and is an error.",
+          "source": "import { Component } from '@angular/core';\nimport { FormControl, ReactiveFormsModule } from '@angular/forms';\nimport { BsTimeInput } from '@whiteink/ngxb/time-input';\n\n@Component({\n  selector: 'app-directive-example',\n  imports: [BsTimeInput, ReactiveFormsModule],\n  template: `\n    <label class=\"form-label\" for=\"call\">When may we call? Between 8:00 and 17:00</label>\n    <input\n      bsTimeInput\n      class=\"form-control\"\n      id=\"call\"\n      hourCycle=\"h23\"\n      minTime=\"08:00\"\n      maxTime=\"17:00\"\n      aria-describedby=\"call-error\"\n      [class.is-invalid]=\"call.invalid\"\n      [formControl]=\"call\"\n    />\n    <div class=\"invalid-feedback\" id=\"call-error\">\n      {{\n        call.hasError('bsTimeInvalid') ? 'Enter a time, such as 9:30.' : 'We are not there then.'\n      }}\n    </div>\n  `,\n})\nexport class DirectiveExample {\n  protected readonly call = new FormControl<string | null>('09:30');\n}\n"
         }
       ]
     },

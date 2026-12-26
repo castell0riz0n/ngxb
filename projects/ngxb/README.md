@@ -43,11 +43,14 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
 | `@whiteink/ngxb/skeleton`       | `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading                                  |
+| `@whiteink/ngxb/sparkline`     | `<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text                                        |
 | `@whiteink/ngxb/spinner`        | A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on                                  |
+| `@whiteink/ngxb/splitter`      | `<bs-splitter>`: two parts beside or above each other, with a bar that people pull to share the room                        |
 | `@whiteink/ngxb/stepper`        | `[bsStepper]`, `[bsStep]` and `button[bsStepButton]`: the steps of something longer, in order if need be                    |
 | `@whiteink/ngxb/strength`       | Shows how strong a password is                                                                                              |
 | `@whiteink/ngxb/tab`            | Several contents in one place, with a tab for each                                                                          |
 | `@whiteink/ngxb/tags-input`     | `<bs-tags-input>`: several short texts as chips                                                                             |
+| `@whiteink/ngxb/time-input`    | `<bs-time-input>` and `input[bsTimeInput]`: a time of the day, typed as people do or chosen from a list                     |
 | `@whiteink/ngxb/timeline`       | `bs-timeline`: items in lanes along the time, across or down, to drag and to resize, in four calendars                      |
 | `@whiteink/ngxb/toast`          | Short messages that slide into a corner of the window, also over dialogs. With kinds, actions and swipes                    |
 | `@whiteink/ngxb/pagination`     | `bs-pagination`: the pages of a long list, the number of items on each, and which are shown                                 |

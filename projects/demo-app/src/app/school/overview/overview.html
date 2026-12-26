@@ -72,7 +72,14 @@
           aria-label="Here today"
           [value]="school.attendance(1)"
         />
-        <p>{{ here() }} of {{ school.students().length }} students are here today.</p>
+        <div>
+          <p>{{ here() }} of {{ school.students().length }} students are here today.</p>
+          <bs-sparkline
+            max="100"
+            aria-label="Attendance in the last four weeks"
+            [values]="days()"
+          />
+        </div>
       </div>
       <h3>By class, {{ isMonth() ? 'the last four weeks' : 'this week' }}</h3>
       <div class="bars" [attr.aria-busy]="isLoading()">

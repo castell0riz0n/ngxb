@@ -41,12 +41,6 @@ h3 {
   font-size: 1rem;
 }
 
-.topics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
 .topic {
   padding: 1.25rem;
   background: var(--bs-bg-1);
@@ -68,6 +62,6 @@ h3 {
 
 @media (width < 768px) {
   .topics {
-    grid-template-columns: minmax(0, 1fr);
+    block-size: 28rem;
   }
 }

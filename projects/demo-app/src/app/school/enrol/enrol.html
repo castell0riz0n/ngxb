@@ -139,6 +139,26 @@
         />
         <div class="invalid-feedback" id="email-error">{{ problem(fields.guardian.email) }}</div>
       </div>
+      <div>
+        <label class="form-label" for="call">A good time to call you</label>
+        <bs-time-input
+          inputId="call"
+          aria-describedby="call-error"
+          minTime="08:00"
+          maxTime="20:00"
+          step="30"
+          [locale]="settings.locale()"
+          [showInvalid]="!!problem(fields.guardian.call)"
+          [formField]="fields.guardian.call"
+        />
+        <div
+          class="invalid-feedback"
+          id="call-error"
+          [class.d-block]="problem(fields.guardian.call)"
+        >
+          {{ problem(fields.guardian.call) && 'Enter a time between 8:00 and 20:00.' }}
+        </div>
+      </div>
     }
     @case (2) {
       <h2>Fees and papers</h2>

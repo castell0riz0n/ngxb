@@ -4186,6 +4186,42 @@ export declare class BsSkeletonRow {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-sparkline
+export declare class BsSparkline {
+    readonly values: import("@angular/core").InputSignal<readonly (null | number)[]>;
+    readonly type: import("@angular/core").InputSignal<"bar" | "line">;
+    readonly min: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly max: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly label: import("@angular/core").InputSignal<string | undefined>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsSparkline, "bs-sparkline", never, {
+        "values": {
+            "alias": "values";
+            "required": true;
+            "isSignal": true;
+        };
+        "type": {
+            "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+        "min": {
+            "alias": "min";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
 // whiteink-ngxb-spinner
 export type BsSpinnerType = 'bars' | 'border' | 'dots' | 'grow';
 export declare class ɵSpinnerSign {
@@ -4254,6 +4290,62 @@ export declare class BsSpinner {
             "isSignal": true;
         };
     }, {}, never, never, true, never>;
+}
+
+// whiteink-ngxb-splitter
+export interface BsSplitterConfig {
+    label?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        splitter?: BsSplitterConfig;
+    }
+}
+export declare class BsSplitter {
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly size: import("@angular/core").ModelSignal<number>;
+    readonly min: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly max: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly step: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | undefined>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsSplitter, "bs-splitter", never, {
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "min": {
+            "alias": "min";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "size": "sizeChange";
+    }, never, [
+        "[bsSplitterStart]",
+        "*"
+    ], true, never>;
 }
 
 // whiteink-ngxb-stepper
@@ -5029,6 +5121,149 @@ export type { BsCellContext, BsCsvOptions, BsGridAggregate, BsGridColumnType, Bs
 
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
+
+// whiteink-ngxb-time-input
+type BsHourCycle = 'h12' | 'h23';
+export interface BsTimeInputLabels {
+    choose: string;
+}
+export interface BsTimeInputConfig {
+    locale?: string;
+    hourCycle?: BsHourCycle;
+    step?: number;
+    labels?: Partial<BsTimeInputLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        timeInput?: BsTimeInputConfig;
+    }
+}
+export declare class BsTimeInput implements ControlValueAccessor, Validator {
+    readonly value: import("@angular/core").ModelSignal<null | string>;
+    readonly minTime: import("@angular/core").InputSignal<string | undefined>;
+    readonly maxTime: import("@angular/core").InputSignal<string | undefined>;
+    readonly step: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly hourCycle: import("@angular/core").InputSignal<BsHourCycle | undefined>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly minutesOfStep: import("@angular/core").Signal<number>;
+    readonly invalidText: import("@angular/core").Signal<null | string>;
+    readonly stepText: import("@angular/core").Signal<string>;
+    constructor();
+    write(minutes: number): string;
+    writeValue(value: null | string): void;
+    registerOnChange(fn: (value: null | string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    registerOnValidatorChange(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
+    stepBy(steps: number): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTimeInput, "input[bsTimeInput]", [
+        "bsTimeInput"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "minTime": {
+            "alias": "minTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxTime": {
+            "alias": "maxTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "hourCycle": {
+            "alias": "hourCycle";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "readonly": {
+            "alias": "readonly";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, never, true, never>;
+}
+export declare class BsTimeField extends ɵFieldBase<null | string> implements Validator {
+    readonly value: import("@angular/core").ModelSignal<null | string>;
+    readonly minTime: import("@angular/core").InputSignal<string | undefined>;
+    readonly maxTime: import("@angular/core").InputSignal<string | undefined>;
+    readonly step: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly locale: import("@angular/core").InputSignal<string | undefined>;
+    readonly hourCycle: import("@angular/core").InputSignal<BsHourCycle | undefined>;
+    readonly showList: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    registerOnValidatorChange(fn: () => void): void;
+    validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsTimeField, "bs-time-input", [
+        "bsTimeField"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "minTime": {
+            "alias": "minTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxTime": {
+            "alias": "maxTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "step": {
+            "alias": "step";
+            "required": false;
+            "isSignal": true;
+        };
+        "locale": {
+            "alias": "locale";
+            "required": false;
+            "isSignal": true;
+        };
+        "hourCycle": {
+            "alias": "hourCycle";
+            "required": false;
+            "isSignal": true;
+        };
+        "showList": {
+            "alias": "showList";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, never, [
+        "[bsFieldStart]",
+        "[bsFieldEnd]",
+        "*"
+    ], true, never>;
+}
+export type { BsHourCycle };
 
 // whiteink-ngxb-timeline
 type BsTimelineScale = '12h' | '2h' | '4h' | '6h' | 'day' | 'month-grid';

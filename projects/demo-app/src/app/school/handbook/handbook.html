@@ -44,8 +44,15 @@
     <section id="curriculum" aria-labelledby="curriculum-title">
       <h2 id="curriculum-title">What we teach</h2>
       <p>Open a subject and choose a topic to read what happens in it.</p>
-      <div class="topics">
+      <bs-splitter
+        class="topics"
+        min="25"
+        max="75"
+        aria-label="Room for the subjects"
+        [orientation]="isNarrow() ? 'vertical' : 'horizontal'"
+      >
         <bs-tree
+          bsSplitterStart
           aria-labelledby="curriculum-title"
           [nodes]="topics"
           [nodeLabel]="titleOf"
@@ -64,7 +71,7 @@
             <p>No topic is chosen.</p>
           }
         </div>
-      </div>
+      </bs-splitter>
     </section>
     <section id="trips" aria-labelledby="trips-title">
       <h2 id="trips-title">Trips</h2>

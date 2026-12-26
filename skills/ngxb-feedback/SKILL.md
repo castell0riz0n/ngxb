@@ -127,3 +127,7 @@ Say why it is empty, and give the one button that changes it. A search without a
 - `[bsCopy]="text"` goes on your own button, and `#c="bsCopy"` with `c.copied()` tells that it worked. `<bs-copy-button>` is one with an icon: with several on a page, give each its own `aria-label`.
 - `<bs-rating>` is a form control with `number | null`. `step="0.5"` gives halves. `readonly` shows an average such as `4.3`, to the nearest half.
 - Progress, spinner and rating need a name for screen readers: `aria-label` or `aria-labelledby` on the progress and the rating.
+
+## Sparkline
+
+`<bs-sparkline [values]="visitors" aria-label="From 81 on Monday to 132 today" />` draws numbers as a line, or as bars with `type="bar"`, in the height of a text. Say in the `aria-label` what it shows. Leave the label out only when the same stands beside it. `null` leaves a gap, and `min` and `max` give several the same scale. It is no chart: for axes and values to point at, use a library for charts.

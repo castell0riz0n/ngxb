@@ -1,7 +1,11 @@
-import { Component, computed, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BsAccordionItem } from '@whiteink/ngxb/accordion';
 import { BsScrollSpy, BsScrollSpyLink } from '@whiteink/ngxb/scrollspy';
+import { BsSplitter } from '@whiteink/ngxb/splitter';
 import { BsTree } from '@whiteink/ngxb/tree';
+import { map } from 'rxjs';
 
 interface Topic {
   id: string;
@@ -13,7 +17,7 @@ interface Topic {
 /** What is good to know: the day, the rules, what is taught, and questions. */
 @Component({
   selector: 'app-school-handbook',
-  imports: [BsAccordionItem, BsScrollSpy, BsScrollSpyLink, BsTree],
+  imports: [BsAccordionItem, BsScrollSpy, BsScrollSpyLink, BsSplitter, BsTree],
   templateUrl: './handbook.html',
   styleUrl: './handbook.scss',
 })
@@ -25,6 +29,14 @@ export class Handbook {
     { id: 'trips', title: 'Trips' },
     { id: 'questions', title: 'Questions' },
   ];
+
+  /** Side by side, two parts are too narrow on a phone. */
+  protected readonly isNarrow = toSignal(
+    inject(BreakpointObserver)
+      .observe('(width < 768px)')
+      .pipe(map(({ matches }) => matches)),
+    { initialValue: false },
+  );
 
   protected readonly topics: Topic[] = [
     {

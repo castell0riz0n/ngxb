@@ -20,6 +20,7 @@ description: The form fields of @whiteink/ngxb, for numbers, money, codes, passw
 | Several short texts | `<bs-tags-input>` | a list | `[]` |
 | Free text with proposals | `<bs-autocomplete>` | `string` | `''` |
 | Two ends of a range | `<bs-dual-range>` | `[number, number]` | `null` |
+| A time of the day | `<bs-time-input>` or `input[bsTimeInput]`, with `minTime` and `maxTime` | `'HH:mm'` | `null` |
 | A date | `input[bsDatepicker]`, see the skill `ngxb-datepicker` | ISO string | `null` |
 
 `input[bsPasswordInput]` goes on a normal password field that has its own form directive. `button[bsPasswordToggle]` shows the password and `<bs-password-rules>` tells which rules it meets.
