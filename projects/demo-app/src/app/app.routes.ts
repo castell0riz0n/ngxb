@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home').then((module) => module.Home),
   },
   {
+    path: 'theme-studio',
+    title: 'Theme studio · NGXB',
+    loadComponent: () => import('./theme-studio/theme-studio').then((module) => module.ThemeStudio),
+  },
+  {
     path: 'school',
     loadComponent: () => import('./school/frame').then((module) => module.Frame),
     children: SECTIONS.map(({ id, title, load }) => ({

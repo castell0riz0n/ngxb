@@ -34,7 +34,7 @@ try {
   ]);
 
   const entries = Object.keys(exports).flatMap((path) =>
-    path.endsWith('.json') ? [] : [name + path.slice(1)],
+    /\.(json|css)$/.test(path) ? [] : [name + path.slice(1)],
   );
   const onPeers = ON_PEERS.map((part) => `${name}/${part}`);
   const others = entries.filter((entry) => !onPeers.includes(entry));

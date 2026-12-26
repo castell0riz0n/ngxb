@@ -15,8 +15,14 @@ const sources = globSync('projects/demo-app/src/app/school/**/*.ts')
 const { exports } = JSON.parse(readFileSync('projects/ngxb/package.json', 'utf8'));
 const unused = Object.keys(exports)
   .map((path) => path.slice(2))
-  // The library itself, and what its parts share.
-  .filter((name) => name && name !== 'aria' && !sources.includes(`'@whiteink/ngxb/${name}'`));
+  // The library itself, what its parts share, and its themes, which are CSS.
+  .filter(
+    (name) =>
+      name &&
+      name !== 'aria' &&
+      !name.endsWith('.css') &&
+      !sources.includes(`'@whiteink/ngxb/${name}'`),
+  );
 if (unused.length) {
   console.error(`The school does not use ${unused.join(', ')}.`);
   process.exit(1);
@@ -42,8 +48,8 @@ const drawn = globSync(`${OUTPUT}/**/index.html`).filter((file) => {
 });
 // And those in open.ts, with how much is open there. The button of a menu or a list counts too.
 const OPEN = { open: 7, opened: 10 };
-// The home page has no name.
-const expected = 1 + pages + Object.keys(OPEN).length;
+// The home page and the theme studio are in neither list.
+const expected = 2 + pages + Object.keys(OPEN).length;
 if (drawn.length !== expected) {
   console.error(`Only ${drawn.length} of ${expected} pages were drawn as they should.`);
   process.exit(1);

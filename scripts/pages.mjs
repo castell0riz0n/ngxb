@@ -11,6 +11,11 @@ const { entries } = JSON.parse(readFileSync('ngxb-manifest.json', 'utf8'));
 const read = (file) => readFileSync(`projects/demo-app/src/app/${file}`, 'utf8');
 
 const pages = [
+  {
+    id: 'theme-studio',
+    title: 'Theme studio',
+    text: 'Make a theme for Bootstrap 6 and the components, see it at work, and copy its CSS.',
+  },
   ...[...read('pages.ts').matchAll(/^ +id: '(.+)',\n +title: '(.+)',$/gm)].map(([, id, title]) => {
     const entry = entries.find(({ name }) => name === id);
     return { id, title, text: entry && `${entry.description.replaceAll('`', '')}.` };
