@@ -6971,7 +6971,7 @@
             [
               "--ngxb-fab-offset",
               "1.5rem",
-              "How far it is from the edge, besides the safe area of a phone."
+              "How far it is from the edge, besides the safe area of a phone. With a unit, also for 0px."
             ],
             [
               "--ngxb-fab-gap",
@@ -17982,7 +17982,7 @@
             [
               "2. BS_APPEARANCE",
               "From the nearest component that provides it",
-              "The appearance of all that is inside"
+              "The appearance of all that is inside, also where nearer settings say something else"
             ],
             [
               "3. The nearest settings",
@@ -18003,7 +18003,7 @@
         },
         {
           "title": "appearance",
-          "text": "As an input, in a section of the settings, or as appearance in the settings for all components at once.",
+          "text": "As an input, in a section of the settings, or as appearance in the settings for all components at once. The one for all is only for components without one in their own section, also if that section stands further out.",
           "columns": [
             "Value",
             "Meaning"
@@ -18075,7 +18075,7 @@
           "id": "variables",
           "title": "CSS variables",
           "text": "Those of the library begin with --ngxb-, and those of Bootstrap with --bs-. Set them on the component, on any element around it, or on :root for the whole app.",
-          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport { BsFab } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-variables-example',\n  imports: [BsCountdown, BsFab],\n  template: `\n    <div class=\"brand\">\n      <bs-countdown aria-label=\"Sale\" layout=\"cards\" [duration]=\"{ hours: 5 }\" />\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        bsFab\n        scope=\"container\"\n        aria-label=\"Buy\"\n      >\n        <span aria-hidden=\"true\">+</span>\n      </button>\n    </div>\n  `,\n  styles: `\n    .brand {\n      --ngxb-countdown-card-bg: var(--bs-primary-bg-subtle);\n      --ngxb-countdown-card-border-color: var(--bs-primary-border);\n      --ngxb-countdown-card-radius: 1.5rem;\n      --ngxb-countdown-number-size: 2.25rem;\n      --ngxb-fab-radius: 1rem;\n      --ngxb-fab-size: 3rem;\n      --ngxb-fab-offset: 0;\n      position: relative;\n      inline-size: 100%;\n      padding-block-end: 4rem;\n    }\n  `,\n})\nexport class VariablesExample {}\n"
+          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport { BsFab } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-variables-example',\n  imports: [BsCountdown, BsFab],\n  template: `\n    <div class=\"brand\">\n      <bs-countdown aria-label=\"Sale\" layout=\"cards\" [duration]=\"{ hours: 5 }\" />\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        bsFab\n        scope=\"container\"\n        aria-label=\"Buy\"\n      >\n        <span aria-hidden=\"true\">+</span>\n      </button>\n    </div>\n  `,\n  styles: `\n    .brand {\n      --ngxb-countdown-card-bg: var(--bs-primary-bg-subtle);\n      --ngxb-countdown-card-border-color: var(--bs-primary-border);\n      --ngxb-countdown-card-radius: 1.5rem;\n      --ngxb-countdown-number-size: 2.25rem;\n      --ngxb-fab-radius: 1rem;\n      --ngxb-fab-size: 3rem;\n      --ngxb-fab-offset: 0px;\n      position: relative;\n      inline-size: 100%;\n      padding-block-end: 4rem;\n    }\n  `,\n})\nexport class VariablesExample {}\n"
         },
         {
           "id": "classes",

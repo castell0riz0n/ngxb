@@ -1,4 +1,4 @@
-import { Component, inject, signal, TemplateRef, Type, viewChild } from '@angular/core';
+import { Component, inject, Injector, signal, TemplateRef, Type, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   BS_APPEARANCE,
@@ -14,7 +14,7 @@ import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsContextMenu } from '@whiteink/ngxb/context-menu';
 import { BsCountdown, BsCountdownContent } from '@whiteink/ngxb/countdown';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
-import { BsDialogService } from '@whiteink/ngxb/dialog';
+import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsScheduler, BsSchedulerEvent } from '@whiteink/ngxb/scheduler';
@@ -223,6 +223,63 @@ describe('What wins', () => {
     await vi.waitFor(() => one('[data-vc-input].near-panel.input-group-ignore'));
     one('.area').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5 }));
     await vi.waitFor(() => one('bs-context-menu .menu.near-panel .menu-item.near-item'));
+  });
+
+  @Component({
+    selector: 'app-minimal',
+    template: '<ng-content />',
+    providers: [provideBsScopedConfig({ appearance: 'minimal' })],
+  })
+  class Minimal {}
+  @Component({
+    imports: [BsAlert, BsFab, Minimal],
+    template: `
+      <app-minimal>
+        <button type="button" bsFab aria-label="Add">+</button>
+        <p bsAlert>Text</p>
+      </app-minimal>
+    `,
+  })
+  class AroundNear {}
+
+  it('one for all is only for those without a section of their own, however far away that is', () => {
+    TestBed.configureTestingModule({
+      providers: [provideBsConfig({ alert: { appearance: 'unstyled' } })],
+    });
+    const fixture = TestBed.createComponent(AroundNear);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    expect(one('.bs-fab').dataset['ngxbAppearance']).toBe('minimal');
+    expect(one('p').classList).not.toContain('alert');
+  });
+
+  @Component({
+    imports: [BsFab, Minimal],
+    template: '<app-minimal><button type="button" bsFab aria-label="Add">+</button></app-minimal>',
+    providers: [{ provide: BS_APPEARANCE, useValue: () => 'elevated' }],
+  })
+  class Handed {}
+
+  it('BS_APPEARANCE wins over settings, also over nearer ones', () => {
+    render(Handed);
+    expect(one('.bs-fab').dataset['ngxbAppearance']).toBe('elevated');
+  });
+
+  @Component({
+    template: '<ng-template #content>Hello</ng-template>',
+    providers: [provideBsScopedConfig(SCOPED)],
+  })
+  class NearCaller {
+    readonly content = viewChild.required<TemplateRef<{ $implicit: BsActiveDialog }>>('content');
+    readonly dialogs = inject(BsDialogService);
+    readonly injector = inject(Injector);
+  }
+
+  it('a dialog takes the settings of the injector that it gets', async () => {
+    const { dialogs, injector, content } = render(NearCaller).componentInstance;
+    dialogs.open(content(), { injector, ariaLabel: 'Hello' });
+    await vi.waitFor(() => one('dialog.near-dialog:not(.root-dialog)'));
+    dialogs.dismissAll();
   });
 
   @Component({ template: '<ng-template #content>Hello</ng-template>' })

@@ -82,7 +82,7 @@ export const API: ApiTable[] = [
       [
         '2. BS_APPEARANCE',
         'From the nearest component that provides it',
-        'The appearance of all that is inside',
+        'The appearance of all that is inside, also where nearer settings say something else',
       ],
       [
         '3. The nearest settings',
@@ -95,7 +95,7 @@ export const API: ApiTable[] = [
   },
   {
     title: 'appearance',
-    text: 'As an input, in a section of the settings, or as appearance in the settings for all components at once.',
+    text: 'As an input, in a section of the settings, or as appearance in the settings for all components at once. The one for all is only for components without one in their own section, also if that section stands further out.',
     columns: ['Value', 'Meaning'],
     codeColumns: 1,
     rows: [

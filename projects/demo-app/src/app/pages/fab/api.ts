@@ -119,7 +119,7 @@ export const API: ApiTable[] = [
       [
         '--ngxb-fab-offset',
         '1.5rem',
-        'How far it is from the edge, besides the safe area of a phone.',
+        'How far it is from the edge, besides the safe area of a phone. With a unit, also for 0px.',
       ],
       ['--ngxb-fab-gap', '0.75rem', 'Between the actions.'],
       ['--ngxb-fab-radius', '50rem', ''],

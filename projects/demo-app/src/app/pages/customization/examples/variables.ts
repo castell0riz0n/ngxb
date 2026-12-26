@@ -27,7 +27,7 @@ import { BsFab } from '@whiteink/ngxb/fab';
       --ngxb-countdown-number-size: 2.25rem;
       --ngxb-fab-radius: 1rem;
       --ngxb-fab-size: 3rem;
-      --ngxb-fab-offset: 0;
+      --ngxb-fab-offset: 0px;
       position: relative;
       inline-size: 100%;
       padding-block-end: 4rem;
