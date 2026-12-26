@@ -83,8 +83,8 @@ export class ColumnsExample {
 
   protected keep(view: Partial<BsGridViewState> | undefined): void {
     this.view.set(view);
-    // Your app may also send it to a server.
-    localStorage.setItem(KEY, JSON.stringify(view));
+    // Your app may also send it to a server. When the page is drawn on one, there is no storage.
+    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, JSON.stringify(view));
   }
 
   protected reset(): void {
