@@ -74,13 +74,19 @@ Give the rows to the template for the type of the variable:
 - `showColumns`, `showDensity` and `showExport` add tools over the table. `exportCsv()` saves the rows; in server mode only those that are loaded.
 - `align="center"` on a column, and `[(width)]`.
 
+## Totals, widths, order and a view to keep
+
+- `aggregate="sum"` on a column (`sum`, `avg`, `min`, `max`, `count` or a function of the rows) puts a total under it, for all rows that pass the filters and not only for the page. `<ng-template bsFooterCell let-total>` draws it. In server mode the grid does not know all rows: give it `[totals]="{ price: 1234 }"`.
+- `resizable` lets people change widths with the pointer, `reorderable` lets them move columns. Both are also in the menu of a head (right click, long press, Shift+F10), which is the way for the keyboard. `[resizable]="false"` and `minWidth` on a column are for one that must not change.
+- `[(view)]` is all that people set up, in one object that is safe to keep as JSON: `sort`, `filters`, `pageSize`, `density`, `hidden`, `widths`, `order`. Set it again to bring everything back. The grid keeps nothing by itself. Do not bind `sort` or `filters` beside it.
+
 ## Style it
 
 Take the first that is enough. Never write CSS for `td` or `tr` of the grid: its insides are not part of the interface.
 
-1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
+1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-footer-bg`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
 2. `appearance`: `elevated` is a card, `minimal` has no lines between rows, `unstyled` has nothing of Bootstrap's table.
-3. Classes: `tableClass`, `headerClass`, `toolbarClass` and `rowClass` on the grid, `headerClass` and `cellClass` on a column. `rowClass` and `cellClass` also take a function. The classes must come from Bootstrap or a global stylesheet, not from the styles of your component.
+3. Classes: `tableClass`, `headerClass`, `footerClass`, `toolbarClass` and `rowClass` on the grid, `headerClass` and `cellClass` on a column. `rowClass` and `cellClass` also take a function. The classes must come from Bootstrap or a global stylesheet, not from the styles of your component.
 4. Templates, as above.
 
 ```ts

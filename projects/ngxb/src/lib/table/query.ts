@@ -34,6 +34,25 @@ export interface BsGridOption {
   label: string;
 }
 
+/** What stands under a column: a sum, or whatever a function makes of the rows. */
+export type BsGridAggregate<T = unknown> =
+  'sum' | 'avg' | 'min' | 'max' | 'count' | ((rows: readonly T[]) => unknown);
+
+/** How someone has set up the grid. It can be kept as JSON. */
+export interface BsGridViewState {
+  /** The first one counts most. */
+  sort: readonly BsGridSort[];
+  filters: Readonly<Record<string, unknown>>;
+  pageSize: number;
+  density: 'compact' | 'comfortable' | 'spacious';
+  /** The fields of the columns that are hidden. */
+  hidden: readonly string[];
+  /** The width of each field that has one, such as `'12rem'`. */
+  widths: Readonly<Record<string, string>>;
+  /** All fields, from the start. Those that it does not name come last. */
+  order: readonly string[];
+}
+
 /** What the grid knows of a column when it looks for rows. */
 export interface QueryColumn<T> {
   field: string;
@@ -172,4 +191,22 @@ export function sortRows<T>(
       return 0;
     })
     .map(({ row }) => row);
+}
+
+/** The total of a column. Without values there is none. */
+export function aggregate<T>(
+  kind: BsGridAggregate<T>,
+  { type, read }: Pick<QueryColumn<T>, 'type' | 'read'>,
+  rows: readonly T[],
+  toDay: QueryTools['toDay'],
+): unknown {
+  if (typeof kind === 'function') return kind(rows);
+  const values = rows.map(read).filter((value) => value != null && value !== '');
+  if (kind === 'count') return values.length;
+  if (!values.length) return null;
+  const size = (value: unknown) => (type === 'date' ? toDay(value) : null) ?? Number(value);
+  if (kind === 'min') return values.reduce((a, b) => (size(b) < size(a) ? b : a));
+  if (kind === 'max') return values.reduce((a, b) => (size(b) > size(a) ? b : a));
+  const sum = values.reduce<number>((all, value) => all + Number(value), 0);
+  return kind === 'avg' ? sum / values.length : sum;
 }

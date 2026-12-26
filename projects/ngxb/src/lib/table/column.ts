@@ -5,10 +5,11 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   Signal,
   TemplateRef,
 } from '@angular/core';
-import type { BsGridColumnType, BsGridOption } from './query';
+import type { BsGridAggregate, BsGridColumnType, BsGridOption } from './query';
 
 export interface BsCellContext<T = unknown> {
   $implicit: T;
@@ -32,6 +33,21 @@ export class BsCell<T = unknown> {
 @Directive({ selector: 'ng-template[bsHeaderCell]' })
 export class BsHeaderCell {
   readonly template = inject<TemplateRef<void>>(TemplateRef);
+}
+
+/** Draws the total of a column. `let-total` is what `aggregate` or the server says. */
+@Directive({ selector: 'ng-template[bsFooterCell]' })
+export class BsFooterCell {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly template = inject<TemplateRef<{ $implicit: any }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _: BsFooterCell,
+    context: unknown,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ): context is { $implicit: any } {
+    return true;
+  }
 }
 
 /** What a template for a filter can use. */
@@ -135,6 +151,12 @@ export class BsColumn<T = unknown> {
   /** For all cells, or a function that gives the classes of one. */
   readonly cellClass = input<string | ((row: T, value: unknown) => string)>();
   readonly hidden = model(false);
+  /** What stands under it, for all rows that pass the filters. From a server, use `totals`. */
+  readonly aggregate = input<BsGridAggregate<T> | null>();
+  /** Not, when the others are `resizable`. */
+  readonly resizable = input(true, { transform: booleanAttribute });
+  /** How narrow someone can make it, in pixels. */
+  readonly minWidth = input(64, { transform: numberAttribute });
 
   /** @internal */
   readonly cell = contentChild(BsCell);
@@ -142,6 +164,8 @@ export class BsColumn<T = unknown> {
   readonly headerCell = contentChild(BsHeaderCell);
   /** @internal */
   readonly filterCell = contentChild(BsFilterCell);
+  /** @internal */
+  readonly footerCell = contentChild(BsFooterCell);
 
   /** @internal */
   classOf(row: T): string {

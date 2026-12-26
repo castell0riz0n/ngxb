@@ -72,6 +72,20 @@ export const API: ApiTable[] = [
         "rows is 'all', 'page' or 'selected'. From a server, only what is loaded.",
       ],
       ['exportCsv({ rows, filename })', 'void', '', 'Saves it as a file that Excel can open.'],
+      ['resizable', 'boolean', 'false', 'The widths can be changed, also in the menu of a head.'],
+      ['reorderable', 'boolean', 'false', 'The columns can be moved, in the menu of a head.'],
+      [
+        'view',
+        'Partial<BsGridViewState>',
+        '',
+        '{ sort, filters, pageSize, density, hidden, widths, order }, which can be kept as JSON. What it leaves out stays as it is. Use it with [( )].',
+      ],
+      [
+        'totals',
+        'Record<string, unknown>',
+        '',
+        'What stands under each column, by field. In server mode the only way.',
+      ],
       [
         'appearance',
         'BsAppearance',
@@ -79,7 +93,7 @@ export const API: ApiTable[] = [
         'elevated is a card, minimal has no lines between rows, unstyled has none of the CSS of Bootstrap’s table.',
       ],
       [
-        'tableClass, headerClass, toolbarClass',
+        'tableClass, headerClass, footerClass, toolbarClass',
         'string',
         '',
         'For the table, its head and the tools.',
@@ -122,6 +136,14 @@ export const API: ApiTable[] = [
       ['exportValue', '(row: T) => string', 'the value', 'What a CSV file gets.'],
       ['width', 'string', '', "Such as '12rem'. Use it with [( )]."],
       ['align', "'start' | 'center' | 'end'", 'end for numbers', 'Where the values stand.'],
+      [
+        'aggregate',
+        "'sum' | 'avg' | 'min' | 'max' | 'count' | (rows: T[]) => unknown",
+        '',
+        'What stands under it, for all rows that pass the filters.',
+      ],
+      ['resizable', 'boolean', 'true', 'Whether resizable of the grid is also for this one.'],
+      ['minWidth', 'number', '64', 'How narrow someone can make it, in pixels.'],
       ['headerClass', 'string', '', 'For the head.'],
       [
         'cellClass',
@@ -139,6 +161,7 @@ export const API: ApiTable[] = [
     rows: [
       ['[bsCell]="rows"', 'the row, value', 'The cells of a column. The rows give the type.'],
       ['bsHeaderCell', '', 'The head of a column.'],
+      ['bsFooterCell', 'the total', 'What stands under a column that has a total.'],
       ['bsFilterCell', '{ value(), set(filter) }', 'The filter of a column.'],
       ['[bsRowDetail]="rows"', 'the row', 'More about a row, under it.'],
       ['bsGridEmpty', '', 'When there are no rows.'],
@@ -188,6 +211,7 @@ export const API: ApiTable[] = [
         'as other cells, bold',
         '',
       ],
+      ['--ngxb-data-grid-footer-bg', 'as other cells', 'The row with the totals.'],
       ['--ngxb-data-grid-row-stripe-bg', 'none', 'Every other row.'],
       ['--ngxb-data-grid-row-hover-bg', 'none', 'The row under the mouse.'],
       ['--ngxb-data-grid-row-selected-bg', 'a tenth of the text', 'Chosen rows.'],
@@ -205,7 +229,7 @@ export const API: ApiTable[] = [
     rows: [
       ['locale', 'string', 'LOCALE_ID', 'As above, for the whole app.'],
       [
-        'appearance, tableClass, headerClass, toolbarClass, rowClass',
+        'appearance, tableClass, headerClass, footerClass, toolbarClass, rowClass',
         'as above',
         '',
         'For all grids. Here rowClass is only a string.',
@@ -214,7 +238,7 @@ export const API: ApiTable[] = [
         'labels',
         'Partial<BsGridLabels>',
         'English',
-        'search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row) and details(row).',
+        'search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row), details(row), total, columnMenu(header), moveStart, moveEnd, wider, narrower, fit and hide.',
       ],
     ],
   },

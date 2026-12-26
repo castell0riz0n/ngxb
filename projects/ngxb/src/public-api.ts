@@ -21,3 +21,4 @@ export * from './lib/core/clock';
 export * from './lib/core/status';
 export * from './lib/core/hash';
 export * from './lib/core/normalize';
+export * from './lib/core/drag';

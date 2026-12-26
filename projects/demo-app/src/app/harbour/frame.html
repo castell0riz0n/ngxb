@@ -93,7 +93,7 @@
       Table rows
       <select
         class="form-control form-control-sm form-control-caret"
-        (change)="harbour.density.set($any($event.target).value)"
+        (change)="harbour.setDensity($any($event.target).value)"
       >
         @for (one of densities; track one) {
           <option [value]="one" [selected]="one === harbour.density()">{{ one }}</option>

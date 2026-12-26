@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import type { BsAppearance } from '@whiteink/ngxb';
-import type { BsGridDensity } from '@whiteink/ngxb/table';
+import type { BsGridDensity, BsGridViewState } from '@whiteink/ngxb/table';
 import { DemoSettings } from '../core/settings';
 import { CARGO, Cargo, SHIPS, Ship } from './data';
 
@@ -11,6 +11,8 @@ export class Harbour {
   readonly ships = signal(SHIPS);
   readonly cargo = signal(CARGO);
   readonly appearance = signal<BsAppearance>('default');
+  /** How someone has set up the manifest. It is still there after a look at another page. */
+  readonly view = signal<Partial<BsGridViewState> | undefined>(undefined);
   readonly density = signal<BsGridDensity>('comfortable');
 
   /** What an app needs to look as this one does now. */
@@ -35,6 +37,11 @@ export class Harbour {
       .filter(Boolean)
       .join('\n\n');
   });
+
+  setDensity(density: BsGridDensity): void {
+    this.density.set(density);
+    this.view.update((view) => view && { ...view, density });
+  }
 
   change(id: string, change: Partial<Ship>): void {
     this.ships.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));

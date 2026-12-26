@@ -1,15 +1,18 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
   contentChildren,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   isDevMode,
   LOCALE_ID,
@@ -20,7 +23,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BsAppearance, injectBsAppearance, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsAppearance, injectBsAppearance, ɵinjectBsConfig, ɵtrackDrag } from '@whiteink/ngxb';
+import { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';
 import { ɵinjectDateText } from '@whiteink/ngxb/datepicker';
 import { BsGrid, BsGridCell, BsGridCellWidget, BsGridRow } from '@whiteink/ngxb/grid';
 import {
@@ -46,8 +50,10 @@ import { GridFilter } from './grid-filter';
 import { writeCsv } from './csv';
 import { BsGridDensity, DEFAULT_LABELS } from './labels';
 import {
+  aggregate,
   BsGridQueryState,
   BsGridSort,
+  BsGridViewState,
   filterRows,
   isEmptyFilter,
   QueryColumn,
@@ -73,6 +79,7 @@ export class GridStick {
   selector: 'bs-data-grid',
   exportAs: 'bsDataGrid',
   imports: [
+    BsContextMenu,
     BsGrid,
     BsGridCell,
     BsGridCellWidget,
@@ -129,6 +136,15 @@ export class BsDataGrid<T = unknown> {
   readonly showExport = input(false, { transform: booleanAttribute });
   /** Whether the head stays in view. Give the grid a `height` or `max-height`, too. */
   readonly stickyHeader = input(false, { transform: booleanAttribute });
+  /**
+   * Whether someone can change the widths: with the pointer, or in the menu of a head, which opens
+   * with a right click, a long press or Shift and F10.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /** Whether someone can move the columns, in the menu of a head. */
+  readonly reorderable = input(false, { transform: booleanAttribute });
+  /** What stands under the columns, by field. It counts more than their `aggregate`. */
+  readonly totals = input<Readonly<Record<string, unknown>>>();
   /** How long to wait after a letter or digit, in milliseconds. */
   readonly filterDebounce = input(300, { transform: numberAttribute });
   /** Such as `'de-DE'`. */
@@ -137,6 +153,8 @@ export class BsDataGrid<T = unknown> {
   readonly tableClass = input<string>();
   /** For the `thead`. */
   readonly headerClass = input<string>();
+  /** For the `tfoot`. */
+  readonly footerClass = input<string>();
   readonly toolbarClass = input<string>();
   /** For all rows, or a function that gives the classes of one. */
   readonly rowClass = input<string | ((row: T) => string)>();
@@ -157,6 +175,11 @@ export class BsDataGrid<T = unknown> {
   /** The ids of the rows whose details are open. */
   readonly expanded = model<readonly unknown[]>([]);
   readonly density = model<BsGridDensity>('comfortable');
+  /**
+   * Sort, filters, page size, density, and which columns there are, how wide and in which order.
+   * Keep it, and set it again to bring everything back. What it leaves out stays as it is.
+   */
+  readonly view = model<Partial<BsGridViewState>>();
 
   /** Something about the rows to show has changed. Once for all that changes together.
    * From a server, it also asks for the first rows.
@@ -186,7 +209,14 @@ export class BsDataGrid<T = unknown> {
   );
   private readonly format = computed(() => new Intl.NumberFormat(this.currentLocale()));
 
-  protected readonly shown = computed(() => this.columns().filter((column) => !column.hidden()));
+  /** The fields as someone has put them. */
+  private readonly order = signal<readonly string[]>([]);
+  protected readonly ordered = computed(() => {
+    const order = this.order();
+    const known = order.flatMap((field) => this.columns().filter((one) => one.field() === field));
+    return [...known, ...this.columns().filter((column) => !order.includes(column.field()))];
+  });
+  protected readonly shown = computed(() => this.ordered().filter((column) => !column.hidden()));
   protected readonly hasFilters = computed(
     () => this.enableHeaderFilters() && this.shown().some((column) => column.filterable()),
   );
@@ -266,6 +296,53 @@ export class BsDataGrid<T = unknown> {
     this.table().nativeElement.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   };
 
+  /** What stands under each column. */
+  protected readonly sums = computed<Readonly<Record<string, unknown>>>(() => {
+    const given = this.totals() ?? {};
+    if (this.isServer()) return given;
+    const rows = this.filtered();
+    const { toDay } = this.tools();
+    const own = this.shown().flatMap((column) => {
+      const kind = column.aggregate();
+      if (!kind) return [];
+      const read = (row: T) => column.read(row);
+      return [[column.field(), aggregate(kind, { type: column.type(), read }, rows, toDay)]];
+    });
+    return { ...Object.fromEntries(own), ...given };
+  });
+  protected readonly hasTotals = computed(
+    () => this.state() === null && this.shown().some((column) => this.hasTotal(column)),
+  );
+  /** The cells before those of the columns. */
+  protected readonly before = computed(() => Array.from({ length: this.extra() }));
+
+  /** The widths of all columns while someone drags. */
+  private readonly dragged = signal<Readonly<Record<string, string>> | null>(null);
+  /** Otherwise the browser would give what one column loses to the others. */
+  protected readonly isExact = computed(
+    () =>
+      this.resizable() && this.shown().every((column) => /px$/.test(this.widthOf(column) ?? '')),
+  );
+  protected readonly hasMenu = computed(() => this.resizable() || this.reorderable());
+
+  private readonly viewNow = computed<BsGridViewState>(() => {
+    const columns = this.ordered();
+    return {
+      sort: this.sort(),
+      filters: this.filters(),
+      pageSize: this.pageSize(),
+      density: this.density(),
+      hidden: columns.filter((column) => column.hidden()).map((column) => column.field()),
+      widths: Object.fromEntries(
+        columns.flatMap((column) => {
+          const width = column.width();
+          return width ? [[column.field(), width]] : [];
+        }),
+      ),
+      order: columns.map((column) => column.field()),
+    };
+  });
+
   /** How many cells stand before those of the columns. */
   protected readonly extra = computed(() => this.width() - this.shown().length);
   /** The side of each cell of a row. What stands before a sticky column stays, too. */
@@ -274,7 +351,12 @@ export class BsDataGrid<T = unknown> {
     const first = sides.includes('start') ? 'start' : null;
     return [...Array.from({ length: this.extra() }, () => first), ...sides];
   });
-  protected readonly sizes = signal<{ head: number; cells: readonly number[]; view?: number }>({
+  protected readonly sizes = signal<{
+    head: number;
+    foot?: number;
+    cells: readonly number[];
+    view?: number;
+  }>({
     head: 0,
     cells: [],
   });
@@ -312,7 +394,22 @@ export class BsDataGrid<T = unknown> {
   /** In Firefox, the click that comes from a key does not say that Shift is down. */
   protected hasShift = false;
 
+  private readonly injector = inject(Injector);
+  private stopDrag = () => {};
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopDrag());
+    // First, so that what follows does not take it for something that someone does.
+    effect(() => {
+      const view = this.view();
+      if (view) untracked(() => this.restore(view));
+    });
+    effect(() => {
+      const state = this.viewNow();
+      untracked(() => {
+        if (!isSame(state, this.view())) this.view.set(state);
+      });
+    });
     let before: unknown[] | undefined;
     effect(() => {
       const now = [this.sort(), this.filters(), this.globalSearch(), this.pageSize(), this.page()];
@@ -341,6 +438,7 @@ export class BsDataGrid<T = unknown> {
       known = ids;
     });
     afterRenderEffect((onCleanup) => {
+      const hasFoot = this.hasTotals();
       if (!this.stickyHeader() && !this.detail() && !this.sides().some(Boolean)) return;
       if (typeof ResizeObserver === 'undefined') return;
       const table = this.table().nativeElement;
@@ -350,6 +448,7 @@ export class BsDataGrid<T = unknown> {
       const observer = new ResizeObserver(() =>
         this.sizes.set({
           head: head.offsetHeight,
+          foot: hasFoot ? table.tFoot?.offsetHeight : 0,
           cells: cells.map(widthOf),
           view: scroller.clientWidth,
         }),
@@ -408,18 +507,172 @@ export class BsDataGrid<T = unknown> {
     return typeof classes === 'function' ? classes(row) : classes;
   }
 
+  protected hasTotal(column: BsColumn<T>): boolean {
+    return this.sums()[column.field()] != null;
+  }
+
+  protected sumText(column: BsColumn<T>): string {
+    const sum = this.sums()[column.field()];
+    return typeof sum === 'number' ? this.write(sum) : this.textOf(column, sum);
+  }
+
+  protected widthOf(column: BsColumn<T>): string | undefined {
+    return this.dragged()?.[column.field()] ?? column.width();
+  }
+
+  private restore(view: Partial<BsGridViewState>): void {
+    const now = this.viewNow();
+    const { sort, filters, pageSize, density, hidden, widths, order } = view;
+    if (sort && !isSame(sort, now.sort)) this.sort.set(sort);
+    if (filters && !isSame(filters, now.filters)) this.filters.set(filters);
+    if (pageSize) this.pageSize.set(pageSize);
+    if (density) this.density.set(density);
+    if (order && !isSame(order, now.order)) this.order.set(order);
+    for (const column of this.columns()) {
+      if (hidden) column.hidden.set(hidden.includes(column.field()));
+      if (widths) column.width.set(widths[column.field()]);
+    }
+  }
+
+  private headOf(column: BsColumn<T>): HTMLTableCellElement {
+    const index = this.extra() + this.shown().indexOf(column);
+    return this.table().nativeElement.tHead!.rows[0].cells[index];
+  }
+
+  /** The widths of all columns as they are on screen, with another one for this. */
+  private widthsWith(
+    column: BsColumn<T>,
+    change: (width: number) => number,
+  ): Record<string, string> {
+    const entries = this.shown().map((one) => {
+      const width = this.headOf(one).offsetWidth;
+      const wanted = one === column ? Math.max(one.minWidth(), change(width)) : width;
+      return [one.field(), `${Math.round(wanted)}px`];
+    });
+    return Object.fromEntries(entries);
+  }
+
+  private setWidths(widths: Readonly<Record<string, string>>): void {
+    for (const column of this.shown()) column.width.set(widths[column.field()]);
+  }
+
+  protected startResize(column: BsColumn<T>, down: PointerEvent): void {
+    // Not for the cell, which would take focus, nor for the menu after a long press.
+    down.stopPropagation();
+    if (down.button) return;
+    const isRtl = getComputedStyle(this.table().nativeElement).direction === 'rtl';
+    const width = this.headOf(column).offsetWidth;
+    this.stopDrag = ɵtrackDrag(down, {
+      onMove: ({ clientX }) => {
+        const way = (clientX - down.clientX) * (isRtl ? -1 : 1);
+        this.dragged.update((before) => {
+          if (!before) return this.widthsWith(column, () => width + way);
+          const wanted = Math.round(Math.max(column.minWidth(), width + way));
+          return { ...before, [column.field()]: `${wanted}px` };
+        });
+      },
+      onEnd: (isDone) => {
+        const widths = this.dragged();
+        if (isDone && widths) this.setWidths(widths);
+        this.dragged.set(null);
+      },
+    });
+  }
+
+  /** As wide as the widest of its cells on this page. */
+  protected fit(column: BsColumn<T>): void {
+    const table = this.table().nativeElement;
+    const { cellIndex } = this.headOf(column);
+    const cells = [...table.rows].flatMap((row) => {
+      const cell = row.cells[cellIndex];
+      return cell && row.cells.length === this.width() ? [cell] : [];
+    });
+    const styled = [table, ...cells];
+    const before = styled.map(({ style }) => style.cssText);
+    table.style.width = '1px';
+    for (const { style } of cells) {
+      style.minWidth = '0';
+      style.maxWidth = 'none';
+      style.width = '1px';
+    }
+    // One more, since parts of a pixel would cut the last letter.
+    const wanted = Math.ceil(this.headOf(column).getBoundingClientRect().width) + 1;
+    styled.forEach(({ style }, index) => (style.cssText = before[index]));
+    this.setWidths(this.widthsWith(column, () => wanted));
+  }
+
+  /** The menu of a head. */
+  protected readonly menuOf = (column: BsColumn<T>): BsContextMenuItem<BsColumn<T>>[] => {
+    const { labels } = this;
+    const shown = this.shown();
+    const index = shown.indexOf(column);
+    const isFixed = !column.resizable();
+    const change = (step: number) => () =>
+      this.setWidths(this.widthsWith(column, (width) => width + step));
+    const items: BsContextMenuItem<BsColumn<T>>[] = [];
+    if (this.reorderable()) {
+      items.push(
+        { label: labels.moveStart, disabled: !index, action: () => this.move(column, -1) },
+        {
+          label: labels.moveEnd,
+          disabled: index === shown.length - 1,
+          action: () => this.move(column, 1),
+        },
+      );
+    }
+    if (this.resizable()) {
+      if (items.length) items.push({ type: 'divider' });
+      items.push(
+        { label: labels.wider, disabled: isFixed, action: change(STEP) },
+        { label: labels.narrower, disabled: isFixed, action: change(-STEP) },
+        { label: labels.fit, disabled: isFixed, action: () => this.fit(column) },
+      );
+    }
+    // Only when there is a way to bring it back.
+    if (this.showColumns()) {
+      items.push(
+        { type: 'divider' },
+        {
+          label: labels.hide,
+          disabled: shown.length === 1,
+          action: () => column.hidden.set(true),
+        },
+      );
+    }
+    return items;
+  };
+
+  /** To the other side of the next column that is there. */
+  private move(column: BsColumn<T>, step: 1 | -1): void {
+    const shown = this.shown();
+    const next = shown[shown.indexOf(column) + step].field();
+    const order = this.ordered().map((one) => one.field());
+    order.splice(order.indexOf(column.field()), 1);
+    order.splice(order.indexOf(next) + (step > 0 ? 1 : 0), 0, column.field());
+    this.order.set(order);
+    // An element that moves loses focus.
+    const focus = () => {
+      const head = this.headOf(column);
+      (head.querySelector<HTMLElement>('[bsGridCellWidget]') ?? head).focus();
+    };
+    afterNextRender(focus, { injector: this.injector });
+  }
+
   protected write(value: number): string {
     return this.format().format(value);
   }
 
   protected text(column: BsColumn<T>, row: T): string {
-    const value = column.read(row);
+    return this.textOf(column, column.read(row));
+  }
+
+  private textOf(column: BsColumn<T>, value: unknown): string {
     const type = column.type();
     if (type === 'date') return this.dates.write(value);
     if (type === 'boolean') return value ? this.labels.yes : this.labels.no;
     const options = column.filterOptions();
     if (typeof value === 'number' && !options.length) return this.write(value);
-    return textOf({ read: () => value, options }, row);
+    return textOf({ read: () => value, options }, null);
   }
 
   protected toggleSort(column: BsColumn<T>, event: MouseEvent): void {
@@ -539,6 +792,11 @@ export interface BsCsvOptions {
 }
 
 let lastId = 0;
+
+/** How much wider or narrower the menu makes a column, in pixels. */
+const STEP = 32;
+
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The row is known by itself. */
 const itself = (row: unknown) => row;

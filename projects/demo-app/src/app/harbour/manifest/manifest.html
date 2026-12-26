@@ -13,12 +13,14 @@
   showDensity
   showExport
   stickyHeader
+  resizable
+  reorderable
   [data]="harbour.cargo()"
   [rowId]="byNumber"
   [rowClass]="heldRow"
   [(selection)]="chosen"
   [(density)]="harbour.density"
-  [(filters)]="filters"
+  [(view)]="harbour.view"
   [(globalSearch)]="search"
 >
   <ng-template bsGridToolbar>
@@ -46,7 +48,14 @@
       </span>
     </ng-template>
   </ng-container>
-  <ng-container bsColumn="goods" header="Goods" cellClass="fw-semibold" sortable filterable />
+  <ng-container
+    bsColumn="goods"
+    aggregate="count"
+    header="Goods"
+    cellClass="fw-semibold"
+    sortable
+    filterable
+  />
   <ng-container
     bsColumn="state"
     header="State"
@@ -75,11 +84,22 @@
     width="9rem"
     sortable
     filterable
+    aggregate="sum"
     [cellClass]="heavy"
   />
-  <ng-container bsColumn="value" header="Value" type="number" width="10rem" sortable>
+  <ng-container
+    bsColumn="value"
+    aggregate="sum"
+    header="Value"
+    type="number"
+    width="10rem"
+    sortable
+  >
     <ng-template [bsCell]="harbour.cargo()" let-cargo>
       {{ cargo.value | currency: 'EUR' : 'symbol' : '1.0-0' }}
+    </ng-template>
+    <ng-template bsFooterCell let-total>
+      {{ total | currency: 'EUR' : 'symbol' : '1.0-0' }}
     </ng-template>
   </ng-container>
   <ng-container bsColumn="due" header="Leaves by" type="date" width="10rem" sortable />

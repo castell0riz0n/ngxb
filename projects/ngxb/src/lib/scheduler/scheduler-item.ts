@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, DOCUMENT, inject, input } from '@angular/core';
-import { trackDrag } from './drag';
+import { ɵtrackDrag } from '@whiteink/ngxb';
 import type { BsSchedulerExternalItem } from './model';
 
 /** What a scheduler does with something that is dragged over it. */
@@ -35,7 +35,7 @@ export class BsSchedulerItem {
     const item = this.item();
     let ghost: HTMLElement | null = null;
     let over: ɵDropTarget | undefined;
-    this.stop = trackDrag(down, {
+    this.stop = ɵtrackDrag(down, {
       onMove: (event) => {
         ghost ??= addGhost(document, item.title);
         ghost.style.translate = `${event.clientX + 8}px ${event.clientY + 8}px`;

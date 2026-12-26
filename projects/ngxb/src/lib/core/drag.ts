@@ -1,7 +1,7 @@
 /** Less is a click. */
 const THRESHOLD = 4;
 
-export interface DragHandlers {
+export interface ɵDragHandlers {
   onMove: (event: PointerEvent) => void;
   /** Whether it was let go, and not given up with Escape or by the browser. */
   onEnd: (isDone: boolean, event?: PointerEvent) => void;
@@ -11,7 +11,7 @@ export interface DragHandlers {
  * Follows the pointer from a press on, wherever it goes. Returns the function that gives it up.
  * The click that comes after a drag is not heard by anybody.
  */
-export function trackDrag(down: PointerEvent, { onMove, onEnd }: DragHandlers): () => void {
+export function ɵtrackDrag(down: PointerEvent, { onMove, onEnd }: ɵDragHandlers): () => void {
   const document = (down.target as Element).ownerDocument;
   let isDragging = false;
 

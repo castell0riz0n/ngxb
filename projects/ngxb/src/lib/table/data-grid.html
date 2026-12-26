@@ -8,7 +8,7 @@
         {{ labels.columns }}
       </button>
       <div bsMenu autoClose="outside" #columnMenu="bsMenu">
-        @for (column of columns(); track column) {
+        @for (column of ordered(); track column) {
           @if (column.header()) {
             <button
               [bsMenuCheck]="!column.hidden()"
@@ -57,6 +57,7 @@
   class="scroll"
   [class]="look()"
   [style.scroll-padding-block-start.px]="stickyHeader() ? sizes().head : null"
+  [style.scroll-padding-block-end.px]="stickyHeader() ? sizes().foot : null"
   [style.--view.px]="sizes().view"
 >
   <table
@@ -68,6 +69,8 @@
     [class.compact]="density() === 'compact'"
     [class.spacious]="density() === 'spacious'"
     [class.sticky]="stickyHeader()"
+    [class.cut]="resizable()"
+    [class.exact]="isExact()"
     [attr.aria-busy]="loading() || null"
     rowWrap="nowrap"
     colWrap="nowrap"
@@ -107,9 +110,13 @@
             [class]="column.headerClass()"
             [class.number]="column.type() === 'number'"
             [style.text-align]="column.align()"
-            [style.width]="column.width()"
-            [style.min-width]="column.width()"
+            [style.width]="widthOf(column)"
+            [style.min-width]="widthOf(column)"
+            [style.max-width]="resizable() ? widthOf(column) : null"
             [attr.aria-sort]="orders()[column.field()]?.name"
+            [bsContextMenu]="hasMenu() ? menuOf : null"
+            [bsContextMenuData]="column"
+            [bsContextMenuLabel]="labels.columnMenu(column.header())"
           >
             @if (enableSorting() && column.sortable()) {
               <button
@@ -138,6 +145,14 @@
             } @else {
               <ng-container [ngTemplateOutlet]="title" [ngTemplateOutletContext]="{ column }" />
             }
+            @if (resizable() && column.resizable()) {
+              <span
+                class="grip"
+                aria-hidden="true"
+                (pointerdown)="startResize(column, $event)"
+                (dblclick)="fit(column)"
+              ></span>
+            }
           </th>
         }
       </tr>
@@ -150,7 +165,11 @@
             <td bsGridCell [bsStick]="selectable() ? 1 : 0"></td>
           }
           @for (column of shown(); track column; let index = $index) {
-            <td bsGridCell [bsStick]="extra() + index">
+            <td
+              bsGridCell
+              [bsStick]="extra() + index"
+              [style.max-width]="resizable() ? widthOf(column) : null"
+            >
               @if (column.filterable()) {
                 <div
                   bsGridCellWidget
@@ -232,6 +251,7 @@
               [class]="column.classOf(row)"
               [class.number]="column.type() === 'number'"
               [style.text-align]="column.align()"
+              [style.max-width]="resizable() ? widthOf(column) : null"
             >
               @if (column.interactive()) {
                 <div
@@ -290,6 +310,42 @@
         </tr>
       }
     </tbody>
+    @if (hasTotals()) {
+      <tfoot [class]="footerClass() ?? config.footerClass">
+        <tr bsGridRow>
+          @for (_ of before(); track $index) {
+            <td bsGridCell [bsStick]="$index"></td>
+          }
+          @for (column of shown(); track column) {
+            @if (!$index && !hasTotal(column)) {
+              <th bsGridCell scope="row" [bsStick]="extra()">{{ labels.total }}</th>
+            } @else {
+              <td
+                bsGridCell
+                [bsStick]="extra() + $index"
+                [class.number]="column.type() === 'number'"
+                [style.text-align]="column.align()"
+                [style.max-width]="resizable() ? widthOf(column) : null"
+              >
+                @if (hasTotal(column)) {
+                  @if (!$index) {
+                    <span class="visually-hidden">{{ labels.total }}</span>
+                  }
+                  @if (column.footerCell(); as slot) {
+                    <ng-container
+                      [ngTemplateOutlet]="slot.template"
+                      [ngTemplateOutletContext]="{ $implicit: sums()[column.field()] }"
+                    />
+                  } @else {
+                    {{ sumText(column) }}
+                  }
+                }
+              </td>
+            }
+          }
+        </tr>
+      </tfoot>
+    }
   </table>
 </div>
 <div class="visually-hidden" role="status">{{ loading() ? labels.loading : '' }}</div>

@@ -1,5 +1,6 @@
 // @ts-nocheck: TypeScript does not know the `loader` attribute yet, and would see the example's exports.
 import basicSource from './examples/basic.ts' with { loader: 'text' };
+import columnsSource from './examples/columns.ts' with { loader: 'text' };
 import compactSource from './examples/compact.ts' with { loader: 'text' };
 import customSource from './examples/custom.ts' with { loader: 'text' };
 import looksSource from './examples/looks.ts' with { loader: 'text' };
@@ -12,4 +13,5 @@ export const SOURCES: Record<string, string> = {
   custom: customSource,
   compact: compactSource,
   looks: looksSource,
+  columns: columnsSource,
 };

@@ -14725,6 +14725,23 @@
               "description": "Whether the head stays in view. Give the grid a `height` or `max-height`, too."
             },
             {
+              "name": "resizable",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether someone can change the widths: with the pointer, or in the menu of a head, which opens with a right click, a long press or Shift and F10."
+            },
+            {
+              "name": "reorderable",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether someone can move the columns, in the menu of a head."
+            },
+            {
+              "name": "totals",
+              "type": "Readonly<Record<string, unknown>> | undefined",
+              "description": "What stands under the columns, by field. It counts more than their `aggregate`."
+            },
+            {
               "name": "filterDebounce",
               "type": "number",
               "default": "300",
@@ -14750,6 +14767,11 @@
               "name": "headerClass",
               "type": "string | undefined",
               "description": "For the `thead`."
+            },
+            {
+              "name": "footerClass",
+              "type": "string | undefined",
+              "description": "For the `tfoot`."
             },
             {
               "name": "toolbarClass",
@@ -14825,6 +14847,12 @@
               "default": "'comfortable'",
               "model": true,
               "description": "How much room the rows have. Use it with [( )]."
+            },
+            {
+              "name": "view",
+              "type": "Partial<BsGridViewState> | undefined",
+              "model": true,
+              "description": "Sort, filters, page size, density, and which columns there are, how wide and in which order. Keep it, and set it again to bring everything back. What it leaves out stays as it is."
             }
           ],
           "outputs": [
@@ -14963,6 +14991,23 @@
               "default": "false",
               "model": true,
               "description": "Use it with [( )]."
+            },
+            {
+              "name": "aggregate",
+              "type": "BsGridAggregate<T> | null | undefined",
+              "description": "What stands under it, for all rows that pass the filters. From a server, use `totals`."
+            },
+            {
+              "name": "resizable",
+              "type": "boolean",
+              "default": "true",
+              "description": "Not, when the others are `resizable`."
+            },
+            {
+              "name": "minWidth",
+              "type": "number",
+              "default": "64",
+              "description": "How narrow someone can make it, in pixels."
             }
           ]
         },
@@ -14972,6 +15017,13 @@
           "description": "Draws the filter of a column.",
           "selector": "ng-template[bsFilterCell]",
           "context": "{ $implicit: BsGridFilterRef; }"
+        },
+        {
+          "name": "BsFooterCell",
+          "kind": "directive",
+          "description": "Draws the total of a column. `let-total` is what `aggregate` or the server says.",
+          "selector": "ng-template[bsFooterCell]",
+          "context": "{ $implicit: any; }"
         },
         {
           "name": "BsGridEmpty",
@@ -15032,7 +15084,7 @@
         {
           "name": "BsGridConfig",
           "kind": "interface",
-          "code": "interface BsGridConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsGridLabels>;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    tableClass?: string;\n    headerClass?: string;\n    toolbarClass?: string;\n    rowClass?: string;\n}"
+          "code": "interface BsGridConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsGridLabels>;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    tableClass?: string;\n    headerClass?: string;\n    footerClass?: string;\n    toolbarClass?: string;\n    rowClass?: string;\n}"
         },
         {
           "name": "BsGridErrorContext",
@@ -15048,7 +15100,7 @@
         {
           "name": "BsGridLabels",
           "kind": "interface",
-          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n}"
+          "code": "interface BsGridLabels {\n    /** The field that looks in all columns. */\n    search: string;\n    /** The name of a filter for screen readers. */\n    filter: (header: string) => string;\n    clearFilter: string;\n    /** How to compare numbers, for screen readers. */\n    comparison: string;\n    operators: Record<BsGridNumberOperator, string>;\n    /** The two fields of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    /** There are no rows, or none that pass the filters. */\n    empty: string;\n    columns: string;\n    density: string;\n    densities: Record<BsGridDensity, string>;\n    export: string;\n    loading: string;\n    error: string;\n    retry: string;\n    /** The box in the head. */\n    selectPage: string;\n    /** The box and the button of a row, whose number is written as in the grid. */\n    selectRow: (row: string) => string;\n    details: (row: string) => string;\n    /** The head of the row with the totals. */\n    total: string;\n    /** The name of the menu of a column. */\n    columnMenu: (header: string) => string;\n    moveStart: string;\n    moveEnd: string;\n    narrower: string;\n    wider: string;\n    fit: string;\n    hide: string;\n}"
         },
         {
           "name": "BsGridNumberFilter",
@@ -15071,6 +15123,18 @@
           "name": "BsGridSort",
           "kind": "interface",
           "code": "interface BsGridSort {\n    field: string;\n    direction: 'asc' | 'desc';\n}"
+        },
+        {
+          "name": "BsGridViewState",
+          "kind": "interface",
+          "description": "How someone has set up the grid. It can be kept as JSON.",
+          "code": "interface BsGridViewState {\n    /** The first one counts most. */\n    sort: readonly BsGridSort[];\n    filters: Readonly<Record<string, unknown>>;\n    pageSize: number;\n    density: 'comfortable' | 'compact' | 'spacious';\n    /** The fields of the columns that are hidden. */\n    hidden: readonly string[];\n    /** The width of each field that has one, such as `'12rem'`. */\n    widths: Readonly<Record<string, string>>;\n    /** All fields, from the start. Those that it does not name come last. */\n    order: readonly string[];\n}"
+        },
+        {
+          "name": "BsGridAggregate",
+          "kind": "type",
+          "description": "What stands under a column: a sum, or whatever a function makes of the rows.",
+          "code": "type BsGridAggregate<T = unknown> = 'avg' | 'count' | 'max' | 'min' | 'sum' | ((rows: readonly T[]) => unknown);"
         },
         {
           "name": "BsGridColumnType",
@@ -15281,13 +15345,37 @@
               "Saves it as a file that Excel can open."
             ],
             [
+              "resizable",
+              "boolean",
+              "false",
+              "The widths can be changed, also in the menu of a head."
+            ],
+            [
+              "reorderable",
+              "boolean",
+              "false",
+              "The columns can be moved, in the menu of a head."
+            ],
+            [
+              "view",
+              "Partial<BsGridViewState>",
+              "",
+              "{ sort, filters, pageSize, density, hidden, widths, order }, which can be kept as JSON. What it leaves out stays as it is. Use it with [( )]."
+            ],
+            [
+              "totals",
+              "Record<string, unknown>",
+              "",
+              "What stands under each column, by field. In server mode the only way."
+            ],
+            [
               "appearance",
               "BsAppearance",
               "'default'",
               "elevated is a card, minimal has no lines between rows, unstyled has none of the CSS of Bootstrap’s table."
             ],
             [
-              "tableClass, headerClass, toolbarClass",
+              "tableClass, headerClass, footerClass, toolbarClass",
               "string",
               "",
               "For the table, its head and the tools."
@@ -15400,6 +15488,24 @@
               "Where the values stand."
             ],
             [
+              "aggregate",
+              "'sum' | 'avg' | 'min' | 'max' | 'count' | (rows: T[]) => unknown",
+              "",
+              "What stands under it, for all rows that pass the filters."
+            ],
+            [
+              "resizable",
+              "boolean",
+              "true",
+              "Whether resizable of the grid is also for this one."
+            ],
+            [
+              "minWidth",
+              "number",
+              "64",
+              "How narrow someone can make it, in pixels."
+            ],
+            [
               "headerClass",
               "string",
               "",
@@ -15436,6 +15542,11 @@
               "bsHeaderCell",
               "",
               "The head of a column."
+            ],
+            [
+              "bsFooterCell",
+              "the total",
+              "What stands under a column that has a total."
             ],
             [
               "bsFilterCell",
@@ -15542,6 +15653,11 @@
               ""
             ],
             [
+              "--ngxb-data-grid-footer-bg",
+              "as other cells",
+              "The row with the totals."
+            ],
+            [
               "--ngxb-data-grid-row-stripe-bg",
               "none",
               "Every other row."
@@ -15579,7 +15695,7 @@
               "As above, for the whole app."
             ],
             [
-              "appearance, tableClass, headerClass, toolbarClass, rowClass",
+              "appearance, tableClass, headerClass, footerClass, toolbarClass, rowClass",
               "as above",
               "",
               "For all grids. Here rowClass is only a string."
@@ -15588,7 +15704,7 @@
               "labels",
               "Partial<BsGridLabels>",
               "English",
-              "search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row) and details(row)."
+              "search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row), details(row), total, columnMenu(header), moveStart, moveEnd, wider, narrower, fit and hide."
             ]
           ]
         }
@@ -15617,6 +15733,12 @@
           "title": "Much in a small place",
           "text": "The head and the first column stay in view. For that, the grid needs a height of its own. The file has all rows, in the order on screen.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsColumn, BsDataGrid, BsGridDensity } from '@whiteink/ngxb/table';\n\n@Component({\n  selector: 'app-compact-example',\n  imports: [BsColumn, BsDataGrid],\n  styles: `\n    bs-data-grid {\n      max-block-size: 24rem;\n    }\n  `,\n  template: `\n    <bs-data-grid\n      aria-label=\"Departures\"\n      [data]=\"departures\"\n      [rowId]=\"byTrain\"\n      [(density)]=\"density\"\n      [paginate]=\"false\"\n      showDensity\n      showExport\n      stickyHeader\n    >\n      <ng-container bsColumn=\"train\" header=\"Train\" width=\"7rem\" sticky=\"start\" sortable />\n      <ng-container bsColumn=\"time\" header=\"Time\" width=\"7rem\" sortable />\n      <ng-container bsColumn=\"to\" header=\"To\" width=\"10rem\" sortable filterable />\n      <ng-container bsColumn=\"platform\" header=\"Platform\" type=\"number\" width=\"9rem\" sortable />\n      <ng-container bsColumn=\"late\" header=\"Minutes late\" type=\"number\" width=\"11rem\" sortable />\n      <ng-container bsColumn=\"note\" header=\"Note\" width=\"14rem\" />\n    </bs-data-grid>\n  `,\n})\nexport class CompactExample {\n  protected readonly density = signal<BsGridDensity>('compact');\n  protected readonly departures = Array.from({ length: 40 }, (_, index) => ({\n    train: `IR ${100 + index}`,\n    time: `${String(6 + Math.floor(index / 3)).padStart(2, '0')}:${index % 3}5`,\n    to: ['Isfahan', 'Shiraz', 'Yazd', 'Tabriz'][index % 4],\n    platform: 1 + ((index * 5) % 12),\n    late: index % 7 ? 0 : 5 + index,\n    note: index % 7 ? 'On time' : 'Waits for another train',\n  }));\n  protected readonly byTrain = (departure: { train: string }) => departure.train;\n}\n"
+        },
+        {
+          "id": "columns",
+          "title": "Columns that people arrange, and totals",
+          "text": "Pull the end of a head to change its width, or press twice to fit it. A right click, a long press or Shift and F10 on a head opens a menu that does the same, and moves the column. The view is one object: keep it, and the grid is the same after a reload. The totals are of all rows that pass the filters.",
+          "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsColumn,\n  BsDataGrid,\n  BsFooterCell,\n  BsGridToolbar,\n  BsGridViewState,\n} from '@whiteink/ngxb/table';\n\ninterface Order {\n  id: number;\n  item: string;\n  day: string;\n  pieces: number;\n  price: number;\n}\n\nconst ITEMS = ['Rope', 'Lamp', 'Anchor', 'Compass', 'Bell', 'Flag', 'Bucket'];\nconst KEY = 'ngxb-example-view';\nconst FIRST: BsGridViewState = {\n  sort: [],\n  filters: {},\n  pageSize: 5,\n  density: 'comfortable',\n  hidden: [],\n  widths: { item: '11rem' },\n  order: [],\n};\n\n@Component({\n  selector: 'app-columns-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      aria-label=\"Orders\"\n      resizable\n      reorderable\n      showColumns\n      showDensity\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [pageSize]=\"5\"\n      [pageSizeOptions]=\"[5, 10, 30]\"\n      [view]=\"view()\"\n      (viewChange)=\"keep($event)\"\n    >\n      <ng-container bsColumn=\"item\" header=\"Item\" width=\"11rem\" sortable filterable />\n      <ng-container bsColumn=\"day\" header=\"Day\" type=\"date\" sortable />\n      <ng-container\n        bsColumn=\"pieces\"\n        header=\"Pieces\"\n        type=\"number\"\n        sortable\n        filterable\n        aggregate=\"sum\"\n      />\n      <ng-container bsColumn=\"price\" header=\"Price in €\" type=\"number\" sortable [aggregate]=\"worth\">\n        <ng-template bsFooterCell let-total>{{ total.toFixed(2) }} for all pieces</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <button type=\"button\" class=\"btn-outline theme-secondary btn-sm\" (click)=\"reset()\">\n          As at first\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class ColumnsExample {\n  protected readonly orders: Order[] = Array.from({ length: 30 }, (_, index) => ({\n    id: index,\n    item: ITEMS[index % 7],\n    day: `2026-12-${String(1 + ((index * 11) % 28)).padStart(2, '0')}`,\n    pieces: 1 + ((index * 5) % 12),\n    price: 4.5 + ((index * 17) % 60),\n  }));\n  protected readonly byId = (order: Order) => order.id;\n  /** What a total is can also be a function of the rows that pass the filters. */\n  protected readonly worth = (orders: readonly Order[]) =>\n    orders.reduce((sum, { pieces, price }) => sum + pieces * price, 0);\n\n  protected readonly view = signal(this.read());\n\n  protected keep(view: Partial<BsGridViewState> | undefined): void {\n    this.view.set(view);\n    // Your app may also send it to a server.\n    localStorage.setItem(KEY, JSON.stringify(view));\n  }\n\n  protected reset(): void {\n    this.view.set(FIRST);\n  }\n\n  private read(): Partial<BsGridViewState> | undefined {\n    const text = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);\n    return text ? JSON.parse(text) : undefined;\n  }\n}\n"
         },
         {
           "id": "looks",
@@ -18020,8 +18142,8 @@
             [
               "bs-data-grid",
               "grid",
-              "tableClass, headerClass, toolbarClass, rowClass; on a column headerClass, cellClass",
-              "bsCell, bsHeaderCell, bsFilterCell, bsRowDetail, bsGridToolbar, bsGridEmpty",
+              "tableClass, headerClass, footerClass, toolbarClass, rowClass; on a column headerClass, cellClass",
+              "bsCell, bsHeaderCell, bsFooterCell, bsFilterCell, bsRowDetail, bsGridToolbar, bsGridEmpty",
               "Yes",
               "--ngxb-data-grid-*"
             ],

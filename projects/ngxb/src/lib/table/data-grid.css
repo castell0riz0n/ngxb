@@ -85,6 +85,52 @@ th {
   inset-block-start: 0;
   z-index: 2;
 }
+.sticky tfoot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+}
+tfoot {
+  --bs-table-bg: var(--ngxb-data-grid-footer-bg, var(--ngxb-data-grid-bg, var(--bs-bg-body)));
+}
+tfoot :is(th, td) {
+  font-weight: var(--bs-font-weight-semibold);
+  border-block: 1px solid var(--bs-table-border-color);
+  border-block-end-width: 0;
+}
+/* The place of the grip. A sticky head is one, too. */
+th {
+  position: relative;
+}
+.cut :is(th, td):not([colspan]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exact {
+  inline-size: auto;
+}
+.grip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 0.625rem;
+  touch-action: none;
+  cursor: col-resize;
+}
+.grip::after {
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-end: 0;
+  inline-size: 1px;
+  content: '';
+  background: var(--bs-table-border-color);
+}
+.grip:is(:hover, :active)::after {
+  inset-block: 0;
+  inline-size: 3px;
+  background: var(--bs-primary-base);
+}
 [style*='inset-inline'] {
   position: sticky;
   z-index: 1;

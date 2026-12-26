@@ -27,8 +27,8 @@ export const API: ApiTable[] = [
       [
         'bs-data-grid',
         'grid',
-        'tableClass, headerClass, toolbarClass, rowClass; on a column headerClass, cellClass',
-        'bsCell, bsHeaderCell, bsFilterCell, bsRowDetail, bsGridToolbar, bsGridEmpty',
+        'tableClass, headerClass, footerClass, toolbarClass, rowClass; on a column headerClass, cellClass',
+        'bsCell, bsHeaderCell, bsFooterCell, bsFilterCell, bsRowDetail, bsGridToolbar, bsGridEmpty',
         'Yes',
         '--ngxb-data-grid-*',
       ],

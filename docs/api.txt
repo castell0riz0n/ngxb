@@ -4470,6 +4470,16 @@ interface BsGridOption {
     value: unknown;
     label: string;
 }
+type BsGridAggregate<T = unknown> = 'avg' | 'count' | 'max' | 'min' | 'sum' | ((rows: readonly T[]) => unknown);
+interface BsGridViewState {
+    sort: readonly BsGridSort[];
+    filters: Readonly<Record<string, unknown>>;
+    pageSize: number;
+    density: 'comfortable' | 'compact' | 'spacious';
+    hidden: readonly string[];
+    widths: Readonly<Record<string, string>>;
+    order: readonly string[];
+}
 interface BsCellContext<T = unknown> {
     $implicit: T;
     value: any;
@@ -4489,6 +4499,15 @@ export declare class BsCell<T = unknown> {
 export declare class BsHeaderCell {
     readonly template: TemplateRef<void>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsHeaderCell, "ng-template[bsHeaderCell]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsFooterCell {
+    readonly template: TemplateRef<{
+        $implicit: any;
+    }>;
+    static ngTemplateContextGuard(_: BsFooterCell, context: unknown): context is {
+        $implicit: any;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsFooterCell, "ng-template[bsFooterCell]", never, {}, {}, never, never, true, never>;
 }
 interface BsGridFilterRef {
     value: Signal<any>;
@@ -4557,9 +4576,13 @@ export declare class BsColumn<T = unknown> {
     readonly headerClass: import("@angular/core").InputSignal<string | undefined>;
     readonly cellClass: import("@angular/core").InputSignal<((row: T, value: unknown) => string) | string | undefined>;
     readonly hidden: import("@angular/core").ModelSignal<boolean>;
+    readonly aggregate: import("@angular/core").InputSignal<BsGridAggregate<T> | null | undefined>;
+    readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly minWidth: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly cell: Signal<BsCell<any> | undefined>;
     readonly headerCell: Signal<BsHeaderCell | undefined>;
     readonly filterCell: Signal<BsFilterCell | undefined>;
+    readonly footerCell: Signal<BsFooterCell | undefined>;
     classOf(row: T): string;
     read(row: T): unknown;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsColumn<any>, "[bsColumn]", [
@@ -4645,13 +4668,29 @@ export declare class BsColumn<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "aggregate": {
+            "alias": "aggregate";
+            "required": false;
+            "isSignal": true;
+        };
+        "resizable": {
+            "alias": "resizable";
+            "required": false;
+            "isSignal": true;
+        };
+        "minWidth": {
+            "alias": "minWidth";
+            "required": false;
+            "isSignal": true;
+        };
     }, {
         "width": "widthChange";
         "hidden": "hiddenChange";
     }, [
         "cell",
         "headerCell",
-        "filterCell"
+        "filterCell",
+        "footerCell"
     ], never, true, never>;
 }
 type BsGridDensity = 'comfortable' | 'compact' | 'spacious';
@@ -4676,6 +4715,14 @@ interface BsGridLabels {
     selectPage: string;
     selectRow: (row: string) => string;
     details: (row: string) => string;
+    total: string;
+    columnMenu: (header: string) => string;
+    moveStart: string;
+    moveEnd: string;
+    narrower: string;
+    wider: string;
+    fit: string;
+    hide: string;
 }
 interface BsGridConfig {
     locale?: string;
@@ -4683,6 +4730,7 @@ interface BsGridConfig {
     appearance?: BsAppearance;
     tableClass?: string;
     headerClass?: string;
+    footerClass?: string;
     toolbarClass?: string;
     rowClass?: string;
 }
@@ -4710,11 +4758,15 @@ export declare class BsDataGrid<T = unknown> {
     readonly showDensity: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly showExport: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly stickyHeader: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly reorderable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly totals: import("@angular/core").InputSignal<Readonly<Record<string, unknown>> | undefined>;
     readonly filterDebounce: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
     readonly appearance: import("@angular/core").InputSignal<BsAppearance | undefined>;
     readonly tableClass: import("@angular/core").InputSignal<string | undefined>;
     readonly headerClass: import("@angular/core").InputSignal<string | undefined>;
+    readonly footerClass: import("@angular/core").InputSignal<string | undefined>;
     readonly toolbarClass: import("@angular/core").InputSignal<string | undefined>;
     readonly rowClass: import("@angular/core").InputSignal<((row: T) => string) | string | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
@@ -4727,6 +4779,7 @@ export declare class BsDataGrid<T = unknown> {
     readonly selection: import("@angular/core").ModelSignal<readonly unknown[]>;
     readonly expanded: import("@angular/core").ModelSignal<readonly unknown[]>;
     readonly density: import("@angular/core").ModelSignal<BsGridDensity>;
+    readonly view: import("@angular/core").ModelSignal<Partial<BsGridViewState> | undefined>;
     readonly queryChange: import("@angular/core").OutputEmitterRef<BsGridQueryState>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
     readonly insets: import("@angular/core").Signal<{
@@ -4833,6 +4886,21 @@ export declare class BsDataGrid<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "resizable": {
+            "alias": "resizable";
+            "required": false;
+            "isSignal": true;
+        };
+        "reorderable": {
+            "alias": "reorderable";
+            "required": false;
+            "isSignal": true;
+        };
+        "totals": {
+            "alias": "totals";
+            "required": false;
+            "isSignal": true;
+        };
         "filterDebounce": {
             "alias": "filterDebounce";
             "required": false;
@@ -4855,6 +4923,11 @@ export declare class BsDataGrid<T = unknown> {
         };
         "headerClass": {
             "alias": "headerClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "footerClass": {
+            "alias": "footerClass";
             "required": false;
             "isSignal": true;
         };
@@ -4918,6 +4991,11 @@ export declare class BsDataGrid<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "view": {
+            "alias": "view";
+            "required": false;
+            "isSignal": true;
+        };
     }, {
         "page": "pageChange";
         "pageSize": "pageSizeChange";
@@ -4927,6 +5005,7 @@ export declare class BsDataGrid<T = unknown> {
         "selection": "selectionChange";
         "expanded": "expandedChange";
         "density": "densityChange";
+        "view": "viewChange";
         "queryChange": "queryChange";
         "retry": "retry";
     }, [
@@ -4946,7 +5025,7 @@ interface SortOrder {
     place: number;
     name: 'ascending' | 'descending';
 }
-export type { BsCellContext, BsCsvOptions, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort };
+export type { BsCellContext, BsCsvOptions, BsGridAggregate, BsGridColumnType, BsGridConfig, BsGridDensity, BsGridErrorContext, BsGridFilterRef, BsGridLabels, BsGridNumberFilter, BsGridNumberOperator, BsGridOption, BsGridQueryState, BsGridSort, BsGridViewState };
 
 // whiteink-ngxb-tags-input
 export { type BsComboboxConfig, type BsComboboxLabels, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsTagsInput };
@@ -5801,5 +5880,9 @@ export interface ɵOpenerKind {
 }
 export declare abstract class ɵDialogOpener {
     dismissAll(reason?: unknown): void;
+}
+export interface ɵDragHandlers {
+    onMove: (event: PointerEvent) => void;
+    onEnd: (isDone: boolean, event?: PointerEvent) => void;
 }
 export {};

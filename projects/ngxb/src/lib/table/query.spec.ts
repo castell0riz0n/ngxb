@@ -1,4 +1,5 @@
 import {
+  aggregate,
   BsGridColumnType,
   BsGridNumberFilter,
   BsGridOption,
@@ -145,5 +146,33 @@ describe('sortRows', () => {
     expect(by(['to', 'asc'], ['id', 'desc'])).toEqual([1, 2, 0]);
     expect(by(['unknown', 'asc'])).toEqual([0, 1, 2]);
     expect(ids(rows)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('totals', () => {
+  const total = (kind: Parameters<typeof aggregate<Trip>>[0], values: unknown[], type = 'number') =>
+    aggregate(kind, column(type as BsGridColumnType), rowsOf(values), tools.toDay);
+
+  it('leave out what is empty', () => {
+    expect(total('sum', [1, null, 2.5, undefined, ''])).toBe(3.5);
+    expect(total('avg', [1, null, 2])).toBe(1.5);
+    expect(total('count', [0, null, 2])).toBe(2);
+    expect(total('min', [3, null, -1])).toBe(-1);
+    expect(total('max', [3, null, -1])).toBe(3);
+  });
+
+  it('are none without values', () => {
+    expect(['sum', 'avg', 'min', 'max'].map((kind) => total(kind as 'sum', [null]))).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(total('count', [])).toBe(0);
+  });
+
+  it('compare days, and take a function', () => {
+    expect(total('max', ['2026-12-01', null, '2026-12-24'], 'date')).toBe('2026-12-24');
+    expect(total((rows) => rows.length * 2, [1, 1])).toBe(4);
   });
 });

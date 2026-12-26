@@ -32,6 +32,16 @@ export interface BsGridLabels {
   /** The box and the button of a row, whose number is written as in the grid. */
   selectRow: (row: string) => string;
   details: (row: string) => string;
+  /** The head of the row with the totals. */
+  total: string;
+  /** The name of the menu of a column. */
+  columnMenu: (header: string) => string;
+  moveStart: string;
+  moveEnd: string;
+  narrower: string;
+  wider: string;
+  fit: string;
+  hide: string;
 }
 
 export interface BsGridConfig {
@@ -42,6 +52,7 @@ export interface BsGridConfig {
   appearance?: BsAppearance;
   tableClass?: string;
   headerClass?: string;
+  footerClass?: string;
   toolbarClass?: string;
   rowClass?: string;
 }
@@ -81,4 +92,12 @@ export const DEFAULT_LABELS: BsGridLabels = {
   selectPage: 'Select all rows of this page',
   selectRow: (row) => `Select row ${row}`,
   details: (row) => `Details of row ${row}`,
+  total: 'Total',
+  columnMenu: (header) => `Column ${header}`,
+  moveStart: 'Move towards the start',
+  moveEnd: 'Move towards the end',
+  narrower: 'Narrower',
+  wider: 'Wider',
+  fit: 'As wide as its text',
+  hide: 'Hide this column',
 };

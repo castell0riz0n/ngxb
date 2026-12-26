@@ -24,7 +24,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BsOverlayStackService, ɵinjectBsConfig, ɵinjectClock, ɵlockScroll } from '@whiteink/ngxb';
+import {
+  BsOverlayStackService,
+  ɵinjectBsConfig,
+  ɵinjectClock,
+  ɵlockScroll,
+  ɵtrackDrag,
+} from '@whiteink/ngxb';
 import {
   BsContextMenu,
   BsContextMenuContent,
@@ -44,7 +50,6 @@ import {
 } from '@whiteink/ngxb/datepicker';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { DEFAULT_LABELS } from './config';
-import { trackDrag } from './drag';
 import {
   Bar,
   DAY,
@@ -739,7 +744,7 @@ export class BsScheduler<T = unknown, D = unknown> {
     const isHours = this.isOverHours(down);
     const from = this.spanAt(down, isHours);
     if (!from) return;
-    this.stopDrag = trackDrag(down, {
+    this.stopDrag = ɵtrackDrag(down, {
       onMove: (event) => {
         if (isHours) this.scrollAtEdge(event);
         const to = this.spanAt(event, isHours);
@@ -842,7 +847,7 @@ export class BsScheduler<T = unknown, D = unknown> {
     if (!from) return;
     const { event, start, end, resourceId } = item;
     const step = this.snapMinutes();
-    this.stopDrag = trackDrag(down, {
+    this.stopDrag = ɵtrackDrag(down, {
       onMove: (move) => {
         if (isHours) this.scrollAtEdge(move);
         const to = this.cellAt(move, isHours)!;

@@ -7,6 +7,7 @@ import {
   BsCell,
   BsColumn,
   BsDataGrid,
+  BsFooterCell,
   BsGridEmpty,
   BsGridToolbar,
   BsRowDetail,
@@ -25,6 +26,7 @@ import { Harbour, server } from '../store';
     BsCopyButton,
     BsDataGrid,
     BsEmptyState,
+    BsFooterCell,
     BsGridEmpty,
     BsGridToolbar,
     BsRowDetail,
@@ -37,7 +39,6 @@ export class Manifest {
   private readonly toasts = inject(BsToastService);
   protected readonly harbour = inject(Harbour);
   protected readonly chosen = signal<readonly unknown[]>([]);
-  protected readonly filters = signal<Record<string, unknown>>({});
   protected readonly search = signal('');
   protected readonly noReceiver = signal(true);
   protected readonly states = STATES.map((value) => ({ value, label: value }));
@@ -71,7 +72,7 @@ export class Manifest {
   }
 
   protected clear(): void {
-    this.filters.set({});
+    this.harbour.view.update((view) => ({ ...view, filters: {} }));
     this.search.set('');
   }
 }
