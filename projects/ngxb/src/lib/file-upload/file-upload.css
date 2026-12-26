@@ -148,6 +148,9 @@ small {
   display: block;
   color: var(--bs-fg-2);
 }
+small.is-error {
+  color: var(--bs-danger-fg);
+}
 .is-leaving {
   pointer-events: none;
   animation: leave 0.2s ease-in forwards;

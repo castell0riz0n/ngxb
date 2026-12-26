@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   afterNextRender,
   booleanAttribute,
@@ -21,32 +22,54 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import {
+  ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
+import { ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
+import { BsCircularProgress, BsCircularProgressStatus } from '@whiteink/ngxb/progress';
+import { Subscription } from 'rxjs';
 import { formatSize, Found, matchesAccept, readDropped } from './files';
 import { LABELS } from './labels';
+import { send, sendWithHttp } from './sending';
 import { BsUploadDropzone, BsUploadItem, BsUploadItemContext } from './slots';
-import type { BsFileUploadLabels, BsUploadFile, BsUploadRejection } from './types';
+import type {
+  BsFileUploadLabels,
+  BsUploadEvent,
+  BsUploadFile,
+  BsUploadFn,
+  BsUploadRejection,
+} from './types';
 
 const optionalNumber = (value: unknown): number | undefined =>
   value == null || value === '' ? undefined : numberAttribute(value);
 
 const isEmpty = (value: unknown) => value == null || (Array.isArray(value) && !value.length);
 
+const RINGS: Partial<Record<BsUploadFile['status'], BsCircularProgressStatus>> = {
+  success: 'success',
+  error: 'error',
+  canceled: 'muted',
+};
+
 let count = 0;
 
 /**
- * Takes files, by a drop or from the picker of the system.
+ * Takes files, by a drop or from the picker of the system, and sends them if it knows where to.
  * The limits help the person. A server has to check type, size and number again.
  */
 @Component({
   selector: 'bs-file-upload',
   exportAs: 'bsFileUpload',
-  imports: [NgTemplateOutlet],
+  imports: [BsCircularProgress, NgTemplateOutlet],
   templateUrl: './file-upload.html',
   styleUrl: './file-upload.css',
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BsFileUpload), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => BsFileUpload), multi: true },
   ],
   host: {
     // They are for the button inside.
@@ -60,8 +83,13 @@ let count = 0;
     '(focusout)': 'onFocusOut($event)',
   },
 })
-export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlValueAccessor {
-  /** The files in the list: an array with `multiple`, else one or `null`. An app can only empty it. */
+export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
+  implements ControlValueAccessor, Validator
+{
+  /**
+   * An array with `multiple`, else one or `null`: the files in the list, or with `uploadFn` or
+   * `url` those that are uploaded. An app can only empty it.
+   */
   readonly value = model<V[] | V | null>(null);
   readonly multiple = input(false, { transform: booleanAttribute });
   /** As the attribute of an input: `.png`, `image/*`, `application/pdf`. */
@@ -72,6 +100,19 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   readonly maxFiles = input(undefined, { transform: optionalNumber });
   /** Takes a folder with everything in it. */
   readonly directory = input(false, { transform: booleanAttribute });
+  /** Sends a file. Wins over `url`. */
+  readonly uploadFn = input<BsUploadFn<R>>();
+  /** Where `HttpClient` sends each file. It knows how far it is only with `withXhr()`. */
+  readonly url = input<string>();
+  readonly method = input('POST');
+  readonly headers = input<Record<string, string>>({});
+  readonly withCredentials = input(false, { transform: booleanAttribute });
+  /** Under which name the file is in the form that `url` gets. */
+  readonly fieldName = input('file');
+  /** Without it, files wait for `upload()` or `uploadAll()`. */
+  readonly autoUpload = input(true, { transform: booleanAttribute });
+  /** How many are sent at once. */
+  readonly concurrency = input(3, { transform: (value: unknown) => numberAttribute(value, 3) });
   readonly disabled = input(false, { transform: booleanAttribute });
   /** What is in the form. Default is the file of the list. */
   readonly valueMapper = input<(file: BsUploadFile<R>) => V>();
@@ -89,6 +130,11 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   /** Not when a form is reset. */
   readonly fileRemoved = output<BsUploadFile<R>>();
   readonly fileRejected = output<BsUploadRejection>();
+  readonly uploadStart = output<BsUploadFile<R>>();
+  readonly uploadProgress = output<BsUploadFile<R>>();
+  readonly uploadSuccess = output<BsUploadFile<R>>();
+  readonly uploadError = output<BsUploadFile<R>>();
+  readonly uploadCancel = output<BsUploadFile<R>>();
 
   private readonly list = signal<readonly BsUploadFile<R>[]>([]);
   readonly files = this.list.asReadonly();
@@ -107,16 +153,44 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   private readonly injector = inject(Injector);
   private readonly config = ɵinjectBsConfig().fileUpload ?? {};
   private readonly appLocale = inject(LOCALE_ID);
-  private readonly currentLocale = computed(
+  protected readonly currentLocale = computed(
     () => this.locale() ?? this.config.locale ?? this.appLocale,
   );
   protected readonly labels: BsFileUploadLabels = { ...LABELS, ...this.config.labels };
+  private readonly sender = computed(
+    () =>
+      this.uploadFn() ??
+      sendWithHttp<R>(this.injector.get(HttpClient), {
+        url: this.url()!,
+        method: this.method(),
+        headers: this.headers(),
+        withCredentials: this.withCredentials(),
+        fieldName: this.fieldName(),
+      }),
+  );
   protected readonly messagesId = `bs-file-upload-messages-${count}`;
+  protected readonly textId = `bs-file-upload-text-${count}`;
+  /** With what stands on the button: people say that to press it. */
+  protected readonly name = computed(() => {
+    const own = this.ariaLabel();
+    return own && `${own}, ${this.labels.dropzone} ${this.labels.browse}`;
+  });
   /** For screen readers. */
   protected readonly news = signal('');
 
   private readonly disabledByForm = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
+  protected readonly canSend = computed(() => !!this.uploadFn() || !!this.url());
+  /** Those that start as soon as others are done, in order. */
+  private readonly waiting = signal<readonly string[]>([]);
+  /** How to stop each one that is sent now. */
+  private readonly running = new Map<string, () => void>();
+  private readonly isPending = computed(
+    () => this.waiting().length > 0 || this.list().some(({ status }) => status === 'uploading'),
+  );
+  private readonly failedCount = computed(
+    () => this.list().filter(({ status }) => status === 'error').length,
+  );
   private readonly limit = computed(() => (this.multiple() ? (this.maxFiles() ?? Infinity) : 1));
   protected readonly messages = computed(() => {
     const max = formatSize(this.maxFileSize() ?? 0, this.currentLocale());
@@ -142,6 +216,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   private written: V[] | V | null = null;
   private onChange: (value: V[] | V | null) => void = () => {};
   private onTouched: () => void = () => {};
+  private onValidatorChange: () => void = () => {};
   private isGone = false;
 
   constructor() {
@@ -150,7 +225,14 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
       const value = this.value();
       untracked(() => this.take(value));
     });
-    inject(DestroyRef).onDestroy(() => (this.isGone = true));
+    ɵvalidateOnChange(
+      () => [this.isPending(), this.failedCount()],
+      () => this.onValidatorChange(),
+    );
+    inject(DestroyRef).onDestroy(() => {
+      this.isGone = true;
+      this.halt();
+    });
   }
 
   /** Opens the picker of the system. */
@@ -163,6 +245,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   /** Empties the list. */
   clear(): void {
     const files = untracked(this.list);
+    this.halt();
     this.list.set([]);
     this.refused.set([]);
     this.updateValue();
@@ -172,9 +255,48 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   remove(id: string): void {
     const file = untracked(this.list).find((item) => item.id === id);
     if (!file) return;
+    this.halt([id]);
     this.list.update((items) => items.filter((item) => item !== file));
     this.updateValue();
     this.fileRemoved.emit(file);
+    this.startNext();
+  }
+
+  /** Sends one that waits for it, without `autoUpload`. */
+  upload(id: string): void {
+    this.enqueue([id]);
+  }
+
+  uploadAll(): void {
+    this.enqueue(this.idsOf('queued'));
+  }
+
+  cancel(id: string): void {
+    this.cancelMany([id]);
+  }
+
+  cancelAll(): void {
+    this.cancelMany(untracked(this.list).map((item) => item.id));
+  }
+
+  /** Sends one again that failed or was canceled, from the start. */
+  retry(id: string): void {
+    if (![...this.idsOf('error'), ...this.idsOf('canceled')].includes(id)) return;
+    this.change(id, { status: 'queued', progress: 0, error: undefined });
+    this.enqueue([id]);
+  }
+
+  validate(): ValidationErrors | null {
+    const count = this.failedCount();
+    if (!this.isPending() && !count) return null;
+    return {
+      ...(this.isPending() && { bsUploading: true }),
+      ...(count && { bsUploadFailed: { count } }),
+    };
+  }
+
+  registerOnValidatorChange(fn: () => void): void {
+    this.onValidatorChange = fn;
   }
 
   writeValue(value: V[] | V | null): void {
@@ -199,7 +321,28 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   protected readonly open = () => this.browse();
 
   protected contextOf(item: BsUploadFile<R>): BsUploadItemContext {
-    return { $implicit: item, remove: () => this.removeAndMove(item.id) };
+    const { id } = item;
+    return {
+      $implicit: item,
+      upload: () => this.pressed(id, () => this.upload(id)),
+      cancel: () => this.pressed(id, () => this.cancel(id)),
+      retry: () => this.pressed(id, () => this.retry(id)),
+      remove: () => this.pressed(id, () => this.remove(id)),
+    };
+  }
+
+  protected isSent({ id, status }: BsUploadFile): boolean {
+    return status === 'uploading' || (status === 'queued' && this.waiting().includes(id));
+  }
+
+  protected ringOf({ status }: BsUploadFile): BsCircularProgressStatus {
+    return RINGS[status] ?? 'active';
+  }
+
+  /** What went wrong, in place of the size. */
+  protected noteOf({ name, status }: BsUploadFile): string | null {
+    if (status === 'error') return this.labels.failed(name);
+    return status === 'canceled' ? this.labels.canceled(name) : null;
   }
 
   protected sizeOf({ size }: BsUploadFile): string {
@@ -210,21 +353,117 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
     return /\.([^.]{1,4})$/.exec(name)?.[1].toUpperCase() ?? '';
   }
 
-  /** Focus would be lost with the button that was pressed. */
-  protected removeAndMove(id: string): void {
+  /** Focus would be lost with the button that was pressed, if that goes. */
+  private pressed(id: string, act: () => void): void {
     if (this.isDisabled()) return;
     const items = untracked(this.list);
     const index = items.findIndex((item) => item.id === id);
-    const next = items[index + 1] ?? items[index - 1];
-    this.remove(id);
+    const neighbors = [id, items[index + 1]?.id, items[index - 1]?.id];
+    act();
     afterNextRender(
       () => {
-        const row = next && this.element.querySelector(`[data-id="${next.id}"]`);
-        const buttons = row?.querySelectorAll('button');
-        (buttons?.[buttons.length - 1] ?? this.button()?.nativeElement)?.focus();
+        const { activeElement } = this.element.ownerDocument;
+        const isLeaving = activeElement?.closest('.is-leaving');
+        if (!isLeaving && this.element.contains(activeElement)) return;
+        const left = neighbors.find((one) => this.list().some((item) => item.id === one));
+        const buttons = this.element.querySelectorAll<HTMLElement>(`[data-id="${left}"] button`);
+        (buttons[buttons.length - 1] ?? this.button()?.nativeElement)?.focus();
       },
       { injector: this.injector },
     );
+  }
+
+  private idsOf(status: BsUploadFile['status']): string[] {
+    return untracked(this.list)
+      .filter((item) => item.status === status)
+      .map(({ id }) => id);
+  }
+
+  private change(id: string, change: Partial<BsUploadFile<R>>): BsUploadFile<R> {
+    let changed!: BsUploadFile<R>;
+    this.list.update((items) =>
+      items.map((item) => (item.id === id ? (changed = { ...item, ...change }) : item)),
+    );
+    return changed;
+  }
+
+  private enqueue(ids: string[]): void {
+    if (!untracked(this.canSend)) return;
+    const queued = this.idsOf('queued').filter((id) => ids.includes(id));
+    this.waiting.update((waiting) => [...new Set([...waiting, ...queued])]);
+    this.startNext();
+  }
+
+  private startNext(): void {
+    const limit = Math.max(untracked(this.concurrency), 1);
+    for (;;) {
+      const [id, ...others] = untracked(this.waiting);
+      if (!id || this.running.size >= limit) return;
+      this.waiting.set(others);
+      this.start(id);
+    }
+  }
+
+  private start(id: string): void {
+    const abort = new AbortController();
+    const upload = new Subscription();
+    const { signal } = abort;
+    this.running.set(id, () => {
+      this.running.delete(id);
+      upload.unsubscribe();
+      abort.abort();
+    });
+    const item = this.change(id, { status: 'uploading' });
+    this.uploadStart.emit(item);
+    let response: R | undefined;
+    const take = (event: BsUploadEvent<R>) => {
+      // From a Promise, it may still come after the end.
+      if (signal.aborted || upload.closed) return;
+      if (event.type === 'response') response = event.body;
+      else this.setProgress(id, event.loaded, event.total ?? item.size);
+    };
+    const end = (change: Partial<BsUploadFile<R>>) => {
+      this.running.delete(id);
+      const ended = this.change(id, change);
+      const hasFailed = ended.status === 'error';
+      this.news.set(this.labels[hasFailed ? 'failed' : 'uploaded'](ended.name));
+      this.updateValue();
+      (hasFailed ? this.uploadError : this.uploadSuccess).emit(ended);
+      this.startNext();
+    };
+    // Whoever hears of the start may have canceled it.
+    if (signal.aborted) return;
+    const progress = (loaded: number, total?: number) => take({ type: 'progress', loaded, total });
+    upload.add(
+      send(untracked(this.sender), { signal, item, progress }).subscribe({
+        next: take,
+        error: (error: unknown) => end({ status: 'error', error }),
+        complete: () => end({ status: 'success', progress: 100, response }),
+      }),
+    );
+  }
+
+  private setProgress(id: string, loaded: number, total: number): void {
+    const progress = Math.min(Math.floor((loaded / total) * 100) || 0, 100);
+    this.uploadProgress.emit(this.change(id, { progress }));
+  }
+
+  private cancelMany(ids: string[]): void {
+    const canceled = this.halt(ids).map((id) => this.change(id, { status: 'canceled' }));
+    for (const item of canceled) {
+      this.news.set(this.labels.canceled(item.name));
+      this.uploadCancel.emit(item);
+    }
+    this.startNext();
+  }
+
+  /** Stops those that are sent or wait for it, and gives their ids. */
+  private halt(ids = [...untracked(this.waiting), ...this.running.keys()]): string[] {
+    const waiting = untracked(this.waiting);
+    const halted = ids.filter((id) => waiting.includes(id) || this.running.has(id));
+    this.waiting.set(waiting.filter((id) => !halted.includes(id)));
+    for (const id of halted) this.running.get(id)?.();
+    return halted;
   }
 
   protected onChoose(): void {
@@ -292,6 +531,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
       else added.push(this.toItem(file, path));
     }
     const replaced = added.length && !this.multiple() ? this.list() : [];
+    this.halt(replaced.map(({ id }) => id));
     if (added.length) {
       this.list.update((items) => [...(this.multiple() ? items : []), ...added]);
     }
@@ -303,6 +543,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
     for (const file of replaced) this.fileRemoved.emit(file);
     for (const file of added) this.fileAdded.emit(file);
     for (const rejection of refused) this.fileRejected.emit(rejection);
+    if (this.autoUpload()) this.enqueue(added.map(({ id }) => id));
   }
 
   private toItem(file: File, path: string): BsUploadFile<R> {
@@ -312,7 +553,9 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   }
 
   private updateValue(): void {
-    const files = untracked(this.list);
+    const files = untracked(this.list).filter(
+      ({ status }) => status === 'success' || !untracked(this.canSend),
+    );
     const sources = files.map(({ file }) => file);
     const { inValue } = this;
     if (sources.length === inValue.length && sources.every((file, i) => file === inValue[i]))
@@ -336,6 +579,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlVa
   }
 
   private empty(): void {
+    this.halt();
     this.inValue = [];
     this.list.set([]);
     this.refused.set([]);

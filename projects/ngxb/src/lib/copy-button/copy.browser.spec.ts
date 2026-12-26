@@ -153,6 +153,21 @@ describe('[bsCopy]', () => {
     expect(directive.copied()).toBe(false);
   });
 
+  it('does not stick out of what scrolls around it', async () => {
+    @Component({
+      imports: [BsCopy],
+      template: `
+        <div style="height: 100px; overflow: auto">
+          <div style="height: 5000px"></div>
+          <button bsCopy="x">Copy</button>
+        </div>
+      `,
+    })
+    class Scrolled {}
+    await Page.open(Scrolled);
+    expect(document.documentElement.scrollHeight).toBeLessThan(5000);
+  });
+
   it('leaves nothing behind', async () => {
     const isThere = signal(true);
     @Component({

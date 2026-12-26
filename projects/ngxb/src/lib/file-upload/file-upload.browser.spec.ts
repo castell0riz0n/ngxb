@@ -313,6 +313,25 @@ describe('bs-file-upload', () => {
     expect(news(), 'or the same words would not be read again').toBe('');
   });
 
+  it('has the words on it in its name, too', async () => {
+    @Component({
+      imports: [BsFileUpload],
+      template: `
+        <b id="name">Photos</b>
+        <bs-file-upload aria-labelledby="name" />
+        <bs-file-upload aria-label="Photos" />
+      `,
+    })
+    class Named {}
+    await Page.open(Named);
+    const [first, second] = document.querySelectorAll('.dropzone');
+    const ids = first.getAttribute('aria-labelledby')!.split(' ');
+    const texts = ids.map((id) => document.getElementById(id)!.textContent.trim());
+    expect(texts).toEqual(['Photos', 'Drop files here or browse']);
+    expect(second.ariaLabel).toBe('Photos, Drop files here or browse');
+    await expectAccessible();
+  });
+
   it('may have a place and rows of your own', async () => {
     @Component({
       imports: [BsFileUpload, BsUploadDropzone, BsUploadItem],

@@ -5131,7 +5131,7 @@
           "name": "BsFileUpload",
           "kind": "component",
           "generics": "R = unknown, V = BsUploadFile<R>",
-          "description": "Takes files, by a drop or from the picker of the system. The limits help the person. A server has to check type, size and number again.",
+          "description": "Takes files, by a drop or from the picker of the system, and sends them if it knows where to. The limits help the person. A server has to check type, size and number again.",
           "selector": "bs-file-upload",
           "exportAs": "bsFileUpload",
           "inputs": [
@@ -5140,7 +5140,7 @@
               "type": "V | V[] | null",
               "default": "null",
               "model": true,
-              "description": "The files in the list: an array with `multiple`, else one or `null`. An app can only empty it."
+              "description": "An array with `multiple`, else one or `null`: the files in the list, or with `uploadFn` or `url` those that are uploaded. An app can only empty it."
             },
             {
               "name": "multiple",
@@ -5169,6 +5169,52 @@
               "type": "boolean",
               "default": "false",
               "description": "Takes a folder with everything in it."
+            },
+            {
+              "name": "uploadFn",
+              "type": "BsUploadFn<R> | undefined",
+              "description": "Sends a file. Wins over `url`."
+            },
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "description": "Where `HttpClient` sends each file. It knows how far it is only with `withXhr()`."
+            },
+            {
+              "name": "method",
+              "type": "string",
+              "default": "'POST'",
+              "description": "For url."
+            },
+            {
+              "name": "headers",
+              "type": "Record<string, string>",
+              "default": "{}",
+              "description": "For url."
+            },
+            {
+              "name": "withCredentials",
+              "type": "boolean",
+              "default": "false",
+              "description": "For url."
+            },
+            {
+              "name": "fieldName",
+              "type": "string",
+              "default": "'file'",
+              "description": "Under which name the file is in the form that `url` gets."
+            },
+            {
+              "name": "autoUpload",
+              "type": "boolean",
+              "default": "true",
+              "description": "Without it, files wait for `upload()` or `uploadAll()`."
+            },
+            {
+              "name": "concurrency",
+              "type": "number",
+              "default": "3",
+              "description": "How many are sent at once."
             },
             {
               "name": "disabled",
@@ -5226,6 +5272,26 @@
             {
               "name": "fileRejected",
               "type": "BsUploadRejection"
+            },
+            {
+              "name": "uploadStart",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadProgress",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadSuccess",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadError",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadCancel",
+              "type": "BsUploadFile<R>"
             }
           ],
           "members": [
@@ -5256,6 +5322,28 @@
             {
               "name": "remove",
               "type": "(id: string) => void"
+            },
+            {
+              "name": "upload",
+              "type": "(id: string) => void",
+              "description": "Sends one that waits for it, without `autoUpload`."
+            },
+            {
+              "name": "uploadAll",
+              "type": "() => void"
+            },
+            {
+              "name": "cancel",
+              "type": "(id: string) => void"
+            },
+            {
+              "name": "cancelAll",
+              "type": "() => void"
+            },
+            {
+              "name": "retry",
+              "type": "(id: string) => void",
+              "description": "Sends one again that failed or was canceled, from the start."
             }
           ]
         },
@@ -5281,7 +5369,12 @@
         {
           "name": "BsFileUploadLabels",
           "kind": "interface",
-          "code": "interface BsFileUploadLabels {\n    /** Before `browse`, in the area where files can be dropped. */\n    dropzone: string;\n    browse: string;\n    remove: (name: string) => string;\n    /** The limit is written out, such as `5 MB`. */\n    tooLarge: (name: string, max: string) => string;\n    wrongType: (name: string) => string;\n    tooMany: (max: number) => string;\n    added: (count: number) => string;\n}"
+          "code": "interface BsFileUploadLabels {\n    /** Before `browse`, in the area where files can be dropped. */\n    dropzone: string;\n    browse: string;\n    remove: (name: string) => string;\n    upload: (name: string) => string;\n    cancel: (name: string) => string;\n    retry: (name: string) => string;\n    /** The limit is written out, such as `5 MB`. */\n    tooLarge: (name: string, max: string) => string;\n    wrongType: (name: string) => string;\n    tooMany: (max: number) => string;\n    added: (count: number) => string;\n    uploaded: (name: string) => string;\n    failed: (name: string) => string;\n    canceled: (name: string) => string;\n}"
+        },
+        {
+          "name": "BsUploadContext",
+          "kind": "interface",
+          "code": "interface BsUploadContext<R = unknown> {\n    /** Aborted when the upload is canceled. */\n    readonly signal: AbortSignal;\n    readonly item: BsUploadFile<R>;\n    /** For a function that returns a Promise. */\n    progress(loaded: number, total?: number): void;\n}"
         },
         {
           "name": "BsUploadDropzoneContext",
@@ -5297,13 +5390,24 @@
         {
           "name": "BsUploadItemContext",
           "kind": "interface",
-          "code": "interface BsUploadItemContext {\n    $implicit: BsUploadFile;\n    remove: () => void;\n}"
+          "code": "interface BsUploadItemContext {\n    $implicit: BsUploadFile;\n    /** Also for one that was not sent yet, without `autoUpload`. */\n    upload: () => void;\n    cancel: () => void;\n    retry: () => void;\n    remove: () => void;\n}"
         },
         {
           "name": "BsUploadRejection",
           "kind": "interface",
           "description": "A file that did not get into the list.",
           "code": "interface BsUploadRejection {\n    file: File;\n    reason: 'count' | 'size' | 'type';\n}"
+        },
+        {
+          "name": "BsUploadEvent",
+          "kind": "type",
+          "code": "type BsUploadEvent<R = unknown> = \n/** Without `total`, the size of the file is meant. */\n{\n    type: 'progress';\n    loaded: number;\n    total?: number;\n} | \n/** What the server answered. The upload is over when the Observable completes. */\n{\n    type: 'response';\n    body: R;\n};"
+        },
+        {
+          "name": "BsUploadFn",
+          "kind": "type",
+          "description": "Sends one file.",
+          "code": "type BsUploadFn<R = unknown> = (file: File, context: BsUploadContext<R>) => Observable<BsUploadEvent<R>> | Promise<R>;"
         },
         {
           "name": "BsUploadStatus",
@@ -5354,8 +5458,108 @@
           ]
         },
         {
+          "title": "Sending",
+          "text": "Without uploadFn and url, nothing is sent. A url knows how far it is only with provideHttpClient(withXhr()): the browser does not tell it to fetch, which Angular uses otherwise. The ring then turns.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "uploadFn",
+              "(file, context) => Observable | Promise",
+              "",
+              "Sends one file. Wins over url."
+            ],
+            [
+              "url",
+              "string",
+              "",
+              "HttpClient sends each file there, in a form."
+            ],
+            [
+              "method",
+              "string",
+              "POST",
+              "For url."
+            ],
+            [
+              "headers",
+              "Record<string, string>",
+              "{}",
+              "For url."
+            ],
+            [
+              "withCredentials",
+              "boolean",
+              "false",
+              "For url."
+            ],
+            [
+              "fieldName",
+              "string",
+              "file",
+              "For url: the name of the file in the form."
+            ],
+            [
+              "autoUpload",
+              "boolean",
+              "true",
+              "Without it, files wait for upload() or uploadAll()."
+            ],
+            [
+              "concurrency",
+              "number",
+              "3",
+              "How many are sent at once."
+            ]
+          ]
+        },
+        {
+          "title": "What uploadFn gets and gives",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "context.signal",
+              "AbortSignal",
+              "Aborted when the upload is canceled."
+            ],
+            [
+              "context.item",
+              "BsUploadFile",
+              ""
+            ],
+            [
+              "context.progress",
+              "(loaded, total?) => void",
+              "For a function that gives a Promise."
+            ],
+            [
+              "Promise",
+              "Promise<R>",
+              "Its result is the response."
+            ],
+            [
+              "Observable",
+              "{ type: 'progress', loaded, total? }",
+              "Without total, the size of the file is meant."
+            ],
+            [
+              "",
+              "{ type: 'response', body }",
+              "The upload is over when the Observable completes."
+            ]
+          ]
+        },
+        {
           "title": "In a form",
-          "text": "Works in every kind of form. The value is an array with multiple, else one file or null. A form can empty the list, but not fill it: a file cannot be made from what a form stores. In a signal form, required takes an empty array for a value, so use minLength(path, 1) with multiple.",
+          "text": "Works in every kind of form. The value is an array with multiple, else one file or null. When files are sent, only those that arrived are in it. Meanwhile the form has the error bsUploading, and bsUploadFailed: { count } for those that failed. A form can empty the list, but not fill it: a file cannot be made from what a form stores. In a signal form, required takes an empty array for a value, so use minLength(path, 1) with multiple.",
           "columns": [
             "Name",
             "Type",
@@ -5416,6 +5620,21 @@
               "fileRemoved is silent when a form is reset."
             ],
             [
+              "(uploadStart), (uploadProgress)",
+              "BsUploadFile",
+              ""
+            ],
+            [
+              "(uploadSuccess), (uploadError)",
+              "BsUploadFile",
+              "With its response, or its error."
+            ],
+            [
+              "(uploadCancel)",
+              "BsUploadFile",
+              ""
+            ],
+            [
               "(fileRejected)",
               "{ file, reason }",
               "The reason is 'type', 'size' or 'count'."
@@ -5441,9 +5660,24 @@
               "Opens the picker. Browsers allow it only after a press."
             ],
             [
-              "remove(id), clear()",
+              "upload(id), uploadAll()",
+              "void",
+              "Sends what waits for it, without autoUpload."
+            ],
+            [
+              "cancel(id), cancelAll()",
               "void",
               ""
+            ],
+            [
+              "retry(id)",
+              "void",
+              "Sends one again that failed or was canceled."
+            ],
+            [
+              "remove(id), clear()",
+              "void",
+              "Also cancels."
             ]
           ]
         },
@@ -5474,6 +5708,21 @@
               "path",
               "string",
               "Where it was in its folder. Else its name."
+            ],
+            [
+              "status",
+              "string",
+              "queued, uploading, success, error or canceled."
+            ],
+            [
+              "progress",
+              "number",
+              "0 to 100."
+            ],
+            [
+              "response, error",
+              "R, unknown",
+              "What the server answered, or why it failed."
             ]
           ]
         },
@@ -5492,7 +5741,7 @@
             ],
             [
               "ng-template[bsUploadItem]",
-              "$implicit, remove",
+              "$implicit, upload, cancel, retry, remove",
               "In place of a row of the list."
             ]
           ]
@@ -5524,6 +5773,12 @@
           "title": "With limits",
           "text": "At most three pictures or PDFs of up to 2 MB. What does not fit is named, and the rest gets in.",
           "source": "import { Component } from '@angular/core';\nimport { BsFileUpload } from '@whiteink/ngxb/file-upload';\n\n@Component({\n  selector: 'app-file-upload-basic-example',\n  imports: [BsFileUpload],\n  template: `\n    <label class=\"form-label\" for=\"upload-basic\">Photos and tickets</label>\n    <bs-file-upload\n      inputId=\"upload-basic\"\n      multiple\n      accept=\"image/*,.pdf\"\n      maxFiles=\"3\"\n      [maxFileSize]=\"2 * 1024 * 1024\"\n    />\n  `,\n})\nexport class BasicExample {}\n"
+        },
+        {
+          "id": "sending",
+          "title": "Send, cancel, try again",
+          "text": "A function of yours sends each file and tells how far it is. Two go at once, the others wait.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsFileUpload, BsUploadEvent, BsUploadFn } from '@whiteink/ngxb/file-upload';\nimport { concatMap, delay, endWith, from, of, throwError } from 'rxjs';\n\n@Component({\n  selector: 'app-file-upload-sending-example',\n  imports: [BsFileUpload],\n  template: `\n    <bs-file-upload\n      #upload=\"bsFileUpload\"\n      aria-label=\"Files of the trip\"\n      multiple\n      [uploadFn]=\"send\"\n      [autoUpload]=\"isAuto()\"\n      concurrency=\"2\"\n    />\n    <div class=\"d-flex flex-wrap align-items-center gap-3 mt-3\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"upload.uploadAll()\">\n        Upload all\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"upload.cancelAll()\">\n        Cancel all\n      </button>\n      <label class=\"d-flex align-items-center gap-2\">\n        <input class=\"check\" type=\"checkbox\" checked (change)=\"isAuto.set(!isAuto())\" />\n        Send at once\n      </label>\n      <label class=\"d-flex align-items-center gap-2\">\n        <input class=\"check\" type=\"checkbox\" (change)=\"isBroken.set(!isBroken())\" />\n        Let it fail\n      </label>\n    </div>\n  `,\n})\nexport class SendingExample {\n  protected readonly isAuto = signal(true);\n  protected readonly isBroken = signal(false);\n\n  /** There is no server here, so it only acts as one. In an app, use HttpClient, or `url`. */\n  protected readonly send: BsUploadFn<string> = ({ name, size }) => {\n    const parts = Array.from({ length: 20 }, (_, index) => ((index + 1) * size) / 20);\n    return from(parts).pipe(\n      concatMap((loaded) => {\n        if (this.isBroken() && loaded > size / 2) return throwError(() => new Error('No server'));\n        return of<BsUploadEvent<string>>({ type: 'progress', loaded }).pipe(delay(150));\n      }),\n      endWith<BsUploadEvent<string>>({ type: 'response', body: `stored/${name}` }),\n    );\n  };\n}\n"
         },
         {
           "id": "folder",

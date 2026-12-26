@@ -63,6 +63,8 @@ export class BsCopy {
       this.status = this.document.createElement('span');
       this.status.className = 'visually-hidden';
       this.status.setAttribute('role', 'status');
+      // As `absolute`, it would stick out of a box that scrolls.
+      this.status.style.setProperty('position', 'fixed', 'important');
       // In a group, Bootstrap would no longer round the last button.
       const place = this.element.closest('.input-group, .btn-group') ?? this.element;
       place.after(this.status);

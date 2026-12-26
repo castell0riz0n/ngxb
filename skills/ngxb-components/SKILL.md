@@ -182,7 +182,7 @@ Settings: `provideBsConfig({ fileUpload: … })`, a `BsFileUploadConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsFileUpload` | `bs-file-upload` | `value↔` `multiple` `accept` `maxFileSize` `maxFiles` `directory` `disabled` `valueMapper` `showInvalid` `locale` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `fileAdded` `fileRemoved` `fileRejected` |
+| `BsFileUpload` | `bs-file-upload` | `value↔` `multiple` `accept` `maxFileSize` `maxFiles` `directory` `uploadFn` `url` `method` `headers` `withCredentials` `fieldName` `autoUpload` `concurrency` `disabled` `valueMapper` `showInvalid` `locale` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `fileAdded` `fileRemoved` `fileRejected` `uploadStart` `uploadProgress` `uploadSuccess` `uploadError` `uploadCancel` |
 | `BsUploadDropzone` | `ng-template[bsUploadDropzone]` |  |  |
 | `BsUploadItem` | `ng-template[bsUploadItem]` |  |  |
 

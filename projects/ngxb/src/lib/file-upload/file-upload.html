@@ -12,8 +12,8 @@
     [class.is-invalid]="showInvalid()"
     [id]="inputId()"
     [disabled]="isDisabled()"
-    [attr.aria-label]="ariaLabel()"
-    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-label]="name()"
+    [attr.aria-labelledby]="ariaLabelledby() ? ariaLabelledby() + ' ' + textId : null"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="showInvalid() || null"
     (click)="browse()"
@@ -22,7 +22,7 @@
     <svg class="sign" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M8 10.5v-8M4.75 5.5 8 2.25l3.25 3.25M2.5 10.5v3h11v-3" />
     </svg>
-    <span>
+    <span [id]="textId">
       {{ labels.dropzone }} <span class="browse">{{ labels.browse }}</span>
     </span>
   </button>
@@ -65,16 +65,58 @@
               <span class="name"
                 ><bdi>{{ item.path }}</bdi></span
               >
-              <small
-                ><bdi>{{ sizeOf(item) }}</bdi></small
-              >
+              @if (noteOf(item); as note) {
+                <small [class.is-error]="item.status === 'error'"
+                  ><bdi>{{ note }}</bdi></small
+                >
+              } @else {
+                <small
+                  ><bdi>{{ sizeOf(item) }}</bdi></small
+                >
+              }
             </span>
+            @let isSending = isSent(item);
+            @if (canSend()) {
+              @if (item.status === 'queued' && !isSending) {
+                <button
+                  type="button"
+                  class="btn-icon btn-sm btn-text theme-primary"
+                  [disabled]="isDisabled()"
+                  [attr.aria-label]="labels.upload(item.name)"
+                  (click)="contextOf(item).upload()"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg>
+                </button>
+              } @else {
+                <bs-circular-progress
+                  size="40"
+                  strokeWidth="3"
+                  [value]="item.status === 'uploading' ? item.progress || null : item.progress"
+                  [status]="ringOf(item)"
+                  [locale]="currentLocale()"
+                  [aria-label]="item.name"
+                />
+              }
+            }
+            @if (item.status === 'error' || item.status === 'canceled') {
+              <button
+                type="button"
+                class="btn-icon btn-sm btn-text theme-secondary"
+                [disabled]="isDisabled()"
+                [attr.aria-label]="labels.retry(item.name)"
+                (click)="contextOf(item).retry()"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M13 8a5 5 0 1 1-1.5-3.55M13 2.5V5h-2.5" />
+                </svg>
+              </button>
+            }
             <button
               type="button"
               class="btn-icon btn-sm btn-text theme-secondary"
               [disabled]="isDisabled()"
-              [attr.aria-label]="labels.remove(item.name)"
-              (click)="removeAndMove(item.id)"
+              [attr.aria-label]="isSending ? labels.cancel(item.name) : labels.remove(item.name)"
+              (click)="isSending ? contextOf(item).cancel() : contextOf(item).remove()"
             >
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
             </button>

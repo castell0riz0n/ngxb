@@ -1353,6 +1353,20 @@ export interface BsUploadFile<R = unknown> {
     readonly response?: R;
     readonly error?: unknown;
 }
+export type BsUploadEvent<R = unknown> = {
+    type: 'progress';
+    loaded: number;
+    total?: number;
+} | {
+    type: 'response';
+    body: R;
+};
+export interface BsUploadContext<R = unknown> {
+    readonly signal: AbortSignal;
+    readonly item: BsUploadFile<R>;
+    progress(loaded: number, total?: number): void;
+}
+export type BsUploadFn<R = unknown> = (file: File, context: BsUploadContext<R>) => Observable<BsUploadEvent<R>> | Promise<R>;
 export interface BsUploadRejection {
     file: File;
     reason: 'count' | 'size' | 'type';
@@ -1361,10 +1375,16 @@ export interface BsFileUploadLabels {
     dropzone: string;
     browse: string;
     remove: (name: string) => string;
+    upload: (name: string) => string;
+    cancel: (name: string) => string;
+    retry: (name: string) => string;
     tooLarge: (name: string, max: string) => string;
     wrongType: (name: string) => string;
     tooMany: (max: number) => string;
     added: (count: number) => string;
+    uploaded: (name: string) => string;
+    failed: (name: string) => string;
+    canceled: (name: string) => string;
 }
 export interface BsFileUploadConfig {
     locale?: string;
@@ -1386,6 +1406,9 @@ export declare class BsUploadDropzone {
 }
 export interface BsUploadItemContext {
     $implicit: BsUploadFile;
+    upload: () => void;
+    cancel: () => void;
+    retry: () => void;
     remove: () => void;
 }
 export declare class BsUploadItem {
@@ -1393,13 +1416,21 @@ export declare class BsUploadItem {
     static ngTemplateContextGuard(_: BsUploadItem, context: unknown): context is BsUploadItemContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsUploadItem, "ng-template[bsUploadItem]", never, {}, {}, never, never, true, never>;
 }
-export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlValueAccessor {
+export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements ControlValueAccessor, Validator {
     readonly value: import("@angular/core").ModelSignal<V | V[] | null>;
     readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly accept: import("@angular/core").InputSignal<string>;
     readonly maxFileSize: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly maxFiles: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly directory: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly uploadFn: import("@angular/core").InputSignal<BsUploadFn<R> | undefined>;
+    readonly url: import("@angular/core").InputSignal<string | undefined>;
+    readonly method: import("@angular/core").InputSignal<string>;
+    readonly headers: import("@angular/core").InputSignal<Record<string, string>>;
+    readonly withCredentials: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly fieldName: import("@angular/core").InputSignal<string>;
+    readonly autoUpload: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly concurrency: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly valueMapper: import("@angular/core").InputSignal<((file: BsUploadFile<R>) => V) | undefined>;
     readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1411,6 +1442,11 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
     readonly fileAdded: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
     readonly fileRemoved: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
     readonly fileRejected: import("@angular/core").OutputEmitterRef<BsUploadRejection>;
+    readonly uploadStart: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadProgress: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadSuccess: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadError: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadCancel: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
     readonly files: import("@angular/core").Signal<readonly BsUploadFile<R>[]>;
     readonly rejections: import("@angular/core").Signal<readonly BsUploadRejection[]>;
     readonly isDragging: import("@angular/core").Signal<boolean>;
@@ -1418,6 +1454,13 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
     browse(): void;
     clear(): void;
     remove(id: string): void;
+    upload(id: string): void;
+    uploadAll(): void;
+    cancel(id: string): void;
+    cancelAll(): void;
+    retry(id: string): void;
+    validate(): ValidationErrors | null;
+    registerOnValidatorChange(fn: () => void): void;
     writeValue(value: V | V[] | null): void;
     registerOnChange(fn: (value: V | V[] | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -1452,6 +1495,46 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
         };
         "directory": {
             "alias": "directory";
+            "required": false;
+            "isSignal": true;
+        };
+        "uploadFn": {
+            "alias": "uploadFn";
+            "required": false;
+            "isSignal": true;
+        };
+        "url": {
+            "alias": "url";
+            "required": false;
+            "isSignal": true;
+        };
+        "method": {
+            "alias": "method";
+            "required": false;
+            "isSignal": true;
+        };
+        "headers": {
+            "alias": "headers";
+            "required": false;
+            "isSignal": true;
+        };
+        "withCredentials": {
+            "alias": "withCredentials";
+            "required": false;
+            "isSignal": true;
+        };
+        "fieldName": {
+            "alias": "fieldName";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoUpload": {
+            "alias": "autoUpload";
+            "required": false;
+            "isSignal": true;
+        };
+        "concurrency": {
+            "alias": "concurrency";
             "required": false;
             "isSignal": true;
         };
@@ -1500,6 +1583,11 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
         "fileAdded": "fileAdded";
         "fileRemoved": "fileRemoved";
         "fileRejected": "fileRejected";
+        "uploadStart": "uploadStart";
+        "uploadProgress": "uploadProgress";
+        "uploadSuccess": "uploadSuccess";
+        "uploadError": "uploadError";
+        "uploadCancel": "uploadCancel";
     }, [
         "dropzone",
         "itemSlot"

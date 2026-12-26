@@ -23,6 +23,10 @@ export class BsUploadDropzone {
 
 export interface BsUploadItemContext {
   $implicit: BsUploadFile;
+  /** Also for one that was not sent yet, without `autoUpload`. */
+  upload: () => void;
+  cancel: () => void;
+  retry: () => void;
   remove: () => void;
 }
 
