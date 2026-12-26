@@ -18,7 +18,7 @@ import { Page } from '../../../testing/dom';
       [style.color-scheme]="scheme()"
       [dir]="dir()"
     >
-      <h1>Controls</h1>
+      <h1 tabindex="-1">Controls</h1>
       <button type="button" class="btn-solid theme-primary" data-fill>Solid</button>
       <button type="button" class="btn-outline theme-danger" data-fill>Outline</button>
       <a href="#here" data-fill>A link with <small class="fg-3">small print</small></a>
@@ -77,6 +77,8 @@ describe.each([
 
   it('shows with a filled colour, and no outline, where the keyboard is', async () => {
     await open();
+    // Otherwise Tab goes on from where the test before this one has left it.
+    document.querySelector('h1')!.focus();
     const seen: string[] = [];
     for (let step = 0; step < 20; step++) {
       await userEvent.tab();
