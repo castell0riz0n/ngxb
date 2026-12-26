@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import type { BsDirection } from '@whiteink/ngxb';
 import type { Locale } from '../core/labels';
-import { CALENDARS, DemoSettings, Preset, Theme } from '../core/settings';
+import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings';
 
 /** How the examples are shown: calendar, language, direction and theme. */
 @Component({
@@ -52,10 +52,18 @@ import { CALENDARS, DemoSettings, Preset, Theme } from '../core/settings';
     <label>
       Colours
       <select class="form-control form-control-sm form-control-caret" (change)="setPreset($event)">
-        <option value="none" [selected]="settings.preset() === 'none'">Bootstrap</option>
-        <option value="slate-indigo" [selected]="settings.preset() === 'slate-indigo'">
+        <option value="none" [selected]="settings.look().preset === 'none'">Bootstrap</option>
+        <option value="signal" [selected]="settings.look().preset === 'signal'">Signal</option>
+        <option value="slate-indigo" [selected]="settings.look().preset === 'slate-indigo'">
           Slate indigo
         </option>
+      </select>
+    </label>
+    <label>
+      Focus
+      <select class="form-control form-control-sm form-control-caret" (change)="setFocus($event)">
+        <option value="ring" [selected]="settings.look().focus === 'ring'">A ring</option>
+        <option value="fill" [selected]="settings.look().focus === 'fill'">Filled, no ring</option>
       </select>
     </label>
   `,
@@ -98,7 +106,10 @@ export class DisplaySettings {
     this.settings.setDir(chosen(event) as BsDirection);
   }
   protected setPreset(event: Event): void {
-    this.settings.preset.set(chosen(event) as Preset);
+    this.settings.choose({ preset: chosen(event) as Preset });
+  }
+  protected setFocus(event: Event): void {
+    this.settings.choose({ focus: chosen(event) as Focus });
   }
   protected setTheme(event: Event): void {
     this.settings.theme.set(chosen(event) as Theme);

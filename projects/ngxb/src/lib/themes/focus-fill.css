@@ -1,0 +1,87 @@
+/*
+ * Focus without an outline, for Bootstrap 6 and @whiteink/ngxb.
+ * Load it after Bootstrap and set data-ngxb-focus="fill" on <html>, or on a part of the page.
+ * What has the keyboard is filled with a colour, with a thick edge below. Fields get a strong
+ * border. It goes with every theme: --ngxb-focus-bg and --ngxb-focus-ink are the two colours.
+ *
+ * In forced colours it does nothing, since browsers take the colours away: Bootstrap's outline
+ * stays. Rules here are !important, because where someone is must win over every other state.
+ */
+[data-ngxb-focus='fill'] {
+  --ngxb-focus-bg: #ffd60a;
+  --ngxb-focus-ink: #0b1626;
+}
+@media (forced-colors: none) {
+  [data-ngxb-focus='fill'] {
+    /* What Bootstrap, the components and the thumbs of ranges draw. */
+    --bs-focus-ring: 0 solid transparent;
+    --bs-focus-ring-color: var(--bs-fg-body);
+
+    :focus-visible,
+    .switch:focus-within,
+    .btn-check:focus-within,
+    .combobox-control:focus-within,
+    .form-control:focus-within,
+    .otp-slot-active {
+      outline: 0 !important;
+    }
+
+    /* Whatever is not named below is large, such as a box that scrolls: only a line around it. */
+    :focus-visible {
+      box-shadow: inset 0 0 0 2px var(--bs-fg-body);
+    }
+
+    :is(
+        a,
+        button,
+        summary,
+        td,
+        th,
+        .chip,
+        [role='button'],
+        [role='gridcell'],
+        [role='link'],
+        [role='menuitem'],
+        [role='menuitemcheckbox'],
+        [role='menuitemradio'],
+        [role='option'],
+        [role='slider'],
+        [role='tab'],
+        [role='treeitem']
+      ):not([colspan]):focus-visible,
+    .btn-check:has(:focus-visible),
+    .switch:has(:focus-visible),
+    :is(.check, .radio):focus-visible {
+      /* Everything inside, such as small print, then takes its colour for a light background. */
+      color-scheme: light;
+      color: var(--ngxb-focus-ink) !important;
+      background-color: var(--ngxb-focus-bg) !important;
+      box-shadow: inset 0 -3px 0 var(--ngxb-focus-ink) !important;
+    }
+    :is(.check, .radio):focus-visible,
+    .switch:has(:focus-visible) {
+      border-color: var(--ngxb-focus-ink) !important;
+      box-shadow: inset 0 0 0 1px var(--ngxb-focus-ink) !important;
+    }
+    .check:focus-visible::before,
+    .switch:has(:focus-visible)::before {
+      background-color: var(--ngxb-focus-ink) !important;
+    }
+
+    /* A field shows the text cursor, too. Its border gets twice as thick. */
+    .form-control:is(:focus-visible, :focus-within),
+    .combobox-control:focus-within,
+    .otp-slot-active {
+      border-color: var(--bs-fg-body) !important;
+      box-shadow: inset 0 0 0 1px var(--bs-fg-body) !important;
+    }
+
+    .form-range-input:focus-visible {
+      --bs-range-thumb-bg: var(--ngxb-focus-bg);
+      --bs-range-thumb-active-bg: var(--ngxb-focus-bg);
+      --bs-range-thumb-border: 2px solid var(--ngxb-focus-ink);
+      --bs-range-thumb-box-shadow: 0 0 0 2px var(--ngxb-focus-ink);
+      box-shadow: none;
+    }
+  }
+}

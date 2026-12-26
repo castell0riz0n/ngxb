@@ -1,0 +1,128 @@
+/*
+ * Signal, a theme for Bootstrap 6 and @whiteink/ngxb: concrete, ink and cobalt, with round corners.
+ * Load it after Bootstrap and set data-ngxb-theme="signal" on <html>, or on a part of the page.
+ * It goes with focus-fill.css, whose yellow it uses for nothing else.
+ * It is in no cascade layer, so it wins over Bootstrap's layers. Light and dark stay Bootstrap's:
+ * every colour is a light-dark() pair, which follows color-scheme and so data-bs-theme.
+ */
+[data-ngxb-theme='signal'] {
+  --bs-primary-base: light-dark(#0a45c9, #7aa2ff);
+  --bs-primary-bg: light-dark(#0a45c9, #7aa2ff);
+  --bs-primary-contrast: light-dark(#fff, #06142e);
+  --bs-primary-fg: light-dark(#0a3fb8, #8fb2ff);
+  --bs-primary-fg-emphasis: light-dark(#072a7a, #c2d4ff);
+  --bs-primary-bg-subtle: light-dark(#e3ebff, #132a5c);
+  --bs-primary-bg-muted: light-dark(#c5d5ff, #1a3a80);
+  --bs-primary-border: light-dark(#8aa9f5, #2f58b8);
+  --bs-primary-focus-ring: light-dark(#5c86ec, #7aa2ff);
+
+  --bs-secondary-bg: light-dark(#dfe3e9, #24364f);
+  --bs-secondary-contrast: light-dark(#0b1626, #e6ecf5);
+  --bs-secondary-fg: light-dark(#33415a, #b3bfd1);
+  --bs-secondary-fg-emphasis: light-dark(#0b1626, #e6ecf5);
+  --bs-secondary-bg-subtle: light-dark(#eaedf1, #18263c);
+  --bs-secondary-bg-muted: light-dark(#dfe3e9, #24364f);
+  --bs-secondary-border: light-dark(#b3bcc9, #3a4d6b);
+  --bs-danger-bg: light-dark(#c4261d, #ff8a80);
+  --bs-danger-contrast: light-dark(#fff, #2b0603);
+  --bs-danger-fg: light-dark(#b3211a, #ff9d94);
+  --bs-success-bg: light-dark(#0f7a3d, #5fd08a);
+  --bs-success-contrast: light-dark(#fff, #04210f);
+  --bs-success-fg: light-dark(#0d6b36, #74d99a);
+  /* Orange: yellow is for what has focus. */
+  --bs-warning-bg: light-dark(#a34a00, #ffb057);
+  --bs-warning-contrast: light-dark(#fff, #2a1300);
+  --bs-warning-fg: light-dark(#914200, #ffbd73);
+  --bs-warning-fg-emphasis: light-dark(#5c2a00, #ffd9ab);
+  --bs-warning-bg-subtle: light-dark(#ffead6, #43230a);
+  --bs-warning-bg-muted: light-dark(#ffd5ad, #5e330f);
+  --bs-warning-border: light-dark(#e6a366, #8f5317);
+
+  --bs-bg-body: light-dark(#f4f6f8, #0a1220);
+  --bs-bg-1: light-dark(#eaedf1, #101b2d);
+  --bs-bg-2: light-dark(#dfe3e9, #18263c);
+  --bs-bg-3: light-dark(#cfd5dd, #24364f);
+  --bs-fg-body: light-dark(#0b1626, #e6ecf5);
+  --bs-fg-1: light-dark(#17243a, #d3dbe8);
+  --bs-fg-2: light-dark(#33415a, #b3bfd1);
+  --bs-fg-3: light-dark(#4f5d75, #96a4b8);
+  --bs-border-color: light-dark(#c3cad4, #2a3b55);
+  --bs-shadow-color: #0b1626;
+
+  --bs-radius-3: 0.375rem;
+  --bs-radius-4: 0.5rem;
+  --bs-radius-5: 0.5rem;
+  --bs-radius-6: 0.75rem;
+  --bs-radius-7: 0.75rem;
+
+  --bs-body-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Bootstrap makes these of the ones above, but only once, on <html>. */
+  --bs-link-color: light-dark(var(--bs-primary-base), var(--bs-primary-fg));
+  --bs-link-hover-color: color-mix(in oklch, var(--bs-link-color) 90%, #000);
+  --bs-hr-border-color: var(--bs-border-color);
+  --bs-border-color-translucent: color-mix(in oklch, var(--bs-fg-body) 15%, transparent);
+  --bs-code-color: var(--bs-fg-2);
+  --bs-focus-ring-color: var(--bs-primary-focus-ring);
+  --bs-focus-ring: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
+  --bs-control-checked-bg: var(--bs-primary-base);
+  --bs-control-checked-border-color: var(--bs-control-checked-bg);
+  --bs-control-active-bg: var(--bs-primary-base);
+  --bs-control-active-border-color: var(--bs-control-active-bg);
+  --bs-control-disabled-bg: var(--bs-bg-3);
+  --bs-btn-input-fg: var(--bs-fg-body);
+  --bs-btn-input-bg: light-dark(#fff, #0e1829);
+  --bs-btn-input-border-radius: var(--bs-radius-5);
+  --bs-btn-input-xs-border-radius: var(--bs-radius-5);
+  --bs-btn-input-sm-border-radius: var(--bs-radius-5);
+  --bs-btn-input-lg-border-radius: var(--bs-radius-7);
+
+  /* Components of @whiteink/ngxb. */
+  --ngxb-scheduler-event-radius: var(--bs-radius-4);
+  --ngxb-timeline-grid-color: var(--bs-border-color);
+}
+/* Bootstrap sets the variables of a component on the component, so a theme does too. */
+[data-ngxb-theme='signal'] {
+  .form-control,
+  .combobox-control {
+    --bs-control-border-color: light-dark(#6b7890, #6f7f99);
+    --bs-control-box-shadow: none;
+  }
+  .check {
+    --bs-check-bg: var(--bs-btn-input-bg);
+    --bs-check-border-color: light-dark(#6b7890, #6f7f99);
+  }
+  .radio {
+    --bs-radio-bg: var(--bs-btn-input-bg);
+    --bs-radio-border-color: light-dark(#6b7890, #6f7f99);
+  }
+  .switch {
+    --bs-switch-border-color: light-dark(#6b7890, #6f7f99);
+    --bs-switch-checked-indicator-bg: var(--bs-primary-contrast);
+  }
+  :is(.btn, .btn-icon, .btn-solid, .btn-outline, .btn-subtle, .btn-text) {
+    --bs-btn-border-radius: var(--bs-radius-pill);
+    --bs-btn-font-weight: var(--bs-font-weight-medium);
+  }
+  :is(.card, .accordion, .alert) {
+    --bs-card-border-color: transparent;
+    --bs-card-bg: light-dark(#fff, #101b2d);
+    --bs-accordion-bg: light-dark(#fff, #101b2d);
+    --bs-accordion-border-color: transparent;
+    --bs-alert-border-color: transparent;
+  }
+  :is(.dialog, .drawer, .menu, .popover, .toast) {
+    --bs-dialog-bg: light-dark(#fff, #101b2d);
+    --bs-drawer-bg: light-dark(#fff, #101b2d);
+    --bs-menu-bg: light-dark(#fff, #101b2d);
+    --bs-popover-bg: light-dark(#fff, #101b2d);
+    --bs-toast-bg: light-dark(#fff, #101b2d);
+    --bs-toast-box-shadow: var(--bs-box-shadow-lg);
+  }
+}
+/* Bootstrap sets these on <body>, where a variable of a part of the page is not seen. */
+[data-ngxb-theme='signal']:not(:root) {
+  font-family: var(--bs-body-font-family);
+  color: var(--bs-fg-body);
+  background-color: var(--bs-bg-body);
+}

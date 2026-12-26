@@ -12,8 +12,15 @@ import { LABELS, Locale } from './labels';
 export const THEMES = ['auto', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 /** The themes of the library. Light and dark work with each. */
-export const PRESETS = ['none', 'slate-indigo'] as const;
+export const PRESETS = ['none', 'signal', 'slate-indigo'] as const;
 export type Preset = (typeof PRESETS)[number];
+/** How it shows what has the keyboard: Bootstrap's ring, or the library's focus-fill.css. */
+export const FOCUSES = ['ring', 'fill'] as const;
+export type Focus = (typeof FOCUSES)[number];
+export interface Look {
+  preset: Preset;
+  focus: Focus;
+}
 
 export const CALENDARS: readonly BsCalendar[] = [
   new BsCalendarGregorian(),
@@ -32,9 +39,16 @@ export class DemoSettings {
   private readonly stored = this.read();
 
   readonly theme = signal<Theme>(THEMES.find((theme) => theme === this.stored['theme']) ?? 'auto');
-  readonly preset = signal<Preset>(
-    PRESETS.find((preset) => preset === this.stored['preset']) ?? 'none',
-  );
+  /** What someone chose, which counts more than what an example app comes with. */
+  private readonly chosen = signal<Partial<Look>>(readLook(this.stored['look']));
+  /** The look of the example app that is open. */
+  readonly suggested = signal<Partial<Look>>({});
+  readonly look = computed<Look>(() => ({
+    preset: 'none',
+    focus: 'ring',
+    ...this.suggested(),
+    ...this.chosen(),
+  }));
   readonly calendar = signal(find(this.stored['calendar']) ?? CALENDARS[0]);
   readonly locale = signal<Locale>(
     (Object.keys(LABELS) as Locale[]).find((locale) => locale === this.stored['locale']) ?? 'en',
@@ -51,20 +65,26 @@ export class DemoSettings {
       else root.setAttribute('data-bs-theme', theme);
     });
     effect(() => {
-      const preset = this.preset();
+      const { preset, focus } = this.look();
       if (preset === 'none') root.removeAttribute('data-ngxb-theme');
       else root.setAttribute('data-ngxb-theme', preset);
+      if (focus === 'ring') root.removeAttribute('data-ngxb-focus');
+      else root.setAttribute('data-ngxb-focus', focus);
     });
     effect(() => {
       const choices = {
         theme: this.theme(),
-        preset: this.preset(),
+        look: this.chosen(),
         calendar: this.calendar().id,
         locale: this.locale(),
         dir: this.dir(),
       };
       this.storage?.setItem(STORAGE_KEY, JSON.stringify(choices));
     });
+  }
+
+  choose(look: Partial<Look>): void {
+    this.chosen.update((chosen) => ({ ...chosen, ...look }));
   }
 
   setCalendar(id: string): void {
@@ -82,6 +102,14 @@ export class DemoSettings {
       return {};
     }
   }
+}
+
+function readLook(stored: unknown): Partial<Look> {
+  const { preset, focus } = Object(stored ?? {}) as Partial<Look>;
+  return {
+    ...(preset && PRESETS.includes(preset) && { preset }),
+    ...(focus && FOCUSES.includes(focus) && { focus }),
+  };
 }
 
 function find(id: unknown): BsCalendar | undefined {

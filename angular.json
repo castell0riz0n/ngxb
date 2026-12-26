@@ -88,7 +88,9 @@
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "projects/ngxb/src/lib/themes/theme-signal.css",
               "projects/ngxb/src/lib/themes/theme-slate-indigo.css",
+              "projects/ngxb/src/lib/themes/focus-fill.css",
               "projects/demo-app/src/styles.scss"
             ]
           },

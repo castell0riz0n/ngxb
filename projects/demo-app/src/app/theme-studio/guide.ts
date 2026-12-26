@@ -71,7 +71,7 @@ export class Themes {
   },
   {
     title: 'Step 5: contrast, and both directions',
-    text: 'Text needs 4.5 to 1 against what is behind it (WCAG 1.4.3). Give every -bg its -contrast, check -fg on --bs-bg-body in light and in dark, and keep the focus ring visible. A theme of variables needs nothing for right to left; if you add rules, use logical properties such as margin-inline-start and border-start-start-radius, never left and right.',
+    text: 'Text needs 4.5 to 1 against what is behind it (WCAG 1.4.3). Give every -bg its -contrast, check -fg on --bs-bg-body in light and in dark, and keep it visible where the keyboard is: with the ring, or with @whiteink/ngxb/themes/focus-fill.css and data-ngxb-focus="fill" on <html>, which fills instead. A theme of variables needs nothing for right to left; if you add rules, use logical properties such as margin-inline-start and border-start-start-radius, never left and right.',
     code: `/* Yellow needs dark text. */
 --bs-warning-bg: #ffc107;
 --bs-warning-contrast: #000;`,

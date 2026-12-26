@@ -73,7 +73,9 @@ It needs Angular 22.3 or later in the 22 line, and exactly this version of Boots
 
 Leave Bootstrap's JavaScript out.
 
-For slate greys and indigo instead of Bootstrap's own colours, add `node_modules/@whiteink/ngxb/themes/theme-slate-indigo.css` after it, and write `<html data-ngxb-theme="slate-indigo">`. It has light and dark colours. The demo's [theme studio](https://castell0riz0n.github.io/ngxb/theme-studio) writes the CSS for colours of your own.
+For slate greys and indigo instead of Bootstrap's own colours, add `node_modules/@whiteink/ngxb/themes/theme-slate-indigo.css` after it, and write `<html data-ngxb-theme="slate-indigo">`. It has light and dark colours. `theme-signal.css`, with `signal`, is a second one: concrete, ink and cobalt, with round corners. The demo's [theme studio](https://castell0riz0n.github.io/ngxb/theme-studio) writes the CSS for colours of your own.
+
+If you do not like the ring around what has focus, do not take it away: people who use the keyboard need to see where they are. Add `node_modules/@whiteink/ngxb/themes/focus-fill.css` and write `<html data-ngxb-focus="fill">`. What has the keyboard is then filled with a colour, and fields get a strong border. `--ngxb-focus-bg` and `--ngxb-focus-ink` change the two colours, and it goes with every theme.
 
 The grid, the data grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
 

@@ -89,7 +89,7 @@ describe('ThemeStudio', () => {
   it.each(['light', 'dark'] as const)('is accessible in slate indigo, %s', async (theme) => {
     const studio = await open();
     const settings = TestBed.inject(DemoSettings);
-    settings.preset.set('slate-indigo');
+    settings.choose({ preset: 'slate-indigo' });
     settings.theme.set(theme);
     await settle();
     await expect
@@ -99,7 +99,7 @@ describe('ThemeStudio', () => {
       '#4f46e5',
     );
     await expectAccessible();
-    settings.preset.set('none');
+    settings.choose({ preset: 'none' });
     settings.theme.set('auto');
     await settle();
   });

@@ -32,7 +32,26 @@
   --bs-radius-7: 0.875rem;
 
   --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Bootstrap makes these of the ones above, but only once, on <html>. */
+  --bs-link-color: light-dark(var(--bs-primary-base), var(--bs-primary-fg));
+  --bs-link-hover-color: color-mix(in oklch, var(--bs-link-color) 90%, #000);
+  --bs-hr-border-color: var(--bs-border-color);
+  --bs-border-color-translucent: color-mix(in oklch, var(--bs-fg-body) 15%, transparent);
+  --bs-code-color: var(--bs-fg-2);
   --bs-focus-ring-color: var(--bs-primary-focus-ring);
+  --bs-focus-ring: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
+  --bs-control-checked-bg: var(--bs-primary-base);
+  --bs-control-checked-border-color: var(--bs-control-checked-bg);
+  --bs-control-active-bg: var(--bs-primary-base);
+  --bs-control-active-border-color: var(--bs-control-active-bg);
+  --bs-control-disabled-bg: var(--bs-bg-3);
+  --bs-btn-input-fg: var(--bs-fg-body);
+  --bs-btn-input-bg: var(--bs-bg-body);
+  --bs-btn-input-border-radius: var(--bs-radius-5);
+  --bs-btn-input-xs-border-radius: var(--bs-radius-5);
+  --bs-btn-input-sm-border-radius: var(--bs-radius-5);
+  --bs-btn-input-lg-border-radius: var(--bs-radius-7);
 
   /* Components of @whiteink/ngxb. */
   --ngxb-scheduler-event-radius: var(--bs-radius-5);

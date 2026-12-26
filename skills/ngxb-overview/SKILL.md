@@ -59,6 +59,8 @@ Take the first that is enough:
 3. A template, such as `ng-template[bsOption]` or `ng-template[bsCountdownContent]`.
 4. `appearance` on `[bsAlert]`, `<bs-countdown>`, `[bsFab]` and `<bs-fab-menu>`: `elevated`, `minimal`, or `unstyled`, which keeps only what makes it work.
 
+Two themes and one other look for the focus are CSS files of the package, to load after Bootstrap's: `themes/theme-signal.css` with `data-ngxb-theme="signal"` on `<html>`, `themes/theme-slate-indigo.css` with `slate-indigo`, and `themes/focus-fill.css` with `data-ngxb-focus="fill"`. When someone wants no outline on focus, use the last one. Never write `outline: none` by itself: people who use the keyboard must see where they are.
+
 An input, a template or an option wins over the nearest `provideBsScopedConfig`, that one over `provideBsConfig`, and all of them over CSS.
 
 ```ts
