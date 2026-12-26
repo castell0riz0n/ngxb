@@ -8,6 +8,7 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       ['[bsAlert]', 'The alert. It gets role="alert", unless you give it another role.'],
+      ['appearance', 'default, elevated, minimal or unstyled. Also in provideBsConfig({ alert }).'],
       ['[bsAlertDismiss]', 'Dismisses the alert around it with a click.'],
       ['dismiss()', 'With #alert="bsAlert" in the template. Fades it out.'],
       [

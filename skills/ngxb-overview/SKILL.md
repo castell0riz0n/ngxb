@@ -50,7 +50,30 @@ export const appConfig: ApplicationConfig = {
 | `modal`, `offcanvas`, `dropdown` | `dialog`, `drawer`, `menu` |
 | `badge bg-success` | `badge theme-success` |
 
-Change how something looks with Bootstrap's CSS variables, such as `--bs-datepicker-bg`. `get_component_api` lists those of a component.
+## Change how something looks
+
+Take the first that is enough:
+
+1. CSS variables, on the component or on any element around it. Bootstrap's begin with `--bs-`, those of the library with `--ngxb-`. `get_component_api` lists those of a component. Names that begin with `--_ngxb-` are internal.
+2. Classes for the parts: `panelClass` for what opens, `itemClass` for each thing in it, and names such as `headerClass`, `dialogClass` or `toastClass`. They are inputs, or options of a service. They also stand in the section of the settings. What opens is outside your component, so its classes must come from Bootstrap or a global stylesheet.
+3. A template, such as `ng-template[bsOption]` or `ng-template[bsCountdownContent]`.
+4. `appearance` on `[bsAlert]`, `<bs-countdown>`, `[bsFab]` and `<bs-fab-menu>`: `elevated`, `minimal`, or `unstyled`, which keeps only what makes it work.
+
+An input, a template or an option wins over the nearest `provideBsScopedConfig`, that one over `provideBsConfig`, and all of them over CSS.
+
+```ts
+import { provideBsConfig } from '@whiteink/ngxb';
+import '@whiteink/ngxb/combobox';
+import '@whiteink/ngxb/countdown';
+
+export const looks = provideBsConfig({
+  appearance: 'minimal',
+  countdown: { layout: 'cards', appearance: 'elevated' },
+  combobox: { panelClass: 'shadow-lg', itemClass: 'py-2' },
+});
+```
+
+For components of your own, `bsSlot="appPanel.header"` takes the classes of `headerClass` in the section `appPanel`, and `injectBsAppearance` and `BS_APPEARANCE` give them an `appearance`.
 
 ## Right to left
 
@@ -62,6 +85,8 @@ Change how something looks with Bootstrap's CSS variables, such as `--bs-datepic
 ## Things that lie over the page
 
 Dialogs, drawers and sheets are in the template or come from a service: `BsDialogService`, `BsDrawerService`, `BsBottomSheetService`. Toasts come from `BsToastService`. They need no container element.
+
+The one main action of a page can float over it: `button[bsFab]` by itself, or in `<bs-fab-menu>` with several `button[bsFabAction]`, each with a `label`. The button needs an `aria-label`. On a phone with many actions, use `sheetOnMobile`.
 
 ```ts
 import { inject } from '@angular/core';

@@ -55,7 +55,7 @@ export const API: ApiTable[] = [
     text: 'provideBsConfig({ tooltip: { … } }).',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,
-    rows: [['placement, triggers, delay, animation', 'As the inputs above.']],
+    rows: [['placement, triggers, delay, animation, tooltipClass', 'As the inputs above.']],
   },
   {
     title: 'CSS variables',

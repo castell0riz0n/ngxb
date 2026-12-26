@@ -108,7 +108,10 @@ export const API: ApiTable[] = [
     text: 'provideBsConfig({ drawer: { … } }).',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,
-    rows: [['placement, scroll, backdrop, keyboard, animation', 'As the inputs above.']],
+    rows: [
+      ['placement, scroll, backdrop, keyboard, animation', 'As the inputs above.'],
+      ['drawerClass', 'For the drawers of the service.'],
+    ],
   },
   {
     title: 'Method and signal',

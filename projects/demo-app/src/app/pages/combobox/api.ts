@@ -62,6 +62,12 @@ export const API: ApiTable[] = [
         "'auto'",
         'The search is then in the sheet. Below the width of mobileSheet.breakpoint it opens as a sheet at the bottom. With auto, only if mobileSheet.enabled is set.',
       ],
+      [
+        'panelClass, itemClass',
+        'string',
+        '',
+        'Classes for the list that opens, and for every option.',
+      ],
       ['size', "'sm' | 'lg'", 'none', 'Does not apply with multiple.'],
       ['disabled', 'boolean', 'false', 'A form sets it itself.'],
       ['showInvalid', 'boolean', 'false', 'Draws the red border.'],
@@ -111,6 +117,7 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [
       ['placement', 'BsPlacement', 'Default side of the list.'],
+      ['panelClass, itemClass', 'string', 'As the inputs above.'],
       [
         'labels',
         'Partial<BsComboboxLabels>',

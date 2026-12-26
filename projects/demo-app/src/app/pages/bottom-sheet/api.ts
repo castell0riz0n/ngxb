@@ -114,7 +114,10 @@ export const API: ApiTable[] = [
     text: 'provideBsConfig({ bottomSheet: { … } }).',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,
-    rows: [['snap, handle, backdrop, keyboard, animation', 'As the inputs above.']],
+    rows: [
+      ['snap, handle, backdrop, keyboard, animation', 'As the inputs above.'],
+      ['sheetClass', 'For the sheets of the service.'],
+    ],
   },
   {
     title: 'CSS variables',

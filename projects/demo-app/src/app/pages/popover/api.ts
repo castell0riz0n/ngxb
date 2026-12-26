@@ -39,7 +39,12 @@ export const API: ApiTable[] = [
         'In milliseconds. After the mouse leaves, it always stays for at least 100, so that the mouse can move onto it.',
       ],
       ['autoClose', 'boolean', 'true', 'Whether a press outside closes it. Escape always does.'],
-      ['popoverClass', 'string', "''", 'More classes for the popover.'],
+      [
+        'popoverClass, headerClass, bodyClass',
+        'string',
+        "''",
+        'More classes for the popover, its title and its text.',
+      ],
       ['animation', 'boolean', 'true', 'Whether it fades.'],
       ['disablePopover', 'boolean', 'false', 'Keeps it closed.'],
     ],
@@ -68,7 +73,12 @@ export const API: ApiTable[] = [
     text: 'provideBsConfig({ popover: { … } }).',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,
-    rows: [['placement, triggers, delay, animation, autoClose', 'As the inputs above.']],
+    rows: [
+      [
+        'placement, triggers, delay, animation, autoClose, popoverClass, headerClass, bodyClass',
+        'As the inputs above.',
+      ],
+    ],
   },
   {
     title: 'CSS variables',

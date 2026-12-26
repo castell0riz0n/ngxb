@@ -859,13 +859,14 @@ type BsContextMenuContent<T = unknown> = ((data: T) => readonly BsContextMenuIte
     $implicit: T;
 }> | readonly BsContextMenuItem<T>[];
 type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;
-interface BsContextMenuOptions {
-    ariaLabel?: string;
-    sheetOnMobile?: BsSheetOnMobile;
+interface BsContextMenuConfig {
     panelClass?: string;
     itemClass?: string;
 }
-type BsContextMenuConfig = Pick<BsContextMenuOptions, 'itemClass' | 'panelClass'>;
+interface BsContextMenuOptions extends BsContextMenuConfig {
+    ariaLabel?: string;
+    sheetOnMobile?: BsSheetOnMobile;
+}
 declare module '@whiteink/ngxb' {
     interface BsConfig {
         contextMenu?: BsContextMenuConfig;
@@ -930,7 +931,7 @@ export declare class BsContextMenu<T> {
         "contextMenuOpen": "contextMenuOpen";
     }, never, never, true, never>;
 }
-export type { BsContextMenuContent, BsContextMenuItem, BsContextMenuOptions, BsContextMenuPoint, BsContextMenuRef };
+export type { BsContextMenuConfig, BsContextMenuContent, BsContextMenuItem, BsContextMenuOptions, BsContextMenuPoint, BsContextMenuRef };
 
 // whiteink-ngxb-copy-button
 export interface BsCopyButtonLabels {

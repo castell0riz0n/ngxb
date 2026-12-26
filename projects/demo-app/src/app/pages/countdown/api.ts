@@ -75,6 +75,7 @@ export const API: ApiTable[] = [
       ['numerals', "'latn' | 'arab' | 'arabext'", 'those of the locale', ''],
       ['ringSize', 'number', '96', 'In pixels.'],
       ['itemClass, labelClass', 'string', '', 'For the box of each unit, and for its name.'],
+      ['appearance', 'BsAppearance', "'default'", 'elevated, minimal or unstyled.'],
       ['announce', 'boolean', 'true', 'Whether screen readers hear of thresholds and of the end.'],
       [
         '(started), (paused), (resumed), (resetDone), (stopped), (tick)',

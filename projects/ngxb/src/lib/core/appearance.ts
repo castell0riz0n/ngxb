@@ -2,8 +2,8 @@ import { computed, Directive, inject, InjectionToken, input, Signal } from '@ang
 import { ɵinjectBsConfig } from '../config/config';
 
 /**
- * How much of its own look a component has. `elevated` has more of a shadow, `minimal` has no box,
- * and `unstyled` only keeps what it needs to work: places, the keyboard, and what it tells screen
+ * How much of its own look a component has. `elevated` has more of a shadow, `minimal` has no
+ * shadow and no background, and `unstyled` only keeps what it needs to work: places, the keyboard, and what it tells screen
  * readers.
  */
 export type BsAppearance = 'default' | 'elevated' | 'minimal' | 'unstyled';
@@ -24,7 +24,8 @@ export function injectBsAppearance(
   own: () => BsAppearance | undefined,
   section?: string,
 ): Signal<BsAppearance> {
-  const around = inject(BS_APPEARANCE, { optional: true });
+  // One that gives an appearance to its contents asks for its own, too.
+  const around = inject(BS_APPEARANCE, { optional: true, skipSelf: true });
   const config = ɵinjectBsConfig();
   const ofSection = section && (config as Sections)[section]?.['appearance'];
   const fallback = (ofSection as BsAppearance | undefined) ?? config.appearance ?? 'default';

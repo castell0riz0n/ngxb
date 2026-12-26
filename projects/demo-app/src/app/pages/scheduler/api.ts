@@ -43,6 +43,12 @@ export const API: ApiTable[] = [
       ['fullscreen', 'boolean', 'false', 'A model: whether it covers the window. Escape ends it.'],
       ['showFullscreen', 'boolean', 'false', 'Shows a button for that.'],
       [
+        'itemClass',
+        'string | (event: BsSchedulerEvent<T>) => string',
+        '',
+        'Classes for events, or a function that says them for each.',
+      ],
+      [
         'eventMenu',
         'BsContextMenuContent<BsSchedulerEvent<T>> | null',
         'none',
@@ -99,7 +105,7 @@ export const API: ApiTable[] = [
   },
   {
     title: 'Settings',
-    text: 'For provideBsConfig({ scheduler: { labels } }).',
+    text: 'For provideBsConfig({ scheduler: { labels } }). Beside the labels, itemClass has classes for every event.',
     columns: ['Name', 'Default'],
     codeColumns: 2,
     rows: [

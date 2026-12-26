@@ -137,7 +137,8 @@
           "inputs": [
             {
               "name": "appearance",
-              "type": "BsAppearance | undefined"
+              "type": "BsAppearance | undefined",
+              "description": "default, elevated, minimal or unstyled. Also in provideBsConfig({ alert })."
             }
           ],
           "outputs": [
@@ -178,6 +179,10 @@
             [
               "[bsAlert]",
               "The alert. It gets role=\"alert\", unless you give it another role."
+            ],
+            [
+              "appearance",
+              "default, elevated, minimal or unstyled. Also in provideBsConfig({ alert })."
             ],
             [
               "[bsAlertDismiss]",
@@ -1212,6 +1217,10 @@
             [
               "snap, handle, backdrop, keyboard, animation",
               "As the inputs above."
+            ],
+            [
+              "sheetClass",
+              "For the sheets of the service."
             ]
           ]
         },
@@ -2463,6 +2472,12 @@
               "The search is then in the sheet. Below the width of mobileSheet.breakpoint it opens as a sheet at the bottom. With auto, only if mobileSheet.enabled is set."
             ],
             [
+              "panelClass, itemClass",
+              "string",
+              "",
+              "Classes for the list that opens, and for every option."
+            ],
+            [
               "size",
               "'sm' | 'lg'",
               "none",
@@ -2568,6 +2583,11 @@
               "placement",
               "BsPlacement",
               "Default side of the list."
+            ],
+            [
+              "panelClass, itemClass",
+              "string",
+              "As the inputs above."
             ],
             [
               "labels",
@@ -2712,6 +2732,11 @@
           ]
         },
         {
+          "name": "BsContextMenuConfig",
+          "kind": "interface",
+          "code": "interface BsContextMenuConfig {\n    /** Classes to add to the menu and to its submenus. */\n    panelClass?: string;\n    /** Classes to add to every item that is not from a template. */\n    itemClass?: string;\n}"
+        },
+        {
           "name": "BsContextMenuItem",
           "kind": "interface",
           "description": "An item of a context menu. With `items`, it opens a submenu.",
@@ -2720,7 +2745,7 @@
         {
           "name": "BsContextMenuOptions",
           "kind": "interface",
-          "code": "interface BsContextMenuOptions {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n    /** Classes to add to the menu and to its submenus. */\n    panelClass?: string;\n    /** Classes to add to every item that is not from a template. */\n    itemClass?: string;\n}"
+          "code": "interface BsContextMenuOptions extends BsContextMenuConfig {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
         },
         {
           "name": "BsContextMenuRef",
@@ -2768,6 +2793,12 @@
               "(point: BsContextMenuPoint) => T",
               "none",
               "Works the data out from clientX and clientY, for an area with no element for each part."
+            ],
+            [
+              "panelClass, itemClass",
+              "string",
+              "",
+              "Classes for the menu and its submenus, and for every item that is not from a template. Also in provideBsConfig({ contextMenu })."
             ],
             [
               "bsContextMenuLabel",
@@ -2855,7 +2886,7 @@
           "rows": [
             [
               "open(event, content, data, options?)",
-              "Opens it where the event happened and returns an object with close(). The options are ariaLabel and sheetOnMobile. Call event.preventDefault() yourself."
+              "Opens it where the event happened and returns an object with close(). The options are ariaLabel, sheetOnMobile, panelClass and itemClass. Call event.preventDefault() yourself."
             ]
           ]
         },
@@ -3234,7 +3265,9 @@
             },
             {
               "name": "appearance",
-              "type": "BsAppearance | undefined"
+              "type": "BsAppearance | undefined",
+              "description": "elevated, minimal or unstyled.",
+              "default": "'default'"
             },
             {
               "name": "announce",
@@ -3700,6 +3733,12 @@
               "string",
               "",
               "For the box of each unit, and for its name."
+            ],
+            [
+              "appearance",
+              "BsAppearance",
+              "'default'",
+              "elevated, minimal or unstyled."
             ],
             [
               "announce",
@@ -5048,6 +5087,12 @@
               "A button that opens and closes the popup."
             ],
             [
+              "panelClass",
+              "string",
+              "",
+              "Classes for the calendar that opens."
+            ],
+            [
               "showOnFocus",
               "boolean",
               "true",
@@ -5119,7 +5164,7 @@
           ],
           "rows": [
             [
-              "calendar, locale, firstDayOfWeek, displayMonths, outsideDays, secondaryCalendar, secondaryLocale, placement, showOnFocus, format",
+              "calendar, locale, firstDayOfWeek, displayMonths, outsideDays, secondaryCalendar, secondaryLocale, placement, showOnFocus, panelClass, format",
               "As the inputs above."
             ],
             [
@@ -5748,6 +5793,12 @@
               "As the input above."
             ],
             [
+              "dialogClass, headerClass, bodyClass, footerClass",
+              "string",
+              "from the settings",
+              "Classes for the dialog and its parts."
+            ],
+            [
               "focus",
               "'confirm' | 'cancel'",
               "'confirm'",
@@ -5795,6 +5846,14 @@
             [
               "size, fullscreen, scrollable, backdrop, keyboard, animation",
               "As the inputs above."
+            ],
+            [
+              "dialogClass",
+              "For the dialogs of the service."
+            ],
+            [
+              "headerClass, bodyClass, footerClass",
+              "For the parts of confirm()."
             ],
             [
               "labels: { confirm, cancel }",
@@ -6288,6 +6347,10 @@
             [
               "placement, scroll, backdrop, keyboard, animation",
               "As the inputs above."
+            ],
+            [
+              "drawerClass",
+              "For the drawers of the service."
             ]
           ]
         },
@@ -6616,7 +6679,8 @@
             },
             {
               "name": "panelStyle",
-              "type": "Record<string, null | string> | undefined"
+              "type": "Record<string, null | string> | undefined",
+              "description": "Styles for the element around the actions."
             },
             {
               "name": "itemClass",
@@ -6747,6 +6811,12 @@
               "boolean",
               "false",
               "Has a text beside its icon."
+            ],
+            [
+              "appearance",
+              "BsAppearance",
+              "'default'",
+              "elevated, minimal or unstyled."
             ]
           ]
         },
@@ -6783,6 +6853,18 @@
               "'click' | 'hover' | 'focus' | 'both'",
               "'click'",
               "What opens it besides a click, which always does. both is the mouse and the focus."
+            ],
+            [
+              "appearance",
+              "BsAppearance",
+              "'default'",
+              "Of the actions: elevated, minimal or unstyled."
+            ],
+            [
+              "panelStyle",
+              "Record<string, string | null>",
+              "",
+              "Styles for the element around the actions."
             ],
             [
               "autoClose",
@@ -6863,7 +6945,7 @@
           ],
           "rows": [
             [
-              "position, scope, direction, trigger, backdrop, backdropClass, panelClass, itemClass",
+              "position, scope, direction, trigger, backdrop, backdropClass, panelClass, itemClass, appearance",
               "For all of them, as above."
             ]
           ]
@@ -11025,9 +11107,7 @@
             },
             {
               "name": "popoverClass",
-              "type": "string",
-              "description": "More classes for the popover.",
-              "default": "''"
+              "type": "string"
             },
             {
               "name": "headerClass",
@@ -11172,10 +11252,10 @@
               "Whether a press outside closes it. Escape always does."
             ],
             [
-              "popoverClass",
+              "popoverClass, headerClass, bodyClass",
               "string",
               "''",
-              "More classes for the popover."
+              "More classes for the popover, its title and its text."
             ],
             [
               "animation",
@@ -11235,7 +11315,7 @@
           ],
           "rows": [
             [
-              "placement, triggers, delay, animation, autoClose",
+              "placement, triggers, delay, animation, autoClose, popoverClass, headerClass, bodyClass",
               "As the inputs above."
             ]
           ]
@@ -12560,6 +12640,12 @@
               "Shows a button for that."
             ],
             [
+              "itemClass",
+              "string | (event: BsSchedulerEvent<T>) => string",
+              "",
+              "Classes for events, or a function that says them for each."
+            ],
+            [
               "eventMenu",
               "BsContextMenuContent<BsSchedulerEvent<T>> | null",
               "none",
@@ -12679,7 +12765,7 @@
         },
         {
           "title": "Settings",
-          "text": "For provideBsConfig({ scheduler: { labels } }).",
+          "text": "For provideBsConfig({ scheduler: { labels } }). Beside the labels, itemClass has classes for every event.",
           "columns": [
             "Name",
             "Default"
@@ -15986,6 +16072,12 @@
               "Whether items can be moved and resized."
             ],
             [
+              "itemClass",
+              "string | (item: BsTimelineItem<T>) => string",
+              "",
+              "Classes for items, or a function that says them for each."
+            ],
+            [
               "itemMenu",
               "BsContextMenuContent<BsTimelineItem<T>> | null",
               "none",
@@ -16092,6 +16184,12 @@
               "readonly number[]",
               "as above",
               "As the input above."
+            ],
+            [
+              "itemClass",
+              "string",
+              "",
+              "Classes for every item."
             ],
             [
               "firstDayOfWeek",
@@ -16588,6 +16686,12 @@
               "Whether the page shines through."
             ],
             [
+              "toastClass",
+              "string",
+              "''",
+              "More classes for its toasts."
+            ],
+            [
               "closeLabel",
               "string",
               "'Close'",
@@ -17039,7 +17143,7 @@
           ],
           "rows": [
             [
-              "placement, triggers, delay, animation",
+              "placement, triggers, delay, animation, tooltipClass",
               "As the inputs above."
             ]
           ]
@@ -17546,7 +17650,7 @@
         {
           "name": "BsAppearance",
           "kind": "type",
-          "description": "How much of its own look a component has. `elevated` has more of a shadow, `minimal` has no box, and `unstyled` only keeps what it needs to work: places, the keyboard, and what it tells screen readers.",
+          "description": "How much of its own look a component has. `elevated` has more of a shadow, `minimal` has no shadow and no background, and `unstyled` only keeps what it needs to work: places, the keyboard, and what it tells screen readers.",
           "code": "type BsAppearance = 'default' | 'elevated' | 'minimal' | 'unstyled';"
         },
         {
@@ -17722,6 +17826,280 @@
           "title": "Toggler",
           "text": "What Bootstrap’s Toggler does with attributes is a class binding in Angular.",
           "source": "import { Component, signal } from '@angular/core';\n\n@Component({\n  selector: 'app-toggler-example',\n  template: `\n    <button\n      type=\"button\"\n      class=\"btn-outline theme-secondary mb-3\"\n      [attr.aria-pressed]=\"marked()\"\n      (click)=\"marked.set(!marked())\"\n    >\n      Mark as important\n    </button>\n    <p class=\"p-3 border rounded mb-0\" [class.bg-subtle-warning]=\"marked()\">\n      Breakfast is until 10:00.\n    </p>\n  `,\n})\nexport class TogglerExample {\n  protected readonly marked = signal(false);\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "customization",
+      "docs": [
+        {
+          "title": "What can be changed where",
+          "text": "The classes have the same names as inputs, or as options of a service, and in the section of the settings. Those of an input take the place of those from the settings. All other components are on elements of your own, so give these your classes.",
+          "columns": [
+            "Component",
+            "Section",
+            "Classes",
+            "Templates",
+            "appearance",
+            "Variables"
+          ],
+          "rows": [
+            [
+              "bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input",
+              "combobox",
+              "panelClass, itemClass",
+              "bsOption, bsOptionGroup, bsComboboxTrigger",
+              "",
+              "--bs-combobox-*, --bs-menu-*"
+            ],
+            [
+              "input[bsDatepicker]",
+              "datepicker",
+              "panelClass",
+              "dayTemplate",
+              "",
+              "--bs-datepicker-*"
+            ],
+            [
+              "bs-scheduler",
+              "scheduler",
+              "itemClass",
+              "bsSchedulerEvent, bsSchedulerDay, bsSchedulerSlot, bsSchedulerToolbar",
+              "",
+              "--ngxb-scheduler-*"
+            ],
+            [
+              "bs-timeline",
+              "timeline",
+              "itemClass",
+              "bsTimelineItem",
+              "",
+              "--ngxb-timeline-*"
+            ],
+            [
+              "bs-countdown",
+              "countdown",
+              "itemClass, labelClass",
+              "bsCountdownContent",
+              "Yes",
+              "--ngxb-countdown-*"
+            ],
+            [
+              "bsFab, bs-fab-menu",
+              "fab",
+              "panelClass, itemClass, backdropClass",
+              "What stands inside, bsFabIcon",
+              "Yes",
+              "--ngxb-fab-*"
+            ],
+            [
+              "bsAlert",
+              "alert",
+              "",
+              "What stands inside",
+              "Yes",
+              "--bs-alert-*"
+            ],
+            [
+              "bsButton",
+              "button",
+              "",
+              "signTemplate",
+              "Has no look without the classes of Bootstrap",
+              "--bs-btn-*"
+            ],
+            [
+              "bsPopover",
+              "popover",
+              "popoverClass, headerClass, bodyClass",
+              "bsPopover, popoverTitle",
+              "",
+              "--bs-popover-*"
+            ],
+            [
+              "bsTooltip",
+              "tooltip",
+              "tooltipClass",
+              "bsTooltip",
+              "",
+              "--bs-tooltip-*"
+            ],
+            [
+              "bsContextMenu",
+              "contextMenu",
+              "panelClass, itemClass",
+              "bsContextMenu",
+              "",
+              "--bs-menu-*"
+            ],
+            [
+              "BsDialogService",
+              "dialog",
+              "dialogClass; for confirm() also headerClass, bodyClass, footerClass",
+              "open()",
+              "",
+              "--bs-dialog-*"
+            ],
+            [
+              "BsDrawerService",
+              "drawer",
+              "drawerClass",
+              "open()",
+              "",
+              "--bs-drawer-*"
+            ],
+            [
+              "BsBottomSheetService",
+              "bottomSheet",
+              "sheetClass",
+              "open()",
+              "",
+              "--bs-drawer-*"
+            ],
+            [
+              "BsToastService",
+              "toast",
+              "toastClass",
+              "show()",
+              "",
+              "--bs-toast-*"
+            ]
+          ]
+        },
+        {
+          "title": "What wins",
+          "columns": [
+            "Place",
+            "How",
+            "Reaches"
+          ],
+          "rows": [
+            [
+              "1. The component",
+              "An input, a template, or an option of a service",
+              "Only this one"
+            ],
+            [
+              "2. BS_APPEARANCE",
+              "From the nearest component that provides it",
+              "The appearance of all that is inside"
+            ],
+            [
+              "3. The nearest settings",
+              "provideBsScopedConfig in the providers of a component or a route",
+              "All that is inside. Each value that it leaves out comes from further out."
+            ],
+            [
+              "4. The settings of the app",
+              "provideBsConfig",
+              "Everything, also the services"
+            ],
+            [
+              "5. CSS",
+              "Variables and the theme",
+              "What none of the above changed"
+            ]
+          ]
+        },
+        {
+          "title": "appearance",
+          "text": "As an input, in a section of the settings, or as appearance in the settings for all components at once.",
+          "columns": [
+            "Value",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "default",
+              "As Bootstrap has it."
+            ],
+            [
+              "elevated",
+              "With a larger shadow."
+            ],
+            [
+              "minimal",
+              "With less around it: no shadow and no background."
+            ],
+            [
+              "unstyled",
+              "Without a look, but with everything that makes it work."
+            ]
+          ]
+        },
+        {
+          "title": "For your own components",
+          "text": "From @whiteink/ngxb.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "[bsSlot]",
+              "'section.part'",
+              "A part that takes classes. appPanel.header takes headerClass of the section appPanel."
+            ],
+            [
+              "[bsSlotClass]",
+              "string",
+              "Classes that win over the settings."
+            ],
+            [
+              "[bsSlotStyle]",
+              "Record<string, string | null>",
+              "Styles for this part."
+            ],
+            [
+              "BS_APPEARANCE",
+              "InjectionToken<() => BsAppearance | undefined>",
+              "Gives an appearance to all that is inside. With undefined, the settings say it."
+            ],
+            [
+              "injectBsAppearance(own, section?)",
+              "Signal<BsAppearance>",
+              "The appearance that counts."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "precedence",
+          "title": "What wins",
+          "text": "An input or a template wins over the nearest settings, those win over the ones of the app, and all of them over the variables and the theme.",
+          "source": "import { Component, input, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsAppearance, provideBsScopedConfig } from '@whiteink/ngxb';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\n\n/** Any component can have settings for all that is inside. */\n@Component({\n  selector: 'app-exam-area',\n  imports: [BsCountdown],\n  template: `\n    <div class=\"mb-3\"><bs-countdown aria-label=\"Exam\" [duration]=\"{ hours: 1 }\" /></div>\n    <bs-countdown aria-label=\"Break\" [duration]=\"{ minutes: 10 }\" [appearance]=\"appearance()\" />\n  `,\n  providers: [provideBsScopedConfig({ countdown: { layout: 'cards', appearance: 'elevated' } })],\n})\nexport class ExamArea {\n  readonly appearance = input<BsAppearance>();\n}\n\n@Component({\n  selector: 'app-precedence-example',\n  imports: [BsCountdown, ExamArea, FormsModule],\n  template: `\n    <h4 class=\"fs-md\">Settings of the app</h4>\n    <bs-countdown aria-label=\"Lesson\" [duration]=\"{ hours: 1 }\" />\n\n    <h4 class=\"fs-md mt-4\">Settings of a component, and an input on the second</h4>\n    <app-exam-area [appearance]=\"own() || undefined\" />\n\n    <label class=\"d-block mt-4\">\n      appearance of the second\n      <select class=\"form-control\" [(ngModel)]=\"own\">\n        <option value=\"\">none, so the nearest settings</option>\n        <option>default</option>\n        <option>minimal</option>\n        <option>unstyled</option>\n      </select>\n    </label>\n  `,\n})\nexport class PrecedenceExample {\n  protected readonly own = signal<BsAppearance | ''>('minimal');\n}\n"
+        },
+        {
+          "id": "variables",
+          "title": "CSS variables",
+          "text": "Those of the library begin with --ngxb-, and those of Bootstrap with --bs-. Set them on the component, on any element around it, or on :root for the whole app.",
+          "source": "import { Component } from '@angular/core';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport { BsFab } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-variables-example',\n  imports: [BsCountdown, BsFab],\n  template: `\n    <div class=\"brand\">\n      <bs-countdown aria-label=\"Sale\" layout=\"cards\" [duration]=\"{ hours: 5 }\" />\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        bsFab\n        scope=\"container\"\n        aria-label=\"Buy\"\n      >\n        <span aria-hidden=\"true\">+</span>\n      </button>\n    </div>\n  `,\n  styles: `\n    .brand {\n      --ngxb-countdown-card-bg: var(--bs-primary-bg-subtle);\n      --ngxb-countdown-card-border-color: var(--bs-primary-border);\n      --ngxb-countdown-card-radius: 1.5rem;\n      --ngxb-countdown-number-size: 2.25rem;\n      --ngxb-fab-radius: 1rem;\n      --ngxb-fab-size: 3rem;\n      --ngxb-fab-offset: 0;\n      position: relative;\n      inline-size: 100%;\n      padding-block-end: 4rem;\n    }\n  `,\n})\nexport class VariablesExample {}\n"
+        },
+        {
+          "id": "classes",
+          "title": "Classes for the parts",
+          "text": "panelClass is for what opens, itemClass for each thing in it, and headerClass and bodyClass for these parts. They take the classes of Bootstrap, or your own from a global stylesheet.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCombobox } from '@whiteink/ngxb/combobox';\nimport { BsPopover } from '@whiteink/ngxb/popover';\n\n@Component({\n  selector: 'app-classes-example',\n  imports: [BsCombobox, BsPopover, FormsModule],\n  template: `\n    <label for=\"room\">Room</label>\n    <bs-combobox\n      class=\"mb-3\"\n      inputId=\"room\"\n      panelClass=\"shadow-lg border-primary\"\n      itemClass=\"fw-semibold py-3\"\n      [options]=\"['Library', 'Gym', 'Laboratory']\"\n      [(ngModel)]=\"room\"\n    />\n    <button\n      type=\"button\"\n      class=\"btn-outline theme-primary\"\n      popoverTitle=\"Opening times\"\n      bsPopover=\"From 8 to 17\"\n      placement=\"bottom\"\n      popoverClass=\"shadow-lg\"\n      headerClass=\"text-center\"\n      bodyClass=\"text-center fs-lg\"\n    >\n      When is it open?\n    </button>\n  `,\n})\nexport class ClassesExample {\n  protected readonly room = signal('Library');\n}\n"
+        },
+        {
+          "id": "templates",
+          "title": "Templates",
+          "text": "What a class cannot do, a template can. Its variables have types, and the keyboard and the names for screen readers stay as they were.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCombobox, BsOption } from '@whiteink/ngxb/combobox';\nimport { BsCountdown, BsCountdownContent } from '@whiteink/ngxb/countdown';\n\ninterface Room {\n  name: string;\n  seats: number;\n}\n\n@Component({\n  selector: 'app-templates-example',\n  imports: [BsCombobox, BsOption, BsCountdown, BsCountdownContent, FormsModule],\n  template: `\n    <label for=\"hall\">Hall</label>\n    <bs-combobox\n      class=\"mb-3\"\n      inputId=\"hall\"\n      [optionLabel]=\"name\"\n      [options]=\"rooms\"\n      [(ngModel)]=\"room\"\n    >\n      <ng-template [bsOption]=\"rooms\" let-room>\n        <span class=\"me-auto\">{{ room.name }}</span>\n        <span class=\"badge theme-secondary\">{{ room.seats }} seats</span>\n      </ng-template>\n    </bs-combobox>\n    <bs-countdown aria-label=\"Kept for you\" [duration]=\"{ minutes: 5 }\">\n      <ng-template bsCountdownContent let-minutes=\"minutes\" let-seconds=\"seconds\">\n        We keep it for <strong>{{ minutes }} min {{ seconds }} s</strong>.\n      </ng-template>\n    </bs-countdown>\n  `,\n})\nexport class TemplatesExample {\n  protected readonly rooms: Room[] = [\n    { name: 'Main hall', seats: 240 },\n    { name: 'Music room', seats: 32 },\n  ];\n  protected readonly name = (room: Room) => room.name;\n  protected readonly room = signal(this.rooms[0]);\n}\n"
+        },
+        {
+          "id": "appearance",
+          "title": "More, less, or nothing",
+          "text": "With unstyled, a component only keeps what it needs to work: its place, the keyboard, and what it tells screen readers. Everything else comes from your own classes.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsAppearance } from '@whiteink/ngxb';\nimport { BsAlert } from '@whiteink/ngxb/alert';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport { BsFab } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-appearance-example',\n  imports: [BsAlert, BsCountdown, BsFab, FormsModule],\n  template: `\n    <label class=\"mb-3\">\n      appearance\n      <select class=\"form-control\" [(ngModel)]=\"appearance\">\n        @for (value of all; track value) {\n          <option>{{ value }}</option>\n        }\n      </select>\n    </label>\n    <div class=\"theme-info mb-3\" bsAlert role=\"note\" [appearance]=\"appearance()\">\n      The gym is closed on Friday.\n    </div>\n    <bs-countdown\n      class=\"mb-3\"\n      aria-label=\"Until it opens\"\n      layout=\"cards\"\n      [duration]=\"{ hours: 8 }\"\n      [appearance]=\"appearance()\"\n    />\n    <div class=\"corner\">\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        bsFab\n        scope=\"container\"\n        aria-label=\"Add\"\n        [appearance]=\"appearance()\"\n      >\n        <span aria-hidden=\"true\">+</span>\n      </button>\n    </div>\n  `,\n  styles: `\n    .corner {\n      position: relative;\n      block-size: 6rem;\n    }\n  `,\n})\nexport class AppearanceExample {\n  protected readonly all: BsAppearance[] = ['default', 'elevated', 'minimal', 'unstyled'];\n  protected readonly appearance = signal<BsAppearance>('default');\n}\n"
+        },
+        {
+          "id": "own",
+          "title": "The same for your own components",
+          "text": "bsSlot gives a part of your component classes from its input or from the settings. BS_APPEARANCE hands an appearance on to all that is inside.",
+          "source": "import { Component, inject, input } from '@angular/core';\nimport { BS_APPEARANCE, BsAppearance, BsSlot, injectBsAppearance } from '@whiteink/ngxb';\nimport { BsAlert } from '@whiteink/ngxb/alert';\n\n@Component({\n  selector: 'app-panel',\n  imports: [BsSlot],\n  template: `\n    <div class=\"fw-semibold mb-2\" bsSlot=\"appPanel.header\" [bsSlotClass]=\"headerClass()\">\n      {{ heading() }}\n    </div>\n    <ng-content />\n  `,\n  host: { class: 'd-block p-3', '[class.border]': 'look() !== \"unstyled\"' },\n  // For the components of the library that stand inside.\n  providers: [{ provide: BS_APPEARANCE, useFactory: () => inject(Panel).appearance }],\n})\nexport class Panel {\n  readonly heading = input.required<string>();\n  /** Without one, provideBsConfig({ appPanel: { headerClass } }) says it. */\n  readonly headerClass = input<string>();\n  readonly appearance = input<BsAppearance>();\n  protected readonly look = injectBsAppearance(this.appearance, 'appPanel');\n}\n\n@Component({\n  selector: 'app-own-example',\n  imports: [BsAlert, Panel],\n  template: `\n    <app-panel class=\"mb-3\" heading=\"As it is\" headerClass=\"text-uppercase\">\n      <div class=\"theme-info\" bsAlert role=\"note\">The gym is closed.</div>\n    </app-panel>\n    <app-panel heading=\"With less around it\" appearance=\"minimal\">\n      <div class=\"theme-info\" bsAlert role=\"note\">The gym is closed.</div>\n    </app-panel>\n  `,\n})\nexport class OwnExample {}\n"
         }
       ]
     },

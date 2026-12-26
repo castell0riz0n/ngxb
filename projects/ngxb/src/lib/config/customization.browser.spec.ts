@@ -5,6 +5,7 @@ import {
   BsAppearance,
   BsConfig,
   BsSlot,
+  injectBsAppearance,
   provideBsConfig,
   provideBsScopedConfig,
 } from '@whiteink/ngxb';
@@ -282,6 +283,7 @@ describe('Building blocks for own components', () => {
   class Card {
     readonly appearance = signal<BsAppearance | undefined>('unstyled');
     readonly headerClass = signal<string | undefined>(undefined);
+    readonly look = injectBsAppearance(this.appearance, 'card');
   }
 
   afterEach(() => document.body.replaceChildren());
@@ -306,5 +308,6 @@ describe('Building blocks for own components', () => {
     fixture.componentInstance.appearance.set(undefined);
     fixture.detectChanges();
     expect(one('p').className).toContain('bg-transparent');
+    expect(fixture.componentInstance.look()).toBe('elevated');
   });
 });

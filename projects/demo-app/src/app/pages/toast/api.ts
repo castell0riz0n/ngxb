@@ -108,6 +108,7 @@ export const API: ApiTable[] = [
       ['maxVisible', 'number', '5', 'How many show at once in one place. The others wait.'],
       ['stack', 'boolean', 'false', 'Whether they lie in a pile until someone comes to it.'],
       ['blur', 'boolean', 'false', 'Whether the page shines through.'],
+      ['toastClass', 'string', "''", 'More classes for its toasts.'],
       ['closeLabel', 'string', "'Close'", 'The name of its close button for screen readers.'],
     ],
   },

@@ -1,5 +1,6 @@
 export { BsContextMenu, BsContextMenuService } from './context-menu';
 export type {
+  BsContextMenuConfig,
   BsContextMenuContent,
   BsContextMenuItem,
   BsContextMenuOptions,

@@ -20,6 +20,7 @@ export const API: ApiTable[] = [
         'Over the window, or in the nearest parent that is position-relative.',
       ],
       ['extended', 'boolean', 'false', 'Has a text beside its icon.'],
+      ['appearance', 'BsAppearance', "'default'", 'elevated, minimal or unstyled.'],
     ],
   },
   {
@@ -41,6 +42,13 @@ export const API: ApiTable[] = [
         "'click' | 'hover' | 'focus' | 'both'",
         "'click'",
         'What opens it besides a click, which always does. both is the mouse and the focus.',
+      ],
+      ['appearance', 'BsAppearance', "'default'", 'Of the actions: elevated, minimal or unstyled.'],
+      [
+        'panelStyle',
+        'Record<string, string | null>',
+        '',
+        'Styles for the element around the actions.',
       ],
       ['autoClose', 'boolean', 'true', 'Whether choosing an action closes it.'],
       ['backdrop', 'boolean', 'false', 'Whether the page behind it goes dark.'],
@@ -92,7 +100,7 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       [
-        'position, scope, direction, trigger, backdrop, backdropClass, panelClass, itemClass',
+        'position, scope, direction, trigger, backdrop, backdropClass, panelClass, itemClass, appearance',
         'For all of them, as above.',
       ],
     ],

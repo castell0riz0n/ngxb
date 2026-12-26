@@ -106,6 +106,12 @@ export const API: ApiTable[] = [
       ['variant', 'string', "'primary'", 'The color of the confirm button.'],
       ['size', "'sm' | 'lg' | 'xl' | '2xl'", 'none', 'As the input above.'],
       [
+        'dialogClass, headerClass, bodyClass, footerClass',
+        'string',
+        'from the settings',
+        'Classes for the dialog and its parts.',
+      ],
+      [
         'focus',
         "'confirm' | 'cancel'",
         "'confirm'",
@@ -135,6 +141,8 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       ['size, fullscreen, scrollable, backdrop, keyboard, animation', 'As the inputs above.'],
+      ['dialogClass', 'For the dialogs of the service.'],
+      ['headerClass, bodyClass, footerClass', 'For the parts of confirm().'],
       ['labels: { confirm, cancel }', "The buttons of confirm(). Default 'OK' and 'Cancel'."],
     ],
   },

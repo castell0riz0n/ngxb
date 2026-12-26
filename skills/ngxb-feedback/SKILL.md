@@ -1,6 +1,6 @@
 ---
 name: ngxb-feedback
-description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, copy buttons and ratings. Use it to choose between them and to wire them up.
+description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, busy buttons, countdowns, copy buttons and ratings. Use it to choose between them and to wire them up.
 ---
 
 # Feedback with @whiteink/ngxb
@@ -15,6 +15,8 @@ description: What @whiteink/ngxb shows while something loads, is done, is empty 
 | It is known how far it is | `<bs-progress>`, or `<bs-circular-progress>` where there is little room |
 | It is not known | the same with `[value]="null"` |
 | There is nothing to show | `<bs-empty-state>` |
+| A button starts it, and should not start it twice | `[bsButton]` with `action` |
+| Time runs out | `<bs-countdown>` |
 | It cannot be undone | `BsDialogService.confirm` |
 | It worked, and people go on | a toast, see `BsToastService` |
 
@@ -38,6 +40,48 @@ async function save(work: Promise<void>): Promise<void> {
 - `<section [bsSpinner]="isLoading()">` covers one part. With a text, such as `bsSpinner="trips"`, it listens to `spinner.show('trips')`.
 - A `delay` keeps quick work from making it flash.
 - What is covered cannot be reached with the keyboard. Do not cover the button that cancels.
+
+## Button that is busy
+
+```ts
+import { Component } from '@angular/core';
+import { BsButton } from '@whiteink/ngxb/button';
+
+@Component({
+  selector: 'app-save',
+  imports: [BsButton],
+  template: `
+    <button type="button" class="btn-solid theme-primary" bsButton [action]="save">Save</button>
+  `,
+})
+export class Save {
+  protected readonly save = async () => {
+    await fetch('/api/trips', { method: 'POST' });
+  };
+}
+```
+
+- `action` takes a function that gives a Promise or an Observable. The button is busy until then, shows a tick or a cross, and goes back. `(actionError)` has what went wrong.
+- With work of your own, bind `[busy]`, or `[(state)]` with `idle`, `busy`, `success` and `error`.
+- It keeps its size and the focus, and takes no clicks while it is busy. Do not set `disabled` for that.
+- `disabledReason` with `focusableWhenDisabled` tells people why they cannot press it.
+
+## Countdown
+
+```html
+<bs-countdown
+  aria-label="Time to pay"
+  persistKey="checkout"
+  [duration]="{ minutes: 10 }"
+  [thresholds]="{ warning: '25%', danger: '10%' }"
+  (finished)="release()"
+/>
+```
+
+- `duration` is a length of time, and `until` a moment. A text without `Z` or an offset is what the clock on the wall shows, in `timezone` or where people are.
+- With `persistKey` it goes on after the page is loaded again. What is kept wins over the inputs: call `reset()` or take another key to begin anew.
+- `BsCountdownService.create('resend', { duration: 30_000 })` gives one with a name that goes on from page to page. Start it with `start`, and show it with `[timer]` or its signals.
+- It counts by the clock of the device, which people can change. What must not be cheated, such as an exam, has to be checked on the server. `serverTimeOffsetMs` corrects a clock that is wrong.
 
 ## Skeleton
 

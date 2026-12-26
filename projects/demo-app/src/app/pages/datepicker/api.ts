@@ -55,6 +55,7 @@ export const API: ApiTable[] = [
     codeColumns: 3,
     rows: [
       ['toggleElement', 'HTMLElement', 'none', 'A button that opens and closes the popup.'],
+      ['panelClass', 'string', '', 'Classes for the calendar that opens.'],
       ['showOnFocus', 'boolean', 'true', 'Opens the popup when the input gets focus.'],
       [
         'sheetOnMobile',
@@ -95,7 +96,7 @@ export const API: ApiTable[] = [
     codeColumns: 1,
     rows: [
       [
-        'calendar, locale, firstDayOfWeek, displayMonths, outsideDays, secondaryCalendar, secondaryLocale, placement, showOnFocus, format',
+        'calendar, locale, firstDayOfWeek, displayMonths, outsideDays, secondaryCalendar, secondaryLocale, placement, showOnFocus, panelClass, format',
         'As the inputs above.',
       ],
       ['numerals', "Digits in place of the locale's own: 'latn', 'arab' or 'arabext'."],

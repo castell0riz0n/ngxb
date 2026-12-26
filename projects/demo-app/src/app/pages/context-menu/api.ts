@@ -20,6 +20,12 @@ export const API: ApiTable[] = [
         'none',
         'Works the data out from clientX and clientY, for an area with no element for each part.',
       ],
+      [
+        'panelClass, itemClass',
+        'string',
+        '',
+        'Classes for the menu and its submenus, and for every item that is not from a template. Also in provideBsConfig({ contextMenu }).',
+      ],
       ['bsContextMenuLabel', 'string', "'Context menu'", 'The name for screen readers.'],
       [
         'sheetOnMobile',
@@ -65,7 +71,7 @@ export const API: ApiTable[] = [
     rows: [
       [
         'open(event, content, data, options?)',
-        'Opens it where the event happened and returns an object with close(). The options are ariaLabel and sheetOnMobile. Call event.preventDefault() yourself.',
+        'Opens it where the event happened and returns an object with close(). The options are ariaLabel, sheetOnMobile, panelClass and itemClass. Call event.preventDefault() yourself.',
       ],
     ],
   },

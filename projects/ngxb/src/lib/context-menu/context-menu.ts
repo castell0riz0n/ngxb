@@ -50,18 +50,19 @@ export type BsContextMenuContent<T = unknown> =
 /** Where the menu opens. A `MouseEvent` is one. */
 export type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;
 
-export interface BsContextMenuOptions {
-  /** Default `'Context menu'`. */
-  ariaLabel?: string;
-  /** Default `'auto'`, as for menus. */
-  sheetOnMobile?: BsSheetOnMobile;
+export interface BsContextMenuConfig {
   /** Classes to add to the menu and to its submenus. */
   panelClass?: string;
   /** Classes to add to every item that is not from a template. */
   itemClass?: string;
 }
 
-export type BsContextMenuConfig = Pick<BsContextMenuOptions, 'panelClass' | 'itemClass'>;
+export interface BsContextMenuOptions extends BsContextMenuConfig {
+  /** Default `'Context menu'`. */
+  ariaLabel?: string;
+  /** Default `'auto'`, as for menus. */
+  sheetOnMobile?: BsSheetOnMobile;
+}
 
 declare module '@whiteink/ngxb' {
   interface BsConfig {

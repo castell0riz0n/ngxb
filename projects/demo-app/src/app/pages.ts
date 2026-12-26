@@ -213,6 +213,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
     title: 'Feedback',
     pages: [
       {
+        id: 'customization',
+        title: 'Customization',
+        load: () => import('./pages/customization/page').then((module) => module.PAGE),
+      },
+      {
         id: 'utilities',
         title: 'Utilities',
         load: () => import('./pages/utilities/page').then((module) => module.PAGE),
@@ -307,6 +312,6 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
 ];
 
 /** Pages about something else than one entry point of the library. */
-export const WITHOUT_ENTRY = ['playground', 'utilities', 'css-only'];
+export const WITHOUT_ENTRY = ['playground', 'customization', 'utilities', 'css-only'];
 
 export const PAGES: PageLink[] = GROUPS.flatMap(({ pages }) => pages);

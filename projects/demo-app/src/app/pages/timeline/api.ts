@@ -52,6 +52,12 @@ export const API: ApiTable[] = [
       ],
       ['editable', 'boolean', 'true', 'Whether items can be moved and resized.'],
       [
+        'itemClass',
+        'string | (item: BsTimelineItem<T>) => string',
+        '',
+        'Classes for items, or a function that says them for each.',
+      ],
+      [
         'itemMenu',
         'BsContextMenuContent<BsTimelineItem<T>> | null',
         'none',
@@ -109,6 +115,7 @@ export const API: ApiTable[] = [
     rows: [
       ['calendar, locale, numerals', 'as above', 'as above', 'As the inputs above.'],
       ['weekendDays', 'readonly number[]', 'as above', 'As the input above.'],
+      ['itemClass', 'string', '', 'Classes for every item.'],
       [
         'firstDayOfWeek',
         'number',
