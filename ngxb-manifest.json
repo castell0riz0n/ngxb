@@ -3719,7 +3719,7 @@
       "description": "Dialogs in a template, or opened from code with a typed result",
       "config": {
         "key": "dialog",
-        "type": "BsDialogConfig"
+        "type": "BsDialogConfig & {\n      labels?: Partial<BsDialogLabels>;\n    }"
       },
       "exports": [
         {
@@ -3865,6 +3865,11 @@
               "description": "Shows a component, or a template, in a new dialog. The `<dialog>` is the component's host."
             },
             {
+              "name": "confirm",
+              "type": "(options: BsConfirmOptions) => Promise<boolean>",
+              "description": "Asks a question. `true` for the confirm button, `false` for everything else. Never fails."
+            },
+            {
               "name": "dismissAll",
               "type": "(reason?: unknown) => void",
               "description": "Dismisses all of them, the last one first. Each may refuse."
@@ -3888,9 +3893,20 @@
           ]
         },
         {
+          "name": "BsConfirmOptions",
+          "kind": "interface",
+          "code": "interface BsConfirmOptions {\n    title: string;\n    /** Text, never HTML. */\n    message?: string;\n    /** Default: `labels.confirm` of the settings. */\n    confirmText?: string;\n    /** Default: `labels.cancel` of the settings. */\n    cancelText?: string;\n    /** The color of the confirm button. Default `'primary'`. */\n    variant?: string;\n    size?: BsDialogSize;\n    /** The button that Enter presses. Default: `'cancel'` with `variant: 'danger'`, else `'confirm'`. */\n    focus?: 'cancel' | 'confirm';\n}"
+        },
+        {
           "name": "BsDialogConfig",
           "kind": "interface",
           "code": "interface BsDialogConfig extends BsDialogBehavior {\n    size?: BsDialogSize;\n    fullscreen?: BsDialogFullscreen;\n    /** The body scrolls, and the header and footer stay in view. */\n    scrollable?: boolean;\n    /** A sheet at the bottom of a small window. `'auto'` does what `mobileSheet` says. Default false. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
+        },
+        {
+          "name": "BsDialogLabels",
+          "kind": "interface",
+          "description": "The buttons of `BsDialogService.confirm`.",
+          "code": "interface BsDialogLabels {\n    confirm: string;\n    cancel: string;\n}"
         },
         {
           "name": "BsDialogOptions",
@@ -4053,6 +4069,10 @@
               "Opens a dialog and returns a BsDialogRef. A template gets the dialog as its $implicit."
             ],
             [
+              "confirm(options)",
+              "Asks a question and returns a Promise<boolean>. Cancel, Escape and a press outside give false."
+            ],
+            [
               "openDialogs()",
               "Signal with every open dialog, oldest first."
             ],
@@ -4090,6 +4110,53 @@
               "injector",
               "Injector",
               "Where the contents get their services from."
+            ]
+          ]
+        },
+        {
+          "title": "Options of confirm()",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "title",
+              "string",
+              "required",
+              "The question."
+            ],
+            [
+              "message",
+              "string",
+              "",
+              "Text, never HTML."
+            ],
+            [
+              "confirmText, cancelText",
+              "string",
+              "from the settings",
+              "The buttons."
+            ],
+            [
+              "variant",
+              "string",
+              "'primary'",
+              "The color of the confirm button."
+            ],
+            [
+              "size",
+              "'sm' | 'lg' | 'xl' | '2xl'",
+              "none",
+              "As the input above."
+            ],
+            [
+              "focus",
+              "'confirm' | 'cancel'",
+              "'confirm'",
+              "The button that Enter presses. With variant danger, the default is 'cancel'."
             ]
           ]
         },
@@ -4133,6 +4200,10 @@
             [
               "size, fullscreen, scrollable, backdrop, keyboard, animation",
               "As the inputs above."
+            ],
+            [
+              "labels: { confirm, cancel }",
+              "The buttons of confirm(). Default 'OK' and 'Cancel'."
             ]
           ]
         },
@@ -4183,6 +4254,12 @@
           "title": "From code",
           "text": "A component in a dialog, with typed inputs and a typed answer.",
           "source": "import { Component, inject, input, signal } from '@angular/core';\nimport { BsActiveDialog, BsDialogDismiss, BsDialogService } from '@whiteink/ngxb/dialog';\n\n@Component({\n  selector: 'app-rename-trip',\n  imports: [BsDialogDismiss],\n  template: `\n    <div class=\"dialog-header\">\n      <h3 class=\"dialog-title\" id=\"rename-title\">Rename trip</h3>\n      <button type=\"button\" class=\"btn-close\" aria-label=\"Close\" bsDialogDismiss></button>\n    </div>\n    <div class=\"dialog-body\">\n      <label class=\"form-label\" for=\"rename-name\">Name</label>\n      <input\n        class=\"form-control\"\n        id=\"rename-name\"\n        autofocus\n        #name\n        [value]=\"current()\"\n        (keydown.enter)=\"dialog.close(name.value)\"\n      />\n    </div>\n    <div class=\"dialog-footer\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"dialog.close(name.value)\">\n        Rename\n      </button>\n    </div>\n  `,\n})\nclass RenameTrip {\n  readonly current = input.required<string>();\n  protected readonly dialog = inject<BsActiveDialog<string>>(BsActiveDialog);\n}\n\n@Component({\n  selector: 'app-dialog-service-example',\n  template: `\n    <p>\n      Trip: <strong>{{ trip() }}</strong>\n    </p>\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"rename()\">Rename</button>\n  `,\n})\nexport class ServiceExample {\n  private readonly dialogs = inject(BsDialogService);\n  protected readonly trip = signal('Isfahan in spring');\n\n  protected async rename(): Promise<void> {\n    const { result } = this.dialogs.open<RenameTrip, string>(RenameTrip, {\n      inputs: { current: this.trip() },\n      ariaLabelledBy: 'rename-title',\n    });\n    const answer = await result;\n    if (answer.closed) this.trip.set(answer.value);\n  }\n}\n"
+        },
+        {
+          "id": "confirm",
+          "title": "Yes or no",
+          "text": "One line of code, and a Promise with the answer. For danger, the focus starts at the safe button.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsDialogService } from '@whiteink/ngxb/dialog';\n\n@Component({\n  selector: 'app-dialog-confirm-example',\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"send()\">Send the plan</button>\n      <button type=\"button\" class=\"btn-outline theme-danger\" (click)=\"remove()\">\n        Delete the trip\n      </button>\n      <span aria-live=\"polite\">{{ last() }}</span>\n    </div>\n  `,\n})\nexport class ConfirmExample {\n  private readonly dialogs = inject(BsDialogService);\n  protected readonly last = signal('');\n\n  protected async send(): Promise<void> {\n    const isSure = await this.dialogs.confirm({\n      title: 'Send the plan?',\n      message: 'Everyone who travels with you gets an e-mail.',\n      confirmText: 'Send',\n    });\n    this.last.set(isSure ? 'Sent' : 'Not sent');\n  }\n\n  protected async remove(): Promise<void> {\n    const isSure = await this.dialogs.confirm({\n      title: 'Delete the trip?',\n      message: 'Its photos go too. This cannot be undone.',\n      confirmText: 'Delete',\n      cancelText: 'Keep it',\n      variant: 'danger',\n    });\n    this.last.set(isSure ? 'Deleted' : 'Kept');\n  }\n}\n"
         },
         {
           "id": "unsaved",

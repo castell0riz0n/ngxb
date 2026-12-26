@@ -1,6 +1,7 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { ServiceExample } from './examples/service';
+import { ConfirmExample } from './examples/confirm';
 import { UnsavedExample } from './examples/unsaved';
 import { SizesExample } from './examples/sizes';
 import { ScrollableExample } from './examples/scrollable';
@@ -22,6 +23,13 @@ export const EXAMPLES: Example[] = [
     text: 'A component in a dialog, with typed inputs and a typed answer.',
     component: ServiceExample,
     source: SOURCES['service'],
+  },
+  {
+    id: 'confirm',
+    title: 'Yes or no',
+    text: 'One line of code, and a Promise with the answer. For danger, the focus starts at the safe button.',
+    component: ConfirmExample,
+    source: SOURCES['confirm'],
   },
   {
     id: 'unsaved',

@@ -71,6 +71,10 @@ export const API: ApiTable[] = [
         'open(component | template, options)',
         'Opens a dialog and returns a BsDialogRef. A template gets the dialog as its $implicit.',
       ],
+      [
+        'confirm(options)',
+        'Asks a question and returns a Promise<boolean>. Cancel, Escape and a press outside give false.',
+      ],
       ['openDialogs()', 'Signal with every open dialog, oldest first.'],
       ['dismissAll(reason)', 'Dismisses all of them. beforeDismiss may refuse.'],
     ],
@@ -89,6 +93,24 @@ export const API: ApiTable[] = [
         'The name and description for screen readers. Every dialog needs a name.',
       ],
       ['injector', 'Injector', 'Where the contents get their services from.'],
+    ],
+  },
+  {
+    title: 'Options of confirm()',
+    columns: ['Name', 'Type', 'Default', 'Meaning'],
+    codeColumns: 3,
+    rows: [
+      ['title', 'string', 'required', 'The question.'],
+      ['message', 'string', '', 'Text, never HTML.'],
+      ['confirmText, cancelText', 'string', 'from the settings', 'The buttons.'],
+      ['variant', 'string', "'primary'", 'The color of the confirm button.'],
+      ['size', "'sm' | 'lg' | 'xl' | '2xl'", 'none', 'As the input above.'],
+      [
+        'focus',
+        "'confirm' | 'cancel'",
+        "'confirm'",
+        "The button that Enter presses. With variant danger, the default is 'cancel'.",
+      ],
     ],
   },
   {
@@ -111,7 +133,10 @@ export const API: ApiTable[] = [
     text: 'provideBsConfig({ dialog: { … } }).',
     columns: ['Name', 'Meaning'],
     codeColumns: 1,
-    rows: [['size, fullscreen, scrollable, backdrop, keyboard, animation', 'As the inputs above.']],
+    rows: [
+      ['size, fullscreen, scrollable, backdrop, keyboard, animation', 'As the inputs above.'],
+      ['labels: { confirm, cancel }', "The buttons of confirm(). Default 'OK' and 'Cancel'."],
+    ],
   },
   {
     title: 'CSS variables',

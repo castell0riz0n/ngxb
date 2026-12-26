@@ -1,5 +1,6 @@
 import { Service, Signal, Type } from '@angular/core';
 import { BsOpenOptions, ɵActiveTemplate, ɵDialogOpener, ɵDialogRef } from '@whiteink/ngxb';
+import { BsConfirmOptions, ConfirmDialog } from './confirm';
 import { BsActiveDialog, BsDialog, BsDialogConfig } from './dialog';
 
 export interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {
@@ -32,5 +33,15 @@ export class BsDialogService extends ɵDialogOpener {
     const { size, fullscreen, scrollable, sheetOnMobile, modal, dialogClass } = options;
     const inputs = { size, fullscreen, scrollable, sheetOnMobile, modal };
     return this.show<C, R>(content, options, inputs, dialogClass);
+  }
+
+  /** Asks a question. `true` for the confirm button, `false` for everything else. Never fails. */
+  async confirm(options: BsConfirmOptions): Promise<boolean> {
+    const { result } = this.open<ConfirmDialog, boolean>(ConfirmDialog, {
+      inputs: { options },
+      size: options.size,
+    });
+    const answer = await result;
+    return answer.closed && answer.value;
   }
 }

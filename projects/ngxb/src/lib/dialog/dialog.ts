@@ -24,9 +24,15 @@ export interface BsDialogConfig extends BsDialogBehavior {
   sheetOnMobile?: BsSheetOnMobile;
 }
 
+/** The buttons of `BsDialogService.confirm`. */
+export interface BsDialogLabels {
+  confirm: string;
+  cancel: string;
+}
+
 declare module '@whiteink/ngxb' {
   interface BsConfig {
-    dialog?: BsDialogConfig;
+    dialog?: BsDialogConfig & { labels?: Partial<BsDialogLabels> };
   }
 }
 

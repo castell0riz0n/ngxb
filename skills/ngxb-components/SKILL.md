@@ -129,7 +129,9 @@ Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdap
 
 Dialogs in a template, or opened from code with a typed result.
 
-Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig`.
+Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig & {
+      labels?: Partial<BsDialogLabels>;
+    }`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |

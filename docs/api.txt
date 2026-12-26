@@ -1070,9 +1070,15 @@ export interface BsDialogConfig extends BsDialogBehavior {
     scrollable?: boolean;
     sheetOnMobile?: BsSheetOnMobile;
 }
+export interface BsDialogLabels {
+    confirm: string;
+    cancel: string;
+}
 declare module '@whiteink/ngxb' {
     interface BsConfig {
-        dialog?: BsDialogConfig;
+        dialog?: BsDialogConfig & {
+            labels?: Partial<BsDialogLabels>;
+        };
     }
 }
 export declare abstract class BsActiveDialog<R = unknown> {
@@ -1136,6 +1142,15 @@ export declare class BsDialogDismiss {
         };
     }, {}, never, never, true, never>;
 }
+interface BsConfirmOptions {
+    title: string;
+    message?: string;
+    confirmText?: string;
+    cancelText?: string;
+    variant?: string;
+    size?: BsDialogSize;
+    focus?: 'cancel' | 'confirm';
+}
 interface BsDialogOptions<C = unknown> extends BsOpenOptions<C>, BsDialogConfig {
     modal?: boolean;
     dialogClass?: string;
@@ -1145,9 +1160,10 @@ export declare class BsDialogService extends ɵDialogOpener {
     readonly openDialogs: Signal<readonly BsDialogRef[]>;
     open<C, R = unknown>(component: Type<C>, options?: BsDialogOptions<C>): BsDialogRef<C, R>;
     open<R = unknown>(template: ɵActiveTemplate<BsActiveDialog<R>>, options?: BsDialogOptions): BsDialogRef<null, R>;
+    confirm(options: BsConfirmOptions): Promise<boolean>;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
-export type { BsDialogOptions, BsDialogRef };
+export type { BsConfirmOptions, BsDialogOptions, BsDialogRef };
 
 // whiteink-ngxb-drawer
 export type BsDrawerPlacement = 'bottom' | 'end' | 'start' | 'top';
