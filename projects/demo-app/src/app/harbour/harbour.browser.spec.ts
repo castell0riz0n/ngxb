@@ -133,4 +133,73 @@ describe('The harbour', () => {
     await expect.poll(held).toBe(before - 1);
     await expect.element(page.getByText(/^Released KQ-4112/)).toBeVisible();
   });
+
+  it('changes the same call in the plan and in the fields', async () => {
+    const harbour = await open('harbour/berths');
+    const vesna = () => harbour.calls().find(({ id }) => id === 'vesna')!;
+    await expect.element(page.getByText(/Osprey and Lady Vesna are at one berth/)).toBeVisible();
+    const time = page.getByRole('textbox', { name: 'At' });
+    await expect.element(time).toHaveValue('12:00');
+    await userEvent.fill(time, '1830');
+    await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 19, 18, 30));
+    // It still stays for a day.
+    expect(vesna().end).toEqual(new Date(2026, 11, 20, 18, 30));
+    await expect.element(page.getByText(/Every ship has a berth for itself/)).toBeVisible();
+
+    await press('Six hours later');
+    await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 20, 0, 30));
+    await press('Undo');
+    await expect.poll(() => vesna().start).toEqual(new Date(2026, 11, 19, 18, 30));
+  });
+
+  it('takes a ship that declares its arrival into the plan', async () => {
+    const harbour = await open('harbour/declare');
+    const field = (name: string) => page.getByRole('textbox', { name });
+    await userEvent.fill(field('IMO number'), '9176188');
+    await press('Next');
+    await expect.element(page.getByText('This is no IMO number. Check the digits.')).toBeVisible();
+    await userEvent.fill(field('IMO number'), '9176187');
+    await userEvent.fill(field('Name'), 'Tern');
+    await userEvent.click(page.getByRole('combobox', { name: 'Flag' }));
+    await userEvent.click(page.getByRole('option', { name: 'Norway' }));
+    await press('Next');
+    await userEvent.fill(field('Arrives on'), '2026/12/19');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.fill(field('Pilot at'), '23:00');
+    await press('Next');
+    await expect.element(page.getByText('We cannot take this.')).toBeVisible();
+    await userEvent.fill(field('Pilot at'), '7');
+    await press('Next');
+    await userEvent.fill(field('Code of the captain'), '123456');
+    await press('Declare');
+    await expect.element(page.getByRole('heading', { name: 'Berth plan' })).toBeVisible();
+    expect(harbour.calls().at(-1)).toMatchObject({
+      ship: 'Tern',
+      berth: 'At anchor',
+      start: new Date(2026, 11, 19, 7),
+    });
+    await expect.element(page.getByRole('heading', { name: 'Tern' })).toBeVisible();
+  });
+
+  it('lets people try the variables of a part, on the page', async () => {
+    await open('harbour/berths');
+    const timeline = all('bs-timeline')[0];
+    const size = () => timeline.style.getPropertyValue('--ngxb-timeline-slot-size');
+    await userEvent.click(
+      page.getByRole('region', { name: 'Parts on this page' }).getByText('Timeline'),
+    );
+    await userEvent.fill(page.getByRole('slider', { name: 'Hours' }), '5');
+    await expect.poll(size).toBe('5rem');
+    const drawer = page.getByRole('dialog', { name: 'Timeline' });
+    expect(drawer.element().querySelector('code')!.textContent).toBe(
+      'bs-timeline {\n  --ngxb-timeline-slot-size: 5rem;\n}',
+    );
+    await userEvent.click(drawer.getByRole('button', { name: 'Reset' }));
+    await expect.poll(size).toBe('');
+
+    await userEvent.fill(page.getByRole('slider', { name: 'Hours' }), '4');
+    await expect.poll(size).toBe('4rem');
+    await userEvent.click(drawer.getByRole('button', { name: 'Close' }));
+    await expect.poll(size).toBe('');
+  });
 });

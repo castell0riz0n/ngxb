@@ -2,7 +2,7 @@ import { computed, inject, Service, signal } from '@angular/core';
 import type { BsAppearance } from '@whiteink/ngxb';
 import type { BsGridDensity, BsGridViewState } from '@whiteink/ngxb/table';
 import { DemoSettings } from '../core/settings';
-import { CARGO, Cargo, SHIPS, Ship } from './data';
+import { Call, CALLS, CARGO, Cargo, SHIPS, Ship } from './data';
 
 /** The data of the harbour, and how it looks. It forgets everything with the page. */
 @Service()
@@ -10,6 +10,9 @@ export class Harbour {
   private readonly settings = inject(DemoSettings);
   readonly ships = signal(SHIPS);
   readonly cargo = signal(CARGO);
+  readonly calls = signal(CALLS);
+  /** The call that is open beside the plan. */
+  readonly call = signal('vesna');
   readonly appearance = signal<BsAppearance>('default');
   /** How someone has set up the manifest. It is still there after a look at another page. */
   readonly view = signal<Partial<BsGridViewState> | undefined>(undefined);
@@ -45,6 +48,10 @@ export class Harbour {
 
   change(id: string, change: Partial<Ship>): void {
     this.ships.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
+  }
+
+  changeCall(id: string, change: Partial<Call>): void {
+    this.calls.update((all) => all.map((one) => (one.id === id ? { ...one, ...change } : one)));
   }
 
   release(numbers: readonly unknown[]): void {

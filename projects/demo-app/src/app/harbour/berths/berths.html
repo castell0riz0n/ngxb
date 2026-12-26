@@ -1,0 +1,82 @@
+<h1>Berth plan</h1>
+<p class="lead-in">
+  @if (clashing().size) {
+    {{ names() }} are at one berth at the same time. Pull one of them to another place, move it with
+    Alt and the arrow keys, or change it in the fields.
+  } @else {
+    Every ship has a berth for itself. Pull one, and see what happens to the others.
+  }
+</p>
+
+<bs-splitter
+  data-part="splitter"
+  aria-label="Room for the plan"
+  min="30"
+  max="80"
+  [size]="isNarrow() ? 54 : 68"
+  [orientation]="isNarrow() ? 'vertical' : 'horizontal'"
+>
+  <div bsSplitterStart data-part="context-menu">
+    <bs-timeline
+      data-part="timeline"
+      showNavigation
+      scale="6h"
+      visibleDays="4"
+      [(date)]="date"
+      [items]="items()"
+      [lanes]="lanes"
+      [calendar]="settings.calendar()"
+      [locale]="settings.locale()"
+      [itemMenu]="menu"
+      (itemClick)="harbour.call.set($event.item.id + '')"
+      (itemDrop)="move($event)"
+      (itemResize)="move($event)"
+    />
+    <p class="form-text">A right click on a ship, or a long press, opens its menu.</p>
+  </div>
+
+  <section class="call" aria-labelledby="call-title">
+    <h2 id="call-title">{{ call().ship }}</h2>
+    <div data-part="select">
+      <label class="form-label" for="berth">Berth</label>
+      <bs-select
+        inputId="berth"
+        [options]="berths"
+        [value]="call().berth"
+        (valueChange)="$event && change({ berth: $event })"
+      />
+    </div>
+    <div data-part="datepicker">
+      <label class="form-label" for="day">Arrives on</label>
+      <input
+        class="form-control"
+        id="day"
+        bsDatepicker
+        [calendar]="settings.calendar()"
+        [locale]="settings.locale()"
+        [value]="day()"
+        (valueChange)="arrive($event, time())"
+      />
+    </div>
+    <div data-part="time-input">
+      <label class="form-label" for="time">At</label>
+      <bs-time-input
+        inputId="time"
+        hourCycle="h23"
+        step="60"
+        [locale]="settings.locale()"
+        [value]="time()"
+        (valueChange)="arrive(day(), $event)"
+      />
+    </div>
+    <p>It stays for {{ hours() }} hours.</p>
+    <button
+      type="button"
+      class="btn-outline theme-secondary btn-sm"
+      data-part="toast"
+      (click)="later(call(), 6)"
+    >
+      Six hours later
+    </button>
+  </section>
+</bs-splitter>

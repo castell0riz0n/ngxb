@@ -1,0 +1,163 @@
+<h1>Declare arrival</h1>
+<p class="lead-in">
+  For ships that have not been here yet. Please use invented data: it stays in this window.
+</p>
+
+<div class="contains-inline steps" data-part="stepper">
+  <ol
+    class="stepper sm:stepper-horizontal"
+    aria-label="Declaration"
+    bsStepper
+    linear
+    #stepper="bsStepper"
+    [(active)]="active"
+  >
+    @for (step of steps; track step) {
+      <li class="stepper-item" bsStep [valid]="parts[$index]().valid()">
+        <button bsStepButton>{{ step }}</button>
+      </li>
+    }
+  </ol>
+</div>
+
+<form novalidate (submit)="$event.preventDefault(); next()">
+  @switch (active()) {
+    @case (0) {
+      <h2>The ship</h2>
+      <div data-part="mask">
+        <label class="form-label" for="imo">IMO number</label>
+        <input
+          class="form-control"
+          id="imo"
+          dir="ltr"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-describedby="imo-help imo-error"
+          bsMask="0000000"
+          [class.is-invalid]="problem(fields.ship.imo)"
+          [formField]="fields.ship.imo"
+        />
+        <div class="invalid-feedback" id="imo-error">{{ problem(fields.ship.imo) }}</div>
+        <p class="form-text" id="imo-help">Its last digit checks the others. Try 9176187.</p>
+      </div>
+      <div>
+        <label class="form-label" for="ship-name">Name</label>
+        <input
+          class="form-control"
+          id="ship-name"
+          autocomplete="off"
+          aria-describedby="ship-name-error"
+          [class.is-invalid]="problem(fields.ship.name)"
+          [formField]="fields.ship.name"
+        />
+        <div class="invalid-feedback" id="ship-name-error">{{ problem(fields.ship.name) }}</div>
+      </div>
+      <div data-part="combobox">
+        <label class="form-label" for="flag">Flag</label>
+        <bs-combobox
+          inputId="flag"
+          search
+          placeholder="Choose a country"
+          aria-describedby="flag-error"
+          [options]="flags"
+          [showInvalid]="!!problem(fields.ship.flag)"
+          [formField]="fields.ship.flag"
+        />
+        <div class="invalid-feedback" id="flag-error" [class.d-block]="problem(fields.ship.flag)">
+          {{ problem(fields.ship.flag) }}
+        </div>
+      </div>
+    }
+    @case (1) {
+      <h2>The visit</h2>
+      <div data-part="datepicker">
+        <label class="form-label" for="arrives">Arrives on</label>
+        <input
+          class="form-control"
+          id="arrives"
+          bsDatepicker
+          aria-describedby="arrives-error"
+          [class.is-invalid]="problem(fields.visit.day)"
+          [calendar]="settings.calendar()"
+          [locale]="settings.locale()"
+          [minDate]="today"
+          [formField]="fields.visit.day"
+        />
+        <div class="invalid-feedback" id="arrives-error">{{ problem(fields.visit.day) }}</div>
+      </div>
+      <div data-part="time-input">
+        <label class="form-label" for="pilot">Pilot at</label>
+        <bs-time-input
+          inputId="pilot"
+          hourCycle="h23"
+          minTime="06:00"
+          maxTime="22:00"
+          step="30"
+          aria-describedby="pilot-help pilot-error"
+          [locale]="settings.locale()"
+          [showInvalid]="!!problem(fields.visit.time)"
+          [formField]="fields.visit.time"
+        />
+        <div class="invalid-feedback" id="pilot-error" [class.d-block]="problem(fields.visit.time)">
+          {{ problem(fields.visit.time) }}
+        </div>
+        <p class="form-text" id="pilot-help">Pilots work from 6:00 to 22:00.</p>
+      </div>
+      <div data-part="money-input">
+        <label class="form-label" for="cargo-value">Value of the cargo</label>
+        <bs-money-input
+          inputId="cargo-value"
+          currencyDisplay="code"
+          [currencies]="['EUR', 'GBP', 'NOK', 'USD']"
+          [locale]="settings.locale()"
+          [formField]="fields.visit.value"
+        />
+      </div>
+    }
+    @default {
+      <h2>Papers and signature</h2>
+      <div data-part="file-upload">
+        <label class="form-label" for="papers">Crew list and manifest, up to 5 MB each</label>
+        <bs-file-upload
+          inputId="papers"
+          multiple
+          accept="image/*,.pdf"
+          maxFiles="3"
+          [maxFileSize]="5_000_000"
+          [formField]="fields.sign.papers"
+        />
+      </div>
+      <div data-part="otp-input">
+        <label class="form-label" for="code">Code of the captain</label>
+        <div class="otp otp-connected" [class.is-invalid]="problem(fields.sign.code)">
+          <input
+            id="code"
+            bsOtpInput
+            maxlength="6"
+            autocomplete="off"
+            aria-describedby="code-help code-error"
+            [groups]="[3]"
+            [formField]="fields.sign.code"
+          />
+        </div>
+        <div class="invalid-feedback" id="code-error" [class.d-block]="problem(fields.sign.code)">
+          {{ problem(fields.sign.code) }}
+        </div>
+        <p class="form-text" id="code-help">This demo sends none. It is 123456.</p>
+      </div>
+    }
+  }
+  <div class="buttons">
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      [disabled]="stepper.isFirst()"
+      (click)="stepper.previous()"
+    >
+      Back
+    </button>
+    <button type="submit" class="btn-solid theme-primary" data-part="toast">
+      {{ stepper.isLast() ? 'Declare' : 'Next' }}
+    </button>
+  </div>
+</form>

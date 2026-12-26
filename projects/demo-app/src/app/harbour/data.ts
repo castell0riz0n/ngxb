@@ -139,3 +139,66 @@ export function clock(minutes: number): string {
   const two = (part: number) => String(part).padStart(2, '0');
   return `${two(Math.floor(minutes / 60) % 24)}:${two(minutes % 60)}`;
 }
+
+/** The last digit of an IMO number checks the other six. */
+export function isImo(text: string): boolean {
+  const sum = [...text.slice(0, 6)].reduce((all, digit, i) => all + Number(digit) * (7 - i), 0);
+  return /^\d{7}$/.test(text) && sum % 10 === Number(text[6]);
+}
+
+/** A ship at a berth, for a time. */
+export interface Call {
+  id: string;
+  ship: string;
+  berth: string;
+  start: Date;
+  end: Date;
+  /** The ids of the calls that have to end first. */
+  after?: string[];
+}
+
+export const ANCHOR = 'At anchor';
+export const BERTHS = ['North', 'Middle', 'South', ANCHOR];
+
+/** December 2026, on the clock of whoever looks. */
+const at = (day: number, hour: number) => new Date(2026, 11, day, hour);
+
+export const CALLS: Call[] = [
+  { id: 'aurora', ship: 'Aurora Bay', berth: 'North', start: at(18, 0), end: at(18, 13) },
+  { id: 'heron', ship: 'Blue Heron', berth: 'Middle', start: at(18, 0), end: at(18, 12) },
+  { id: 'castor', ship: 'Castor Trader', berth: 'South', start: at(18, 0), end: at(19, 20) },
+  {
+    id: 'marit',
+    ship: 'Marit',
+    berth: 'North',
+    start: at(18, 18),
+    end: at(20, 6),
+    after: ['aurora'],
+  },
+  {
+    id: 'osprey',
+    ship: 'Osprey',
+    berth: 'Middle',
+    start: at(18, 18),
+    end: at(19, 18),
+    after: ['heron'],
+  },
+  { id: 'vesna', ship: 'Lady Vesna', berth: 'Middle', start: at(19, 12), end: at(20, 12) },
+  {
+    id: 'corvus',
+    ship: 'Corvus',
+    berth: 'South',
+    start: at(20, 6),
+    end: at(21, 18),
+    after: ['castor'],
+  },
+];
+
+/** The ids of calls that are at one berth at the same time. There is room for all at anchor. */
+export function clashes(calls: readonly Call[]): Set<string> {
+  const isClash = (a: Call, b: Call) =>
+    a !== b && a.berth === b.berth && a.berth !== ANCHOR && a.start < b.end && b.start < a.end;
+  return new Set(
+    calls.filter((one) => calls.some((other) => isClash(one, other))).map(({ id }) => id),
+  );
+}

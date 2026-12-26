@@ -1,4 +1,16 @@
-import { CARGO, clock, HIGH_WATER, QUAY, SHIPS, tide, underKeel } from './data';
+import {
+  ANCHOR,
+  CALLS,
+  CARGO,
+  clashes,
+  clock,
+  HIGH_WATER,
+  isImo,
+  QUAY,
+  SHIPS,
+  tide,
+  underKeel,
+} from './data';
 
 describe('the data of the harbour', () => {
   it('has water that rises and falls', () => {
@@ -15,11 +27,18 @@ describe('the data of the harbour', () => {
     for (const { at, length, imo } of SHIPS) {
       expect(at).toBeGreaterThanOrEqual(free);
       free = at + length;
-      // The last digit of an IMO number checks the others.
-      const sum = [...imo.slice(0, 6)].reduce((all, digit, i) => all + Number(digit) * (7 - i), 0);
-      expect(sum % 10, imo).toBe(Number(imo[6]));
+      expect(isImo(imo), imo).toBe(true);
     }
     expect(free).toBeLessThanOrEqual(QUAY);
+  });
+
+  it('knows an IMO number by its last digit', () => {
+    expect(['9074728', '907472', '90747290', ''].map(isImo)).toEqual(Array(4).fill(false));
+  });
+
+  it('knows which calls are at one berth at once', () => {
+    expect([...clashes(CALLS)]).toEqual(['osprey', 'vesna']);
+    expect(clashes(CALLS.map((call) => ({ ...call, berth: ANCHOR }))).size).toBe(0);
   });
 
   it('has cargo with a reason for all that is held', () => {

@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.lead-in {
+  max-inline-size: 60ch;
+  min-block-size: 3em;
+  color: var(--bs-fg-2);
+}
+
+bs-timeline {
+  --ngxb-timeline-label-size: 6rem;
+  --ngxb-timeline-row-size: 2.5rem;
+}
+
+.call {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: start;
+  // The focus of the fields is drawn around them, and the splitter would cut it.
+  padding-block: 0.25rem;
+  padding-inline: 1rem 0.25rem;
+  > div {
+    inline-size: 100%;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+@media (width < 768px) {
+  bs-splitter {
+    block-size: 48rem;
+  }
+  .call {
+    padding-inline: 0.25rem;
+  }
+}

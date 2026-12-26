@@ -185,6 +185,14 @@ dl {
   }
 }
 
+// As wide as the clock below it.
+.tide {
+  display: block;
+  inline-size: 100%;
+  block-size: 3rem;
+  margin-block: 1.25rem;
+}
+
 .alert {
   margin: 0;
 }

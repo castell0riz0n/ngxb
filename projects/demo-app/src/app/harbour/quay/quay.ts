@@ -7,6 +7,7 @@ import { BsCountdown } from '@whiteink/ngxb/countdown';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsProgress } from '@whiteink/ngxb/progress';
 import { BsRange } from '@whiteink/ngxb/range';
+import { BsSparkline } from '@whiteink/ngxb/sparkline';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { clock, ENOUGH, HIGH_WATER, NOW, QUAY, Ship, tide, underKeel } from '../data';
 import { Harbour, server } from '../store';
@@ -24,6 +25,7 @@ import { Harbour, server } from '../store';
     BsDrawerDismiss,
     BsProgress,
     BsRange,
+    BsSparkline,
     RouterLink,
   ],
   templateUrl: './quay.html',
@@ -39,6 +41,8 @@ export class Quay {
   protected readonly highWater = HIGH_WATER;
   protected readonly highest = tide(HIGH_WATER).toFixed(1);
   protected readonly untilHigh = (HIGH_WATER - NOW) * 60_000;
+  /** The water at each hour of the day. */
+  protected readonly tides = Array.from({ length: 25 }, (_, hour) => tide(hour * 60));
   protected readonly metres = [0, 100, 200, 300, 400, 500, 600];
 
   protected readonly time = signal(NOW);

@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 
 - New: `@whiteink/ngxb/themes/theme-signal.css`, a second theme, for `<html data-ngxb-theme="signal">`.
 - New: `@whiteink/ngxb/themes/focus-fill.css`, for `<html data-ngxb-focus="fill">`. It shows what has the keyboard with a filled colour in place of an outline, with every theme.
-- Demo: a harbour office at `/harbour`, in the theme Signal. Its Inspect mode shows how each part of a page is made, and what can be changed about it.
+- Demo: a harbour office at `/harbour`, in the theme Signal. Its Inspect mode shows how each part of a page is made, and what can be changed about it. For some parts, colours and sizes can be tried on the page and copied as CSS.
 - New: `@whiteink/ngxb/splitter`, two parts with a bar between them that people pull, also with the keyboard.
 - New: `@whiteink/ngxb/time-input`, a field for a time of the day. It understands `9`, `930`, `21.30` and `9:30 pm` in the digits of any language, and has a list to choose from.
 - New: `@whiteink/ngxb/sparkline`, numbers as a line or as bars in the height of a text.

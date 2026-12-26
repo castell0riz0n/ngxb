@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -76,8 +77,8 @@ export class HarbourFrame {
 
   protected readonly isInspecting = signal(false);
   protected readonly isLookOpen = signal(false);
-  /** The part in the drawer, or nothing. */
-  protected readonly shown = signal('');
+  /** The part in the drawer, or nothing. Another page has other parts. */
+  protected readonly shown = linkedSignal({ source: this.section, computation: () => '' });
 
   constructor() {
     const settings = inject(DemoSettings);

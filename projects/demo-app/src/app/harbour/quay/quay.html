@@ -116,6 +116,13 @@
     <section aria-labelledby="high-water">
       <h2 id="high-water">High water</h2>
       <p>At {{ clock(highWater) }} it stands {{ highest }} m high. Deep ships leave around then.</p>
+      <bs-sparkline
+        data-part="sparkline"
+        class="tide"
+        min="0"
+        aria-label="The water today: high after midnight and at noon, low in the morning and in the evening"
+        [values]="tides"
+      />
       <bs-countdown
         data-part="countdown"
         aria-label="Until high water"
