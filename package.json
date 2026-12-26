@@ -42,7 +42,7 @@
     "@angular/platform-server": "^22.3.4",
     "@angular/ssr": "^22.3.2",
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
     "bootstrap-icons": "^1.13.2",
@@ -50,7 +50,7 @@
     "jsdom": "^31.0.0",
     "playwright": "^1.66.1",
     "prettier": "^3.8.1",
-    "typescript": "~6.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.0.0",
     "zod": "^4.6.7"
   }
