@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Free in a public repository. In a private one it would cost, so it does not run there.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

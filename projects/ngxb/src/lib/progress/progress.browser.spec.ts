@@ -311,7 +311,10 @@ describe('bs-circular-progress', () => {
         const range = document.createRange();
         range.selectNodeContents(number());
         const text = range.getBoundingClientRect();
-        expect(text.width, 'fits into the ring').toBeLessThan(size - 12);
+        // Inside a stroke of 4, as wide as the circle is where the digits are tallest.
+        const half = parseFloat(getComputedStyle(number()).fontSize) / 2;
+        const room = 2 * Math.sqrt((size / 2 - 4) ** 2 - half ** 2);
+        expect(text.width, 'fits into the ring').toBeLessThan(room - 1);
         expect(text.left + text.width / 2).toBeCloseTo(box(ring()).left + size / 2, 0);
         expect(Math.abs(text.top + text.height / 2 - box(ring()).top - size / 2)).toBeLessThan(2);
       }

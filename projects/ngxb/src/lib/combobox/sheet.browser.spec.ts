@@ -174,7 +174,8 @@ describe('a combobox as a sheet', () => {
     expect(sheet()!.classList).toContain('bs-sheet');
     expect(document.activeElement).toBe(field());
     await page.press('{Escape}');
-    expect(control('many').localName).toBe('input');
+    // Some browsers report the new width a little later.
+    await vi.waitFor(() => expect(control('many').localName).toBe('input'));
     await page.click('#many');
     expect(sheet()!.classList).not.toContain('bs-sheet');
   });

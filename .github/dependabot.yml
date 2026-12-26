@@ -13,6 +13,11 @@ updates:
     ignore:
       # The library is made for exactly one version of Bootstrap. A new one is work, not an update.
       - dependency-name: bootstrap
+      # Angular says which TypeScript it takes, and Node 22 is the oldest it runs on.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
