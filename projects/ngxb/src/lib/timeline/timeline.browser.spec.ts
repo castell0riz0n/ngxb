@@ -551,4 +551,16 @@ describe('BsTimeline', () => {
     expect(page.host.clicks).toEqual(['double p']);
     await expectAccessible();
   });
+
+  it('listens to nothing any more when it goes away while someone pulls an item', async () => {
+    const page = await Page.open(Host);
+    await drag(page, item('a'), 120, 0, true);
+    page.fixture.destroy();
+    const heard: string[] = [];
+    const onKey = ({ key }: KeyboardEvent) => heard.push(key);
+    document.body.addEventListener('keydown', onKey);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.body.removeEventListener('keydown', onKey);
+    expect(heard).toEqual(['Escape']);
+  });
 });

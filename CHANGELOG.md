@@ -14,6 +14,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - Fixed: Enter in a cell of the data grid no longer ends an input method for Chinese, Japanese or Korean too early.
 - Fixed: a data grid in the details of another one no longer gets its focus.
 - Fixed: `bs-time-input` drops a wrong text when a form sets no value, and marks a time with seconds in its list.
+- Fixed: a timeline that goes away while someone pulls an item no longer takes the next Escape of the page.
 - Fixed: a splitter side by side inside one that is stacked has its own bar, and a sparkline draws a value that stands alone between gaps.
 - `invalidText()` of the datepickers can be read: what was typed, if that is no date.
 - Timeline: `bsTimelineLane`, a template for the names of the lanes. It scrolls to its `date`, also with the button for today.

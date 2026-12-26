@@ -142,6 +142,7 @@ export class BsSortable<T = unknown> {
     descendants: true,
   });
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly say = ɵinjectStatus();
@@ -161,7 +162,7 @@ export class BsSortable<T = unknown> {
       instructions.textContent = this.labels.instructions;
       this.element.after(instructions);
     });
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.stopDrag();
       instructions?.remove();
     });
@@ -335,6 +336,8 @@ export class BsSortable<T = unknown> {
         if (this.dragged() === null) {
           this.drop();
           this.dragged.set(item);
+          // At once, and not with the next check, or it would glide after the pointer at first.
+          moving.element.classList.add('bs-sortable-active');
         }
         position = positionOf(event);
         place();
@@ -342,6 +345,8 @@ export class BsSortable<T = unknown> {
       },
       onEnd: (isDone) => {
         cancelAnimationFrame(frame);
+        // The list has gone away with the item in someone's hand.
+        if (this.destroyRef.destroyed) return;
         if (isDone) this.move(item, to);
         this.dragged.set(null);
         this.tell(isDone ? this.labels.dropped : this.labels.cancelled, item);

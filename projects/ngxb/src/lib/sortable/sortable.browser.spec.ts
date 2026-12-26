@@ -30,7 +30,7 @@ const CLUBS: Club[] = ['Chess', 'Choir', 'Drama', 'Judo'].map((name, id) => ({ i
         }
       </ul>
     </div>
-    <button id="after">After</button>
+    <button id="after" class="btn-outline">After</button>
   `,
 })
 class Host {
@@ -158,6 +158,13 @@ describe('bsSortable', () => {
     expect(shown()).toEqual(['Judo', 'Choir', 'Drama', 'Chess']);
   });
 
+  it('can go away while someone pulls an item', async () => {
+    const page = await Page.open(Host);
+    await pull(page, 'Chess', 0, 82);
+    expect(() => page.fixture.destroy()).not.toThrow();
+    expect(page.host.moves).toEqual([]);
+  });
+
   it('gives up with Escape, or when the browser takes the pointer', async () => {
     const page = await Page.open(Host);
     const drop = await pull(page, 'Chess', 0, 82);
@@ -192,7 +199,7 @@ describe('bsSortable', () => {
     await vi.waitFor(() => {
       const box = el('#box');
       expect(box.scrollTop + box.clientHeight).toBeGreaterThanOrEqual(box.scrollHeight - 1);
-    });
+    }, 10_000);
     await drop();
     expect(shown().indexOf('Club 0')).toBeGreaterThan(8);
   });

@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   contentChild,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
@@ -985,6 +986,7 @@ export class BsTimeline<T = unknown> {
   );
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopDrag());
     // Lanes can be higher than their items, by a long name, so where a line goes has to be measured.
     afterRenderEffect((onCleanup) => {
       const scroller = this.scroller()?.nativeElement;
@@ -1208,6 +1210,8 @@ export class BsTimeline<T = unknown> {
     return getComputedStyle(this.host).direction === 'rtl';
   }
 
+  private stopDrag = () => {};
+
   protected onDown(event: PointerEvent, item: BsTimelineItem<T>, mode: Mode): void {
     if (event.button !== 0 || !this.canChange(item)) return;
     event.stopPropagation();
@@ -1251,6 +1255,7 @@ export class BsTimeline<T = unknown> {
       const done = () => setTimeout(() => (this.dragged = false));
       this.document.addEventListener('pointerup', done, { once: true });
     };
+    this.stopDrag = stop;
     this.document.addEventListener('pointermove', onMove);
     this.document.addEventListener('pointerup', onUp);
     this.document.addEventListener('pointercancel', stop);
