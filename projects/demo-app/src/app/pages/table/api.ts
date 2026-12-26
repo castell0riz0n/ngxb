@@ -96,7 +96,7 @@ export const API: ApiTable[] = [
         'view',
         'Partial<BsGridViewState>',
         '',
-        '{ sort, filters, pageSize, density, hidden, widths, order }, which can be kept as JSON. What it leaves out stays as it is. Use it with [( )].',
+        '{ sort, filters, pageSize, density, hidden, widths, order, groupBy }, which can be kept as JSON. What it leaves out stays as it is. Use it with [( )].',
       ],
       [
         'totals',
@@ -278,7 +278,7 @@ export const API: ApiTable[] = [
         'labels',
         'Partial<BsGridLabels>',
         'English',
-        'search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row), details(row), total, columnMenu(header), moveStart, moveEnd, wider, narrower, fit and hide.',
+        'search, filter(header), clearFilter, comparison, operators, from, to, yes, no, empty, loading, error, retry, columns, density, densities, export, selectPage, selectRow(row), details(row), edit, emptyCell(header), save, cancel, group(header, value, count), noGroup, total, columnMenu(header), moveStart, moveEnd, wider, narrower, fit and hide.',
       ],
     ],
   },

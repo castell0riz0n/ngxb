@@ -142,8 +142,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   private readonly disabledByForm = signal(false);
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
-  /** Typed text that is not a date. */
-  protected readonly invalidText = linkedSignal<unknown, string | null>({
+  /** What was typed, if that is no date. */
+  readonly invalidText = linkedSignal<unknown, string | null>({
     source: this.value,
     computation: () => null,
   });

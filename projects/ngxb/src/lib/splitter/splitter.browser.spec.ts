@@ -32,6 +32,20 @@ class Host {
   readonly label = signal<string | undefined>(undefined);
 }
 
+@Component({
+  imports: [BsSplitter],
+  template: `
+    <bs-splitter orientation="vertical" style="inline-size: 400px; block-size: 400px">
+      <bs-splitter bsSplitterStart style="block-size: 100%">
+        <div bsSplitterStart>One</div>
+        <div>Two</div>
+      </bs-splitter>
+      <div>Three</div>
+    </bs-splitter>
+  `,
+})
+class NestedHost {}
+
 const bar = () => el('[role=separator]');
 const first = () => el('#first').parentElement!;
 
@@ -157,5 +171,19 @@ describe('BsSplitter', () => {
     button.click();
     button.remove();
     expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it('has a bar of its own inside another one', async () => {
+    await Page.open(NestedHost);
+    const [inner, outer] = [...document.querySelectorAll<HTMLElement>('[role=separator]')];
+    const sizeOf = (bar: Element, part?: string) => {
+      const { width, height, cursor } = getComputedStyle(bar, part);
+      return [Math.round(parseFloat(width)), Math.round(parseFloat(height)), cursor];
+    };
+    expect(sizeOf(outer)).toEqual([400, 12, 'row-resize']);
+    expect(sizeOf(outer, '::after').slice(0, 2)).toEqual([40, 4]);
+    expect(sizeOf(inner)[0]).toBe(12);
+    expect(sizeOf(inner)[2]).toBe('col-resize');
+    expect(sizeOf(inner, '::after').slice(0, 2)).toEqual([4, 40]);
   });
 });

@@ -7,6 +7,15 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `@whiteink/ngxb/command`, a palette of commands: people press Control+K, type a few letters and press Enter. The search of this site, the school and the harbour use it.
 - New: `@whiteink/ngxb/sortable`, lists that people put in order with the mouse, a finger, the keyboard or two clicks.
 - Fixed: once a splitter, scheduler or data grid was gone after something in it had been dragged, the next click made by a program or by assistive technology was lost.
+- Fixed: a mistyped date in a cell of the data grid no longer takes away the date that was there. The field stays open, and is marked.
+- Fixed: the data grid edits a cell with several choices as several.
+- Fixed: a view of the data grid keeps what it says of columns that are not there yet, or not now. Its filters for dates also work with `Date` objects after JSON.
+- Fixed: a group of the data grid that is closed on its second page stays in view and keeps the focus. The head of a group also shows the total of the first column.
+- Fixed: Enter in a cell of the data grid no longer ends an input method for Chinese, Japanese or Korean too early.
+- Fixed: a data grid in the details of another one no longer gets its focus.
+- Fixed: `bs-time-input` drops a wrong text when a form sets no value, and marks a time with seconds in its list.
+- Fixed: a splitter side by side inside one that is stacked has its own bar, and a sparkline draws a value that stands alone between gaps.
+- `invalidText()` of the datepickers can be read: what was typed, if that is no date.
 
 ## 1.0.0, 2026-12-26
 

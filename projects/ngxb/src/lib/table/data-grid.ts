@@ -225,6 +225,17 @@ export class BsDataGrid<T = unknown> {
     const known = order.flatMap((field) => this.columns().filter((one) => one.field() === field));
     return [...known, ...this.columns().filter((column) => !order.includes(column.field()))];
   });
+  /** With those that are not there: they may come later, or again. */
+  private readonly fields = computed(() => {
+    const order = this.order();
+    const others = this.columns().map((column) => column.field());
+    return [...order, ...others.filter((field) => !order.includes(field))];
+  });
+  /** What a view says of columns that are not there. */
+  private readonly absent = signal<Pick<BsGridViewState, 'hidden' | 'widths'>>({
+    hidden: [],
+    widths: {},
+  });
   protected readonly shown = computed(() => this.ordered().filter((column) => !column.hidden()));
   protected readonly hasFilters = computed(
     () => this.enableHeaderFilters() && this.shown().some((column) => column.filterable()),
@@ -400,20 +411,16 @@ export class BsDataGrid<T = unknown> {
 
   private readonly viewNow = computed<BsGridViewState>(() => {
     const columns = this.ordered();
+    const { hidden, widths } = this.absent();
     return {
       sort: this.sort(),
       filters: this.filters(),
       pageSize: this.pageSize(),
       density: this.density(),
       groupBy: this.groupBy(),
-      hidden: columns.filter((column) => column.hidden()).map((column) => column.field()),
-      widths: Object.fromEntries(
-        columns.flatMap((column) => {
-          const width = column.width();
-          return width ? [[column.field(), width]] : [];
-        }),
-      ),
-      order: columns.map((column) => column.field()),
+      hidden: [...hiddenOf(columns), ...hidden],
+      widths: { ...widthsOf(columns), ...widths },
+      order: this.fields(),
     };
   });
 
@@ -478,6 +485,12 @@ export class BsDataGrid<T = unknown> {
       const view = this.view();
       if (view) untracked(() => this.restore(view));
     });
+    let columnsBefore: readonly BsColumn<T>[] = [];
+    effect(() => {
+      const columns = this.columns();
+      untracked(() => this.keepAbsent(columnsBefore, columns));
+      columnsBefore = columns;
+    });
     effect(() => {
       const state = this.viewNow();
       untracked(() => {
@@ -486,11 +499,13 @@ export class BsDataGrid<T = unknown> {
     });
     let before: unknown[] | undefined;
     effect(() => {
-      const now = [this.sort(), this.filters(), this.globalSearch(), this.pageSize(), this.page()];
-      const isOther = now.slice(0, 4).some((value, index) => before && value !== before[index]);
+      const now = [this.sort(), this.filters(), this.globalSearch(), this.pageSize()];
+      const [others, page] = [[...now, this.groupBy()], this.page()];
+      const isOther = before && others.some((value, index) => value !== before![index]);
       // Not when the app sets the page, too: it brings back what someone saw before.
-      if (isOther && now[4] === before![4]) this.page.set((now[4] = 1));
-      before = now;
+      const isReset = isOther && page === before!.at(-1);
+      if (isReset) this.page.set(1);
+      before = [...others, isReset ? 1 : page];
     });
     let isFirst = true;
     effect(() => {
@@ -617,17 +632,59 @@ export class BsDataGrid<T = unknown> {
 
   private restore(view: Partial<BsGridViewState>): void {
     const now = this.viewNow();
-    const { sort, filters, pageSize, density, hidden, widths, order, groupBy } = view;
+    const { sort, pageSize, density, hidden, widths, order, groupBy } = view;
+    const filters = view.filters && this.withDates(view.filters);
     if (sort && !isSame(sort, now.sort)) this.sort.set(sort);
     if (filters && !isSame(filters, now.filters)) this.filters.set(filters);
     if (pageSize) this.pageSize.set(pageSize);
     if (density) this.density.set(density);
     if (groupBy !== undefined) this.groupBy.set(groupBy);
     if (order && !isSame(order, now.order)) this.order.set(order);
-    for (const column of this.columns()) {
+    const columns = this.columns();
+    for (const column of columns) {
       if (hidden) column.hidden.set(hidden.includes(column.field()));
       if (widths) column.width.set(widths[column.field()]);
     }
+    const isAbsent = (field: string) => !columns.some((column) => column.field() === field);
+    this.absent.update((absent) => ({
+      hidden: hidden?.filter(isAbsent) ?? absent.hidden,
+      widths: widths
+        ? Object.fromEntries(Object.entries(widths).filter(([field]) => isAbsent(field)))
+        : absent.widths,
+    }));
+  }
+
+  /** A column that comes gets what the view says of it, and that of one that goes is kept. */
+  private keepAbsent(before: readonly BsColumn<T>[], columns: readonly BsColumn<T>[]): void {
+    const [gone, come] = [
+      before.filter((column) => !columns.includes(column)),
+      columns.filter((column) => !before.includes(column)),
+    ];
+    if (!gone.length && !come.length) return;
+    const hidden = new Set([...this.absent().hidden, ...hiddenOf(gone)]);
+    const widths = { ...this.absent().widths, ...widthsOf(gone) };
+    for (const column of come) {
+      const field = column.field();
+      if (hidden.delete(field)) column.hidden.set(true);
+      if (widths[field]) column.width.set(widths[field]);
+      delete widths[field];
+    }
+    this.absent.set({ hidden: [...hidden], widths });
+  }
+
+  /** JSON makes a text of each `Date`, which the adapter for them does not read. */
+  private withDates(filters: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+    const read = (value: unknown) => {
+      if (typeof value !== 'string' || this.dates.toDay(value) !== null) return value;
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? value : date;
+    };
+    const entries = this.columns().flatMap((column) => {
+      const range = filters[column.field()] as { start: unknown; end: unknown } | undefined;
+      if (column.type() !== 'date' || !range || typeof range !== 'object') return [];
+      return [[column.field(), { ...range, start: read(range.start), end: read(range.end) }]];
+    });
+    return { ...filters, ...Object.fromEntries(entries) };
   }
 
   private headOf(column: BsColumn<T>): HTMLTableCellElement {
@@ -742,7 +799,7 @@ export class BsDataGrid<T = unknown> {
   private move(column: BsColumn<T>, step: 1 | -1): void {
     const shown = this.shown();
     const next = shown[shown.indexOf(column) + step].field();
-    const order = this.ordered().map((one) => one.field());
+    const order = [...this.fields()];
     order.splice(order.indexOf(column.field()), 1);
     order.splice(order.indexOf(next) + (step > 0 ? 1 : 0), 0, column.field());
     this.order.set(order);
@@ -777,6 +834,15 @@ export class BsDataGrid<T = unknown> {
       if (!next.delete(key)) next.add(key);
       return next;
     });
+    // Its head may be on an earlier page, now that its rows take no room.
+    const place = this.lines()!.findIndex(({ group }) => group.key === key);
+    if (this.paginate()) this.page.set(Math.floor(place / this.pageSize()) + 1);
+    const focus = () => {
+      const heads = rowsOf(this.table().nativeElement, '.group');
+      const head = heads[this.sections().findIndex(({ group }) => group?.key === key)];
+      head?.querySelector<HTMLElement>('.fold')?.focus();
+    };
+    afterNextRender(focus, { injector: this.injector });
   }
 
   /** Closes all groups, which leaves their heads with the totals. */
@@ -811,7 +877,7 @@ export class BsDataGrid<T = unknown> {
 
   protected isEmpty(column: BsColumn<T>, row: T): boolean {
     const value = this.valueOf(column, row);
-    return value == null || value === '';
+    return value == null || value === '' || (Array.isArray(value) && !value.length);
   }
 
   protected openEditor(column: BsColumn<T>, row: T): void {
@@ -849,12 +915,14 @@ export class BsDataGrid<T = unknown> {
     const before = this.rows().indexOf(row);
     const focus = () => {
       const table = this.table().nativeElement;
-      const rows = table.querySelectorAll<HTMLTableRowElement>('tr[data-row]');
+      const rows = rowsOf(table);
       const index = this.rows().findIndex((one) => this.rowId()(one) === id);
       const cell = (rows[index] ?? rows[Math.min(before, rows.length - 1)])?.cells[
         this.extra() + this.shown().indexOf(column)
       ];
       const target =
+        // Before the buttons that take a choice away.
+        cell?.querySelector<HTMLElement>('bs-grid-editor [role=combobox]') ??
         cell?.querySelector<HTMLElement>('bs-grid-editor :is(input, button, select, textarea)') ??
         cell?.querySelector<HTMLElement>('[bsGridCellWidget]') ??
         cell ??
@@ -940,7 +1008,12 @@ export class BsDataGrid<T = unknown> {
     if (isPointer) return;
     const cell = (target as Element).closest<HTMLElement>('td, th')!;
     const { start, end, sum } = this.insets();
-    const index = (cell as HTMLTableCellElement).cellIndex;
+    let index = 0;
+    // A head of a group takes the place of several.
+    for (const one of (cell.parentElement as HTMLTableRowElement).cells) {
+      if (one === cell) break;
+      index += one.colSpan;
+    }
     if (start[index] || end[index] || !(sum.start || sum.end)) return;
     const scroller = cell.closest('table')!.parentElement!;
     const [box, view] = [cell.getBoundingClientRect(), scroller.getBoundingClientRect()];
@@ -957,15 +1030,11 @@ export class BsDataGrid<T = unknown> {
     const cell = target.closest<HTMLTableCellElement>('td, th');
     // Not from a field inside a cell, which may need the key itself.
     if (!cell || (target !== cell && target.closest('[bsGridCellWidget]') !== target)) return;
-    const rows = [...cell.closest('table')!.tBodies[0].rows].filter((row) =>
-      row.matches('[data-row]'),
-    );
+    const rows = rowsOf(cell.closest('table')!);
     if (!rows.length) return;
     const row = cell.parentElement as HTMLTableRowElement;
-    // Details belong to the row before them.
-    const from = rows.indexOf(
-      rows.includes(row) ? row : (row.previousElementSibling as typeof row),
-    );
+    // Details, totals and heads count as the row before them.
+    const from = rows.filter((one) => one.rowIndex <= row.rowIndex).length - 1;
     const index = Math.min(Math.max(0, from + step), rows.length - 1);
     const { cells } = rows[index];
     const next = cells[Math.min(cell.cellIndex, cells.length - 1)];
@@ -998,6 +1067,21 @@ let lastId = 0;
 const STEP = 32;
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Not those of a grid in the details of a row. */
+const rowsOf = (table: HTMLTableElement, kind = '[data-row]') =>
+  [...table.tBodies[0].rows].filter((row) => row.matches(kind));
+
+const hiddenOf = <T>(columns: readonly BsColumn<T>[]) =>
+  columns.filter((column) => column.hidden()).map((column) => column.field());
+
+const widthsOf = <T>(columns: readonly BsColumn<T>[]): Record<string, string> =>
+  Object.fromEntries(
+    columns.flatMap((column) => {
+      const width = column.width();
+      return width ? [[column.field(), width]] : [];
+    }),
+  );
 
 /** The row is known by itself. */
 const itself = (row: unknown) => row;

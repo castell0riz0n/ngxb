@@ -1629,6 +1629,7 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly max: import("@angular/core").Signal<number>;
     readonly selection: import("@angular/core").Signal<Selection>;
     readonly isDisabled: import("@angular/core").Signal<boolean>;
+    readonly invalidText: import("@angular/core").WritableSignal<null | string>;
     readonly today: import("@angular/core").WritableSignal<number>;
     readonly visibleDay: import("@angular/core").WritableSignal<number>;
     constructor();
@@ -5488,6 +5489,7 @@ export declare class BsTimeField extends ɵFieldBase<null | string> implements V
     readonly hourCycle: import("@angular/core").InputSignal<BsHourCycle | undefined>;
     readonly showList: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
+    writeValue(value: null | string): void;
     registerOnValidatorChange(fn: () => void): void;
     validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsTimeField, "bs-time-input", [

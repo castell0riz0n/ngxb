@@ -110,8 +110,12 @@ export class BsSparkline {
   protected readonly line = computed(() => {
     const points = this.points();
     return points
-      .map((point, index) => point && `${points[index - 1] ? 'L' : 'M'}${point.x} ${point.y}`)
-      .filter(Boolean)
+      .map((point, index) => {
+        if (!point) return '';
+        const isAlone = !points[index - 1] && !points[index + 1];
+        // Without a length, only its round ends show.
+        return `${points[index - 1] ? 'L' : 'M'}${point.x} ${point.y}${isAlone ? 'h0' : ''}`;
+      })
       .join('');
   });
   /** A line without a length has only its round ends, which nothing stretches. */

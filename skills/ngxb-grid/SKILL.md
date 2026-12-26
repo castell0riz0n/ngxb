@@ -101,7 +101,7 @@ Give the rows to the template for the type of the variable:
 
 - `aggregate="sum"` on a column (`sum`, `avg`, `min`, `max`, `count` or a function of the rows) puts a total under it, for all rows that pass the filters and not only for the page. `<ng-template bsFooterCell let-total>` draws it. In server mode the grid does not know all rows: give it `[totals]="{ price: 1234 }"`.
 - `resizable` lets people change widths with the pointer, `reorderable` lets them move columns. Both are also in the menu of a head (right click, long press, Shift+F10), which is the way for the keyboard. `[resizable]="false"` and `minWidth` on a column are for one that must not change.
-- `[(view)]` is all that people set up, in one object that is safe to keep as JSON: `sort`, `filters`, `pageSize`, `density`, `hidden`, `widths`, `order`, `groupBy`. Set it again to bring everything back. The grid keeps nothing by itself. It also tells how it is at the start, on a server too, where there is no `localStorage`. Do not bind `sort` or `filters` beside it.
+- `[(view)]` is all that people set up, in one object that is safe to keep as JSON, also with columns that come later in an `@if`: `sort`, `filters`, `pageSize`, `density`, `hidden`, `widths`, `order`, `groupBy`. Set it again to bring everything back. The grid keeps nothing by itself. It also tells how it is at the start, on a server too, where there is no `localStorage`. Do not bind `sort` or `filters` beside it.
 
 ## Style it
 
