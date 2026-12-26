@@ -193,6 +193,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/tooltip/page').then((module) => module.PAGE),
       },
       {
+        id: 'fab',
+        title: 'Floating action button',
+        load: () => import('./pages/fab/page').then((module) => module.PAGE),
+      },
+      {
         id: 'toast',
         title: 'Toast',
         load: () => import('./pages/toast/page').then((module) => module.PAGE),

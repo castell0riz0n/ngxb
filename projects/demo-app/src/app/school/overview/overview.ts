@@ -10,6 +10,7 @@ import {
   BsCarouselTo,
 } from '@whiteink/ngxb/carousel';
 import { BsEmptyState } from '@whiteink/ngxb/empty-state';
+import { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';
 import { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';
 import { BsSkeleton } from '@whiteink/ngxb/skeleton';
 import { BsTimeline, BsTimelineItem } from '@whiteink/ngxb/timeline';
@@ -32,6 +33,9 @@ import { School, server } from '../store';
     BsCarouselTo,
     BsCircularProgress,
     BsEmptyState,
+    BsFab,
+    BsFabAction,
+    BsFabMenu,
     BsProgress,
     BsSkeleton,
     BsTimeline,

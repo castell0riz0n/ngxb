@@ -5659,6 +5659,434 @@
       ]
     },
     {
+      "name": "fab",
+      "import": "@whiteink/ngxb/fab",
+      "description": "`[bsFab]` and `bs-fab-menu`: a round button that floats over the page, by itself or with a menu of actions",
+      "config": {
+        "key": "fab",
+        "type": "BsFabConfig"
+      },
+      "exports": [
+        {
+          "name": "BsFabAction",
+          "kind": "component",
+          "description": "One of the actions of a `bs-fab-menu`. What is in it is its icon.",
+          "selector": "button[bsFabAction], a[bsFabAction]",
+          "inputs": [
+            {
+              "name": "label",
+              "type": "string",
+              "default": "''",
+              "description": "Stands beside it, and is its name. Without one, it needs an `aria-label`."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Like every item of a menu, it can still have the focus."
+            }
+          ]
+        },
+        {
+          "name": "BsFabMenu",
+          "kind": "component",
+          "description": "A floating button that opens some actions: one `[bsFab]`, and any number of `[bsFabAction]`.",
+          "selector": "bs-fab-menu",
+          "exportAs": "bsFabMenu",
+          "inputs": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Whether it is open. Use it with [( )]."
+            },
+            {
+              "name": "position",
+              "type": "\"bottom-center\" | \"bottom-end\" | \"bottom-start\" | \"top-center\" | \"top-end\" | \"top-start\"",
+              "description": "Where it floats. In a bs-fab-menu, that of the menu counts.",
+              "default": "'bottom-end'"
+            },
+            {
+              "name": "scope",
+              "type": "BsFabScope",
+              "description": "Over the window, or in the nearest parent that is position-relative.",
+              "default": "'viewport'"
+            },
+            {
+              "name": "direction",
+              "type": "BsFabDirection",
+              "description": "Where the actions are. They go to the other side when there is no room.",
+              "default": "'auto'"
+            },
+            {
+              "name": "trigger",
+              "type": "BsFabTrigger",
+              "description": "What opens it besides a click, which always does. both is the mouse and the focus.",
+              "default": "'click'"
+            },
+            {
+              "name": "autoClose",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether choosing an action closes it."
+            },
+            {
+              "name": "backdrop",
+              "type": "boolean",
+              "description": "Whether the page behind it goes dark.",
+              "default": "false"
+            },
+            {
+              "name": "sheetOnMobile",
+              "type": "BsSheetOnMobile",
+              "default": "'auto'",
+              "description": "Whether the actions are a list at the bottom of a small window."
+            },
+            {
+              "name": "backdropClass",
+              "type": "string"
+            },
+            {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For the element around the actions."
+            },
+            {
+              "name": "itemClass",
+              "type": "string",
+              "description": "For every action."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "shown",
+              "type": "void",
+              "description": "Fully visible."
+            },
+            {
+              "name": "hidden",
+              "type": "void",
+              "description": "Fully gone."
+            }
+          ],
+          "content": [
+            "[bsFab]"
+          ]
+        },
+        {
+          "name": "BsFab",
+          "kind": "directive",
+          "description": "A round button that floats over the page. Its colours are those of Bootstrap, such as `btn-solid theme-primary`, and so are `btn-sm` and `btn-lg`. In a `bs-fab-menu`, it opens it.",
+          "selector": "button[bsFab], a[bsFab]",
+          "inputs": [
+            {
+              "name": "position",
+              "type": "\"bottom-center\" | \"bottom-end\" | \"bottom-start\" | \"top-center\" | \"top-end\" | \"top-start\"",
+              "description": "In a `bs-fab-menu`, that of the menu counts.",
+              "default": "'bottom-end'"
+            },
+            {
+              "name": "scope",
+              "type": "BsFabScope",
+              "description": "Over the window, or in the nearest parent that is position-relative.",
+              "default": "'viewport'"
+            },
+            {
+              "name": "extended",
+              "type": "boolean",
+              "default": "false",
+              "description": "Has a text beside the icon."
+            }
+          ]
+        },
+        {
+          "name": "BsFabIcon",
+          "kind": "directive",
+          "description": "What the button shows only while its menu is open, or only while it is closed.",
+          "selector": "[bsFabIcon]",
+          "inputs": [
+            {
+              "name": "bsFabIcon",
+              "type": "\"closed\" | \"open\"",
+              "required": true,
+              "description": "When it is there. Without any, the icon turns by 45 degrees."
+            }
+          ]
+        },
+        {
+          "name": "BsFabConfig",
+          "kind": "interface",
+          "code": "interface BsFabConfig {\n    /** Default `'bottom-end'`. */\n    position?: BsFabPosition;\n    /** Default `'viewport'`. */\n    scope?: BsFabScope;\n    /** Default `'auto'`. */\n    direction?: BsFabDirection;\n    /** Default `'click'`. */\n    trigger?: BsFabTrigger;\n    /** Default false. */\n    backdrop?: boolean;\n    backdropClass?: string;\n    panelClass?: string;\n    itemClass?: string;\n}"
+        },
+        {
+          "name": "BsFabDirection",
+          "kind": "type",
+          "description": "`'auto'` is down at the top, and up everywhere else.",
+          "code": "type BsFabDirection = 'auto' | 'down' | 'end' | 'start' | 'up';"
+        },
+        {
+          "name": "BsFabPosition",
+          "kind": "type",
+          "description": "`start` and `end` follow the direction of the text.",
+          "code": "type BsFabPosition = `${'bottom' | 'top'}-${'center' | 'end' | 'start'}`;"
+        },
+        {
+          "name": "BsFabScope",
+          "kind": "type",
+          "description": "Whether it floats over the window, or in the nearest parent that is `position-relative`.",
+          "code": "type BsFabScope = 'container' | 'viewport';"
+        },
+        {
+          "name": "BsFabTrigger",
+          "kind": "type",
+          "description": "What opens the menu besides a click, which always does. `'both'` is the mouse and the focus.",
+          "code": "type BsFabTrigger = 'both' | 'click' | 'focus' | 'hover';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "button[bsFab], a[bsFab]",
+          "text": "Give it colours of Bootstrap, such as btn-solid theme-primary, and btn-sm or btn-lg for its size. A .badge in it stands at its corner. It can also be a bsButton, to be busy, and have a bsTooltip.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "position",
+              "'bottom-end' | 'bottom-center' | 'bottom-start' | 'top-end' | 'top-center' | 'top-start'",
+              "'bottom-end'",
+              "Where it floats. In a bs-fab-menu, that of the menu counts."
+            ],
+            [
+              "scope",
+              "'viewport' | 'container'",
+              "'viewport'",
+              "Over the window, or in the nearest parent that is position-relative."
+            ],
+            [
+              "extended",
+              "boolean",
+              "false",
+              "Has a text beside its icon."
+            ]
+          ]
+        },
+        {
+          "title": "bs-fab-menu",
+          "text": "Holds one bsFab, which opens it, and its actions. The page can open it, too, with [(open)].",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "open",
+              "boolean",
+              "false",
+              "Whether it is open. Use it with [( )]."
+            ],
+            [
+              "position, scope",
+              "as above",
+              "as above",
+              "Where it floats."
+            ],
+            [
+              "direction",
+              "'auto' | 'up' | 'down' | 'start' | 'end'",
+              "'auto'",
+              "Where the actions are. auto is down at the top, and up at the bottom. Without room, they go to the other side."
+            ],
+            [
+              "trigger",
+              "'click' | 'hover' | 'focus' | 'both'",
+              "'click'",
+              "What opens it besides a click, which always does. both is the mouse and the focus."
+            ],
+            [
+              "autoClose",
+              "boolean",
+              "true",
+              "Whether choosing an action closes it."
+            ],
+            [
+              "backdrop",
+              "boolean",
+              "false",
+              "Whether the page behind it goes dark."
+            ],
+            [
+              "sheetOnMobile",
+              "boolean | 'auto'",
+              "'auto'",
+              "Whether the actions are a list at the bottom of a small window. auto does what mobileSheet.enabled says."
+            ],
+            [
+              "backdropClass, panelClass, itemClass",
+              "string",
+              "",
+              "Classes for the backdrop, the element around the actions, and every action."
+            ],
+            [
+              "(shown), (hidden)",
+              "void",
+              "",
+              "It is fully visible, or fully gone."
+            ]
+          ]
+        },
+        {
+          "title": "button[bsFabAction], a[bsFabAction]",
+          "text": "What is in it is its icon, and a .badge if need be. It can be a link with routerLink. Listen to (click).",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "label",
+              "string",
+              "",
+              "Stands beside it, and is its name. Without one, it needs an aria-label."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "It can still have the focus, like every item of a menu."
+            ]
+          ]
+        },
+        {
+          "title": "[bsFabIcon]",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsFabIcon",
+              "'open' | 'closed'",
+              "When it is there. Without any, the icon turns by 45 degrees."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ fab })",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "position, scope, direction, trigger, backdrop, backdropClass, panelClass, itemClass",
+              "For all of them, as above."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-fab-size",
+              "3.5rem",
+              "How large the button is. By itself, btn-sm is 2.75rem, and btn-lg 4.5rem."
+            ],
+            [
+              "--ngxb-fab-action-size",
+              "2.75rem",
+              "How large an action is."
+            ],
+            [
+              "--ngxb-fab-offset",
+              "1.5rem",
+              "How far it is from the edge, besides the safe area of a phone."
+            ],
+            [
+              "--ngxb-fab-gap",
+              "0.75rem",
+              "Between the actions."
+            ],
+            [
+              "--ngxb-fab-radius",
+              "50rem",
+              ""
+            ],
+            [
+              "--ngxb-fab-shadow",
+              "var(--bs-box-shadow-lg)",
+              ""
+            ],
+            [
+              "--ngxb-fab-z",
+              "var(--bs-z-fixed)",
+              "Below drawers, dialogs and toasts."
+            ],
+            [
+              "--ngxb-fab-turn",
+              "45deg",
+              "How far the icon turns while it is open."
+            ],
+            [
+              "--ngxb-fab-duration",
+              "0.2s",
+              "How long an action takes to appear."
+            ],
+            [
+              "--ngxb-fab-label-bg, --ngxb-fab-label-color",
+              "as the page",
+              "Of the labels."
+            ],
+            [
+              "--ngxb-fab-backdrop-bg",
+              "black, 40%",
+              ""
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "single",
+          "title": "One button",
+          "text": "Its colours and sizes are those of Bootstrap. In a box that is position-relative, scope=\"container\" keeps it there.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsFab } from '@whiteink/ngxb/fab';\nimport { BsTooltip } from '@whiteink/ngxb/tooltip';\n\n@Component({\n  selector: 'app-single-example',\n  imports: [BsFab, BsTooltip],\n  template: `\n    <div class=\"box position-relative border rounded-3 p-3\">\n      <p class=\"mb-0\">{{ trips() }} trips</p>\n      <button\n        class=\"btn-solid theme-secondary btn-sm\"\n        aria-label=\"Search\"\n        bsTooltip=\"Search\"\n        bsFab\n        position=\"top-end\"\n        scope=\"container\"\n      >\n        <i class=\"bi bi-search\" aria-hidden=\"true\"></i>\n      </button>\n      <button class=\"btn-subtle theme-success\" bsFab position=\"bottom-start\" scope=\"container\">\n        <i class=\"bi bi-chat-dots\" aria-hidden=\"true\"></i>\n        <span class=\"visually-hidden\">Messages, 3 new</span>\n        <span class=\"badge theme-danger\" aria-hidden=\"true\">3</span>\n      </button>\n      <button\n        class=\"btn-solid theme-primary\"\n        bsFab\n        extended\n        position=\"bottom-end\"\n        scope=\"container\"\n        (click)=\"trips.set(trips() + 1)\"\n      >\n        <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n        New trip\n      </button>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 16rem;\n    }\n  `,\n})\nexport class SingleExample {\n  protected readonly trips = signal(4);\n}\n"
+        },
+        {
+          "id": "menu",
+          "title": "A menu of actions",
+          "text": "A click opens it, the arrow keys go through it, and Escape closes it. The button turns by itself, from a plus to a cross.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { BsFab, BsFabAction, BsFabMenu } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-menu-example',\n  imports: [BsFab, BsFabAction, BsFabMenu, RouterLink],\n  template: `\n    <div class=\"box position-relative border rounded-3 p-3\">\n      <p class=\"mb-0\" role=\"status\">{{ last() }}</p>\n      <bs-fab-menu scope=\"container\">\n        <button class=\"btn-solid theme-primary\" aria-label=\"Add something\" bsFab>\n          <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n        </button>\n        <button\n          class=\"btn-solid theme-success\"\n          bsFabAction\n          label=\"Photo\"\n          (click)=\"last.set('A photo')\"\n        >\n          <i class=\"bi bi-camera\" aria-hidden=\"true\"></i>\n        </button>\n        <button class=\"btn-solid theme-warning\" bsFabAction label=\"Film\" disabled>\n          <i class=\"bi bi-film\" aria-hidden=\"true\"></i>\n        </button>\n        <a class=\"btn-solid theme-secondary\" bsFabAction label=\"To the menus\" routerLink=\"/menu\">\n          <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n        </a>\n      </bs-fab-menu>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 20rem;\n    }\n  `,\n})\nexport class MenuExample {\n  protected readonly last = signal('Nothing yet');\n}\n"
+        },
+        {
+          "id": "playground",
+          "title": "Everywhere and in every way",
+          "text": "In the window or in the box, in both directions of text. Without room, the actions go to the other side.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport {\n  BsFab,\n  BsFabAction,\n  BsFabDirection,\n  BsFabMenu,\n  BsFabPosition,\n  BsFabScope,\n  BsFabTrigger,\n} from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-playground-example',\n  imports: [BsFab, BsFabAction, BsFabMenu, FormsModule],\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <label>\n        Position\n        <select class=\"form-control\" [(ngModel)]=\"position\">\n          @for (value of positions; track value) {\n            <option>{{ value }}</option>\n          }\n        </select>\n      </label>\n      <label>\n        Direction\n        <select class=\"form-control\" [(ngModel)]=\"direction\">\n          @for (value of directions; track value) {\n            <option>{{ value }}</option>\n          }\n        </select>\n      </label>\n      <label>\n        Trigger\n        <select class=\"form-control\" [(ngModel)]=\"trigger\">\n          @for (value of triggers; track value) {\n            <option>{{ value }}</option>\n          }\n        </select>\n      </label>\n      <label>\n        Scope\n        <select class=\"form-control\" [(ngModel)]=\"scope\">\n          <option>container</option>\n          <option>viewport</option>\n        </select>\n      </label>\n      <label>\n        Text\n        <select class=\"form-control\" [(ngModel)]=\"dir\">\n          <option>ltr</option>\n          <option>rtl</option>\n        </select>\n      </label>\n    </div>\n    <label class=\"d-flex gap-2 mb-3\">\n      <input type=\"checkbox\" class=\"check\" [(ngModel)]=\"backdrop\" />\n      Darken the page\n    </label>\n    <div class=\"box position-relative border rounded-3\" [dir]=\"dir()\">\n      <bs-fab-menu\n        [position]=\"position()\"\n        [direction]=\"direction()\"\n        [trigger]=\"trigger()\"\n        [scope]=\"scope()\"\n        [backdrop]=\"backdrop()\"\n      >\n        <button class=\"btn-solid theme-primary\" aria-label=\"Share\" bsFab>\n          <i class=\"bi bi-plus-lg\" aria-hidden=\"true\"></i>\n        </button>\n        @for (action of actions; track action.label) {\n          <button class=\"btn-solid theme-secondary\" bsFabAction [label]=\"action.label\">\n            <i [class]=\"action.icon\" aria-hidden=\"true\"></i>\n          </button>\n        }\n      </bs-fab-menu>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 20rem;\n    }\n  `,\n})\nexport class PlaygroundExample {\n  protected readonly positions: BsFabPosition[] = [\n    'bottom-end',\n    'bottom-center',\n    'bottom-start',\n    'top-end',\n    'top-center',\n    'top-start',\n  ];\n  protected readonly directions: BsFabDirection[] = ['auto', 'up', 'down', 'start', 'end'];\n  protected readonly triggers: BsFabTrigger[] = ['click', 'hover', 'focus', 'both'];\n  protected readonly actions = [\n    { label: 'Mail', icon: 'bi bi-envelope' },\n    { label: 'Copy', icon: 'bi bi-copy' },\n    { label: 'Print', icon: 'bi bi-printer' },\n  ];\n\n  protected readonly position = signal<BsFabPosition>('bottom-end');\n  protected readonly direction = signal<BsFabDirection>('auto');\n  protected readonly trigger = signal<BsFabTrigger>('click');\n  protected readonly scope = signal<BsFabScope>('container');\n  protected readonly dir = signal<'ltr' | 'rtl'>('ltr');\n  protected readonly backdrop = signal(false);\n}\n"
+        },
+        {
+          "id": "icons",
+          "title": "Icons of your own, and from outside",
+          "text": "bsFabIcon shows one thing while it is open and another while it is closed. [(open)] opens it from anywhere.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsFab, BsFabAction, BsFabIcon, BsFabMenu } from '@whiteink/ngxb/fab';\n\n@Component({\n  selector: 'app-icons-example',\n  imports: [BsFab, BsFabAction, BsFabIcon, BsFabMenu],\n  template: `\n    <div class=\"box position-relative border rounded-3 p-3\">\n      <button type=\"button\" class=\"btn-outline theme-primary\" (click)=\"isOpen.set(!isOpen())\">\n        {{ isOpen() ? 'Close' : 'Open' }}\n      </button>\n      <bs-fab-menu scope=\"container\" direction=\"start\" [(open)]=\"isOpen\">\n        <button class=\"btn-solid theme-accent\" aria-label=\"Weather\" bsFab>\n          <i class=\"bi bi-cloud-sun\" bsFabIcon=\"closed\" aria-hidden=\"true\"></i>\n          <i class=\"bi bi-chevron-double-down\" bsFabIcon=\"open\" aria-hidden=\"true\"></i>\n        </button>\n        <button class=\"btn-solid theme-secondary\" bsFabAction label=\"Rain\">\n          <i class=\"bi bi-cloud-rain\" aria-hidden=\"true\"></i>\n        </button>\n        <button class=\"btn-solid theme-secondary\" bsFabAction label=\"Snow\">\n          <i class=\"bi bi-snow\" aria-hidden=\"true\"></i>\n        </button>\n      </bs-fab-menu>\n    </div>\n  `,\n  styles: `\n    .box {\n      block-size: 12rem;\n    }\n  `,\n})\nexport class IconsExample {\n  protected readonly isOpen = signal(false);\n}\n"
+        }
+      ]
+    },
+    {
       "name": "file-upload",
       "import": "@whiteink/ngxb/file-upload",
       "description": "`bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures",

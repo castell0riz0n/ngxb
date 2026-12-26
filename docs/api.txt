@@ -1544,6 +1544,167 @@ export declare class BsEmptyState {
     ], true, never>;
 }
 
+// whiteink-ngxb-fab
+export type BsFabPosition = `${'bottom' | 'top'}-${'center' | 'end' | 'start'}`;
+export type BsFabScope = 'container' | 'viewport';
+export type BsFabDirection = 'auto' | 'down' | 'end' | 'start' | 'up';
+export type BsFabTrigger = 'both' | 'click' | 'focus' | 'hover';
+export interface BsFabConfig {
+    position?: BsFabPosition;
+    scope?: BsFabScope;
+    direction?: BsFabDirection;
+    trigger?: BsFabTrigger;
+    backdrop?: boolean;
+    backdropClass?: string;
+    panelClass?: string;
+    itemClass?: string;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        fab?: BsFabConfig;
+    }
+}
+export declare class BsFabMenu {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly position: import("@angular/core").InputSignal<"bottom-center" | "bottom-end" | "bottom-start" | "top-center" | "top-end" | "top-start">;
+    readonly scope: import("@angular/core").InputSignal<BsFabScope>;
+    readonly direction: import("@angular/core").InputSignal<BsFabDirection>;
+    readonly trigger: import("@angular/core").InputSignal<BsFabTrigger>;
+    readonly autoClose: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly backdrop: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly backdropClass: import("@angular/core").InputSignal<string>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly itemClass: import("@angular/core").InputSignal<string>;
+    readonly shown: import("@angular/core").OutputEmitterRef<void>;
+    readonly hidden: import("@angular/core").OutputEmitterRef<void>;
+    readonly id: string;
+    toggle: HTMLElement | null;
+    constructor();
+    onToggleClick(event: MouseEvent): void;
+    onToggleKeydown(event: KeyboardEvent): void;
+    onToggleFocus(): void;
+    onHover({ pointerType }: PointerEvent, isOver: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsFabMenu, "bs-fab-menu", [
+        "bsFabMenu"
+    ], {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "scope": {
+            "alias": "scope";
+            "required": false;
+            "isSignal": true;
+        };
+        "direction": {
+            "alias": "direction";
+            "required": false;
+            "isSignal": true;
+        };
+        "trigger": {
+            "alias": "trigger";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoClose": {
+            "alias": "autoClose";
+            "required": false;
+            "isSignal": true;
+        };
+        "backdrop": {
+            "alias": "backdrop";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "backdropClass": {
+            "alias": "backdropClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemClass": {
+            "alias": "itemClass";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+        "shown": "shown";
+        "hidden": "hidden";
+    }, never, [
+        "[bsFab]",
+        "*"
+    ], true, never>;
+}
+export declare class BsFabAction {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsFabAction, "button[bsFabAction], a[bsFabAction]", never, {
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class BsFabIcon {
+    readonly when: import("@angular/core").InputSignal<"closed" | "open">;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsFabIcon, "[bsFabIcon]", never, {
+        "when": {
+            "alias": "bsFabIcon";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsFab {
+    readonly position: import("@angular/core").InputSignal<"bottom-center" | "bottom-end" | "bottom-start" | "top-center" | "top-end" | "top-start">;
+    readonly scope: import("@angular/core").InputSignal<BsFabScope>;
+    readonly extended: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsFab, "button[bsFab], a[bsFab]", never, {
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "scope": {
+            "alias": "scope";
+            "required": false;
+            "isSignal": true;
+        };
+        "extended": {
+            "alias": "extended";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
 // whiteink-ngxb-file-upload
 export type BsUploadStatus = 'canceled' | 'error' | 'queued' | 'success' | 'uploading';
 export interface BsUploadFile<R = unknown> {

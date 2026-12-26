@@ -18,7 +18,7 @@ import {
   TemplateRef,
   untracked,
 } from '@angular/core';
-import { ɵbuttonType, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
+import { ɵblockClicks, ɵbuttonType, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
 import { BsSpinnerType, ɵSpinnerSign } from '@whiteink/ngxb/spinner';
 import { BsTooltip } from '@whiteink/ngxb/tooltip';
 import { from, isObservable, Observable, Subscription } from 'rxjs';
@@ -236,16 +236,7 @@ export class BsButton<T = unknown> {
 
   constructor() {
     const tip = inject(ɵReasonTip);
-    // Before all other listeners of the button, and without a submit or a link.
-    this.element.addEventListener(
-      'click',
-      (event) => {
-        if (!untracked(this.isBlocked)) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      },
-      true,
-    );
+    ɵblockClicks(this.isBlocked);
     effect(() => tip.reason.set(this.disabled() ? (this.disabledReason() ?? null) : null));
     let isFirst = true;
     effect((onCleanup) => {

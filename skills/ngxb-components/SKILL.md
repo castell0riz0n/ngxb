@@ -187,6 +187,19 @@ Also: `BsDrawerService`, `BsActiveDrawer`.
 | --- | --- | --- | --- |
 | `BsEmptyState` | `bs-empty-state` | `title*` `description` `headingLevel` `compact` |  |
 
+## @whiteink/ngxb/fab
+
+`[bsFab]` and `bs-fab-menu`: a round button that floats over the page, by itself or with a menu of actions.
+
+Settings: `provideBsConfig({ fab: … })`, a `BsFabConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsFabAction` | `button[bsFabAction], a[bsFabAction]` | `label` `disabled` |  |
+| `BsFabMenu` | `bs-fab-menu` | `open↔` `position` `scope` `direction` `trigger` `autoClose` `backdrop` `sheetOnMobile` `backdropClass` `panelClass` `itemClass` | `shown` `hidden` |
+| `BsFab` | `button[bsFab], a[bsFab]` | `position` `scope` `extended` |  |
+| `BsFabIcon` | `[bsFabIcon]` | `bsFabIcon*` |  |
+
 ## @whiteink/ngxb/file-upload
 
 `bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures.
