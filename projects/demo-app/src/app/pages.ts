@@ -63,6 +63,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/context-menu/page').then((module) => module.PAGE),
       },
       {
+        id: 'sortable',
+        title: 'Sortable list',
+        load: () => import('./pages/sortable/page').then((module) => module.PAGE),
+      },
+      {
         id: 'tree',
         title: 'Tree',
         load: () => import('./pages/tree/page').then((module) => module.PAGE),

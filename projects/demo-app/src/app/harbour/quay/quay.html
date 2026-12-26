@@ -132,6 +132,28 @@
       />
     </section>
 
+    <section aria-labelledby="pilot">
+      <h2 id="pilot">Next for the pilot</h2>
+      <p>Put them in the order in which the pilot fetches them.</p>
+      <ol
+        class="queue"
+        data-part="sortable"
+        [itemLabel]="shipOf"
+        [(bsSortable)]="harbour.queue"
+        (moved)="reordered($event)"
+      >
+        @for (call of harbour.queue(); track call.id) {
+          <li [bsSortableItem]="call">
+            <button bsSortableHandle class="btn-text btn-icon btn-sm">
+              <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+            </button>
+            <strong>{{ call.ship }}</strong>
+            <span>{{ call.berth }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+
     <section aria-labelledby="warnings">
       <h2 id="warnings">Warnings</h2>
       <div class="alert theme-warning" bsAlert role="note" data-part="alert">

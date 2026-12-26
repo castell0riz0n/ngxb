@@ -14103,6 +14103,260 @@
       ]
     },
     {
+      "name": "sortable",
+      "import": "@whiteink/ngxb/sortable",
+      "description": "`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard",
+      "config": {
+        "key": "sortable",
+        "type": "BsSortableConfig"
+      },
+      "exports": [
+        {
+          "name": "BsSortable",
+          "kind": "directive",
+          "generics": "T = unknown",
+          "description": "A list whose items people put in order, with the mouse, a finger or the keyboard.",
+          "selector": "[bsSortable]",
+          "exportAs": "bsSortable",
+          "inputs": [
+            {
+              "name": "bsSortable",
+              "type": "readonly T[]",
+              "required": true,
+              "model": true,
+              "description": "The array, in its order. A move writes a new one. No item may be in it twice."
+            },
+            {
+              "name": "orientation",
+              "type": "\"horizontal\" | \"vertical\"",
+              "default": "'vertical'",
+              "description": "How the items stand."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Nothing can be moved."
+            },
+            {
+              "name": "itemLabel",
+              "type": "(item: T) => string",
+              "description": "The name of an item, for screen readers. Items that are texts have one.",
+              "default": "String"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "moved",
+              "type": "BsSortableMove<T>",
+              "description": "Once for each move, when the item is dropped at another place."
+            }
+          ]
+        },
+        {
+          "name": "BsSortableHandle",
+          "kind": "directive",
+          "description": "The button that an item is moved with. The rest of the item stays free for clicks and for scrolling.",
+          "selector": "button[bsSortableHandle]"
+        },
+        {
+          "name": "BsSortableItem",
+          "kind": "directive",
+          "generics": "T = unknown",
+          "description": "One item of a list that people sort.",
+          "selector": "[bsSortableItem]",
+          "inputs": [
+            {
+              "name": "bsSortableItem",
+              "type": "T",
+              "required": true,
+              "description": "The item of the array that this element shows."
+            }
+          ]
+        },
+        {
+          "name": "BsSortableConfig",
+          "kind": "interface",
+          "code": "interface BsSortableConfig {\n    labels?: Partial<BsSortableLabels>;\n}"
+        },
+        {
+          "name": "BsSortableLabels",
+          "kind": "interface",
+          "code": "interface BsSortableLabels {\n    /** The name of a handle. */\n    handle: (name: string) => string;\n    /** How to use it, read after the name. */\n    instructions: string;\n    /** Read out as it goes on. Places count from 1. */\n    grabbed: (name: string, place: number, total: number) => string;\n    moved: (name: string, place: number, total: number) => string;\n    dropped: (name: string, place: number, total: number) => string;\n    cancelled: (name: string, place: number, total: number) => string;\n}"
+        },
+        {
+          "name": "BsSortableMove",
+          "kind": "interface",
+          "description": "Someone has moved an item.",
+          "code": "interface BsSortableMove<T> {\n    item: T;\n    /** The places in the array before and after, from 0. */\n    from: number;\n    to: number;\n    /** Puts it back, for one when the server refuses. */\n    revert: () => void;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "[bsSortable]",
+          "text": "On the element around the items, such as an ul. exportAs bsSortable.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsSortable",
+              "readonly T[]",
+              "",
+              "Required and two-way. The items in their order. A move writes a new array. No item may be in it twice."
+            ],
+            [
+              "orientation",
+              "'vertical' | 'horizontal'",
+              "'vertical'",
+              "How the items stand."
+            ],
+            [
+              "itemLabel",
+              "(item: T) => string",
+              "String",
+              "The name of an item for screen readers. Needed unless the items are texts."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "Nothing can be moved."
+            ],
+            [
+              "(moved)",
+              "BsSortableMove<T>",
+              "",
+              "Once for each move, when the item is dropped at another place. It has item, from, to and revert()."
+            ]
+          ]
+        },
+        {
+          "title": "[bsSortableItem] and button[bsSortableHandle]",
+          "text": "Each item has one handle in it. A finger on the rest of the item scrolls. Lists in lists, and moves from one list to another, are not supported.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsSortableItem",
+              "T",
+              "",
+              "Required. The item of the array that this element shows."
+            ],
+            [
+              "aria-label",
+              "string",
+              "of the settings",
+              "On the handle. Its name, when Move and the name of the item is not enough."
+            ]
+          ]
+        },
+        {
+          "title": "Keyboard",
+          "columns": [
+            "Keys",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Space, Enter",
+              "Pick up the item, or drop it."
+            ],
+            [
+              "Arrow keys",
+              "Move it by one place. Left and right for a horizontal list."
+            ],
+            [
+              "Home, End",
+              "Move it to the beginning or the end."
+            ],
+            [
+              "Escape",
+              "Put it back."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-sortable-active-bg",
+              "as the page",
+              "The background of the item that is moved."
+            ],
+            [
+              "--ngxb-sortable-active-color",
+              "primary",
+              "The line around it."
+            ],
+            [
+              "--ngxb-sortable-active-shadow",
+              "a shadow",
+              "Its shadow."
+            ]
+          ]
+        },
+        {
+          "title": "Settings",
+          "text": "provideBsConfig({ sortable: { … } }).",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "labels.handle",
+              "(name) => 'Move Chess'",
+              "The name of a handle."
+            ],
+            [
+              "labels.instructions",
+              "'Press Space to pick it up, …'",
+              "Read after the name."
+            ],
+            [
+              "labels.grabbed, moved, dropped, cancelled",
+              "(name, place, total) => 'Chess, place 2 of 4.'",
+              "Read out as it goes on. Places count from 1."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "What comes first",
+          "text": "Pull a handle. Or press Space on it, move the item with the arrow keys, and press Space again. Or click one handle and then the one where the item should go.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsSortable, BsSortableHandle, BsSortableItem } from '@whiteink/ngxb/sortable';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsSortable, BsSortableHandle, BsSortableItem],\n  template: `\n    <ol class=\"list-group\" style=\"max-inline-size: 24rem\" [(bsSortable)]=\"tasks\">\n      @for (task of tasks(); track task) {\n        <li class=\"list-group-item d-flex align-items-center gap-2\" [bsSortableItem]=\"task\">\n          <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n            <i class=\"bi bi-grip-vertical\" aria-hidden=\"true\"></i>\n          </button>\n          {{ task }}\n        </li>\n      }\n    </ol>\n    <p class=\"mt-3 mb-0\">First: {{ tasks()[0] }}</p>\n  `,\n})\nexport class BasicExample {\n  protected readonly tasks = signal<readonly string[]>([\n    'Water the plants',\n    'Answer the letter',\n    'Repair the lamp',\n    'Buy bread',\n  ]);\n}\n"
+        },
+        {
+          "id": "horizontal",
+          "title": "Side by side",
+          "text": "With the orientation horizontal, in both directions. What is in the way of the pointer scrolls. Items that are objects need an itemLabel for screen readers.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsSortable, BsSortableHandle, BsSortableItem } from '@whiteink/ngxb/sortable';\n\ninterface Stop {\n  id: number;\n  name: string;\n}\n\n@Component({\n  selector: 'app-horizontal-example',\n  imports: [BsSortable, BsSortableHandle, BsSortableItem],\n  template: `\n    <div\n      class=\"d-flex gap-2 overflow-auto p-1\"\n      role=\"list\"\n      aria-label=\"Stops of the ferry\"\n      orientation=\"horizontal\"\n      [itemLabel]=\"nameOf\"\n      [(bsSortable)]=\"stops\"\n    >\n      @for (stop of stops(); track stop.id) {\n        <div class=\"chip flex-shrink-0\" role=\"listitem\" [bsSortableItem]=\"stop\">\n          <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n            <i class=\"bi bi-grip-vertical\" aria-hidden=\"true\"></i>\n          </button>\n          {{ stop.name }}\n        </div>\n      }\n    </div>\n  `,\n})\nexport class HorizontalExample {\n  protected readonly stops = signal<readonly Stop[]>(\n    ['Bergen', 'Bremen', 'Porto', 'Split'].map((name, id) => ({ id, name })),\n  );\n  protected readonly nameOf = ({ name }: Stop) => name;\n}\n"
+        },
+        {
+          "id": "revert",
+          "title": "Refuse and undo",
+          "text": "moved tells of each move once, and its revert() puts the item back.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport {\n  BsSortable,\n  BsSortableHandle,\n  BsSortableItem,\n  BsSortableMove,\n} from '@whiteink/ngxb/sortable';\nimport { BsToastService } from '@whiteink/ngxb/toast';\n\n@Component({\n  selector: 'app-revert-example',\n  imports: [BsSortable, BsSortableHandle, BsSortableItem],\n  template: `\n    <ol\n      class=\"list-group\"\n      style=\"max-inline-size: 24rem\"\n      [(bsSortable)]=\"chapters\"\n      (moved)=\"save($event)\"\n    >\n      @for (chapter of chapters(); track chapter) {\n        <li class=\"list-group-item d-flex align-items-center gap-2\" [bsSortableItem]=\"chapter\">\n          <span class=\"flex-grow-1\">{{ chapter }}</span>\n          <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n            <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n          </button>\n        </li>\n      }\n    </ol>\n  `,\n})\nexport class RevertExample {\n  private readonly toasts = inject(BsToastService);\n  protected readonly chapters = signal<readonly string[]>(['Beginning', 'Middle', 'End']);\n\n  protected save({ item, to, revert }: BsSortableMove<string>): void {\n    if (item === 'End' && to < 2) {\n      revert();\n      this.toasts.show('The end has to stay at the end.', { variant: 'danger' });\n      return;\n    }\n    this.toasts.show(`“${item}” is chapter ${to + 1} now.`, {\n      action: { label: 'Undo', run: revert },\n    });\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "sparkline",
       "import": "@whiteink/ngxb/sparkline",
       "description": "`<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text",

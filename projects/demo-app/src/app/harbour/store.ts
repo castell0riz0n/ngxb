@@ -11,6 +11,8 @@ export class Harbour {
   readonly ships = signal(SHIPS);
   readonly cargo = signal(CARGO);
   readonly calls = signal(CALLS);
+  /** Those that are still at sea, in the order in which the pilot fetches them. */
+  readonly queue = signal<readonly Call[]>(CALLS.slice(3));
   /** The call that is open beside the plan. */
   readonly call = signal('vesna');
   readonly appearance = signal<BsAppearance>('default');

@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 ## Not released yet
 
 - New: `@whiteink/ngxb/command`, a palette of commands: people press Control+K, type a few letters and press Enter. The search of this site, the school and the harbour use it.
+- New: `@whiteink/ngxb/sortable`, lists that people put in order with the mouse, a finger, the keyboard or two clicks.
+- Fixed: once a splitter, scheduler or data grid was gone after something in it had been dragged, the next click made by a program or by assistive technology was lost.
 
 ## 1.0.0, 2026-12-26
 

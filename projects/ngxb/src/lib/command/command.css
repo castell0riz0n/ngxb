@@ -1,3 +1,7 @@
+/* It takes no room, also between the items of a flex box. */
+:host {
+  display: contents;
+}
 /* Near the top, so that the field stays where it is while the list grows and shrinks. */
 .dialog {
   --bs-dialog-width: var(--ngxb-command-width, 36rem);

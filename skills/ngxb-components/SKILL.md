@@ -471,6 +471,18 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | `BsSkeleton` | `bs-skeleton` | `shape` `lines` `width` `height` `animation` |  |
 | `BsSkeletonRow` | `tr[bsSkeletonRow]` | `columns` `animation` |  |
 
+## @whiteink/ngxb/sortable
+
+`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard.
+
+Settings: `provideBsConfig({ sortable: … })`, a `BsSortableConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsSortable` | `[bsSortable]` | `bsSortable*↔` `orientation` `disabled` `itemLabel` | `moved` |
+| `BsSortableHandle` | `button[bsSortableHandle]` |  |  |
+| `BsSortableItem` | `[bsSortableItem]` | `bsSortableItem*` |  |
+
 ## @whiteink/ngxb/sparkline
 
 `<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text.

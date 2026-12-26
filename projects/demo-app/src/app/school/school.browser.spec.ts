@@ -259,6 +259,8 @@ describe('The school', () => {
       await userEvent.keyboard('{Escape}');
       await userEvent.click(field('city'));
       await userEvent.click(page.getByRole('option', { name: 'Isfahan' }));
+      await press('Move Robotics');
+      await userEvent.keyboard('{Home}{Enter}');
       await press('Next');
       await fill('guardian-name', 'Grace Example');
       await userEvent.click(field('phone'));
@@ -281,6 +283,7 @@ describe('The school', () => {
         name: 'Ada Example',
         phone: '+44 20 7946 0123',
         number: 'OR-2649',
+        clubs: ['Robotics'],
       });
       // The toast can be there before the page is.
       await expect.poll(() => TestBed.inject(Router).url).toBe('/school/students');

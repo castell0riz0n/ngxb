@@ -27,6 +27,8 @@ export function ɵtrackDrag(down: PointerEvent, { onMove, onEnd }: ɵDragHandler
     if (event.pointerId !== down.pointerId) return;
     stop();
     if (!isDragging) return;
+    // Giving up later, for one when the element is destroyed, must do nothing any more.
+    isDragging = false;
     swallowClick(document);
     onEnd(event.type === 'pointerup', event);
   };
@@ -49,6 +51,7 @@ export function ɵtrackDrag(down: PointerEvent, { onMove, onEnd }: ɵDragHandler
   const cancel = () => {
     stop();
     if (!isDragging) return;
+    isDragging = false;
     swallowClick(document);
     onEnd(false);
   };

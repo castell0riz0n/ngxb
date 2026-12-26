@@ -44,6 +44,7 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
 | `@whiteink/ngxb/skeleton`       | `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading                                  |
+| `@whiteink/ngxb/sortable`       | `[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard   |
 | `@whiteink/ngxb/sparkline`     | `<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text                                        |
 | `@whiteink/ngxb/spinner`        | A service and `[bsSpinner]`: covers the page, or a part of it, while something is going on                                  |
 | `@whiteink/ngxb/splitter`      | `<bs-splitter>`: two parts beside or above each other, with a bar that people pull to share the room                        |

@@ -143,4 +143,19 @@ describe('BsSplitter', () => {
     expect(bar().getAttribute('aria-label')).toBe('Width of the list');
     expect(el('bs-splitter').hasAttribute('aria-label')).toBe(false);
   });
+
+  it('leaves the next click alone once it is gone after a drag', async () => {
+    const page = await Page.open(Host);
+    drag(50, 0);
+    await page.settle();
+    // The click that a browser sends after a drag.
+    bar().click();
+    page.fixture.destroy();
+    const button = document.body.appendChild(document.createElement('button'));
+    const heard = vi.fn();
+    button.addEventListener('click', heard);
+    button.click();
+    button.remove();
+    expect(heard).toHaveBeenCalledOnce();
+  });
 });

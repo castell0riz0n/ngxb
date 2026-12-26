@@ -20,6 +20,7 @@ export const SECTIONS: HarbourSection[] = [
       'sparkline',
       'countdown',
       'progress',
+      'sortable',
       'avatar',
       'button',
       'toast',

@@ -84,6 +84,7 @@
     "./search-input": "./src/lib/search-input/public-api.ts",
     "./select": "./src/lib/select/public-api.ts",
     "./skeleton": "./src/lib/skeleton/public-api.ts",
+    "./sortable": "./src/lib/sortable/public-api.ts",
     "./sparkline": "./src/lib/sparkline/public-api.ts",
     "./spinner": "./src/lib/spinner/public-api.ts",
     "./splitter": "./src/lib/splitter/public-api.ts",

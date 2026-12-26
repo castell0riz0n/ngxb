@@ -108,6 +108,18 @@ describe('The harbour', () => {
     await expect.element(button('Inspect')).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('changes the order of the pilot, and takes it back', async () => {
+    const harbour = await open('harbour');
+    const ships = () => harbour.queue().map(({ ship }) => ship);
+    const first = ships();
+    await press('Move Corvus');
+    await userEvent.keyboard('{Home}{Enter}');
+    expect(ships()).toEqual(['Corvus', 'Marit', 'Osprey', 'Lady Vesna']);
+    await expect.element(page.getByText('Corvus is next.')).toBeVisible();
+    await press('Undo');
+    await expect.poll(ships).toEqual(first);
+  });
+
   it('lets the water fall with the time', async () => {
     await open('harbour');
     const hull = all('.ship')[0];

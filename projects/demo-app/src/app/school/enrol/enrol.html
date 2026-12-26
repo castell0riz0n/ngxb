@@ -92,6 +92,20 @@
           [formField]="fields.child.allergies"
         />
       </div>
+      <div>
+        <p class="form-label" id="clubs">Clubs, the best one first</p>
+        <ol class="list-group" aria-labelledby="clubs" [(bsSortable)]="clubs">
+          @for (club of clubs(); track club) {
+            <li class="list-group-item club" [bsSortableItem]="club">
+              <button bsSortableHandle class="btn-text btn-icon btn-sm">
+                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+              </button>
+              {{ club }}
+            </li>
+          }
+        </ol>
+        <p class="form-text">There is a place in the first one for everybody.</p>
+      </div>
     }
     @case (1) {
       <h2>About you</h2>

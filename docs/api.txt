@@ -4282,6 +4282,106 @@ export declare class BsSkeletonRow {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-sortable
+interface BsSortableLabels {
+    handle: (name: string) => string;
+    instructions: string;
+    grabbed: (name: string, place: number, total: number) => string;
+    moved: (name: string, place: number, total: number) => string;
+    dropped: (name: string, place: number, total: number) => string;
+    cancelled: (name: string, place: number, total: number) => string;
+}
+interface BsSortableConfig {
+    labels?: Partial<BsSortableLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        sortable?: BsSortableConfig;
+    }
+}
+interface BsSortableMove<T> {
+    item: T;
+    from: number;
+    to: number;
+    revert: () => void;
+}
+export declare class BsSortableItem<T = unknown> {
+    readonly bsSortableItem: import("@angular/core").InputSignal<T>;
+    readonly element: HTMLElement;
+    handle?: HTMLButtonElement;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortableItem<any>, "[bsSortableItem]", never, {
+        "bsSortableItem": {
+            "alias": "bsSortableItem";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsSortableHandle {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortableHandle, "button[bsSortableHandle]", never, {
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsSortable<T = unknown> {
+    readonly bsSortable: import("@angular/core").ModelSignal<readonly T[]>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly itemLabel: import("@angular/core").InputSignal<(item: T) => string>;
+    readonly moved: import("@angular/core").OutputEmitterRef<BsSortableMove<T>>;
+    readonly labels: {
+        handle: (name: string) => string;
+        instructions: string;
+        grabbed: (name: string, place: number, total: number) => string;
+        moved: (name: string, place: number, total: number) => string;
+        dropped: (name: string, place: number, total: number) => string;
+        cancelled: (name: string, place: number, total: number) => string;
+    };
+    readonly instructionsId: string;
+    readonly grabbed: import("@angular/core").WritableSignal<T | null>;
+    readonly active: import("@angular/core").Signal<T | null>;
+    constructor();
+    nameOf(item: T): string;
+    onHandleClick({ bsSortableItem, handle }: BsSortableItem<T>): void;
+    onKeydown(event: KeyboardEvent): void;
+    onBlur(): void;
+    onPress(down: PointerEvent, moving: BsSortableItem<T>): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsSortable<any>, "[bsSortable]", [
+        "bsSortable"
+    ], {
+        "bsSortable": {
+            "alias": "bsSortable";
+            "required": true;
+            "isSignal": true;
+        };
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "itemLabel": {
+            "alias": "itemLabel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsSortable": "bsSortableChange";
+        "moved": "moved";
+    }, [
+        "items"
+    ], never, true, never>;
+}
+export type { BsSortableConfig, BsSortableLabels, BsSortableMove };
+
 // whiteink-ngxb-sparkline
 export declare class BsSparkline {
     readonly values: import("@angular/core").InputSignal<readonly (null | number)[]>;

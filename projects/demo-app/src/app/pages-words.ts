@@ -12,6 +12,7 @@ export const WORDS: Record<string, string[]> = {
   menubar: ['file menu', 'desktop'],
   menu: ['dropdown', 'actions', 'submenu'],
   'context-menu': ['right click', 'long press'],
+  sortable: ['drag and drop', 'reorder', 'order', 'priority', 'move'],
   tree: ['folders', 'nested', 'hierarchy'],
   grid: ['table', 'arrow keys', 'cells'],
   table: ['data grid', 'sort', 'filter', 'edit', 'group', 'totals', 'csv', 'export', 'resize'],

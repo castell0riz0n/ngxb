@@ -7,9 +7,15 @@ import { BsCountdown } from '@whiteink/ngxb/countdown';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsProgress } from '@whiteink/ngxb/progress';
 import { BsRange } from '@whiteink/ngxb/range';
+import {
+  BsSortable,
+  BsSortableHandle,
+  BsSortableItem,
+  BsSortableMove,
+} from '@whiteink/ngxb/sortable';
 import { BsSparkline } from '@whiteink/ngxb/sparkline';
 import { BsToastService } from '@whiteink/ngxb/toast';
-import { clock, ENOUGH, HIGH_WATER, NOW, QUAY, Ship, tide, underKeel } from '../data';
+import { Call, clock, ENOUGH, HIGH_WATER, NOW, QUAY, Ship, tide, underKeel } from '../data';
 import { Harbour, server } from '../store';
 
 /** The ships at the quay, seen from the water, which rises and falls with the time. */
@@ -25,6 +31,9 @@ import { Harbour, server } from '../store';
     BsDrawerDismiss,
     BsProgress,
     BsRange,
+    BsSortable,
+    BsSortableHandle,
+    BsSortableItem,
     BsSparkline,
     RouterLink,
   ],
@@ -68,6 +77,13 @@ export class Quay {
   protected show(ship: Ship): void {
     this.chosen.set(ship.id);
     this.isShown.set(true);
+  }
+
+  protected readonly shipOf = ({ ship }: Call) => ship;
+
+  protected reordered({ item, to, revert }: BsSortableMove<Call>): void {
+    const text = to ? `${item.ship} is number ${to + 1} for the pilot.` : `${item.ship} is next.`;
+    this.toasts.show(text, { action: { label: 'Undo', run: revert } });
   }
 
   protected async clear(ship: Ship): Promise<void> {
