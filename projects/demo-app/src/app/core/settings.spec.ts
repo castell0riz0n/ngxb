@@ -41,6 +41,7 @@ describe('DemoSettings', () => {
     TestBed.tick();
     expect(JSON.parse(localStorage.getItem('ngxb-demo')!)).toEqual({
       theme: 'light',
+      preset: 'none',
       calendar: 'hebrew',
       locale: 'he',
       dir: 'rtl',

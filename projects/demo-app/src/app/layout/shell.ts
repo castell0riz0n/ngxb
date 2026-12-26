@@ -59,6 +59,7 @@ export class Shell {
   });
   /** The first part of the address. */
   private readonly place = signal('');
+  protected readonly isStudio = computed(() => this.place() === 'theme-studio');
   protected readonly isSchool = computed(() => this.place() === 'school');
   protected readonly isComponent = computed(() => PAGES.some(({ id }) => id === this.place()));
 

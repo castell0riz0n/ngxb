@@ -16,7 +16,14 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/ngxb/tsconfig.lib.json",
-            "outputPath": "dist/whiteink/ngxb"
+            "outputPath": "dist/whiteink/ngxb",
+            "assets": [
+              {
+                "glob": "*.css",
+                "input": "projects/ngxb/src/lib/themes",
+                "output": "themes"
+              }
+            ]
           },
           "configurations": {
             "production": {},
@@ -31,26 +38,18 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ngxb/tsconfig.spec.json",
-            "exclude": [
-              "**/*.browser.spec.ts"
-            ]
+            "exclude": ["**/*.browser.spec.ts"]
           }
         },
         "test-browser": {
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ngxb/tsconfig.spec.json",
-            "include": [
-              "**/*.browser.spec.ts"
-            ],
-            "browsers": [
-              "chromium"
-            ],
+            "include": ["**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
             "headless": true,
             "browserViewport": "1280x800",
-            "setupFiles": [
-              "projects/ngxb/testing/setup.ts"
-            ]
+            "setupFiles": ["projects/ngxb/testing/setup.ts"]
           }
         }
       }
@@ -81,6 +80,7 @@
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "projects/ngxb/src/lib/themes/theme-slate-indigo.css",
               "projects/demo-app/src/styles.scss"
             ]
           },
@@ -138,20 +138,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "exclude": [
-              "**/*.browser.spec.ts"
-            ]
+            "exclude": ["**/*.browser.spec.ts"]
           }
         },
         "test-browser": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "include": [
-              "**/*.browser.spec.ts"
-            ],
-            "browsers": [
-              "chromium"
-            ],
+            "include": ["**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
             "headless": true,
             "browserViewport": "1280x700"
           }

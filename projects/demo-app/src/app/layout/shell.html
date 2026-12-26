@@ -28,6 +28,12 @@
     <a routerLink="/school" [class.current]="isSchool()" [attr.aria-current]="isSchool() || null"
       >School demo</a
     >
+    <a
+      routerLink="/theme-studio"
+      [class.current]="isStudio()"
+      [attr.aria-current]="isStudio() || null"
+      >Theme studio</a
+    >
   </nav>
   <div class="tools">
     <button
@@ -70,6 +76,7 @@
           [(value)]="search"
         />
         <a class="nav-link school" routerLink="/school" bsDrawerDismiss>School demo</a>
+        <a class="nav-link school" routerLink="/theme-studio" bsDrawerDismiss>Theme studio</a>
         @for (group of groups(); track group.title) {
           <h3 class="h6" [id]="'group-' + $index">{{ group.title }}</h3>
           <ul class="nav flex-column" [attr.aria-labelledby]="'group-' + $index">

@@ -56,7 +56,8 @@ describe('pages', () => {
 
   it('covers every entry point of the library', () => {
     const entries = Object.keys(library.exports).flatMap(
-      (path) => path.match(/^\.\/(.+)/)?.[1] ?? [],
+      // A theme is a file of CSS, not an entry point.
+      (path) => (path.endsWith('.css') ? [] : (path.match(/^\.\/(.+)/)?.[1] ?? [])),
     );
     const ids = PAGES.map((page) => page.id);
     // Only for the library itself.

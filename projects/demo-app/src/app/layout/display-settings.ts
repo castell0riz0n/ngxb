@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import type { BsDirection } from '@whiteink/ngxb';
 import type { Locale } from '../core/labels';
-import { CALENDARS, DemoSettings, Theme } from '../core/settings';
+import { CALENDARS, DemoSettings, Preset, Theme } from '../core/settings';
 
 /** How the examples are shown: calendar, language, direction and theme. */
 @Component({
@@ -49,6 +49,15 @@ import { CALENDARS, DemoSettings, Theme } from '../core/settings';
         <option value="dark" [selected]="settings.theme() === 'dark'">Dark</option>
       </select>
     </label>
+    <label>
+      Colours
+      <select class="form-control form-control-sm form-control-caret" (change)="setPreset($event)">
+        <option value="none" [selected]="settings.preset() === 'none'">Bootstrap</option>
+        <option value="slate-indigo" [selected]="settings.preset() === 'slate-indigo'">
+          Slate indigo
+        </option>
+      </select>
+    </label>
   `,
   styles: `
     :host {
@@ -87,6 +96,9 @@ export class DisplaySettings {
   }
   protected setDir(event: Event): void {
     this.settings.setDir(chosen(event) as BsDirection);
+  }
+  protected setPreset(event: Event): void {
+    this.settings.preset.set(chosen(event) as Preset);
   }
   protected setTheme(event: Event): void {
     this.settings.theme.set(chosen(event) as Theme);

@@ -1,0 +1,237 @@
+<div class="container py-5">
+  <h1>Theme studio</h1>
+  <p class="lead">
+    Choose colours, corners and type, see real components change, and copy the CSS. What you choose
+    stays in this browser.
+  </p>
+  <div class="d-flex gap-2 mb-4" role="group" aria-label="Part of the page">
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      [attr.aria-pressed]="tab() === 'studio'"
+      [class.active]="tab() === 'studio'"
+      (click)="tab.set('studio')"
+    >
+      Studio
+    </button>
+    <button
+      type="button"
+      class="btn-outline theme-secondary"
+      [attr.aria-pressed]="tab() === 'guide'"
+      [class.active]="tab() === 'guide'"
+      (click)="tab.set('guide')"
+    >
+      How to make a theme
+    </button>
+  </div>
+
+  @if (tab() === 'studio') {
+    <div class="studio">
+      <form class="controls" aria-label="Theme" (submit)="$event.preventDefault()">
+        <fieldset>
+          <legend class="fs-md fw-semibold">Colours</legend>
+          <div class="swatches">
+            @for (name of colors; track name) {
+              <label>
+                <input
+                  type="color"
+                  class="form-control form-control-color"
+                  [name]="name"
+                  [value]="choices().colors[name]"
+                  (input)="setColor(name, $event)"
+                />
+                <span class="text-capitalize">{{ name }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        @for (warning of warnings(); track warning.name) {
+          <p class="warning fs-sm mb-0" role="status">
+            <span class="text-capitalize">{{ warning.name }}</span> has {{ warning.ratio }} to 1 on
+            the light page, under the 4.5 that text needs. Use it for backgrounds, not for text.
+          </p>
+        }
+        <label>
+          Corners: {{ choices().radius }}
+          <input
+            type="range"
+            class="form-range"
+            name="radius"
+            min="0"
+            max="2"
+            step="1"
+            [value]="radii.indexOf(choices().radius)"
+            [attr.aria-valuetext]="choices().radius"
+            (input)="setRadius($event)"
+          />
+        </label>
+        <label>
+          Surface
+          <select
+            class="form-control form-control-caret"
+            name="surface"
+            (change)="chosen('surface', $event)"
+          >
+            @for (surface of surfaces; track surface) {
+              <option [value]="surface" [selected]="surface === choices().surface">
+                {{ surface }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          Light or dark
+          <select
+            class="form-control form-control-caret"
+            name="scheme"
+            (change)="chosen('scheme', $event)"
+          >
+            @for (scheme of schemes; track scheme) {
+              <option [value]="scheme" [selected]="scheme === choices().scheme">
+                {{ scheme }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          Font
+          <select
+            class="form-control form-control-caret"
+            name="font"
+            (change)="chosen('font', $event)"
+          >
+            @for (font of fonts; track font) {
+              <option [value]="font" [selected]="font === choices().font">{{ font }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Density
+          <select
+            class="form-control form-control-caret"
+            name="density"
+            (change)="chosen('density', $event)"
+          >
+            @for (density of densities; track density) {
+              <option [value]="density" [selected]="density === choices().density">
+                {{ density }}
+              </option>
+            }
+          </select>
+        </label>
+        <p class="fs-sm mb-0">
+          Every colour gets black or white text, whichever reaches 4.5 to 1. Bootstrap's own blue,
+          green and red get black for that reason.
+        </p>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn-outline theme-primary" #copy="bsCopy" [bsCopy]="css()">
+            {{ copy.copied() ? 'Copied' : 'Export CSS' }}
+          </button>
+          <button type="button" class="btn-outline theme-secondary" (click)="reset()">
+            Reset to default
+          </button>
+        </div>
+      </form>
+
+      <div>
+        <section
+          class="canvas"
+          aria-label="Preview"
+          [attr.data-bs-theme]="choices().scheme === 'auto' ? null : choices().scheme"
+          [style]="variables()"
+        >
+          <div class="d-flex flex-wrap gap-2">
+            @for (name of colors; track name) {
+              <button type="button" class="btn-solid text-capitalize" [class]="'theme-' + name">
+                {{ name }}
+              </button>
+            }
+            <button type="button" class="btn-outline theme-primary">Outline</button>
+          </div>
+          <div class="fields">
+            <div>
+              <label class="form-label" for="studio-name">Name</label>
+              <input class="form-control" id="studio-name" value="Sara Ahmadi" />
+            </div>
+            <div>
+              <label class="form-label" for="studio-price">Price</label>
+              <bs-money-input
+                inputId="studio-price"
+                currency="EUR"
+                locale="en-IE"
+                [(value)]="amount"
+              />
+            </div>
+          </div>
+          <div bsAlert class="theme-success fg-body" role="status">
+            <p class="mb-0">Saved. Your seat is kept until Friday.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="chip theme-primary active">Window seat</span>
+            <span class="chip">Vegetarian</span>
+            <span class="badge theme-danger">Late</span>
+          </div>
+          <div class="pieces">
+            <bs-datepicker
+              aria-label="Day of the trip"
+              [calendar]="settings.calendar()"
+              [(value)]="date"
+            />
+            <div>
+              <div class="card mb-3">
+                <div class="card-body">
+                  <h2 class="card-title fs-md">Shiraz</h2>
+                  <p class="card-text">Two nights, with <a href="theme-studio">breakfast</a>.</p>
+                </div>
+              </div>
+              <div bsToast [(open)]="toast" [autohide]="false">
+                <div class="toast-header">
+                  <strong class="me-auto">Shiraz</strong>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    aria-label="Close"
+                    bsToastDismiss
+                  ></button>
+                </div>
+                <div class="toast-body">Your train leaves at 14:20.</div>
+              </div>
+            </div>
+          </div>
+          <table bsGrid class="align-middle mb-0" aria-label="Trips">
+            <thead>
+              <tr bsGridRow>
+                <th bsGridCell scope="col">To</th>
+                <th bsGridCell scope="col">Seats</th>
+                <th bsGridCell scope="col">Ticket</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (trip of trips; track trip.to) {
+                <tr bsGridRow>
+                  <th bsGridCell scope="row">{{ trip.to }}</th>
+                  <td bsGridCell>{{ trip.seats }}</td>
+                  <td bsGridCell><a bsGridCellWidget href="theme-studio">Open</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+        <h2 class="fs-md mt-4">The CSS</h2>
+        <pre class="export"><code>{{ css() }}</code></pre>
+      </div>
+    </div>
+  } @else {
+    <ol class="guide">
+      @for (step of guide; track step.title) {
+        <li>
+          <h2 class="fs-lg">{{ step.title }}</h2>
+          <p>{{ step.text }}</p>
+          @if (step.code) {
+            <pre class="export"><code>{{ step.code }}</code></pre>
+          }
+        </li>
+      }
+    </ol>
+  }
+</div>

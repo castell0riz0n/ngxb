@@ -11,6 +11,9 @@ import { LABELS, Locale } from './labels';
 
 export const THEMES = ['auto', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
+/** The themes of the library. Light and dark work with each. */
+export const PRESETS = ['none', 'slate-indigo'] as const;
+export type Preset = (typeof PRESETS)[number];
 
 export const CALENDARS: readonly BsCalendar[] = [
   new BsCalendarGregorian(),
@@ -29,6 +32,9 @@ export class DemoSettings {
   private readonly stored = this.read();
 
   readonly theme = signal<Theme>(THEMES.find((theme) => theme === this.stored['theme']) ?? 'auto');
+  readonly preset = signal<Preset>(
+    PRESETS.find((preset) => preset === this.stored['preset']) ?? 'none',
+  );
   readonly calendar = signal(find(this.stored['calendar']) ?? CALENDARS[0]);
   readonly locale = signal<Locale>(
     (Object.keys(LABELS) as Locale[]).find((locale) => locale === this.stored['locale']) ?? 'en',
@@ -45,8 +51,14 @@ export class DemoSettings {
       else root.setAttribute('data-bs-theme', theme);
     });
     effect(() => {
+      const preset = this.preset();
+      if (preset === 'none') root.removeAttribute('data-ngxb-theme');
+      else root.setAttribute('data-ngxb-theme', preset);
+    });
+    effect(() => {
       const choices = {
         theme: this.theme(),
+        preset: this.preset(),
         calendar: this.calendar().id,
         locale: this.locale(),
         dir: this.dir(),
