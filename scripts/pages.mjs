@@ -5,6 +5,8 @@ import { dirname } from 'node:path';
 
 const OUTPUT = 'dist/demo-app/browser';
 const index = readFileSync(`${OUTPUT}/index.html`, 'utf8');
+// Angular can load the styles late. A first visit would then show the app without Bootstrap.
+if (index.includes('media="print"')) throw new Error('The styles of the demo load late.');
 const { entries } = JSON.parse(readFileSync('ngxb-manifest.json', 'utf8'));
 const read = (file) => readFileSync(`projects/demo-app/src/app/${file}`, 'utf8');
 
