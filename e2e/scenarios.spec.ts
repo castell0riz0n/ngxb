@@ -124,7 +124,11 @@ test('a context menu turns round at the edges of the window', async ({ page, ope
   await page.setViewportSize({ width: 900, height: 700 });
   const file = page.locator('app-basic-example li').last();
   const openAt = async (end: 'left' | 'right', block: ScrollLogicalPosition) => {
-    await file.evaluate((element, to) => element.scrollIntoView({ block: to }), block);
+    await file.evaluate(async (element, to) => {
+      element.scrollIntoView({ block: to });
+      // The browser tells of it in the next frame, and scrolling closes a menu.
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    }, block);
     const { x, y, width, height } = (await file.boundingBox())!;
     const point = { x: end === 'left' ? x + 2 : x + width - 2, y: y + height / 2 };
     await page.mouse.click(point.x, point.y, { button: 'right' });
