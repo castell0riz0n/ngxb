@@ -24,7 +24,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BsAppearance, injectBsAppearance, ɵinjectBsConfig, ɵtrackDrag } from '@whiteink/ngxb';
+import {
+  ɵBsInnerField,
+  BsAppearance,
+  injectBsAppearance,
+  ɵinjectBsConfig,
+  ɵtrackDrag,
+} from '@whiteink/ngxb';
 import { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';
 import { ɵinjectDateText } from '@whiteink/ngxb/datepicker';
 import { BsGrid, BsGridCell, BsGridCellWidget, BsGridRow } from '@whiteink/ngxb/grid';
@@ -82,6 +88,7 @@ export class GridStick {
   selector: 'bs-data-grid',
   exportAs: 'bsDataGrid',
   imports: [
+    ɵBsInnerField,
     BsContextMenu,
     BsGrid,
     BsGridCell,

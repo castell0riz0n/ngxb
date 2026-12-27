@@ -6468,4 +6468,7 @@ export interface ɵShortcut {
     aria: Signal<null | string>;
     label: Signal<string>;
 }
+export declare class ɵBsInnerField {
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵBsInnerField, "[bsInnerField]", never, {}, {}, never, never, true, never>;
+}
 export {};

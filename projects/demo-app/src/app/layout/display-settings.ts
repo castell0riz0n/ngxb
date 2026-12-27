@@ -10,6 +10,7 @@ import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings'
     <label>
       Calendar
       <select
+        name="calendar"
         class="form-control form-control-sm form-control-caret"
         (change)="setCalendar($event)"
       >
@@ -22,7 +23,11 @@ import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings'
     </label>
     <label>
       Language
-      <select class="form-control form-control-sm form-control-caret" (change)="setLocale($event)">
+      <select
+        name="locale"
+        class="form-control form-control-sm form-control-caret"
+        (change)="setLocale($event)"
+      >
         @for (locale of locales; track locale.id) {
           <option
             [value]="locale.id"
@@ -36,14 +41,22 @@ import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings'
     </label>
     <label>
       Direction
-      <select class="form-control form-control-sm form-control-caret" (change)="setDir($event)">
+      <select
+        name="dir"
+        class="form-control form-control-sm form-control-caret"
+        (change)="setDir($event)"
+      >
         <option value="ltr" [selected]="settings.dir() === 'ltr'">Left to right</option>
         <option value="rtl" [selected]="settings.dir() === 'rtl'">Right to left</option>
       </select>
     </label>
     <label>
       Theme
-      <select class="form-control form-control-sm form-control-caret" (change)="setTheme($event)">
+      <select
+        name="theme"
+        class="form-control form-control-sm form-control-caret"
+        (change)="setTheme($event)"
+      >
         <option value="auto" [selected]="settings.theme() === 'auto'">Same as system</option>
         <option value="light" [selected]="settings.theme() === 'light'">Light</option>
         <option value="dark" [selected]="settings.theme() === 'dark'">Dark</option>
@@ -51,7 +64,11 @@ import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings'
     </label>
     <label>
       Colours
-      <select class="form-control form-control-sm form-control-caret" (change)="setPreset($event)">
+      <select
+        name="preset"
+        class="form-control form-control-sm form-control-caret"
+        (change)="setPreset($event)"
+      >
         <option value="none" [selected]="settings.look().preset === 'none'">Bootstrap</option>
         <option value="signal" [selected]="settings.look().preset === 'signal'">Signal</option>
         <option value="slate-indigo" [selected]="settings.look().preset === 'slate-indigo'">
@@ -61,7 +78,11 @@ import { CALENDARS, DemoSettings, Focus, Preset, Theme } from '../core/settings'
     </label>
     <label>
       Focus
-      <select class="form-control form-control-sm form-control-caret" (change)="setFocus($event)">
+      <select
+        name="focus"
+        class="form-control form-control-sm form-control-caret"
+        (change)="setFocus($event)"
+      >
         <option value="ring" [selected]="settings.look().focus === 'ring'">A ring</option>
         <option value="fill" [selected]="settings.look().focus === 'fill'">Filled, no ring</option>
       </select>

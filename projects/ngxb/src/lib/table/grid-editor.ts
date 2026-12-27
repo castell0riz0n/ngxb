@@ -1,3 +1,4 @@
+import { ɵBsInnerField } from '@whiteink/ngxb';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -20,7 +21,14 @@ import type { BsGridColumnType, BsGridOption } from './query';
 /** The field of a cell that someone edits, drawn after the type of its column. */
 @Component({
   selector: 'bs-grid-editor',
-  imports: [BsInputDatepicker, BsMultiselect, BsNumberInput, BsSelect, NgTemplateOutlet],
+  imports: [
+    ɵBsInnerField,
+    BsInputDatepicker,
+    BsMultiselect,
+    BsNumberInput,
+    BsSelect,
+    NgTemplateOutlet,
+  ],
   template: `
     @if (slot(); as slot) {
       <ng-container [ngTemplateOutlet]="slot.template" [ngTemplateOutletContext]="context()" />
@@ -28,6 +36,7 @@ import type { BsGridColumnType, BsGridOption } from './query';
       @switch (kind()) {
         @case ('number') {
           <input
+            bsInnerField
             bsNumberInput
             class="form-control form-control-sm"
             [locale]="locale()"
@@ -39,6 +48,7 @@ import type { BsGridColumnType, BsGridOption } from './query';
         }
         @case ('date') {
           <input
+            bsInnerField
             bsDatepicker
             class="form-control form-control-sm"
             [class.is-invalid]="isRefused()"
@@ -51,6 +61,7 @@ import type { BsGridColumnType, BsGridOption } from './query';
         }
         @case ('text') {
           <input
+            bsInnerField
             class="form-control form-control-sm"
             autocomplete="off"
             [attr.aria-label]="label()"

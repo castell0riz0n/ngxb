@@ -9,7 +9,7 @@ import { BsCountdown, BsCountdownLayout } from '@whiteink/ngxb/countdown';
     <div class="d-flex flex-wrap gap-3 mb-3">
       <label>
         Layout
-        <select class="form-control" [(ngModel)]="layout">
+        <select name="layout" class="form-control" [(ngModel)]="layout">
           @for (value of layouts; track value) {
             <option>{{ value }}</option>
           }
@@ -17,7 +17,7 @@ import { BsCountdown, BsCountdownLayout } from '@whiteink/ngxb/countdown';
       </label>
       <label>
         Format
-        <select class="form-control" [(ngModel)]="format">
+        <select name="format" class="form-control" [(ngModel)]="format">
           @for (value of formats; track value) {
             <option>{{ value }}</option>
           }
@@ -25,7 +25,7 @@ import { BsCountdown, BsCountdownLayout } from '@whiteink/ngxb/countdown';
       </label>
       <label>
         Digits
-        <select class="form-control" [(ngModel)]="locale">
+        <select name="locale" class="form-control" [(ngModel)]="locale">
           <option value="en-US">0123</option>
           <option value="fa-IR">۰۱۲۳</option>
           <option value="ar-EG">٠١٢٣</option>

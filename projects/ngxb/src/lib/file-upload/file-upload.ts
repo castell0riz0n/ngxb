@@ -31,7 +31,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵActiveTemplate, ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
+import { ɵBsInnerField, ɵActiveTemplate, ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
 import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsCircularProgress, BsCircularProgressStatus } from '@whiteink/ngxb/progress';
 import { Subscription } from 'rxjs';
@@ -82,7 +82,7 @@ let count = 0;
 @Component({
   selector: 'bs-file-upload',
   exportAs: 'bsFileUpload',
-  imports: [BsCircularProgress, NgTemplateOutlet],
+  imports: [ɵBsInnerField, BsCircularProgress, NgTemplateOutlet],
   templateUrl: './file-upload.html',
   styleUrl: './file-upload.css',
   providers: [

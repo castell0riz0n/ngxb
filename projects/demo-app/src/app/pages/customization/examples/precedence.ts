@@ -29,7 +29,7 @@ export class ExamArea {
 
     <label class="d-block mt-4">
       appearance of the second
-      <select class="form-control" [(ngModel)]="own">
+      <select name="own" class="form-control" [(ngModel)]="own">
         <option value="">none, so the nearest settings</option>
         <option>default</option>
         <option>minimal</option>

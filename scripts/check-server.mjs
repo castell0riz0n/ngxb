@@ -98,8 +98,6 @@ async function check(id, viewport) {
     });
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('console', (message) => {
-      // An example shows what an avatar does without its picture.
-      if (message.location().url.endsWith('/missing.png')) return;
       if (['error', 'warning'].includes(message.type())) problems.push(message.text());
     });
     const address = `http://127.0.0.1:${server.address().port}/${id}`;

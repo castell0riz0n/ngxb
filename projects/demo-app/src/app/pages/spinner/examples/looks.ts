@@ -16,7 +16,7 @@ import { BsSpinner, BsSpinnerOptions } from '@whiteink/ngxb/spinner';
         </select>
       </div>
       <label class="d-flex gap-2 mb-2">
-        <input type="checkbox" class="check" [(ngModel)]="isLoading" />
+        <input name="isLoading" type="checkbox" class="check" [(ngModel)]="isLoading" />
         Loading
       </label>
     </div>

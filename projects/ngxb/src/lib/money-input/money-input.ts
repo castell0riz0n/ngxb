@@ -24,7 +24,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
+import { ɵBsInnerField, ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import {
   BsNumberField,
   BsNumberInput,
@@ -128,7 +128,7 @@ export class BsCurrencySymbol implements PipeTransform {
 @Component({
   selector: 'bs-money-input',
   exportAs: 'bsMoneyField',
-  imports: [BsNumberField, NgTemplateOutlet],
+  imports: [ɵBsInnerField, BsNumberField, NgTemplateOutlet],
   templateUrl: './money-input.html',
   styles: `
     :host {

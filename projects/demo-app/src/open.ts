@@ -46,7 +46,7 @@ class Content {}
     <h1>Opened</h1>
     <button type="button" bsTooltip="Text">Tooltip</button>
     <button type="button" bsPopover="Text">Popover</button>
-    <input bsDatepicker aria-label="Date" />
+    <input name="date" bsDatepicker aria-label="Date" />
     <bs-combobox aria-label="Room" [options]="['Single', 'Double']" />
     <div class="carousel" bsCarousel aria-label="Rooms">
       <div class="carousel-inner">

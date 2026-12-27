@@ -21,6 +21,7 @@ import { BsGrid, BsGridCell, BsGridCellWidget, BsGridRow } from '@whiteink/ngxb/
               <td bsGridCell>
                 <div bsGridCellWidget widgetType="editable" [focusTarget]="seats">
                   <input
+                    [name]="'seats-' + trip.to"
                     #seats
                     class="form-control form-control-sm"
                     style="width: 5rem"

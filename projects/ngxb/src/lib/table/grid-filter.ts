@@ -1,3 +1,4 @@
+import { ɵBsInnerField } from '@whiteink/ngxb';
 import {
   Component,
   computed,
@@ -23,11 +24,19 @@ import type {
 /** The filter of one column, drawn after its type. */
 @Component({
   selector: 'bs-grid-filter',
-  imports: [BsInputDatepicker, BsMultiselect, BsNumberInput, BsSearchInput, BsSelect],
+  imports: [
+    ɵBsInnerField,
+    BsInputDatepicker,
+    BsMultiselect,
+    BsNumberInput,
+    BsSearchInput,
+    BsSelect,
+  ],
   template: `
     @switch (type()) {
       @case ('number') {
         <select
+          bsInnerField
           class="form-control form-control-sm"
           [attr.aria-label]="labels().comparison"
           (change)="setOperator($event)"
@@ -37,6 +46,7 @@ import type {
           }
         </select>
         <input
+          bsInnerField
           bsNumberInput
           class="form-control form-control-sm"
           [locale]="locale()"
@@ -46,6 +56,7 @@ import type {
         />
         @if (operator() === 'between') {
           <input
+            bsInnerField
             bsNumberInput
             class="form-control form-control-sm"
             [locale]="locale()"
@@ -69,6 +80,7 @@ import type {
       }
       @case ('date') {
         <input
+          bsInnerField
           bsDatepicker
           mode="range"
           class="form-control form-control-sm"
@@ -91,6 +103,7 @@ import type {
       }
       @case ('text') {
         <input
+          bsInnerField
           bsSearchInput
           class="form-control form-control-sm"
           [attr.aria-label]="label()"

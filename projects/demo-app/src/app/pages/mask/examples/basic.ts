@@ -10,6 +10,7 @@ import { BsMask } from '@whiteink/ngxb/mask';
       id="phone"
       class="form-control"
       type="tel"
+      autocomplete="tel"
       placeholder="(021) 555-0123"
       bsMask="(000) 000-0000"
       [(value)]="phone"

@@ -17,7 +17,7 @@ import {
     <div class="d-flex flex-wrap gap-3 mb-3">
       <label>
         Position
-        <select class="form-control" [(ngModel)]="position">
+        <select name="position" class="form-control" [(ngModel)]="position">
           @for (value of positions; track value) {
             <option>{{ value }}</option>
           }
@@ -25,7 +25,7 @@ import {
       </label>
       <label>
         Direction
-        <select class="form-control" [(ngModel)]="direction">
+        <select name="direction" class="form-control" [(ngModel)]="direction">
           @for (value of directions; track value) {
             <option>{{ value }}</option>
           }
@@ -33,7 +33,7 @@ import {
       </label>
       <label>
         Trigger
-        <select class="form-control" [(ngModel)]="trigger">
+        <select name="trigger" class="form-control" [(ngModel)]="trigger">
           @for (value of triggers; track value) {
             <option>{{ value }}</option>
           }
@@ -41,21 +41,21 @@ import {
       </label>
       <label>
         Scope
-        <select class="form-control" [(ngModel)]="scope">
+        <select name="scope" class="form-control" [(ngModel)]="scope">
           <option>container</option>
           <option>viewport</option>
         </select>
       </label>
       <label>
         Text
-        <select class="form-control" [(ngModel)]="dir">
+        <select name="dir" class="form-control" [(ngModel)]="dir">
           <option>ltr</option>
           <option>rtl</option>
         </select>
       </label>
     </div>
     <label class="d-flex gap-2 mb-3">
-      <input type="checkbox" class="check" [(ngModel)]="backdrop" />
+      <input name="backdrop" type="checkbox" class="check" [(ngModel)]="backdrop" />
       Darken the page
     </label>
     <div class="box position-relative border rounded-3" [dir]="dir()">

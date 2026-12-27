@@ -1,3 +1,4 @@
+import { ɵBsInnerField } from '@whiteink/ngxb';
 import { NgTemplateOutlet } from '@angular/common';
 import { Tree, TreeItem, TreeItemGroup } from '@angular/aria/tree';
 import {
@@ -45,7 +46,7 @@ export class BsTreeNode<T = unknown> {
 /** Things inside other things, to open, close and choose. */
 @Component({
   selector: 'bs-tree',
-  imports: [NgTemplateOutlet, TreeItem, TreeItemGroup],
+  imports: [ɵBsInnerField, NgTemplateOutlet, TreeItem, TreeItemGroup],
   hostDirectives: [
     {
       directive: Tree,
@@ -87,6 +88,7 @@ export class BsTreeNode<T = unknown> {
           @if (checkboxes()) {
             <!-- In no form, which would untick it when it is reset. -->
             <input
+              bsInnerField
               type="checkbox"
               form=""
               class="check"

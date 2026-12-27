@@ -6,7 +6,13 @@ import { BsButton } from '@whiteink/ngxb/button';
   imports: [BsButton],
   template: `
     <label class="d-flex gap-2 mb-3">
-      <input type="checkbox" class="check" [checked]="isBusy()" (change)="isBusy.set(!isBusy())" />
+      <input
+        name="isBusy"
+        type="checkbox"
+        class="check"
+        [checked]="isBusy()"
+        (change)="isBusy.set(!isBusy())"
+      />
       Busy
     </label>
     <div class="d-flex flex-wrap align-items-center gap-2">

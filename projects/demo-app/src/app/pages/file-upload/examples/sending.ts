@@ -22,11 +22,17 @@ import { concatMap, delay, endWith, from, of, throwError } from 'rxjs';
         Cancel all
       </button>
       <label class="d-flex align-items-center gap-2">
-        <input class="check" type="checkbox" checked (change)="isAuto.set(!isAuto())" />
+        <input
+          name="isAuto"
+          class="check"
+          type="checkbox"
+          checked
+          (change)="isAuto.set(!isAuto())"
+        />
         Send at once
       </label>
       <label class="d-flex align-items-center gap-2">
-        <input class="check" type="checkbox" (change)="isBroken.set(!isBroken())" />
+        <input name="isBroken" class="check" type="checkbox" (change)="isBroken.set(!isBroken())" />
         Let it fail
       </label>
     </div>

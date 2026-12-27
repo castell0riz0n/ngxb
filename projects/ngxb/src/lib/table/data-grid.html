@@ -42,6 +42,7 @@
     }
     @if (showSearch()) {
       <input
+        bsInnerField
         bsSearchInput
         class="form-control form-control-sm search"
         [placeholder]="labels.search"
@@ -88,6 +89,7 @@
           <td bsGridCell class="tool" [bsStick]="0">
             @if (selectable() === 'multiple' && rows().length) {
               <input
+                bsInnerField
                 type="checkbox"
                 class="check"
                 bsGridCellWidget
@@ -278,6 +280,7 @@
             @if (selectable()) {
               <td bsGridCell class="tool" [bsStick]="0">
                 <input
+                  bsInnerField
                   type="checkbox"
                   class="check"
                   bsGridCellWidget
