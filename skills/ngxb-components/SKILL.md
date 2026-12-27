@@ -205,6 +205,23 @@ Settings: `provideBsConfig({ dialog: … })`, a `BsDialogConfig & BsConfirmClass
 
 Also: `BsDialogService`, `BsActiveDialog`.
 
+## @whiteink/ngxb/directives
+
+Click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadows, lazy pictures.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsAutoFocus` | `[bsAutoFocus]` | `bsAutoFocus` `focusDelay` `focusSelect` |  |
+| `BsClickOutside` | `[bsClickOutside]` | `ignoreElements` | `bsClickOutside` |
+| `BsDebounceClick` | `[bsDebounceClick]` | `debounceTime` | `bsDebounceClick` |
+| `BsIntersection` | `[bsIntersection]` | `root` `rootMargin` `threshold` `once` | `bsIntersection` |
+| `BsLazyImg` | `img[bsLazyImg]` | `bsLazyImg*` `placeholder` `fallback` `fadeTime` |  |
+| `BsLongPress` | `[bsLongPress]` | `pressTime` `moveThreshold` | `bsLongPress` |
+| `BsNumericOnly` | `input[bsNumericOnly]` | `allowDecimal` `allowNegative` |  |
+| `BsResizeObserver` | `[bsResizeObserver]` | `throttleTime` `debounceTime` | `bsResizeObserver` |
+| `BsScrollShadow` | `[bsScrollShadow]` |  |  |
+| `BsTrim` | `input[bsTrim], textarea[bsTrim]` |  |  |
+
 ## @whiteink/ngxb/drawer
 
 Panels from a side of the window, also for a navbar that collapses.

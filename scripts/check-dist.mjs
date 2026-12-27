@@ -22,7 +22,7 @@ if (/@whiteink\/ngxb\/(?:table|datepicker)/.test(grid)) {
   process.exit(1);
 }
 // Calendars are large, and these are for every app.
-for (const name of ['services']) {
+for (const name of ['directives', 'services']) {
   if (
     /@whiteink\/ngxb\/datepicker/.test(
       readFileSync(`${DIST}/fesm2022/whiteink-ngxb-${name}.mjs`, 'utf8'),

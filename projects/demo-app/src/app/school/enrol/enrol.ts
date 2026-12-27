@@ -14,6 +14,7 @@ import { BsCountdown } from '@whiteink/ngxb/countdown';
 import { BsAutocomplete } from '@whiteink/ngxb/autocomplete';
 import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
+import { BsTrim } from '@whiteink/ngxb/directives';
 import { BsFileUpload, BsUploadEvent, BsUploadFile, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { BsMask } from '@whiteink/ngxb/mask';
 import { BsMoney, BsMoneyField } from '@whiteink/ngxb/money-input';
@@ -63,6 +64,7 @@ const CODE = '123456';
     BsStrength,
     BsTagsInput,
     BsTimeField,
+    BsTrim,
     FormField,
   ],
   templateUrl: './enrol.html',
