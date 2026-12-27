@@ -1,19 +1,13 @@
 import { computed, inject, Service, signal } from '@angular/core';
+import { BsDateTimeFormatOptions, BsDateTimeService } from '@whiteink/ngxb/datetime';
 import { DemoSettings } from '../core/settings';
 import { GROUPS, LESSONS, SCHOOL_DAYS, Student, STUDENTS, TODAY } from './data';
-
-/** What `Intl` calls the calendars of the datepicker. */
-const NAMES: Record<string, string> = {
-  gregorian: 'gregory',
-  jalali: 'persian',
-  hijri: 'islamic-civil',
-  hebrew: 'hebrew',
-};
 
 /** The data of the school. It stands in for a server, and forgets everything with the page. */
 @Service()
 export class School {
   private readonly settings = inject(DemoSettings);
+  private readonly dates = inject(BsDateTimeService);
   readonly students = signal(STUDENTS);
   /** The numbers of those whose guardians were told that they are not here. */
   readonly told = signal<readonly string[]>([]);
@@ -73,13 +67,14 @@ export class School {
   }
 
   /** A day such as '2026-12-18', in the language and the calendar that the header has. */
-  print(day: string, options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }): string {
+  print(day: string, options: BsDateTimeFormatOptions = { dateStyle: 'medium' }): string {
     const locale = this.settings.locale();
-    const calendar = NAMES[this.settings.calendar().id];
-    return new Intl.DateTimeFormat(`${locale === 'en' ? 'en-GB' : locale}-u-ca-${calendar}`, {
+    return this.dates.format(day, {
       ...options,
-      timeZone: 'UTC',
-    }).format(new Date(`${day}T12:00Z`));
+      locale: locale === 'en' ? 'en-GB' : locale,
+      calendar: this.settings.calendar(),
+      useUtc: true,
+    });
   }
 }
 

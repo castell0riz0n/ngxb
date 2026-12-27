@@ -59,6 +59,7 @@
     "./copy-button": "./src/lib/copy-button/public-api.ts",
     "./countdown": "./src/lib/countdown/public-api.ts",
     "./datepicker": "./src/lib/datepicker/public-api.ts",
+    "./datetime": "./src/lib/datetime/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",
     "./drawer": "./src/lib/drawer/public-api.ts",
     "./empty-state": "./src/lib/empty-state/public-api.ts",

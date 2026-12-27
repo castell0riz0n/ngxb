@@ -62,5 +62,6 @@ export const WORDS: Record<string, string[]> = {
   button: ['loading', 'async', 'toggle', 'pressed'],
   avatar: ['user', 'picture', 'initials', 'status'],
   'css-only': ['chips', 'togglers', 'badges'],
+  datetime: ['time zone', 'utc', 'calendar', 'jalali', 'hijri', 'relative time', 'intl'],
   services: ['storage', 'clipboard', 'breakpoint', 'hotkeys', 'csv', 'print', 'logger', 'idle'],
 };

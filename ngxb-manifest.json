@@ -5783,6 +5783,365 @@
       ]
     },
     {
+      "name": "datetime",
+      "import": "@whiteink/ngxb/datetime",
+      "description": "`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with nothing but `Intl`",
+      "config": {
+        "key": "datetime",
+        "type": "BsDateTimeConfig"
+      },
+      "exports": [
+        {
+          "name": "BsDateTimeService",
+          "kind": "service",
+          "description": "Dates and times between zones and calendars. The rules of the zones, also for summer time, come from `Intl`. When clocks go back, a time comes twice, and the first one counts. One that is left out in spring is as much later. What is no date throws a `RangeError`; ask `isValid()` before.",
+          "members": [
+            {
+              "name": "now",
+              "type": "Signal<Date>",
+              "description": "The time, new each minute and when people come back to the page. For “5 minutes ago”."
+            },
+            {
+              "name": "isValid",
+              "type": "(input: BsDateTimeInput | null | undefined) => input is BsDateTimeInput"
+            },
+            {
+              "name": "toUtc",
+              "type": "(input: BsDateTimeInput) => Date",
+              "description": "The moment. A text or parts without a zone are in UTC."
+            },
+            {
+              "name": "toUtcIso",
+              "type": "(input: BsDateTimeInput) => string",
+              "description": "For a server, such as `2026-12-27T05:24:00.000Z`."
+            },
+            {
+              "name": "toLocal",
+              "type": "(input: BsDateTimeInput, timeZone?: string | undefined) => Date",
+              "description": "The moment. A text or parts without a zone are what clocks show here, or in `timeZone`."
+            },
+            {
+              "name": "toLocalIso",
+              "type": "(input: BsDateTimeInput, timeZone?: string | undefined) => string",
+              "description": "With the offset, such as `2026-12-27T07:24:00+02:00`."
+            },
+            {
+              "name": "fromUtcToTimezone",
+              "type": "(input: BsDateTimeInput, timeZone: string, calendar?: BsDateTimeCalendar | undefined) => Required<Omit<BsDateTimeParts, \"calendar\">> & Pick<BsDateTimeParts, \"calendar\">",
+              "description": "What the calendar and the clocks show there. A text without a zone is in UTC."
+            },
+            {
+              "name": "fromTimezoneToUtc",
+              "type": "(wallClock: BsDateTimeParts | string, timeZone: string) => Date",
+              "description": "The moment at which clocks there show this."
+            },
+            {
+              "name": "convertCalendar",
+              "type": "(input: BsDateTimeInput, calendar: BsDateTimeCalendar, options?: BsZoneOptions | undefined) => BsCalendarDate",
+              "description": "The same day in another calendar."
+            },
+            {
+              "name": "format",
+              "type": "(input: BsDateTimeInput, options?: BsDateTimeFormatOptions | undefined) => string",
+              "description": "Takes the options of `Intl.DateTimeFormat`. Without any, it is a date and a time."
+            },
+            {
+              "name": "formatRelative",
+              "type": "(input: BsDateTimeInput, baseDate?: BsDateTimeInput | undefined, locale?: string | undefined, options?: RelativeTimeFormatOptions | undefined) => string",
+              "description": "Such as `2 hours ago`, or `in 3 days`. With `numeric: 'auto'` also `yesterday`."
+            },
+            {
+              "name": "getTimeZoneOffsetMinutes",
+              "type": "(date: BsDateTimeInput, timeZone?: string | undefined) => number",
+              "description": "How far clocks there are ahead of UTC: 210 in Tehran, and -300 in New York in winter."
+            },
+            {
+              "name": "getBrowserTimeZone",
+              "type": "() => string",
+              "description": "On a server, that of the server."
+            },
+            {
+              "name": "listSupportedTimeZones",
+              "type": "() => string[]"
+            },
+            {
+              "name": "isSameDay",
+              "type": "(a: BsDateTimeInput, b: BsDateTimeInput, options?: BsZoneOptions | undefined) => boolean",
+              "description": "Whether the calendar on the wall shows the same day for both."
+            },
+            {
+              "name": "startOfDay",
+              "type": "(input: BsDateTimeInput, options?: BsZoneOptions | undefined) => Date",
+              "description": "The first moment of the day. It is 1:00 where clocks go forward at midnight."
+            },
+            {
+              "name": "endOfDay",
+              "type": "(input: BsDateTimeInput, options?: BsZoneOptions | undefined) => Date",
+              "description": "The last millisecond of the day."
+            },
+            {
+              "name": "add",
+              "type": "(input: BsDateTimeInput, amount: number, unit: BsTimeUnit, { calendar, ...options }?: BsAddOptions | undefined) => Date",
+              "description": "Days and more keep the time that clocks show, also over the change to summer time. The 31st becomes the last day of a shorter month. Hours and less are exact."
+            }
+          ]
+        },
+        {
+          "name": "BsAddOptions",
+          "kind": "interface",
+          "code": "interface BsAddOptions extends BsZoneOptions {\n    /** Whose months and years are added. Default is that of the settings, or else the Gregorian. */\n    calendar?: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsCalendarDate",
+          "kind": "interface",
+          "description": "A date that says what it counts in, so that it can be given back to the service.",
+          "code": "interface BsCalendarDate extends BsDateStruct {\n    calendar: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsDateTimeConfig",
+          "kind": "interface",
+          "code": "interface BsDateTimeConfig {\n    /** Where clocks count, such as `'Asia/Tehran'`. Default is where the browser is, or the server. */\n    timeZone?: string;\n    /** What dates are written in. Default is what people with the locale use. */\n    calendar?: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsDateTimeFormatOptions",
+          "kind": "interface",
+          "code": "interface BsDateTimeFormatOptions extends BsZoneOptions, Omit<Intl.DateTimeFormatOptions, 'calendar' | 'timeZone'> {\n    /**\n     * Default is that of the settings, or else what people with this locale use. The offset of a\n     * `BsCalendarHijri` does not count here.\n     */\n    calendar?: BsDateTimeCalendar;\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
+        },
+        {
+          "name": "BsDateTimeParts",
+          "kind": "interface",
+          "description": "What a calendar and a clock on the wall show. What is left out of the time is 0.",
+          "code": "interface BsDateTimeParts extends BsDateStruct {\n    hour?: number;\n    minute?: number;\n    second?: number;\n    millisecond?: number;\n    /** What the date counts in. Default is the Gregorian calendar. */\n    calendar?: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsZoneOptions",
+          "kind": "interface",
+          "code": "interface BsZoneOptions {\n    /** Such as `'Europe/Berlin'`. Default is that of the settings, or else where the browser is. */\n    timeZone?: string;\n    /** The same as `timeZone: 'UTC'`. */\n    useUtc?: boolean;\n}"
+        },
+        {
+          "name": "BsCalendarName",
+          "kind": "type",
+          "description": "The names of `Intl`, and those of the datepicker.",
+          "code": "type BsCalendarName = keyof typeof NAMES;"
+        },
+        {
+          "name": "BsDateTimeCalendar",
+          "kind": "type",
+          "description": "A name, or a calendar of the datepicker.",
+          "code": "type BsDateTimeCalendar = BsCalendarInput | BsCalendarName;"
+        },
+        {
+          "name": "BsDateTimeInput",
+          "kind": "type",
+          "description": "A number is in milliseconds, and `unix` in seconds. A text is ISO 8601, such as `2026-12-27T07:24:00+02:00`, or `2026/12/27 07:24`, with digits of any script.",
+          "code": "type BsDateTimeInput = BsDateTimeParts | Date | number | string | {\n    unix: number;\n};"
+        },
+        {
+          "name": "BsTimeUnit",
+          "kind": "type",
+          "code": "type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'second' | 'week' | 'year';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "What it reads",
+          "text": "What is no date throws a RangeError. Ask isValid() before.",
+          "columns": [
+            "Input",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Date",
+              ""
+            ],
+            [
+              "number",
+              "Milliseconds since 1970, as with Date."
+            ],
+            [
+              "{ unix: number }",
+              "Seconds since 1970."
+            ],
+            [
+              "'2026-12-27T05:24:00Z', '2026-12-27T07:24:00+02:00'",
+              "A moment."
+            ],
+            [
+              "'2026-12-27', '2026/12/27 07:24'",
+              "What clocks show in the time zone that counts. Digits may be Persian or Arabic, but the date is Gregorian."
+            ],
+            [
+              "{ year, month, day, hour, minute, second, millisecond, calendar }",
+              "The same as parts, in any calendar. The time and the calendar can be left out."
+            ]
+          ]
+        },
+        {
+          "title": "BsDateTimeService",
+          "text": "timeZone is that of the settings, or else where the browser is. useUtc: true is the same as UTC.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "toUtc, toUtcIso",
+              "(input) => Date, string",
+              "What has no zone is read in UTC."
+            ],
+            [
+              "toLocal, toLocalIso",
+              "(input, timeZone?) => Date, string",
+              "What has no zone is read here, or in timeZone. The text has the offset."
+            ],
+            [
+              "fromUtcToTimezone",
+              "(input, timeZone, calendar?) => BsDateTimeParts",
+              "What the calendar and the clocks show there."
+            ],
+            [
+              "fromTimezoneToUtc",
+              "(wallClock, timeZone) => Date",
+              "And back."
+            ],
+            [
+              "convertCalendar",
+              "(input, calendar, { timeZone, useUtc }?) => BsCalendarDate",
+              "Year, month and day in another calendar."
+            ],
+            [
+              "format",
+              "(input, { calendar, locale, timeZone, useUtc, ...options }?) => string",
+              "The options are those of Intl.DateTimeFormat. Without any, it writes a date and a time."
+            ],
+            [
+              "formatRelative",
+              "(input, baseDate?, locale?, options?) => string",
+              "Such as 2 hours ago. With { numeric: 'auto' } also yesterday."
+            ],
+            [
+              "add",
+              "(input, amount, unit, { calendar, timeZone }?) => Date",
+              "From day on, clocks show the same time after it. Hours and less are exact."
+            ],
+            [
+              "startOfDay, endOfDay",
+              "(input, options?) => Date",
+              "The first and the last moment."
+            ],
+            [
+              "isSameDay",
+              "(a, b, options?) => boolean",
+              ""
+            ],
+            [
+              "isValid",
+              "(input) => boolean",
+              ""
+            ],
+            [
+              "now",
+              "Signal<Date>",
+              "New each minute, and when people come back to the page."
+            ],
+            [
+              "getTimeZoneOffsetMinutes",
+              "(date, timeZone?) => number",
+              "210 in Tehran."
+            ],
+            [
+              "getBrowserTimeZone",
+              "() => string",
+              ""
+            ],
+            [
+              "listSupportedTimeZones",
+              "() => string[]",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "Calendars",
+          "text": "Everywhere, a calendar of the datepicker can stand in place of a name.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "'gregorian', 'gregory'",
+              ""
+            ],
+            [
+              "'persian', 'jalali'",
+              ""
+            ],
+            [
+              "'islamic-civil', 'islamic', 'hijri'",
+              "The one with fixed rules."
+            ],
+            [
+              "'islamic-umalqura'",
+              "The one of Saudi Arabia, from 1300 to 1600."
+            ],
+            [
+              "'hebrew'",
+              "Month 1 is Tishri."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ datetime })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "timeZone",
+              "string",
+              "For the whole app. Set it if a server draws your pages, since its clocks may be elsewhere."
+            ],
+            [
+              "calendar",
+              "BsCalendarName | BsCalendar",
+              "Default is what people with the locale use."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "zones",
+          "title": "One moment, many clocks",
+          "text": "fromTimezoneToUtc reads what clocks show somewhere. format and toLocalIso write the moment as others see it.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-zones-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <div>\n        <label class=\"form-label\" for=\"zones-text\">The meeting is at</label>\n        <input\n          class=\"form-control\"\n          type=\"datetime-local\"\n          id=\"zones-text\"\n          [value]=\"text()\"\n          (input)=\"text.set($any($event.target).value)\"\n        />\n      </div>\n      <div>\n        <label class=\"form-label\" for=\"zones-zone\">on the clocks in</label>\n        <select class=\"form-control\" id=\"zones-zone\" (change)=\"zone.set($any($event.target).value)\">\n          @for (name of names; track name) {\n            <option [value]=\"name\" [selected]=\"name === zone()\">{{ name }}</option>\n          }\n        </select>\n      </div>\n    </div>\n    @if (moment(); as moment) {\n      <table class=\"table mb-0\">\n        <tbody>\n          @for (name of shown; track name) {\n            <tr>\n              <th scope=\"row\">{{ name }}</th>\n              <td>{{ dates.format(moment, { timeZone: name }) }}</td>\n              <td>\n                <code>{{ dates.toLocalIso(moment, name) }}</code>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    } @else {\n      <p class=\"mb-0\">Choose a date and a time.</p>\n    }\n  `,\n})\nexport class ZonesExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly names = this.dates.listSupportedTimeZones();\n  protected readonly shown = ['UTC', 'Europe/Berlin', 'Asia/Tehran', 'America/New_York'];\n  protected readonly text = signal('2026-12-27T10:00');\n  protected readonly zone = signal('Europe/Berlin');\n  protected readonly moment = computed(() =>\n    this.dates.isValid(this.text()) ? this.dates.fromTimezoneToUtc(this.text(), this.zone()) : null,\n  );\n}\n"
+        },
+        {
+          "id": "calendars",
+          "title": "One day in five calendars",
+          "text": "convertCalendar gives year, month and day. Give them back to the service, and it knows what they count in. Umm al-Qura is the calendar of Saudi Arabia.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-calendars-example',\n  template: `\n    <label class=\"form-label\" for=\"calendars-day\">Day</label>\n    <input\n      class=\"form-control mb-3\"\n      type=\"date\"\n      id=\"calendars-day\"\n      [value]=\"day()\"\n      (input)=\"day.set($any($event.target).value)\"\n    />\n    <table class=\"table mb-0\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Calendar</th>\n          <th scope=\"col\">convertCalendar</th>\n          <th scope=\"col\">format</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (row of rows(); track row.calendar) {\n          <tr>\n            <td>{{ row.calendar }}</td>\n            <td>{{ row.date.year }}, {{ row.date.month }}, {{ row.date.day }}</td>\n            <td>\n              <bdi>{{ row.text }}</bdi>\n            </td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class CalendarsExample {\n  private readonly dates = inject(BsDateTimeService);\n  protected readonly day = signal('2026-12-27');\n  protected readonly rows = computed(() => {\n    const day = this.day();\n    if (!this.dates.isValid(day)) return [];\n    return (\n      [\n        ['gregorian', 'en'],\n        ['persian', 'fa'],\n        ['islamic-civil', 'ar-EG'],\n        ['islamic-umalqura', 'ar-SA'],\n        ['hebrew', 'he'],\n      ] as const\n    ).map(([calendar, locale]) => ({\n      calendar,\n      date: this.dates.convertCalendar(day, calendar),\n      text: this.dates.format(day, { calendar, locale, dateStyle: 'full' }),\n    }));\n  });\n}\n"
+        },
+        {
+          "id": "relative",
+          "title": "How long ago",
+          "text": "With now, a signal that goes on each minute, these texts stay true while people read.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-relative-example',\n  template: `\n    <ul class=\"mb-0\">\n      @for (moment of moments; track moment) {\n        <li>\n          {{ dates.formatRelative(moment, dates.now()) }},\n          <bdi lang=\"fa\">{{ dates.formatRelative(moment, dates.now(), 'fa') }}</bdi>\n        </li>\n      }\n    </ul>\n  `,\n})\nexport class RelativeExample {\n  protected readonly dates = inject(BsDateTimeService);\n  private readonly start = new Date();\n  protected readonly moments = [\n    this.start,\n    this.dates.add(this.start, -2, 'hour'),\n    this.dates.add(this.start, 3, 'day'),\n    this.dates.add(this.start, -2, 'month'),\n  ];\n}\n"
+        },
+        {
+          "id": "summer-time",
+          "title": "The night when clocks go forward",
+          "text": "A day later is the same time on the clock, and 24 hours later is not. The 29th of March 2026 has 23 hours in Berlin.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-summer-time-example',\n  template: `\n    <dl class=\"mb-0\">\n      @for (row of rows; track row.title) {\n        <dt>{{ row.title }}</dt>\n        <dd>\n          <code>{{ row.text }}</code>\n        </dd>\n      }\n    </dl>\n  `,\n})\nexport class SummerTimeExample {\n  private readonly dates = inject(BsDateTimeService);\n  protected readonly rows = [\n    { title: 'Saturday at noon', text: this.write(this.saturday()) },\n    { title: 'A day later', text: this.write(this.later(1, 'day')) },\n    { title: '24 hours later', text: this.write(this.later(24, 'hour')) },\n    { title: '2:30 in that night, which no clock shows', text: this.write(this.missing()) },\n    { title: 'How long that Sunday is', text: `${this.hours()} hours` },\n  ];\n\n  private saturday(): Date {\n    return this.dates.fromTimezoneToUtc('2026-03-28T12:00', 'Europe/Berlin');\n  }\n\n  private later(amount: number, unit: 'day' | 'hour'): Date {\n    return this.dates.add(this.saturday(), amount, unit, { timeZone: 'Europe/Berlin' });\n  }\n\n  private missing(): Date {\n    return this.dates.fromTimezoneToUtc('2026-03-29T02:30', 'Europe/Berlin');\n  }\n\n  private hours(): number {\n    const options = { timeZone: 'Europe/Berlin' };\n    const [start, end] = [\n      this.dates.startOfDay(this.missing(), options),\n      this.dates.endOfDay(this.missing(), options),\n    ];\n    return Math.round((end.getTime() - start.getTime()) / 3_600_000);\n  }\n\n  private write(moment: Date): string {\n    return this.dates.toLocalIso(moment, 'Europe/Berlin');\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "import": "@whiteink/ngxb/dialog",
       "description": "Dialogs in a template, or opened from code with a typed result",
