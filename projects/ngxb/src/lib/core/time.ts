@@ -11,6 +11,13 @@ export const ɵMINUTE = 60 * ɵSECOND;
 export const ɵHOUR = 60 * ɵMINUTE;
 export const ɵDAY = 24 * ɵHOUR;
 
+/** The usual days off where a week starts on that day. 1 = Monday … 7 = Sunday. */
+export function ɵweekendOf(firstDayOfWeek: number): number[] {
+  if (firstDayOfWeek === 1) return [6, 7];
+  if (firstDayOfWeek === 7) return [5, 6];
+  return [((firstDayOfWeek + 5) % 7) + 1];
+}
+
 const DATE_TIME =
   /^(\d{4})[-/](\d\d?)[-/](\d\d?)(?:[T ]+(\d\d?):(\d\d)(?::(\d\d)(?:[.,](\d{1,9}))?)?\s*(Z|[+-]\d\d(?::?\d\d)?)?)?$/i;
 

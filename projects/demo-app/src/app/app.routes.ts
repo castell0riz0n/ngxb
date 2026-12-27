@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { SECTIONS as HARBOUR } from './harbour/sections';
-import { PAGES, WITHOUT_ENTRY } from './pages';
+import { entryOf, PAGES } from './pages';
 import { SECTIONS } from './school/sections';
 
 export const routes: Routes = [
@@ -36,12 +36,12 @@ export const routes: Routes = [
       data: { place: id },
     })),
   },
-  ...PAGES.map(({ id, title, load }) => ({
-    path: id,
-    title: `${title} · NGXB`,
+  ...PAGES.map((page) => ({
+    path: page.id,
+    title: `${page.title} · NGXB`,
     loadComponent: () => import('./shared/component-page').then((module) => module.ComponentPage),
-    data: { heading: title, entry: WITHOUT_ENTRY.includes(id) ? '' : id },
-    resolve: { page: load },
+    data: { heading: page.title, entry: entryOf(page) },
+    resolve: { page: page.load },
   })),
   { path: '**', redirectTo: '' },
 ];

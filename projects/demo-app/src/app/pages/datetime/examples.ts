@@ -1,7 +1,9 @@
 import type { Example } from '../../shared/component-page';
 import { CalendarsExample } from './examples/calendars';
+import { DiffExample } from './examples/diff';
 import { RelativeExample } from './examples/relative';
 import { SummerTimeExample } from './examples/summer-time';
+import { WeekExample } from './examples/week';
 import { ZonesExample } from './examples/zones';
 import { SOURCES } from './sources';
 
@@ -12,6 +14,20 @@ export const EXAMPLES: Example[] = [
     text: 'fromTimezoneToUtc reads what clocks show somewhere. format and toLocalIso write the moment as others see it.',
     component: ZonesExample,
     source: SOURCES['zones'],
+  },
+  {
+    id: 'week',
+    title: 'The week, the weekday and the rest of a day',
+    text: 'The first of January 2027 is still in week 53 of 2026, so a week comes with its year. Weeks follow ISO 8601 where they begin on Monday. For other countries, set firstDayOfWeek and minimalDays.',
+    component: WeekExample,
+    source: SOURCES['week'],
+  },
+  {
+    id: 'diff',
+    title: 'How old, and from when to when',
+    text: 'diff counts whole units between two dates. startOf and endOf give the first and the last moment of a week, month, quarter or year.',
+    component: DiffExample,
+    source: SOURCES['diff'],
   },
   {
     id: 'calendars',

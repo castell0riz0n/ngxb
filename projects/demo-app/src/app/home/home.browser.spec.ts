@@ -55,6 +55,15 @@ describe('Home', () => {
     );
   });
 
+  it('leads to the services, from the top and with what each is for', async () => {
+    const home = await open(1280);
+    expect(home.querySelector('.actions a[href="/services"]')).not.toBeNull();
+    const links = [...home.querySelectorAll('[aria-labelledby=services] dt a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ['', '/datetime', '/pipes', '/directives'].map((path) => `/services${path}`),
+    );
+  });
+
   it('leads from the top to the table of the harbour', async () => {
     const home = await open(1280);
     const link = [...home.querySelectorAll('.actions a')].map((it) => it.getAttribute('href'));

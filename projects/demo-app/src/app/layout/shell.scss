@@ -53,6 +53,7 @@ header {
     align-items: center;
     padding-inline: 0.75rem;
     color: var(--bs-fg-2);
+    white-space: nowrap;
     text-decoration: none;
     border-block: 2px solid transparent;
     &:hover {
@@ -192,17 +193,21 @@ ul {
 }
 
 // The list has the same links.
-@media (width < 900px) {
+@media (width < 1024px) {
   .places {
     display: none;
   }
 }
 
-@media (width < 768px) {
+// Room for the links, or for the other buttons on a phone.
+@media (width < 768px) or (1024px <= width < 1152px) {
   .version,
   .name {
     display: none;
   }
+}
+
+@media (width < 768px) {
   footer {
     grid-template-columns: 1fr 1fr;
     gap: 2rem 1rem;

@@ -12,8 +12,9 @@ import {
   ɵtextToMs,
   ɵtoPlainDigits,
   ɵwallToMs,
+  ɵweekendOf,
 } from '@whiteink/ngxb';
-import type { BsDateStruct } from '@whiteink/ngxb/datepicker';
+import { BsCalendar, BsCalendarHebrew, BsDateStruct } from '@whiteink/ngxb/datepicker';
 import { BsDateTimeCalendar, toCalendar } from './calendars';
 
 /** What a calendar and a clock on the wall show. What is left out of the time is 0. */
@@ -56,14 +57,41 @@ export interface BsDateTimeFormatOptions
 }
 
 export interface BsAddOptions extends BsZoneOptions {
-  /** Whose months and years are added. Default is that of the settings, or else the Gregorian. */
+  /** Whose months and years count. Default is that of the settings, or else the Gregorian. */
   calendar?: BsDateTimeCalendar;
 }
 
+export interface BsWeekOptions extends BsAddOptions {
+  /** 1 = Monday … 7 = Sunday. Default is that of the calendar. */
+  firstDayOfWeek?: number;
+  /**
+   * How many of its days week 1 has in the new year, at least. Default is 4 where weeks begin on
+   * Monday, as in ISO 8601, and 1 elsewhere.
+   */
+  minimalDays?: number;
+}
+
+export interface BsNameOptions extends BsAddOptions {
+  /** Default `'long'`. */
+  style?: 'long' | 'short' | 'narrow';
+  /** Default is the `locale` of the app. */
+  locale?: string;
+}
+
+/** The number of a week, and the year that it counts in: 1 January can be in week 53 of the last. */
+export interface BsWeek {
+  year: number;
+  week: number;
+}
+
 export type BsTimeUnit =
-  'year' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | 'millisecond';
+  'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | 'millisecond';
+
+export type BsDateUnit = 'year' | 'quarter' | 'month' | 'week' | 'day';
 
 const EPOCH = toCalendar().toJulianDay({ year: 1970, month: 1, day: 1 });
+/** The one before 1970. */
+const MONDAY = EPOCH - 3;
 const EXACT: Partial<Record<BsTimeUnit, number>> = {
   hour: ɵHOUR,
   minute: ɵMINUTE,
@@ -91,6 +119,30 @@ const HEBREW: Record<string, Intl.DateTimeFormatOptions> = {
 
 // Creating an Intl formatter is slow, and a list on screen needs many alike.
 const formats = new Map<string, Intl.DateTimeFormat>();
+
+const weekdayOf = (day: number) => (((day % 7) + 7) % 7) + 1;
+const quarterOf = (month: number) => Math.min(4, Math.ceil(month / 3));
+
+function lengthOfYear(system: BsCalendar, year: number): number {
+  const [start, end] = [year, year + 1].map((it) =>
+    system.toJulianDay({ year: it, month: 1, day: 1 }),
+  );
+  return end - start;
+}
+
+function startOfWeek(system: BsCalendar, day: number, options: BsWeekOptions): number {
+  const first = options.firstDayOfWeek ?? system.getFirstDayOfWeek();
+  return day - ((weekdayOf(day) - first + 7) % 7);
+}
+
+/** The first day of week 1, which can be in the year before. */
+function firstWeek(system: BsCalendar, year: number, options: BsWeekOptions): number {
+  const first = options.firstDayOfWeek ?? system.getFirstDayOfWeek();
+  const { minimalDays = first === 1 ? 4 : 1 } = options;
+  const newYear = system.toJulianDay({ year, month: 1, day: 1 });
+  const start = startOfWeek(system, newYear, options);
+  return start + 7 - newYear >= minimalDays ? start : start + 7;
+}
 
 /**
  * Dates and times between zones and calendars. The rules of the zones, also for summer time, come
@@ -284,12 +336,206 @@ export class BsDateTimeService {
     const { day, time } = this.wall(ms, zone);
     const [count, period] = {
       year: [amount, 'y'] as const,
+      quarter: [3 * amount, 'm'] as const,
       month: [amount, 'm'] as const,
       week: [7 * amount, 'd'] as const,
       day: [amount, 'd'] as const,
     }[unit as 'day'];
     const next = system.toJulianDay(system.getNext(system.fromJulianDay(day), period, count));
     return new Date(ɵwallToMs((next - EPOCH) * ɵDAY + time, zone));
+  }
+
+  /**
+   * How many whole units it is from one to the other, and less than 0 if that is back. Of a
+   * birthday until now, `'year'` is the age. From 23:00 to 1:00 it is no whole day.
+   */
+  diff(
+    from: BsDateTimeInput,
+    to: BsDateTimeInput,
+    unit: BsTimeUnit,
+    options: BsAddOptions = {},
+  ): number {
+    const zone = this.zone(options);
+    const [start, end] = [this.toMs(from, zone), this.toMs(to, zone)];
+    const size = EXACT[unit];
+    // Adding 0 makes 0 of -0.
+    if (size) return Math.trunc((end - start) / size) + 0;
+    const { system, date } = this.find(start, options);
+    const year = lengthOfYear(system, date.year);
+    const days = {
+      year,
+      quarter: (3 * year) / system.getMonths(date.year),
+      month: year / system.getMonths(date.year),
+      week: 7,
+      day: 1,
+    }[unit as BsDateUnit];
+    const step = end < start ? -1 : 1;
+    const isOver = (count: number) =>
+      step * (this.add(start, count, unit, options).getTime() - end) > 0;
+    // Years and months differ in length, so this is only near it.
+    let count = Math.trunc((end - start) / ɵDAY / days);
+    while (count && isOver(count)) count -= step;
+    while (!isOver(count + step)) count += step;
+    return count + 0;
+  }
+
+  /** The first moment of the year, quarter, month, week or day. */
+  startOf(input: BsDateTimeInput, unit: BsDateUnit, options: BsWeekOptions = {}): Date {
+    return this.edge(input, unit, options, 0);
+  }
+
+  /** The last millisecond of it. */
+  endOf(input: BsDateTimeInput, unit: BsDateUnit, options: BsWeekOptions = {}): Date {
+    return new Date(this.edge(input, unit, options, 1).getTime() - 1);
+  }
+
+  /** Whether it is today there. */
+  isToday(input: BsDateTimeInput, options: BsZoneOptions = {}): boolean {
+    return this.isSameDay(input, new Date(), options);
+  }
+
+  /** 1 = Monday … 7 = Sunday, in every calendar. */
+  getWeekday(input: BsDateTimeInput, options: BsZoneOptions = {}): number {
+    return weekdayOf(this.find(input, options).day);
+  }
+
+  /** Such as `Sunday`. */
+  getWeekdayName(input: BsDateTimeInput, options: BsNameOptions = {}): string {
+    return this.nameDay(this.find(input, options).day, options);
+  }
+
+  /** All seven, from the first day of the week on. For the head of a table, or a list. */
+  getWeekdayNames(options: BsNameOptions & Pick<BsWeekOptions, 'firstDayOfWeek'> = {}): string[] {
+    const first = options.firstDayOfWeek ?? this.system(options).getFirstDayOfWeek();
+    return Array.from({ length: 7 }, (_, i) => this.nameDay(MONDAY + first - 1 + i, options));
+  }
+
+  /** Such as `December`. */
+  getMonthName(input: BsDateTimeInput, options: BsNameOptions = {}): string {
+    const { system, date } = this.find(input, options);
+    return this.nameMonth(system, date.year, date.month, options);
+  }
+
+  /** All of a year. A Hebrew one can have 13. Default is this year. */
+  getMonthNames(options: BsNameOptions & { year?: number } = {}): string[] {
+    const system = this.system(options);
+    const year = options.year ?? this.find(new Date(), options).date.year;
+    return Array.from({ length: system.getMonths(year) }, (_, i) =>
+      this.nameMonth(system, year, i + 1, options),
+    );
+  }
+
+  /** The ISO week, unless the calendar or the options begin weeks on another day than Monday. */
+  getWeek(input: BsDateTimeInput, options: BsWeekOptions = {}): BsWeek {
+    const { system, day, date } = this.find(input, options);
+    let { year } = date;
+    if (day < firstWeek(system, year, options)) year--;
+    else if (day >= firstWeek(system, year + 1, options)) year++;
+    return {
+      year,
+      week: (startOfWeek(system, day, options) - firstWeek(system, year, options)) / 7 + 1,
+    };
+  }
+
+  /** 52 or 53, of the year that the week of this day counts in. Fewer in calendars of the moon. */
+  getWeeksInYear(input: BsDateTimeInput, options: BsWeekOptions = {}): number {
+    const { year } = this.getWeek(input, options);
+    const [start, end] = [year, year + 1].map((it) => firstWeek(this.system(options), it, options));
+    return (end - start) / 7;
+  }
+
+  /** 1 to 4. The 13th month of a Hebrew leap year is in the last. */
+  getQuarter(input: BsDateTimeInput, options: BsAddOptions = {}): number {
+    return quarterOf(this.find(input, options).date.month);
+  }
+
+  /** From 1 on. */
+  getDayOfYear(input: BsDateTimeInput, options: BsAddOptions = {}): number {
+    const { system, day, date } = this.find(input, options);
+    return day - system.toJulianDay({ year: date.year, month: 1, day: 1 }) + 1;
+  }
+
+  getDaysInMonth(input: BsDateTimeInput, options: BsAddOptions = {}): number {
+    const { system, date } = this.find(input, options);
+    return system.getDaysInMonth(date.year, date.month);
+  }
+
+  getDaysInYear(input: BsDateTimeInput, options: BsAddOptions = {}): number {
+    const { system, date } = this.find(input, options);
+    return lengthOfYear(system, date.year);
+  }
+
+  /** Whether the year has a day more than others, or a month in the Hebrew calendar. */
+  isLeapYear(input: BsDateTimeInput, options: BsAddOptions = {}): boolean {
+    const { system, date } = this.find(input, options);
+    const days = lengthOfYear(system, date.year);
+    return days > 365 || (days === 355 && !(system instanceof BsCalendarHebrew));
+  }
+
+  /**
+   * Whether most people have it off: Saturday and Sunday, or Friday in the Jalali and Hijri
+   * calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` can say
+   * which, with 1 = Monday.
+   */
+  isWeekend(
+    input: BsDateTimeInput,
+    options: BsAddOptions & { weekendDays?: readonly number[] } = {},
+  ): boolean {
+    const { system, day } = this.find(input, options);
+    const off = options.weekendDays ?? ɵweekendOf(system.getFirstDayOfWeek());
+    return off.includes(weekdayOf(day));
+  }
+
+  private system({ calendar }: BsAddOptions): BsCalendar {
+    return toCalendar(calendar ?? this.config.calendar);
+  }
+
+  /** The day that the calendar on the wall shows there. */
+  private find(input: BsDateTimeInput, options: BsAddOptions) {
+    const zone = this.zone(options);
+    const system = this.system(options);
+    const { day } = this.wall(this.toMs(input, zone), zone);
+    return { zone, system, day, date: system.fromJulianDay(day) };
+  }
+
+  /** The start of the unit that is `later` units after this one. */
+  private edge(
+    input: BsDateTimeInput,
+    unit: BsDateUnit,
+    options: BsWeekOptions,
+    later: 0 | 1,
+  ): Date {
+    const { zone, system, day, date } = this.find(input, options);
+    const { year } = date;
+    const firstOf = (month: number) =>
+      month > system.getMonths(year)
+        ? system.toJulianDay({ year: year + 1, month: 1, day: 1 })
+        : system.toJulianDay({ year, month, day: 1 });
+    const quarter = quarterOf(date.month);
+    const start = {
+      year: () => system.toJulianDay({ year: year + later, month: 1, day: 1 }),
+      quarter: () => firstOf(later && quarter === 4 ? Infinity : 3 * (quarter - 1 + later) + 1),
+      month: () => firstOf(date.month + later),
+      week: () => startOfWeek(system, day, options) + 7 * later,
+      day: () => day + later,
+    }[unit]();
+    return new Date(ɵwallToMs((start - EPOCH) * ɵDAY, zone));
+  }
+
+  private nameDay(day: number, { locale, style = 'long' }: BsNameOptions): string {
+    return this.format((day - EPOCH) * ɵDAY, { locale, weekday: style, useUtc: true });
+  }
+
+  private nameMonth(
+    system: BsCalendar,
+    year: number,
+    month: number,
+    { locale, style = 'long' }: BsNameOptions,
+  ): string {
+    // The middle of it, since Intl can be a day or two away from a Hijri calendar with an offset.
+    const day = system.toJulianDay({ year, month, day: 15 });
+    const options = { locale, calendar: system, month: style, useUtc: true };
+    return this.format((day - EPOCH) * ɵDAY, options);
   }
 
   private dayAfter(input: BsDateTimeInput, days: number, options: BsZoneOptions): Date {

@@ -16,7 +16,7 @@ const PAGES = [
   ...['', 'school', 'school/enrol', 'harbour'],
   ...['money-input', 'select', 'combobox', 'multiselect', 'datepicker', 'table', 'scheduler'],
   ...['timeline', 'dialog', 'bottom-sheet', 'toast', 'fab', 'countdown', 'file-upload'],
-  ...['services', 'directives'],
+  ...['services', 'services/datetime', 'services/pipes', 'services/directives'],
 ];
 
 for (const theme of ['light', 'dark'] as const) {

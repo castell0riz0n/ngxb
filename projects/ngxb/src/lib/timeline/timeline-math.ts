@@ -50,13 +50,6 @@ export interface TimelineRange {
   weekends: { at: number; span: number }[];
 }
 
-/** The usual days off where a week starts on that day. 1 = Monday … 7 = Sunday. */
-export function weekendOf(firstDayOfWeek: number): number[] {
-  if (firstDayOfWeek === 1) return [6, 7];
-  if (firstDayOfWeek === 7) return [5, 6];
-  return [mod(firstDayOfWeek - 2, 7) + 1];
-}
-
 /**
  * What the timeline shows. `month-grid` shows whole months of the calendar around the day,
  * every other scale shows `days` days from it.

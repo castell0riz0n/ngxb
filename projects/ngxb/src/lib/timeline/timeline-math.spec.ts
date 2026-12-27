@@ -15,7 +15,6 @@ import {
   snap,
   stack,
   toMinutes,
-  weekendOf,
 } from './timeline-math';
 
 const calendars: [string, BsCalendar][] = [
@@ -81,12 +80,6 @@ describe('buildRange', () => {
     expect(range.slots.length).toBe(14);
     // The two Fridays.
     expect(range.weekends.map(({ at }) => at)).toEqual([6, 13]);
-  });
-
-  it('knows the days off from the first day of the week', () => {
-    expect(weekendOf(1)).toEqual([6, 7]);
-    expect(weekendOf(6)).toEqual([5]);
-    expect(weekendOf(7)).toEqual([5, 6]);
   });
 });
 

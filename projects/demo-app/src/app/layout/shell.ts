@@ -10,13 +10,20 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { BsCommand, BsCommandPalette } from '@whiteink/ngxb/command';
 import { BsDrawer, BsDrawerDismiss } from '@whiteink/ngxb/drawer';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsSearchField } from '@whiteink/ngxb/search-input';
 import { SECTIONS as HARBOUR } from '../harbour/sections';
-import { GROUPS, PAGES } from '../pages';
+import { GROUPS, PAGES, TOOLKIT } from '../pages';
 import { WORDS } from '../pages-words';
 import { SECTIONS as SCHOOL } from '../school/sections';
 import { DisplaySettings } from './display-settings';
@@ -58,7 +65,7 @@ export class Shell {
   protected readonly search = signal('');
   protected readonly isFinding = signal(false);
   protected readonly commands: BsCommand[] = [
-    ...GROUPS.flatMap(({ title, pages }) =>
+    ...[...GROUPS, { title: 'Toolkit', pages: TOOLKIT }].flatMap(({ title, pages }) =>
       pages.map((page) => ({
         id: page.id,
         label: page.title,
@@ -86,6 +93,7 @@ export class Shell {
     },
   ];
   protected readonly groups = computed(() => {
+    if (this.isToolkit()) return [{ title: 'Toolkit', pages: TOOLKIT }];
     const text = this.search().trim().toLowerCase();
     return GROUPS.map(({ title, pages }) => ({
       title,
@@ -97,7 +105,17 @@ export class Shell {
   protected readonly isStudio = computed(() => this.place() === 'theme-studio');
   protected readonly isSchool = computed(() => this.place() === 'school');
   protected readonly isHarbour = computed(() => this.place() === 'harbour');
-  protected readonly isComponent = computed(() => PAGES.some(({ id }) => id === this.place()));
+  protected readonly isToolkit = computed(() => this.place() === 'services');
+  protected readonly isComponent = computed(
+    () => !this.isToolkit() && PAGES.some(({ id }) => id === this.place()),
+  );
+  /** The address of the services is the start of those below it. */
+  protected readonly matching: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
 
   constructor() {
     let last = '';

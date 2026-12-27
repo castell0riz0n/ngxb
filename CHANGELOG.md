@@ -5,7 +5,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 ## Unreleased
 
 - New: `@whiteink/ngxb/services`, sixteen services for what nearly every app needs from the browser: storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, and an event bus.
-- New: `@whiteink/ngxb/datetime` with `BsDateTimeService`: dates and times between UTC, time zones and the Gregorian, Jalali, Hijri and Hebrew calendars, also in the nights when clocks change.
+- New: `@whiteink/ngxb/datetime` with `BsDateTimeService`: dates and times between UTC, time zones and the Gregorian, Jalali, Hijri and Hebrew calendars, also in the nights when clocks change. It knows weeks, ISO ones and those of other countries, weekdays, quarters, leap years, the first and last moment of each, and how far two dates are apart, in every calendar.
 - New: `@whiteink/ngxb/pipes`, fourteen pipes for dates, durations, numbers, money, sizes, digits, texts, lists and plurals.
 - New: `@whiteink/ngxb/directives`, ten small directives: click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadow and lazy pictures.
 - New: `locale` in `provideBsConfig`, how numbers and dates are written, unless a section has its own `locale`. Without it, `LOCALE_ID` counts.
@@ -16,7 +16,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - The package brings `CHANGELOG.md` and `ngxb-manifest.json`, which describes every part for AI agents.
 - Fixed: the initials of Latin names in an avatar no longer have a hidden character between them, which came along when they were copied.
 - Fixed: the days of the scheduler say the date of the second calendar to screen readers, too, as those of the datepicker do.
-- Demo: the four are in the new group Toolkit. Its pages no longer write warnings into the console.
+- Demo: the four have a place of their own, Services in the header. The pages no longer write warnings into the console.
 
 ## 1.1.0, 2026-12-26
 

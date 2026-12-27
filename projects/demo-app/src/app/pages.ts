@@ -334,34 +334,44 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
       },
     ],
   },
+];
+
+/** What is no component. It has a place of its own in the header, and a list of its own. */
+export const TOOLKIT: (PageLink & { description: string })[] = [
   {
-    title: 'Toolkit',
-    pages: [
-      {
-        id: 'services',
-        title: 'Services',
-        load: () => import('./pages/services/page').then((module) => module.PAGE),
-      },
-      {
-        id: 'datetime',
-        title: 'Date and time',
-        load: () => import('./pages/datetime/page').then((module) => module.PAGE),
-      },
-      {
-        id: 'pipes',
-        title: 'Pipes',
-        load: () => import('./pages/pipes/page').then((module) => module.PAGE),
-      },
-      {
-        id: 'directives',
-        title: 'Directives',
-        load: () => import('./pages/directives/page').then((module) => module.PAGE),
-      },
-    ],
+    id: 'services',
+    title: 'Services',
+    load: () => import('./pages/services/page').then((module) => module.PAGE),
+    description:
+      'Storage with an expiry, light and dark, clipboard, network, keyboard shortcuts, downloads, printing and more, as signals and methods.',
+  },
+  {
+    id: 'services/datetime',
+    title: 'Date and time',
+    load: () => import('./pages/datetime/page').then((module) => module.PAGE),
+    description:
+      'Time zones, week numbers, weekdays, quarters, leap years and the time between two dates, in four calendars.',
+  },
+  {
+    id: 'services/pipes',
+    title: 'Pipes',
+    load: () => import('./pages/pipes/page').then((module) => module.PAGE),
+    description: 'Dates, durations, numbers, money, sizes, texts and lists, written in a template.',
+  },
+  {
+    id: 'services/directives',
+    title: 'Directives',
+    load: () => import('./pages/directives/page').then((module) => module.PAGE),
+    description:
+      'Click outside, long press, autofocus, digits only, what is in view, and other small things.',
   },
 ];
 
 /** Pages about something else than one entry point of the library. */
 export const WITHOUT_ENTRY = ['playground', 'customization', 'utilities', 'css-only'];
 
-export const PAGES: PageLink[] = GROUPS.flatMap(({ pages }) => pages);
+export const PAGES: PageLink[] = [...GROUPS.flatMap(({ pages }) => pages), ...TOOLKIT];
+
+/** The entry point that a page is about. */
+export const entryOf = ({ id }: PageLink): string =>
+  WITHOUT_ENTRY.includes(id) ? '' : id.replace('services/', '');
