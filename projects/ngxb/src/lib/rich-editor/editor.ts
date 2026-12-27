@@ -26,6 +26,7 @@ import {
   ɵcountCharacters,
   ɵcountText,
   ɵinjectBsConfig,
+  ɵisSafeImage,
   ɵisSafeLink,
   ɵlisten,
   ɵonFormReset,
@@ -35,19 +36,31 @@ import { BsUploadFile, ɵBsUploadRows, ɵEditorBase } from '@whiteink/ngxb/file-
 import { BsMenu, BsMenuRadio, BsMenuRadioGroup, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { EditorState, Selection, Transaction } from 'prosemirror-state';
-import { insertPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
-import { activeValue, commandOf, dirAt, linkAt, setLink } from './commands';
+import {
+  activeValue,
+  commandOf,
+  dirAt,
+  imageAt,
+  insertFile,
+  linkAt,
+  placeForImage,
+  setImage,
+  setLink,
+} from './commands';
 import { Float } from './float';
 import { parseHtml, prettify, roughTextOf, sliceOf, textOf, toHtml } from './html';
+import { ImageForm, Picture } from './image-form';
+import { ImageView } from './image-view';
 import { COLORS, HIGHLIGHTS, LABELS, LANGUAGES } from './labels';
 import { Link, LinkForm } from './link-form';
 import { dropPlace, holdPlace, placeOf, pluginsOf } from './plugins';
 import { createSchema } from './schema';
-import { BsRichEditorTools } from './slots';
+import { BsRichEditorMedia, BsRichEditorTools, MediaContext } from './slots';
 import { Surface } from './surface';
 import { TABLE_ACTIONS, tableSize } from './tables';
 import type {
+  BsRichEditorAsset,
   BsRichEditorColor,
   BsRichEditorDir,
   BsRichEditorLabels,
@@ -72,7 +85,7 @@ const TOOLBARS: Record<BsRichEditorPreset, readonly (readonly BsRichEditorTool[]
     ['undo', 'redo'],
     ['heading', 'bold', 'italic', 'underline', 'strike', 'code'],
     ALIGNS,
-    ['bulletList', 'orderedList', 'quote', 'link', 'table'],
+    ['bulletList', 'orderedList', 'quote', 'link', 'image', 'table'],
     DIRECTIONS,
     ['mode'],
   ],
@@ -82,7 +95,7 @@ const TOOLBARS: Record<BsRichEditorPreset, readonly (readonly BsRichEditorTool[]
     ['color', 'highlight', 'clear'],
     ALIGNS,
     ['bulletList', 'orderedList', 'taskList', 'indent', 'outdent'],
-    ['quote', 'codeBlock', 'rule', 'link', 'table'],
+    ['quote', 'codeBlock', 'rule', 'link', 'image', 'attachment', 'table'],
     DIRECTIONS,
     ['inlineLtr', 'inlineRtl', 'bdi', 'insertMark'],
     ['mode', 'fullscreen'],
@@ -107,6 +120,8 @@ const ACTIONS: readonly BsRichEditorTool[] = [
   'outdent',
   'rule',
   'link',
+  'image',
+  'attachment',
 ];
 const PAUSE = 150;
 
@@ -134,6 +149,7 @@ let count = 0;
     BsMenuToggle,
     BsPopover,
     Float,
+    ImageForm,
     LinkForm,
     NgTemplateOutlet,
     Surface,
@@ -187,7 +203,11 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   protected readonly tools = contentChild(BsRichEditorTools);
   protected readonly groups = computed(() => {
     const toolbar = this.toolbar();
-    return typeof toolbar === 'string' ? TOOLBARS[toolbar] : toolbar;
+    const groups = typeof toolbar === 'string' ? TOOLBARS[toolbar] : toolbar;
+    // Without somebody who sends files, that button could do nothing.
+    return groups && !this.uploadFn()
+      ? groups.map((group) => group.filter((tool) => tool !== 'attachment'))
+      : groups;
   });
   protected readonly menus = computed<Partial<Record<BsRichEditorTool, Choice[]>>>(() => {
     const { labels } = this;
@@ -258,8 +278,15 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   /** Of the `<label>` outside. It reaches a field, and this is none. */
   protected readonly labelText = signal<string | null>(null);
 
-  protected readonly isAsking = signal(false);
+  /** The form that is open. */
+  protected readonly asking = signal<'link' | 'image' | null>(null);
   protected readonly link = signal<Link | null>(null);
+  protected readonly picture = signal<Picture | null>(null);
+  protected readonly media = contentChild(BsRichEditorMedia);
+  protected readonly mediaContext: MediaContext = {
+    insert: (asset) => this.insertAsset(asset),
+    close: () => this.stopAsking(true),
+  };
   /** After Escape, Tab leaves the field also in a list. */
   private isLeaving = false;
   private readonly places = new Map<string, HTMLElement>();
@@ -354,6 +381,8 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     if (tool === 'fullscreen') return this.fullscreen.update((isOn) => !isOn);
     if (!this.can(tool, value)) return;
     if (tool === 'link') return this.askForLink();
+    if (tool === 'image') return this.askForImage();
+    if (tool === 'attachment') return this.browse();
     commandOf(tool, value)(this.view!.state, this.view!.dispatch, this.view);
     if (tool === 'table') this.sayTable(value);
     this.view!.focus();
@@ -430,9 +459,38 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     this.stopAsking(true);
   }
 
+  protected applyPicture(picture: Picture | null): void {
+    const { state, dispatch } = this.view!;
+    const isNew = !imageAt(state);
+    setImage(picture && { ...picture, ...(isNew && this.dirOfImage()) })(state, dispatch);
+    this.stopAsking(true);
+  }
+
+  protected chooseImage(): void {
+    this.browse('image/*');
+    this.stopAsking(true);
+  }
+
+  private insertAsset({ url, kind, name, alt, width, height }: BsRichEditorAsset): void {
+    if (!this.view || !untracked(this.canWrite)) return;
+    const { state, dispatch } = this.view;
+    if (kind === 'file') {
+      if (ɵisSafeLink(url)) insertFile(url, name || url)(state, dispatch);
+    } else if (ɵisSafeImage(url)) {
+      const size = { width: width ?? null, height: height ?? null };
+      setImage({ src: url, alt: alt ?? '', ...size, ...this.dirOfImage() })(state, dispatch);
+    }
+  }
+
+  /** It has no letters, so it can only follow the page. */
+  private dirOfImage(): { dir: BsRichEditorDir | null } {
+    const dir = untracked(this.defaultDir);
+    return { dir: dir === 'auto' ? null : dir };
+  }
+
   protected stopAsking(focuses: boolean): void {
-    if (!untracked(this.isAsking)) return;
-    this.isAsking.set(false);
+    if (!untracked(this.asking)) return;
+    this.asking.set(null);
     if (focuses) this.focus();
   }
 
@@ -442,13 +500,22 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     const attrs = found?.mark.attrs;
     this.link.set(attrs ? { href: attrs['href'], newTab: attrs['newTab'] } : null);
     this.putSpot(state.selection.empty && found ? found : state.selection);
-    this.isAsking.set(true);
+    this.asking.set('link');
+  }
+
+  private askForImage(): void {
+    const { state } = this.view!;
+    this.picture.set((imageAt(state)?.node.attrs as Picture | undefined) ?? null);
+    this.putSpot(state.selection);
+    this.asking.set('image');
   }
 
   /** What floats stands beside this. */
   private putSpot({ from, to }: { from: number; to: number }): void {
-    const start = this.view!.coordsAtPos(from);
-    const end = this.view!.coordsAtPos(to, -1);
+    const image = imageAt(this.view!.state) && this.view!.nodeDOM(from);
+    const rect = image instanceof Element && image.getBoundingClientRect();
+    const start = rect || this.view!.coordsAtPos(from);
+    const end = rect || this.view!.coordsAtPos(to, -1);
     const { nativeElement: box } = this.box();
     const outer = box.getBoundingClientRect();
     const isOneLine = Math.abs(start.top - end.top) < 2;
@@ -470,6 +537,12 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         editable: () => untracked(this.canWrite),
         attributes: () => untracked(() => this.attributesOf()),
         dispatchTransaction: (tr) => this.dispatch(tr),
+        nodeViews: { image: (node, view, getPos) => new ImageView(node, view, getPos) },
+        handleDoubleClickOn: (_, __, node) => {
+          if (node.type.name !== 'image' || !untracked(this.canWrite)) return false;
+          this.askForImage();
+          return true;
+        },
         handleKeyDown: (_, event) => this.onKeydown(event),
         handlePaste: (_, event) => this.onPaste(event),
         handleDOMEvents: {
@@ -628,8 +701,6 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
 
   protected hold(files: readonly BsUploadFile<R>[]): void {
     const { state, dispatch } = this.view!;
-    const { $to } = state.selection;
-    const image = this.schema().nodes.image;
     const held = files.map((file) => {
       const dom = this.document.createElement('span');
       dom.className = 'ngxb-upload';
@@ -645,7 +716,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
       this.places.set(file.id, dom);
       // A picture is a block, and stands behind the paragraph that somebody writes in.
       const isImage = file.type.startsWith('image/');
-      const pos = isImage ? (insertPoint(state.doc, $to.pos, image) ?? $to.after()) : $to.pos;
+      const pos = isImage ? placeForImage(state) : state.selection.to;
       return { id: file.id, pos, dom };
     });
     dispatch(holdPlace(state.tr, held));
@@ -658,8 +729,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     const schema = this.schema();
     if (pos !== undefined) {
       if (file.type.startsWith('image/')) {
-        const dir = untracked(this.defaultDir);
-        tr.insert(pos, schema.nodes.image.create({ src: url, dir: dir === 'auto' ? null : dir }));
+        tr.insert(pos, schema.nodes.image.create({ src: url, ...this.dirOfImage() }));
       } else {
         const link = schema.marks.link.create({ href: url, isFile: true });
         tr.insert(pos, schema.text(file.name, [link]));

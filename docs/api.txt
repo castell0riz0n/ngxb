@@ -4637,7 +4637,7 @@ export declare class BsRating implements ControlValueAccessor {
 // whiteink-ngxb-rich-editor
 export type BsRichEditorDir = 'auto' | 'ltr' | 'rtl';
 export type BsRichEditorMode = 'preview' | 'source' | 'wysiwyg';
-export type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'table' | 'taskList' | 'underline' | 'undo';
+export type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'attachment' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'image' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'table' | 'taskList' | 'underline' | 'undo';
 export type BsRichEditorTableAction = 'columnAfter' | 'columnBefore' | 'deleteColumn' | 'deleteRow' | 'deleteTable' | 'headerColumn' | 'headerRow' | 'lineAfter' | 'lineBefore' | 'ltr' | 'merge' | 'rowAfter' | 'rowBefore' | 'rtl' | 'split';
 export type BsRichEditorPreset = 'full' | 'minimal' | 'standard';
 export type BsRichEditorToolbar = BsRichEditorPreset | readonly (readonly BsRichEditorTool[])[];
@@ -4648,6 +4648,14 @@ export interface BsRichEditorColor {
 export interface BsRichEditorLanguage {
     label: string;
     value: string;
+}
+export interface BsRichEditorAsset {
+    url: string;
+    kind?: 'file' | 'image';
+    name?: string;
+    alt?: string;
+    width?: number;
+    height?: number;
 }
 export interface BsRichEditorNode {
     type: string;
@@ -4680,6 +4688,13 @@ export interface BsRichEditorLabels {
     apply: string;
     remove: string;
     wrongAddress: string;
+    chooseFile: string;
+    alt: string;
+    caption: string;
+    pictureLink: string;
+    width: string;
+    removePicture: string;
+    wrongPicture: string;
     words: (count: string) => string;
     characters: (count: string, max: null | string) => string;
     keys: string;
@@ -4698,10 +4713,6 @@ declare module '@whiteink/ngxb' {
         richEditor?: BsRichEditorConfig;
     }
 }
-interface Link {
-    href: string;
-    newTab: boolean;
-}
 export declare class BsRichEditorTools {
     readonly template: TemplateRef<{
         $implicit: BsRichEditor<any>;
@@ -4710,6 +4721,27 @@ export declare class BsRichEditorTools {
         $implicit: BsRichEditor<any>;
     };
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsRichEditorTools, "ng-template[bsRichEditorTools]", never, {}, {}, never, never, true, never>;
+}
+interface MediaContext {
+    insert: (asset: BsRichEditorAsset) => void;
+    close: () => void;
+}
+export declare class BsRichEditorMedia {
+    readonly template: TemplateRef<MediaContext>;
+    static ngTemplateContextGuard(_: BsRichEditorMedia, context: unknown): context is MediaContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsRichEditorMedia, "ng-template[bsRichEditorMedia]", never, {}, {}, never, never, true, never>;
+}
+interface Picture {
+    src: string;
+    alt: string;
+    caption: string;
+    href: null | string;
+    width: null | number;
+    height: null | number;
+}
+interface Link {
+    href: string;
+    newTab: boolean;
 }
 interface Choice {
     value: number | string;
@@ -4787,7 +4819,8 @@ export declare class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         "mode": "modeChange";
         "previewWidth": "previewWidthChange";
     }, [
-        "tools"
+        "tools",
+        "media"
     ], never, true, never>;
 }
 export {};

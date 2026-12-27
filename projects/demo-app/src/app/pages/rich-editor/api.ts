@@ -48,7 +48,7 @@ export const API: ApiTable[] = [
         'uploadFn',
         'BsUploadFn<R>',
         'none',
-        'Sends a file that is dropped or pasted, as in bs-file-upload. Without it, the editor takes no files.',
+        'Sends a file that is chosen, dropped or pasted, as in bs-file-upload. Without it, the editor takes no files.',
       ],
       [
         'uploadUrl',
@@ -86,6 +86,12 @@ export const API: ApiTable[] = [
         '',
         'Your own buttons at the end of the toolbar.',
       ],
+      [
+        'ng-template[bsRichEditorMedia]',
+        'insert, close',
+        '',
+        'A library of your own in the form for a new picture. insert() takes a BsRichEditorAsset: url, kind, name, alt, width and height.',
+      ],
     ],
   },
   {
@@ -117,6 +123,11 @@ export const API: ApiTable[] = [
       ],
       ['bulletList, orderedList, taskList, indent, outdent', 'Lists.'],
       ['quote, codeBlock, rule, link', 'Code always runs from left to right.'],
+      [
+        'image',
+        'A form for a new picture, or for the one that is selected: description, caption, link and width.',
+      ],
+      ['attachment', 'Chooses files. It is only there with an uploadFn.'],
       [
         'table',
         'A new table of the size that somebody picks, or a menu for the one at the caret: rows, columns, merged cells, headers, its direction, and a line before or after it.',

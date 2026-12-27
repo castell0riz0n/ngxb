@@ -204,13 +204,25 @@
 </div>
 <div
   role="dialog"
-  [bsFloat]="isAsking() ? spot : null"
-  [attr.aria-label]="labels.tools.link"
+  [bsFloat]="asking() ? spot : null"
+  [attr.aria-label]="labels.tools[asking() ?? 'link']"
   (dismissed)="stopAsking($event === 'escape')"
 >
-  @if (isAsking()) {
+  @if (asking(); as asked) {
     <div class="popover-body">
-      <bs-link-form [link]="link()" [labels]="labels" (done)="applyLink($event)" />
+      @if (asked === 'link') {
+        <bs-link-form [link]="link()" [labels]="labels" (done)="applyLink($event)" />
+      } @else {
+        <bs-image-form
+          [picture]="picture()"
+          [labels]="labels"
+          [canChoose]="!!uploadFn()"
+          [media]="media()"
+          [mediaContext]="mediaContext"
+          (chosen)="chooseImage()"
+          (done)="applyPicture($event)"
+        />
+      }
     </div>
   }
 </div>
