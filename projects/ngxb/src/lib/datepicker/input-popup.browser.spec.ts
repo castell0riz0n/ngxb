@@ -391,6 +391,7 @@ describe('input[bsDatepicker] popup', () => {
       'MediaQueryList change',
       'Window resize',
       'Window scroll',
+      'Window transitionend',
     ]);
     // The last one belongs to the input, and was there before.
     expect(listeners(remove).sort()).toEqual([...added, 'HTMLDocument reset'].sort());

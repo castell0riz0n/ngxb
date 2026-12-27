@@ -1,5 +1,6 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   ApplicationRef,
   Component,
@@ -268,7 +269,10 @@ export class BsToastService {
     element.classList.toggle('toast-translucent', !!this.config.blur && !options.solid);
     const toast = component.injector.get(BsToast);
     toast.hidden.subscribe(() => component.destroy());
-    toast.shown.subscribe(() => showNewest(container));
+    // Once its class is drawn: until then, WebKit measures it as still coming in.
+    toast.shown.subscribe(() =>
+      afterNextRender({ write: () => showNewest(container) }, { injector: this.app.injector }),
+    );
     const hidden = new Promise<void>((resolve) =>
       component.onDestroy(() => {
         element.remove();
