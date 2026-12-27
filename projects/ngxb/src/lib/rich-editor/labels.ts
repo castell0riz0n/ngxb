@@ -29,6 +29,7 @@ export const LABELS: BsRichEditorLabels = {
     codeBlock: 'Code block',
     rule: 'Line',
     link: 'Link',
+    table: 'Table',
     dirLtr: 'Paragraph left to right',
     dirRtl: 'Paragraph right to left',
     dirAuto: 'Paragraph by its text',
@@ -47,6 +48,27 @@ export const LABELS: BsRichEditorLabels = {
   noColor: 'No colour',
   plainHighlight: 'Marker',
   marks: { zwnj: 'Half-space', lrm: 'Left-to-right mark', rlm: 'Right-to-left mark' },
+  table: {
+    rowBefore: 'Row before',
+    rowAfter: 'Row after',
+    columnBefore: 'Column before',
+    columnAfter: 'Column after',
+    merge: 'Merge the cells',
+    split: 'Split the cell',
+    headerRow: 'Headers on top',
+    headerColumn: 'Headers beside',
+    ltr: 'Table left to right',
+    rtl: 'Table right to left',
+    lineBefore: 'Line before the table',
+    lineAfter: 'Line after the table',
+    deleteRow: 'Delete the row',
+    deleteColumn: 'Delete the column',
+    deleteTable: 'Delete the table',
+  },
+  rows: 'Rows',
+  columns: 'Columns',
+  insert: 'Insert',
+  tableSize: (rows, columns) => `${rows} rows, ${columns} columns`,
   address: 'Address',
   newTab: 'Open in a new tab',
   apply: 'Apply',
@@ -55,7 +77,7 @@ export const LABELS: BsRichEditorLabels = {
   words: (count) => `${count} words`,
   characters: (count, max) => (max ? `${count} of ${max} characters` : `${count} characters`),
   keys:
-    'Alt+F10 goes to the toolbar. In a list, Tab moves an item. ' +
+    'Alt+F10 goes to the toolbar. In a list, Tab moves an item, and in a table to the next cell. ' +
     'Control+Enter ticks off a task. Press Escape and then Tab to leave the field.',
 };
 

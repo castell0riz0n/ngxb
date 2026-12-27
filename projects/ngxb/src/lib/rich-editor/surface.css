@@ -38,6 +38,12 @@ bs-rich-editor-surface {
   .table-responsive {
     padding: 1px;
   }
+  .selectedCell {
+    background: var(--bs-primary-bg-subtle);
+    & ::selection {
+      background: transparent;
+    }
+  }
   .ngxb-upload {
     display: inline-flex;
     flex-direction: column;
@@ -67,7 +73,13 @@ bs-rich-editor-surface {
   }
 }
 @media (forced-colors: active) {
-  bs-rich-editor-surface .ngxb-upload span {
-    background: Highlight;
+  bs-rich-editor-surface {
+    .ngxb-upload span {
+      background: Highlight;
+    }
+    .selectedCell {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }

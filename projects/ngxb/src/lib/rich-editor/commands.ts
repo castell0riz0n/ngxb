@@ -15,6 +15,7 @@ import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirr
 import { Command, EditorState, Selection, TextSelection, Transaction } from 'prosemirror-state';
 import { liftTarget } from 'prosemirror-transform';
 import { ownsDir } from './html';
+import { isTable, nextCellOrRow, previousCell, tableCommand } from './tables';
 import type { Align, MarkName, NodeName } from './schema';
 import type { BsRichEditorDir, BsRichEditorTool } from './types';
 
@@ -304,6 +305,8 @@ export function commandOf(tool: BsRichEditorTool, value?: ToolValue): Command {
       return toggleQuote;
     case 'codeBlock':
       return setCode(value);
+    case 'table':
+      return tableCommand(value);
     case 'rule':
       return insertRule;
     case 'link':
@@ -340,6 +343,8 @@ export function activeValue(state: EditorState, tool: BsRichEditorTool): ToolVal
     }
     case 'link':
       return !!linkAt(state);
+    case 'table':
+      return isTable(state);
     case 'quote':
       return !!closest($from, (node) => node.type.name === 'blockquote');
     case 'codeBlock':
@@ -404,7 +409,10 @@ const breakLine: Command = (state, dispatch) => {
   return true;
 };
 
-const isInList = (state: EditorState) => !!listAt(state);
+/** Of a list in a cell, or of a table in a list, the inner one. */
+const isInList = (state: EditorState) =>
+  closest(state.selection.$from, (node) => (isList(node) ? 'list' : isCell(node) && 'cell')) ===
+  'list';
 
 /** What the keys do that write and move. */
 export const KEYMAP: Record<string, Command> = {
@@ -424,6 +432,10 @@ export const KEYMAP: Record<string, Command> = {
   'Shift-Enter': chainCommands(newlineInCode, breakLine),
   'Mod-Enter': chainCommands(toggleTask, exitCode),
   // Also when an item cannot go further: people who press it again do not want to leave.
-  Tab: (state, dispatch) => isInList(state) && (sinkItem(state, dispatch) || true),
-  'Shift-Tab': (state, dispatch) => isInList(state) && liftItem(state, dispatch),
+  Tab: (state, dispatch, view) =>
+    isInList(state)
+      ? sinkItem(state, dispatch) || true
+      : isTable(state) && nextCellOrRow(state, dispatch, view),
+  'Shift-Tab': (state, dispatch) =>
+    isInList(state) ? liftItem(state, dispatch) : isTable(state) && previousCell(state, dispatch),
 };

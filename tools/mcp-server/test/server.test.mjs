@@ -101,7 +101,7 @@ test('gives examples to paste', async () => {
 
 test('looks for whole words', async () => {
   // `partly` and `IntersectionObserver` are neither.
-  for (const variant of ['art', 'erver'])
+  for (const variant of ['artly', 'erver'])
     assert.match(
       (await call('get_usage_example', { component: 'table', variant })).text,
       /has no example for/,

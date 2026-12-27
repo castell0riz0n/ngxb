@@ -4637,7 +4637,8 @@ export declare class BsRating implements ControlValueAccessor {
 // whiteink-ngxb-rich-editor
 export type BsRichEditorDir = 'auto' | 'ltr' | 'rtl';
 export type BsRichEditorMode = 'preview' | 'source' | 'wysiwyg';
-export type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'taskList' | 'underline' | 'undo';
+export type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'table' | 'taskList' | 'underline' | 'undo';
+export type BsRichEditorTableAction = 'columnAfter' | 'columnBefore' | 'deleteColumn' | 'deleteRow' | 'deleteTable' | 'headerColumn' | 'headerRow' | 'lineAfter' | 'lineBefore' | 'ltr' | 'merge' | 'rowAfter' | 'rowBefore' | 'rtl' | 'split';
 export type BsRichEditorPreset = 'full' | 'minimal' | 'standard';
 export type BsRichEditorToolbar = BsRichEditorPreset | readonly (readonly BsRichEditorTool[])[];
 export interface BsRichEditorColor {
@@ -4669,6 +4670,11 @@ export interface BsRichEditorLabels {
     noColor: string;
     plainHighlight: string;
     marks: Record<'lrm' | 'rlm' | 'zwnj', string>;
+    table: Record<BsRichEditorTableAction, string>;
+    rows: string;
+    columns: string;
+    insert: string;
+    tableSize: (rows: string, columns: string) => string;
     address: string;
     newTab: string;
     apply: string;
@@ -4727,7 +4733,7 @@ export declare class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     }>;
     constructor();
     focus(): void;
-    can(tool: BsRichEditorTool): boolean;
+    can(tool: BsRichEditorTool, value?: number | string): boolean;
     isActive(tool: BsRichEditorTool): boolean | number | string;
     run(tool: BsRichEditorTool, value?: number | string): void;
     insertHtml(html: string): void;

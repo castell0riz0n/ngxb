@@ -20,6 +20,7 @@ import {
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
   ɵBsInnerField,
+  ɵBsTablePicker,
   ɵBsToolIcon,
   ɵBsTools,
   ɵcountCharacters,
@@ -32,6 +33,7 @@ import {
 } from '@whiteink/ngxb';
 import { BsUploadFile, ɵBsUploadRows, ɵEditorBase } from '@whiteink/ngxb/file-upload';
 import { BsMenu, BsMenuRadio, BsMenuRadioGroup, BsMenuToggle } from '@whiteink/ngxb/menu';
+import { BsPopover } from '@whiteink/ngxb/popover';
 import { EditorState, Selection, Transaction } from 'prosemirror-state';
 import { insertPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
@@ -44,6 +46,7 @@ import { dropPlace, holdPlace, placeOf, pluginsOf } from './plugins';
 import { createSchema } from './schema';
 import { BsRichEditorTools } from './slots';
 import { Surface } from './surface';
+import { TABLE_ACTIONS, tableSize } from './tables';
 import type {
   BsRichEditorColor,
   BsRichEditorDir,
@@ -51,6 +54,7 @@ import type {
   BsRichEditorMode,
   BsRichEditorNode,
   BsRichEditorPreset,
+  BsRichEditorTableAction,
   BsRichEditorTool,
   BsRichEditorToolbar,
 } from './types';
@@ -68,7 +72,7 @@ const TOOLBARS: Record<BsRichEditorPreset, readonly (readonly BsRichEditorTool[]
     ['undo', 'redo'],
     ['heading', 'bold', 'italic', 'underline', 'strike', 'code'],
     ALIGNS,
-    ['bulletList', 'orderedList', 'quote', 'link'],
+    ['bulletList', 'orderedList', 'quote', 'link', 'table'],
     DIRECTIONS,
     ['mode'],
   ],
@@ -78,7 +82,7 @@ const TOOLBARS: Record<BsRichEditorPreset, readonly (readonly BsRichEditorTool[]
     ['color', 'highlight', 'clear'],
     ALIGNS,
     ['bulletList', 'orderedList', 'taskList', 'indent', 'outdent'],
-    ['quote', 'codeBlock', 'rule', 'link'],
+    ['quote', 'codeBlock', 'rule', 'link', 'table'],
     DIRECTIONS,
     ['inlineLtr', 'inlineRtl', 'bdi', 'insertMark'],
     ['mode', 'fullscreen'],
@@ -128,11 +132,13 @@ let count = 0;
     BsMenuRadio,
     BsMenuRadioGroup,
     BsMenuToggle,
+    BsPopover,
     Float,
     LinkForm,
     NgTemplateOutlet,
     Surface,
     ɵBsInnerField,
+    ɵBsTablePicker,
     ɵBsToolIcon,
     ɵBsTools,
     ɵBsUploadRows,
@@ -166,6 +172,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     modes: { ...LABELS.modes, ...this.config.labels?.modes },
     dirs: { ...LABELS.dirs, ...this.config.labels?.dirs },
     marks: { ...LABELS.marks, ...this.config.labels?.marks },
+    table: { ...LABELS.table, ...this.config.labels?.table },
   };
   protected override readonly shortcuts = KEYS as Record<string, string[]>;
   protected readonly icons = ɵTOOL_ICONS;
@@ -174,6 +181,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     ...['bulletList', 'quote', 'indent', 'outdent'],
     ...['alignStart', 'alignEnd'],
   ] as BsRichEditorTool[];
+  protected readonly tableActions = TABLE_ACTIONS;
   protected readonly keysId = `bs-rich-editor-keys-${++count}`;
   protected readonly isText = (text: string | null) => !!text;
   protected readonly tools = contentChild(BsRichEditorTools);
@@ -321,14 +329,14 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     else this.view?.focus();
   }
 
-  /** Whether a button would do something now. */
-  can(tool: BsRichEditorTool): boolean {
+  /** Whether a button would do something now. `value` is that of `run`. */
+  can(tool: BsRichEditorTool, value?: string | number): boolean {
     if (tool === 'fullscreen' || tool === 'mode') return true;
     const state = this.state();
     if (!state || !this.canWrite()) return false;
     // One of the two is what it is already.
     if (tool === 'heading') return [0, 1].some((level) => commandOf(tool, level)(state));
-    return commandOf(tool)(state);
+    return commandOf(tool, tool === 'table' ? value : undefined)(state);
   }
 
   /** Whether the text at the caret is like this, or which level, colour or language it has. */
@@ -340,13 +348,14 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   /**
    * Does what a button does. `heading` takes a level, or 0 for a paragraph; `color` and
    * `highlight` a class of their list, or `''` for none; `codeBlock` a language; `insertMark` a
-   * sign.
+   * sign; `table` a size such as `3x2`, rows first, or a `BsRichEditorTableAction`.
    */
   run(tool: BsRichEditorTool, value?: string | number): void {
     if (tool === 'fullscreen') return this.fullscreen.update((isOn) => !isOn);
-    if (!this.can(tool)) return;
+    if (!this.can(tool, value)) return;
     if (tool === 'link') return this.askForLink();
     commandOf(tool, value)(this.view!.state, this.view!.dispatch, this.view);
+    if (tool === 'table') this.sayTable(value);
     this.view!.focus();
   }
 
@@ -381,6 +390,22 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         ? state.doc
         : parseHtml(untracked(this.schema), value, untracked(this.defaultDir));
     return ɵcountCharacters(textOf(doc, ''));
+  }
+
+  /** Nobody hears that a row is there. */
+  private sayTable(value: string | number | undefined): void {
+    const size = tableSize(this.view!.state);
+    const action = this.labels.table[value as BsRichEditorTableAction];
+    const { rows, columns } = size ?? {};
+    this.say(
+      [action, size && this.labels.tableSize(this.numeral(rows!), this.numeral(columns!))]
+        .filter(Boolean)
+        .join('. '),
+    );
+  }
+
+  protected focusPicker(): void {
+    this.host.querySelector<HTMLElement>('bs-table-picker input')?.focus();
   }
 
   protected isToggle(tool: BsRichEditorTool): boolean {

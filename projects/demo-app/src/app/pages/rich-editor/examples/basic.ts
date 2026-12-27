@@ -35,6 +35,10 @@ export class BasicExample {
 <p dir="auto">The oven must be hot: <mark>250 °C</mark> or more. In Persian, bread is <bdi>نان</bdi>.</p>
 <ul dir="rtl"><li>آرد</li><li>آب<ol dir="rtl"><li>ولرم</li><li>تمیز</li></ol></li></ul>
 <ul dir="ltr" class="ngxb-tasks"><li class="ngxb-done">Flour</li><li>Salt</li></ul>
+<div class="table-responsive"><table dir="rtl" class="table"><tbody>
+<tr><th dir="auto">ماده</th><th dir="auto">Ingredient</th><th dir="auto">مقدار</th></tr>
+<tr><td dir="auto">آرد</td><td dir="auto">Flour</td><td dir="ltr" class="text-end">500 g</td></tr>
+<tr><td dir="auto">آب</td><td dir="auto">Water</td><td dir="ltr" class="text-end">375 ml</td></tr></tbody></table></div>
 <blockquote dir="rtl"><p>نان را به نرخ روز می‌خورند.</p></blockquote>
 <pre dir="ltr"><code class="language-ts">const water = flour * 0.75;</code></pre>`,
     { nonNullable: true },

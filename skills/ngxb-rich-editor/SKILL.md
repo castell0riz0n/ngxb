@@ -25,11 +25,11 @@ import { BsRichEditor } from '@whiteink/ngxb/rich-editor';
 - Give it a `<label for>` with `inputId`, or an `aria-label`.
 - `toolbar` is `'minimal'`, `'standard'`, `'full'`, `false`, or groups of names such as `[['bold', 'link'], ['dirLtr', 'dirRtl']]`. Bind an array from a field of the class, not a literal of a new array each time.
 - `mode` is `'wysiwyg'`, `'preview'` or `'source'`, and can be bound in both directions, as can `fullscreen`.
-- Your own buttons stand in `<ng-template bsRichEditorTools let-editor>`, and call `editor.run('bold')`, `editor.run('heading', 2)` or `editor.insertHtml(html)`.
+- Your own buttons stand in `<ng-template bsRichEditorTools let-editor>`, and call `editor.run('bold')`, `editor.run('heading', 2)`, `editor.run('table', '3x2')`, `editor.run('table', 'rowAfter')` or `editor.insertHtml(html)`.
 
 ## Directions
 
-Do not set `dir` on the editor for a text in two languages. Each paragraph, heading, list, quote and cell has its own `dir`, and `dir="auto"` finds it by the first letter. `defaultDir="rtl"` is for new paragraphs.
+Do not set `dir` on the editor for a text in two languages. Each paragraph, heading, list, quote and cell has its own `dir`, and `dir="auto"` finds it by the first letter. `defaultDir="rtl"` is for new paragraphs. A table has a `dir` for the order of its columns, and each cell one for its text.
 
 In a line that goes the other way, a number, a code or a bracket can move to the wrong end. `inlineLtr` and `inlineRtl` give a few words a direction with `<span dir="ltr">`, and `bdi` sets apart words whose direction nobody knows, such as a name from a database.
 
