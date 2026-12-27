@@ -291,10 +291,14 @@ describe('dialog[bsDialog]', () => {
     expect(isLocked()).toBe(true);
   });
 
+  /** So that a busy browser is not done before the test has looked. */
+  const fadeSlowly = () => (dialog().style.transitionDuration = '10s');
+
   it('has the focus again when it is opened again while it closes', async () => {
     const page = await start();
     await shown(page);
     el('#pick').focus();
+    fadeSlowly();
     page.host.open.set(false);
     await page.settle();
     // The browser takes the focus away only when it draws.
@@ -308,6 +312,7 @@ describe('dialog[bsDialog]', () => {
     const page = await start();
     await shown(page);
     el('#pick').focus();
+    fadeSlowly();
     page.host.open.set(false);
     await page.settle();
     await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
