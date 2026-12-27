@@ -13,6 +13,16 @@ export function matchesAccept({ name, type }: File, accept: string): boolean {
   });
 }
 
+/** Why a file is not taken, if so. */
+export function ɵrefuseFile(
+  file: File,
+  accept: string,
+  maxSize = Infinity,
+): 'type' | 'size' | null {
+  if (!matchesAccept(file, accept)) return 'type';
+  return file.size > maxSize ? 'size' : null;
+}
+
 /** A file, and where it was in its folder. */
 export interface Found {
   file: File;
