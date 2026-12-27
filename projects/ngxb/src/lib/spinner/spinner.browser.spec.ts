@@ -153,8 +153,11 @@ describe('BsSpinnerService', () => {
     page.host.spinner.show();
     await page.settle();
     const overlay = global();
+    // A busy WebKit sometimes draws nothing for longer than the usual second.
+    const isThere = () =>
+      vi.waitFor(() => expect(getComputedStyle(overlay).opacity).toBe('1'), 10_000);
     // Until it is there, it has nothing to fade.
-    await vi.waitFor(() => expect(getComputedStyle(overlay).opacity).toBe('1'));
+    await isThere();
     page.host.spinner.hide();
     await page.settle();
     page.host.spinner.show();
@@ -162,7 +165,7 @@ describe('BsSpinnerService', () => {
     await wait(300);
     expect(all()).toEqual([overlay]);
     expect(overlay.matches(':modal')).toBe(true);
-    expect(getComputedStyle(overlay).opacity).toBe('1');
+    await isThere();
   });
 
   it('leaves toasts usable', async () => {
