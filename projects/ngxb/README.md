@@ -163,6 +163,8 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
+`locale` beside `direction` is how numbers and dates are written wherever a section has no `locale` of its own. Without it, Angular's `LOCALE_ID` counts.
+
 The other components have a section there too, with their defaults and texts. They are in the API tab of each component in the demo.
 
 ## Change how it looks
