@@ -254,10 +254,10 @@ describe('context menu', () => {
     const page = await Page.open(Host);
     await rightClick(page, '#items');
     const warn = vi.spyOn(console, 'warn');
+    onTestFinished(() => warn.mockRestore());
     TestBed.resetTestingModule();
     document.dispatchEvent(new Event('scroll'));
     expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 
   it('takes a template, with the data, checks and submenus in submenus', async () => {
