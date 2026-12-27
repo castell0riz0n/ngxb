@@ -28,6 +28,13 @@ export async function parkMouse(): Promise<void> {
   }
 }
 
+/** What people do with the clipboard. Firefox gives an event of a script an empty one, unless it is put in like this. */
+export function clipboardEvent(type: 'cut' | 'paste', clipboardData: DataTransfer): ClipboardEvent {
+  const event = new ClipboardEvent(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+  return event;
+}
+
 /** What a test does to a component, waiting each time until everything is drawn. */
 export class Page<T> {
   readonly host: T;

@@ -386,6 +386,11 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     return { text, start, end };
   }
 
+  /** Safari does not say where it puts the caret, and only after this event has it done so. */
+  protected onFocus(): void {
+    setTimeout(() => this.readCaret());
+  }
+
   private readCaret(): void {
     const { nativeElement: field } = this.field();
     if (this.document.activeElement === field) this.caret.set(field.selectionEnd);

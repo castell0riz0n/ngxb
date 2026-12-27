@@ -4,7 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, Page } from '../../../testing/dom';
 import {
   BsMarkdownDir,
   BsMarkdownEditor,
@@ -245,7 +245,7 @@ describe('BsMarkdownEditor', () => {
     select(4, 8);
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', 'https://a.test');
-    field().dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }));
+    field().dispatchEvent(clipboardEvent('paste', clipboardData));
     expect(page.host.control.value).toBe('see [this](https://a.test)');
   });
 
@@ -261,6 +261,9 @@ describe('BsMarkdownEditor', () => {
     expect(button('Bold').title).toMatch(/^Bold \(.+B\)$/);
     expect(button('Bold').getAttribute('aria-keyshortcuts')).toMatch(/\+B$/i);
     await page.press('{Enter}');
+    expect(document.activeElement).toBe(field());
+    await page.press('{Alt>}{F10}{/Alt}');
+    await page.press('{Escape}');
     expect(document.activeElement).toBe(field());
   });
 

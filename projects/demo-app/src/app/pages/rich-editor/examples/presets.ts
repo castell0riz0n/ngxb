@@ -9,7 +9,7 @@ import { BsRichEditor, BsRichEditorPreset } from '@whiteink/ngxb/rich-editor';
       @for (preset of presets; track preset) {
         <button
           type="button"
-          class="btn-outline theme-primary btn-sm"
+          class="btn-outline theme-secondary btn-sm"
           [class.active]="toolbar() === preset"
           [attr.aria-pressed]="toolbar() === preset"
           (click)="toolbar.set(preset)"

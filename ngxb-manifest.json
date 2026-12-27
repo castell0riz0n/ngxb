@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "package": "@whiteink/ngxb",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "entries": [
     {
       "name": "accordion",
@@ -15772,7 +15772,7 @@
           "id": "presets",
           "title": "Three toolbars",
           "text": "Or name the buttons yourself, in groups. The keys work with every toolbar.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { BsRichEditor, BsRichEditorPreset } from '@whiteink/ngxb/rich-editor';\n\n@Component({\n  selector: 'app-rich-editor-presets-example',\n  imports: [BsRichEditor],\n  template: `\n    <div class=\"btn-group mb-3\" role=\"group\" aria-label=\"Toolbar\">\n      @for (preset of presets; track preset) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-primary btn-sm\"\n          [class.active]=\"toolbar() === preset\"\n          [attr.aria-pressed]=\"toolbar() === preset\"\n          (click)=\"toolbar.set(preset)\"\n        >\n          {{ preset }}\n        </button>\n      }\n    </div>\n    <bs-rich-editor\n      aria-label=\"Note\"\n      placeholder=\"Write something\"\n      minHeight=\"8rem\"\n      [toolbar]=\"toolbar()\"\n      [(value)]=\"text\"\n    />\n  `,\n})\nexport class PresetsExample {\n  protected readonly presets: BsRichEditorPreset[] = ['minimal', 'standard', 'full'];\n  protected readonly toolbar = signal<BsRichEditorPreset>('minimal');\n  protected readonly text = signal('');\n}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsRichEditor, BsRichEditorPreset } from '@whiteink/ngxb/rich-editor';\n\n@Component({\n  selector: 'app-rich-editor-presets-example',\n  imports: [BsRichEditor],\n  template: `\n    <div class=\"btn-group mb-3\" role=\"group\" aria-label=\"Toolbar\">\n      @for (preset of presets; track preset) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          [class.active]=\"toolbar() === preset\"\n          [attr.aria-pressed]=\"toolbar() === preset\"\n          (click)=\"toolbar.set(preset)\"\n        >\n          {{ preset }}\n        </button>\n      }\n    </div>\n    <bs-rich-editor\n      aria-label=\"Note\"\n      placeholder=\"Write something\"\n      minHeight=\"8rem\"\n      [toolbar]=\"toolbar()\"\n      [(value)]=\"text\"\n    />\n  `,\n})\nexport class PresetsExample {\n  protected readonly presets: BsRichEditorPreset[] = ['minimal', 'standard', 'full'];\n  protected readonly toolbar = signal<BsRichEditorPreset>('minimal');\n  protected readonly text = signal('');\n}\n"
         },
         {
           "id": "custom",

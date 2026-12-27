@@ -221,6 +221,11 @@ export abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
     return this.keys().find((shortcut) => shortcut.tool === tool)?.shortcuts[0];
   }
 
+  /** Escape goes back to the text. In a menu, it only closes the menu. */
+  protected leaveTools({ target }: Event): void {
+    if (!(target as Element).closest('[popover], [aria-expanded="true"]')) this.focus();
+  }
+
   /** Lets people choose files. */
   protected browse(accept = this.accept()): void {
     const picker = (this.picker = this.document.createElement('input'));

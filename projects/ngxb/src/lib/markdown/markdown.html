@@ -5,224 +5,257 @@
   />
 </div>
 
+<!-- Each @case would leave a comment in the page for each node. Safari and Firefox go through all of
+them whenever an element is put before them, which takes seconds in a long text. -->
+@let kinds =
+  {
+    text,
+    code,
+    br,
+    hr,
+    strong,
+    em,
+    del,
+    paragraph,
+    heading,
+    link,
+    image,
+    fence,
+    math,
+    html,
+    quote,
+    callout,
+    list,
+    table,
+  };
 <ng-template #tree let-given>
   @for (node of nodesOf(given); track $index) {
-    @switch (node.type) {
-      @case ('text') {
-        <ng-container>{{ node.text }}</ng-container>
-      }
-      @case ('code') {
-        <code dir="ltr">{{ node.text }}</code>
-      }
-      @case ('br') {
-        <br />
-      }
-      @case ('hr') {
-        <hr />
-      }
-      @case ('strong') {
-        <strong
-          ><ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-        /></strong>
-      }
-      @case ('em') {
-        <em
-          ><ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-        /></em>
-      }
-      @case ('del') {
-        <del
-          ><ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-        /></del>
-      }
-      @case ('paragraph') {
-        <p [attr.dir]="auto()">
-          <ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-          />
-        </p>
-      }
-      @case ('heading') {
-        @switch (node.level) {
-          @case (1) {
-            <h1 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h1>
-          }
-          @case (2) {
-            <h2 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h2>
-          }
-          @case (3) {
-            <h3 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h3>
-          }
-          @case (4) {
-            <h4 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h4>
-          }
-          @case (5) {
-            <h5 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h5>
-          }
-          @case (6) {
-            <h6 [id]="node.id" [attr.dir]="auto()">
-              <ng-container
-                [ngTemplateOutlet]="heading"
-                [ngTemplateOutletContext]="{ $implicit: node }"
-              />
-            </h6>
-          }
-        }
-      }
-      @case ('link') {
-        <a
-          [href]="addressOf(node.href)"
-          [attr.title]="node.title"
-          [attr.target]="targetOf(node.href)"
-          [attr.rel]="targetOf(node.href) ? 'noopener noreferrer' : null"
-          ><ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-        /></a>
-      }
-      @case ('image') {
-        @if (zoomImages() && !node.isLinked) {
-          <button
-            type="button"
-            class="zoom"
-            [attr.aria-label]="labels.zoom(node.alt)"
-            (click)="zoom(node)"
-          >
-            <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
-          </button>
-        } @else {
-          <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
-        }
-      }
-      @case ('fence') {
-        <bs-markdown-code
-          [code]="node.code"
-          [lang]="node.lang"
-          [hasBadge]="languageBadge()"
-          [copyLabel]="copyCode() ? labels.copyCode : null"
+    <ng-container
+      [ngTemplateOutlet]="kinds[node.type]"
+      [ngTemplateOutletContext]="{ $implicit: node }"
+    />
+  }
+</ng-template>
+
+<ng-template #text bsKind="text" let-node>
+  <ng-container>{{ node.text }}</ng-container>
+</ng-template>
+
+<ng-template #code bsKind="code" let-node>
+  <code dir="ltr">{{ node.text }}</code>
+</ng-template>
+
+<ng-template #br bsKind="br" let-node>
+  <br />
+</ng-template>
+
+<ng-template #hr bsKind="hr" let-node>
+  <hr />
+</ng-template>
+
+<ng-template #strong bsKind="strong" let-node>
+  <strong
+    ><ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></strong>
+</ng-template>
+
+<ng-template #em bsKind="em" let-node>
+  <em
+    ><ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></em>
+</ng-template>
+
+<ng-template #del bsKind="del" let-node>
+  <del
+    ><ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></del>
+</ng-template>
+
+<ng-template #paragraph bsKind="paragraph" let-node>
+  <p [attr.dir]="auto()">
+    <ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+    />
+  </p>
+</ng-template>
+
+<ng-template #heading bsKind="heading" let-node>
+  @switch (node.level) {
+    @case (1) {
+      <h1 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
         />
-      }
-      @case ('math') {
-        <bs-markdown-math [tex]="node.tex" [isBlock]="node.isBlock" />
-      }
-      @case ('html') {
-        <div class="raw" [attr.dir]="auto()" [innerHTML]="clean(node.html)"></div>
-      }
-      @case ('quote') {
-        <blockquote [attr.dir]="sideOf(node.direction)">
-          <ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-          />
-        </blockquote>
-      }
-      @case ('callout') {
-        <div
-          class="alert"
-          role="note"
-          [class]="themes[node.kind]"
-          [attr.aria-label]="labels.callouts[node.kind]"
-          [attr.dir]="sideOf(node.direction)"
-        >
-          <p class="callout">{{ labels.callouts[node.kind] }}</p>
-          <ng-container
-            [ngTemplateOutlet]="tree"
-            [ngTemplateOutletContext]="{ $implicit: node.children }"
-          />
-        </div>
-      }
-      @case ('list') {
-        @if (node.isOrdered) {
-          <ol
-            [start]="node.start"
-            [attr.dir]="sideOf(node.direction)"
-            [attr.data-mixed]="mixed(node)"
-          >
-            <ng-container
-              [ngTemplateOutlet]="items"
-              [ngTemplateOutletContext]="{ $implicit: node }"
-            />
-          </ol>
-        } @else {
-          <ul [attr.dir]="sideOf(node.direction)" [attr.data-mixed]="mixed(node)">
-            <ng-container
-              [ngTemplateOutlet]="items"
-              [ngTemplateOutletContext]="{ $implicit: node }"
-            />
-          </ul>
-        }
-      }
-      @case ('table') {
-        <div class="table-responsive" tabindex="0" role="group" [attr.dir]="sideOf(node.direction)">
-          <table class="table">
-            <thead>
-              <tr>
-                @for (cell of node.head; track $index) {
-                  <th scope="col" [style.text-align]="cell.align">
-                    <bdi
-                      ><ng-container
-                        [ngTemplateOutlet]="tree"
-                        [ngTemplateOutletContext]="{ $implicit: cell.children }"
-                    /></bdi>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of node.rows; track $index) {
-                <tr>
-                  @for (cell of row; track $index) {
-                    <td [style.text-align]="cell.align">
-                      <bdi
-                        ><ng-container
-                          [ngTemplateOutlet]="tree"
-                          [ngTemplateOutletContext]="{ $implicit: cell.children }"
-                      /></bdi>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
+      </h1>
+    }
+    @case (2) {
+      <h2 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        />
+      </h2>
+    }
+    @case (3) {
+      <h3 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        />
+      </h3>
+    }
+    @case (4) {
+      <h4 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        />
+      </h4>
+    }
+    @case (5) {
+      <h5 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        />
+      </h5>
+    }
+    @case (6) {
+      <h6 [id]="node.id" [attr.dir]="auto()">
+        <ng-container
+          [ngTemplateOutlet]="headingText"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        />
+      </h6>
     }
   }
 </ng-template>
 
-<ng-template #heading let-node>
+<ng-template #link bsKind="link" let-node>
+  <a
+    [href]="addressOf(node.href)"
+    [attr.title]="node.title"
+    [attr.target]="targetOf(node.href)"
+    [attr.rel]="targetOf(node.href) ? 'noopener noreferrer' : null"
+    ><ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></a>
+</ng-template>
+
+<ng-template #image bsKind="image" let-node>
+  @if (zoomImages() && !node.isLinked) {
+    <button
+      type="button"
+      class="zoom"
+      [attr.aria-label]="labels.zoom(node.alt)"
+      (click)="zoom(node)"
+    >
+      <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
+    </button>
+  } @else {
+    <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
+  }
+</ng-template>
+
+<ng-template #fence bsKind="fence" let-node>
+  <bs-markdown-code
+    [code]="node.code"
+    [lang]="node.lang"
+    [hasBadge]="languageBadge()"
+    [copyLabel]="copyCode() ? labels.copyCode : null"
+  />
+</ng-template>
+
+<ng-template #math bsKind="math" let-node>
+  <bs-markdown-math [tex]="node.tex" [isBlock]="node.isBlock" />
+</ng-template>
+
+<ng-template #html bsKind="html" let-node>
+  <div class="raw" [attr.dir]="auto()" [innerHTML]="clean(node.html)"></div>
+</ng-template>
+
+<ng-template #quote bsKind="quote" let-node>
+  <blockquote [attr.dir]="sideOf(node.direction)">
+    <ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+    />
+  </blockquote>
+</ng-template>
+
+<ng-template #callout bsKind="callout" let-node>
+  <div
+    class="alert"
+    role="note"
+    [class]="themes[node.kind]"
+    [attr.aria-label]="labels.callouts[node.kind]"
+    [attr.dir]="sideOf(node.direction)"
+  >
+    <p class="callout">{{ labels.callouts[node.kind] }}</p>
+    <ng-container
+      [ngTemplateOutlet]="tree"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+    />
+  </div>
+</ng-template>
+
+<ng-template #list bsKind="list" let-node>
+  @if (node.isOrdered) {
+    <ol [start]="node.start" [attr.dir]="sideOf(node.direction)" [attr.data-mixed]="mixed(node)">
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: node }" />
+    </ol>
+  } @else {
+    <ul [attr.dir]="sideOf(node.direction)" [attr.data-mixed]="mixed(node)">
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: node }" />
+    </ul>
+  }
+</ng-template>
+
+<ng-template #table bsKind="table" let-node>
+  <div class="table-responsive" tabindex="0" role="group" [attr.dir]="sideOf(node.direction)">
+    <table class="table">
+      <thead>
+        <tr>
+          @for (cell of node.head; track $index) {
+            <th scope="col" [style.text-align]="cell.align">
+              <bdi
+                ><ng-container
+                  [ngTemplateOutlet]="tree"
+                  [ngTemplateOutletContext]="{ $implicit: cell.children }"
+              /></bdi>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of node.rows; track $index) {
+          <tr>
+            @for (cell of row; track $index) {
+              <td [style.text-align]="cell.align">
+                <bdi
+                  ><ng-container
+                    [ngTemplateOutlet]="tree"
+                    [ngTemplateOutletContext]="{ $implicit: cell.children }"
+                /></bdi>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+<ng-template #headingText let-node>
   <ng-container
     [ngTemplateOutlet]="tree"
     [ngTemplateOutletContext]="{ $implicit: node.children }"

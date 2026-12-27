@@ -68,6 +68,28 @@ A library of the app stands in the form for a new picture:
 
 With `kind: 'file'`, it is a link with a `name`. Import `BsRichEditorMedia`.
 
+## Load it late, and keep a draft
+
+ProseMirror is large. Where the editor is not what people see first, load it when it is needed:
+
+```html
+@defer (on viewport) {
+  <bs-rich-editor inputId="text" [formControl]="text" />
+} @placeholder {
+  <div class="prose" [innerHTML]="text.value"></div>
+}
+```
+
+The editor saves nothing by itself. A draft in the browser is three lines with `BsStorageService` of `ngxb-services`:
+
+```ts
+this.text.valueChanges
+  .pipe(debounceTime(1000), takeUntilDestroyed())
+  .subscribe((html) => this.storage.set('letter', html, { ttlMs: 86_400_000 }));
+```
+
+An app with Trusted Types allows the policies `angular`, `ngxb-rich-editor` and `ProseMirrorClipboard`.
+
 ## Settings
 
 ```ts
