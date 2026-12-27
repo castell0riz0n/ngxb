@@ -10,7 +10,9 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `@whiteink/ngxb/directives`, ten small directives: click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadow and lazy pictures.
 - New: `locale` in `provideBsConfig`, how numbers and dates are written, unless a section has its own `locale`. Without it, `LOCALE_ID` counts.
 - Fixed: the fields inside comboboxes, uploads, amounts, ranges and other components have an `id`, so Chrome and Edge no longer write that they need one.
-- Fixed: `import '@whiteink/ngxb/themes/theme-signal.css'` in a TypeScript file is no longer dropped by bundlers as having no effect.
+- New: `ng add @whiteink/ngxb`. It installs Bootstrap, adds its CSS, and writes the direction, the calendar, the language and the theme that you choose. It can run again.
+- New: `ng generate @whiteink/ngxb:form`, a component with a form to start from.
+- New: `ng update @whiteink/ngxb` can change an app when something gets another name. Nothing has so far.
 - The package brings `CHANGELOG.md` and `ngxb-manifest.json`, which describes every part for AI agents.
 - Fixed: the initials of Latin names in an avatar no longer have a hidden character between them, which came along when they were copied.
 - Demo: the four are in the new group Toolkit. Its pages no longer write warnings into the console.

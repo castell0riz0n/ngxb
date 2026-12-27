@@ -1,0 +1,71 @@
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BsButton } from '@whiteink/ngxb/button';
+import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
+import { BsSelect } from '@whiteink/ngxb/select';
+
+@Component({
+  selector: '<%= prefix ? dasherize(prefix) + '-' : '' %><%= dasherize(name) %>',
+  imports: [BsButton, BsInputDatepicker, BsSelect, ReactiveFormsModule],
+  template: `
+    <form novalidate class="vstack gap-3" [formGroup]="form">
+      <div>
+        <label class="form-label" for="<%= dasherize(name) %>-name">Name</label>
+        <input
+          class="form-control"
+          id="<%= dasherize(name) %>-name"
+          autocomplete="name"
+          formControlName="name"
+          aria-describedby="<%= dasherize(name) %>-name-error"
+          [class.is-invalid]="isWrong('name')"
+          [attr.aria-invalid]="isWrong('name')"
+        />
+        <div class="invalid-feedback" id="<%= dasherize(name) %>-name-error">Enter a name.</div>
+      </div>
+      <div>
+        <label class="form-label" for="<%= dasherize(name) %>-kind">Kind</label>
+        <bs-select inputId="<%= dasherize(name) %>-kind" formControlName="kind" [options]="kinds" />
+      </div>
+      <div>
+        <label class="form-label" for="<%= dasherize(name) %>-date">Date</label>
+        <input
+          class="form-control"
+          id="<%= dasherize(name) %>-date"
+          bsDatepicker
+          formControlName="date"
+          aria-describedby="<%= dasherize(name) %>-date-error"
+          [class.is-invalid]="isWrong('date')"
+        />
+        <div class="invalid-feedback" id="<%= dasherize(name) %>-date-error">Choose a date.</div>
+      </div>
+      <div>
+        <button type="submit" class="btn-solid theme-primary" bsButton [action]="save">Save</button>
+      </div>
+    </form>
+  `,
+})
+export class <%= classify(name) %> {
+  protected readonly kinds = ['One', 'Another'];
+  protected readonly form = inject(FormBuilder).group({
+    name: ['', Validators.required],
+    kind: ['One'],
+    // Such as 2026-12-31, in whichever calendar it was chosen.
+    date: [null as string | null, Validators.required],
+  });
+
+  /** The button is busy until this is over. Without a promise, nothing was sent. */
+  protected readonly save = (): Promise<void> | void => {
+    if (this.form.valid) return this.send(this.form.getRawValue());
+    this.form.markAllAsTouched();
+  };
+
+  protected isWrong(name: 'name' | 'date'): boolean {
+    const { invalid, touched } = this.form.controls[name];
+    return invalid && touched;
+  }
+
+  private async send(value: unknown): Promise<void> {
+    // Send it to your server here.
+    console.log(value);
+  }
+}

@@ -24,6 +24,12 @@
                 "output": "themes"
               },
               {
+                "glob": "**/*.{json,template}",
+                "input": "projects/ngxb/schematics",
+                "output": "schematics",
+                "ignore": ["test/**", "tsconfig.json"]
+              },
+              {
                 "glob": "{CHANGELOG.md,ngxb-manifest.json}",
                 "input": "."
               }

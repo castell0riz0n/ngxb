@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "encapsulation": true,
+  "schematics": {
+    "ng-add": {
+      "description": "Adds the library, Bootstrap's CSS and the settings to an app.",
+      "factory": "./ng-add/index#default",
+      "schema": "./ng-add/schema.json"
+    },
+    "form": {
+      "description": "Makes a component with a reactive form: a text, a select, a date and a button that is busy while it sends.",
+      "factory": "./form/index#default",
+      "schema": "./form/schema.json"
+    }
+  }
+}
