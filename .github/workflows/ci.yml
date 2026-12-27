@@ -20,6 +20,7 @@ jobs:
     # Free in a public repository. In a private one it would cost, so it does not run there.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,6 +41,7 @@ jobs:
     # Free in a public repository. In a private one it would cost, so it does not run there.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Its letters are those of the screenshots in e2e/screens. The version is that of Playwright in
     # package-lock.json: change both, and take the screenshots again with test:e2e:update.
     container:
@@ -56,7 +58,11 @@ jobs:
       - run: npm run build:demo
       - run: npm run test:demo
       - run: npm run check:server
-      - run: npm run test:e2e
+      - run: npm run test:e2e 2>&1 | tee e2e.log
+        shell: bash
+      # Tests that pass only when they try again are worth a look when they come back.
+      - if: ${{ !cancelled() }}
+        run: sed 's/\x1b\[[0-9;]*m//g' e2e.log | sed -n '/^ *[0-9]* flaky$/,/^ *[0-9]* [sp]/p' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
@@ -84,4 +90,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:browser -- --browsers ${{ matrix.browser }} --runner-config scripts/vitest.ci.mjs
+      - run: npm run test:browser -- --browsers ${{ matrix.browser }} --runner-config scripts/vitest.ci.mjs 2>&1 | tee browser.log
+        shell: bash
+      # Tests that pass only when they try again are worth a look when they come back.
+      - if: ${{ !cancelled() }}
+        run: sed 's/\x1b\[[0-9;]*m//g' browser.log | grep 'retry x' >> "$GITHUB_STEP_SUMMARY" || true
