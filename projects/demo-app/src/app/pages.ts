@@ -342,6 +342,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         title: 'Services',
         load: () => import('./pages/services/page').then((module) => module.PAGE),
       },
+      {
+        id: 'datetime',
+        title: 'Date and time',
+        load: () => import('./pages/datetime/page').then((module) => module.PAGE),
+      },
     ],
   },
 ];

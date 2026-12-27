@@ -181,6 +181,14 @@ Settings: `provideBsConfig({ datepicker: … })`, a `BsDatepickerConfig`.
 
 Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdapter`, `BsDateParserFormatter`, `BsDatePatternParserFormatter`, `BsDateTimestampAdapter`, `BsDatepickerI18n`, `BsDatepickerI18nIntl`, `BsCalendar`, `BsCalendarGregorian`, `BsCalendarHebrew`, `BsCalendarHijri`, `BsCalendarJalali`, `BsDateCalendarStringAdapter`, `BsDateStructAdapter`.
 
+## @whiteink/ngxb/datetime
+
+`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with nothing but `Intl`.
+
+Settings: `provideBsConfig({ datetime: … })`, a `BsDateTimeConfig`.
+
+Also: `BsDateTimeService`.
+
 ## @whiteink/ngxb/dialog
 
 Dialogs in a template, or opened from code with a typed result.

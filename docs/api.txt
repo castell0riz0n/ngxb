@@ -1831,6 +1831,84 @@ interface MonthGrid {
 declare function buildMonth(calendar: BsCalendar, year: number, month: number, firstDayOfWeek: number): MonthGrid;
 export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, ɵwithNumerals };
 
+// whiteink-ngxb-datetime
+declare class UmmAlQura extends BsCalendarHijri {
+    readonly id = "islamic-umalqura";
+    readonly intlId = "islamic-umalqura";
+    fromJulianDay(jdn: number): BsDateStruct;
+    toJulianDay({ year, month, day }: BsDateStruct): number;
+    getDaysInMonth(year: number, month: number): number;
+}
+declare const NAMES: {
+    gregorian: typeof BsCalendarGregorian;
+    gregory: typeof BsCalendarGregorian;
+    persian: typeof BsCalendarJalali;
+    jalali: typeof BsCalendarJalali;
+    hijri: typeof BsCalendarHijri;
+    islamic: typeof BsCalendarHijri;
+    'islamic-civil': typeof BsCalendarHijri;
+    'islamic-umalqura': typeof UmmAlQura;
+    hebrew: typeof BsCalendarHebrew;
+};
+type BsCalendarName = keyof typeof NAMES;
+type BsDateTimeCalendar = BsCalendarInput | BsCalendarName;
+interface BsDateTimeConfig {
+    timeZone?: string;
+    calendar?: BsDateTimeCalendar;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        datetime?: BsDateTimeConfig;
+    }
+}
+export interface BsDateTimeParts extends BsDateStruct {
+    hour?: number;
+    minute?: number;
+    second?: number;
+    millisecond?: number;
+    calendar?: BsDateTimeCalendar;
+}
+export interface BsCalendarDate extends BsDateStruct {
+    calendar: BsDateTimeCalendar;
+}
+export type BsDateTimeInput = BsDateTimeParts | Date | number | string | {
+    unix: number;
+};
+export interface BsZoneOptions {
+    timeZone?: string;
+    useUtc?: boolean;
+}
+export interface BsDateTimeFormatOptions extends BsZoneOptions, Omit<Intl.DateTimeFormatOptions, 'calendar' | 'timeZone'> {
+    calendar?: BsDateTimeCalendar;
+    locale?: string;
+}
+export interface BsAddOptions extends BsZoneOptions {
+    calendar?: BsDateTimeCalendar;
+}
+export type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'second' | 'week' | 'year';
+export declare class BsDateTimeService {
+    get now(): Signal<Date>;
+    isValid(input: BsDateTimeInput | null | undefined): input is BsDateTimeInput;
+    toUtc(input: BsDateTimeInput): Date;
+    toUtcIso(input: BsDateTimeInput): string;
+    toLocal(input: BsDateTimeInput, timeZone?: string): Date;
+    toLocalIso(input: BsDateTimeInput, timeZone?: string): string;
+    fromUtcToTimezone(input: BsDateTimeInput, timeZone: string, calendar?: BsDateTimeCalendar): Required<Omit<BsDateTimeParts, 'calendar'>> & Pick<BsDateTimeParts, 'calendar'>;
+    fromTimezoneToUtc(wallClock: BsDateTimeParts | string, timeZone: string): Date;
+    convertCalendar(input: BsDateTimeInput, calendar: BsDateTimeCalendar, options?: BsZoneOptions): BsCalendarDate;
+    format(input: BsDateTimeInput, options?: BsDateTimeFormatOptions): string;
+    formatRelative(input: BsDateTimeInput, baseDate?: BsDateTimeInput, locale?: string, options?: Intl.RelativeTimeFormatOptions): string;
+    getTimeZoneOffsetMinutes(date: BsDateTimeInput, timeZone?: string): number;
+    getBrowserTimeZone(): string;
+    listSupportedTimeZones(): string[];
+    isSameDay(a: BsDateTimeInput, b: BsDateTimeInput, options?: BsZoneOptions): boolean;
+    startOfDay(input: BsDateTimeInput, options?: BsZoneOptions): Date;
+    endOfDay(input: BsDateTimeInput, options?: BsZoneOptions): Date;
+    add(input: BsDateTimeInput, amount: number, unit: BsTimeUnit, { calendar, ...options }?: BsAddOptions): Date;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { BsCalendarName, BsDateTimeCalendar, BsDateTimeConfig };
+
 // whiteink-ngxb-dialog
 export type BsDialogSize = '2xl' | 'lg' | 'sm' | 'xl';
 export type BsDialogFullscreen = '2xl' | 'lg' | 'md' | 'sm' | 'xl' | boolean;
