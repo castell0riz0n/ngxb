@@ -555,14 +555,16 @@ export class BsDataGrid<T = unknown> {
       const [head, scroller] = [table.tHead!, table.parentElement!];
       const cells = [...head.rows[0].cells];
       const widthOf = (element: Element) => element.getBoundingClientRect().width;
-      const observer = new ResizeObserver(() =>
+      const measure = () =>
         this.sizes.set({
           head: head.offsetHeight,
           foot: hasFoot ? table.tFoot?.offsetHeight : 0,
           cells: cells.map(widthOf),
           view: scroller.clientWidth,
-        }),
-      );
+        });
+      // The observer tells a frame later, and what gets focus until then would stay under the head.
+      measure();
+      const observer = new ResizeObserver(measure);
       for (const element of [head, scroller, ...cells]) observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
