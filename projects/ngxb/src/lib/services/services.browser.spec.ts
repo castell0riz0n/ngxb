@@ -1,6 +1,6 @@
 import { Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { userEvent } from 'vitest/browser';
+import { server, userEvent } from 'vitest/browser';
 import { page as window_ } from 'vitest/browser';
 import { el, Page } from '../../../testing/dom';
 import {
@@ -270,7 +270,8 @@ describe('BsPrintService', () => {
     expect((window as { wasRun?: unknown }).wasRun).toBeUndefined();
   });
 
-  it('can really print from a frame without scripts', async () => {
+  // Firefox opens a dialog, also without a window, and stands still until someone closes it.
+  it.skipIf(server.browser === 'firefox')('can really print from a frame without scripts', () => {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
     document.body.append(frame);

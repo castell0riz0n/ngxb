@@ -140,12 +140,17 @@ export function ɵtrackPosition(
   const onScroll = ({ target }: Event) => {
     if (!popup.contains(target as Node)) schedule();
   };
+  /** A submenu can open while the menu around it still grows. */
+  const onTransitionEnd = ({ target }: Event) => {
+    if ((target as Node).contains(anchor)) schedule();
+  };
 
   const observer = new ResizeObserver(schedule);
   observer.observe(anchor);
   observer.observe(popup);
   window.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', schedule);
+  window.addEventListener('transitionend', onTransitionEnd);
   place();
 
   return () => {
@@ -153,5 +158,6 @@ export function ɵtrackPosition(
     observer.disconnect();
     window.removeEventListener('scroll', onScroll, { capture: true });
     window.removeEventListener('resize', schedule);
+    window.removeEventListener('transitionend', onTransitionEnd);
   };
 }

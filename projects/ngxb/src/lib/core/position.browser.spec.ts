@@ -61,7 +61,25 @@ describe('ɵtrackPosition', () => {
     popup.style.height = '5000px';
     await vi.waitFor(() => expect(popup.style.overflow).toBe('auto'));
     popup.style.height = '100px';
-    await vi.waitFor(() => expect(popup.style.overflow).toBe('visible'));
+    // WebKit on Linux draws no frame for an empty box that shrinks, until something asks for one.
+    await frames(3);
+    expect(popup.style.overflow).toBe('visible');
+  });
+
+  it('places again when what is around the anchor has stopped moving', async () => {
+    box.style.transform = 'translateY(-40px)';
+    box.getBoundingClientRect();
+    box.style.transition = 'transform 100ms';
+    box.style.transform = 'none';
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
+    expect(anchor.getBoundingClientRect().top).toBeLessThan(250);
+    await vi.waitFor(() => expect(anchor.getBoundingClientRect().top).toBe(250));
+    await vi.waitFor(() => expect(gap()).toBeCloseTo(4));
   });
 
   it('places again when the popup grows', async () => {
