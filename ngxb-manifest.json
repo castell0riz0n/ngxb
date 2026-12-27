@@ -10065,6 +10065,7 @@
         {
           "name": "BsMarkdownEditor",
           "kind": "component",
+          "generics": "R = unknown",
           "description": "A field to write Markdown in, with a toolbar and a preview. Its value is the text. Works in every kind of form.",
           "selector": "bs-markdown-editor",
           "exportAs": "bsMarkdownEditor",
@@ -10084,13 +10085,6 @@
               "description": "In a narrow place, `'split'` shows only one of the two, with buttons for both."
             },
             {
-              "name": "fullscreen",
-              "type": "boolean",
-              "default": "false",
-              "model": true,
-              "description": "Fills the window."
-            },
-            {
               "name": "dir",
               "type": "BsMarkdownDir",
               "default": "'auto'",
@@ -10104,28 +10098,47 @@
               "default": "'full'"
             },
             {
-              "name": "statusBar",
-              "type": "boolean",
-              "default": "true",
-              "description": "Words, characters, where the caret is, the direction and the view."
-            },
-            {
               "name": "syncScroll",
               "type": "boolean",
               "default": "true",
               "description": "Side by side, the two scroll together."
             },
             {
-              "name": "spellcheck",
-              "type": "boolean",
-              "default": "true",
-              "description": "The one of the browser."
-            },
-            {
               "name": "autoResize",
               "type": "boolean",
               "default": "false",
               "description": "Grows with the text, up to `maxHeight`."
+            },
+            {
+              "name": "html",
+              "type": "BsMarkdownHtml",
+              "default": "'escape'",
+              "description": "For the preview: what happens to HTML in the text."
+            },
+            {
+              "name": "accept",
+              "type": "string",
+              "default": "'image/*'",
+              "description": "As the attribute of an input: `image/*`, `.pdf`. What is no picture becomes a link."
+            },
+            {
+              "name": "fullscreen",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Fills the window."
+            },
+            {
+              "name": "statusBar",
+              "type": "boolean",
+              "default": "true",
+              "description": "Words, characters, the direction and the view."
+            },
+            {
+              "name": "spellcheck",
+              "type": "boolean",
+              "default": "true",
+              "description": "The one of the browser."
             },
             {
               "name": "minHeight",
@@ -10145,10 +10158,19 @@
               "description": "Longer texts are an error, `maxlength`. A letter with its marks counts as one."
             },
             {
-              "name": "html",
-              "type": "BsMarkdownHtml",
-              "default": "'escape'",
-              "description": "For the preview: what happens to HTML in the text."
+              "name": "uploadFn",
+              "type": "BsUploadFn<R> | undefined",
+              "description": "Sends a file that is dropped, pasted or chosen. Without it, the editor takes none."
+            },
+            {
+              "name": "uploadUrl",
+              "type": "((response: R, file: BsUploadFile<R>) => string) | undefined",
+              "description": "Where the file is then. Default: the answer, if it is a string, or its `url`."
+            },
+            {
+              "name": "maxFileSize",
+              "type": "number | undefined",
+              "description": "In bytes, for each file."
             },
             {
               "name": "disabled",
@@ -10196,6 +10218,28 @@
               "default": "null"
             }
           ],
+          "outputs": [
+            {
+              "name": "uploadStart",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadSuccess",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadError",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "uploadCancel",
+              "type": "BsUploadFile<R>"
+            },
+            {
+              "name": "fileRejected",
+              "type": "BsUploadRejection"
+            }
+          ],
           "members": [
             {
               "name": "focus",
@@ -10218,6 +10262,26 @@
               "name": "insert",
               "type": "(added: string) => void",
               "description": "Puts a text where the caret is, in place of what is selected."
+            },
+            {
+              "name": "uploads",
+              "type": "Signal<readonly BsUploadFile<R>[]>",
+              "description": "The files that are on their way, and those that failed."
+            },
+            {
+              "name": "upload",
+              "type": "(files: readonly File[]) => void",
+              "description": "Sends files, and puts them where the caret is."
+            },
+            {
+              "name": "cancelUpload",
+              "type": "(id: string) => void",
+              "description": "Stops one, or takes one away that failed."
+            },
+            {
+              "name": "retryUpload",
+              "type": "(id: string) => void",
+              "description": "Sends one again that failed."
             }
           ]
         },
@@ -10226,7 +10290,7 @@
           "kind": "directive",
           "description": "What stands at the end of the toolbar. It gets the editor: `let-editor`.",
           "selector": "ng-template[bsMarkdownTools]",
-          "context": "{ $implicit: BsMarkdownEditor; }"
+          "context": "{ $implicit: BsMarkdownEditor<any>; }"
         },
         {
           "name": "BsMarkdownBlock",
@@ -10492,6 +10556,60 @@
               "For the preview, as above."
             ],
             [
+              "uploadFn",
+              "BsUploadFn<R>",
+              "none",
+              "Sends a file that is dropped, pasted or chosen, as in bs-file-upload. Without it, the editor takes no files."
+            ],
+            [
+              "uploadUrl",
+              "(response: R, file) => string",
+              "",
+              "Where the file is then. By default the answer itself, if it is a string, or its url."
+            ],
+            [
+              "accept",
+              "string",
+              "'image/*'",
+              "What is no picture becomes a link."
+            ],
+            [
+              "maxFileSize",
+              "number",
+              "none",
+              "In bytes, for each file."
+            ],
+            [
+              "(uploadStart), (uploadSuccess), (uploadError), (uploadCancel)",
+              "BsUploadFile<R>",
+              "",
+              "What becomes of each file."
+            ],
+            [
+              "(fileRejected)",
+              "BsUploadRejection",
+              "",
+              "A file that is too large or of another type."
+            ],
+            [
+              "uploads",
+              "Signal<BsUploadFile<R>[]>",
+              "",
+              "Those on their way, and those that failed."
+            ],
+            [
+              "upload(files)",
+              "",
+              "",
+              "Sends files, and puts them where the caret is."
+            ],
+            [
+              "cancelUpload(id), retryUpload(id)",
+              "",
+              "",
+              "What the buttons below the text do."
+            ],
+            [
               "focus()",
               "",
               "",
@@ -10520,6 +10638,27 @@
               "$implicit: BsMarkdownEditor",
               "",
               "Your own buttons at the end of the toolbar."
+            ]
+          ]
+        },
+        {
+          "title": "Errors of the editor in a form",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "maxlength",
+              "The text is too long: { requiredLength, actualLength }."
+            ],
+            [
+              "bsUploading",
+              "A file is on its way. The value has nothing of it yet."
+            ],
+            [
+              "bsUploadFailed",
+              "Files failed: { count }. People try again, or take them away."
             ]
           ]
         },
@@ -10680,6 +10819,12 @@
           "title": "An editor",
           "text": "The value is the text, as Markdown. Where there is no room for both, one of the two is shown. Alt+F10 moves to the toolbar, and in a list Tab moves an item. The last button is one of the app.",
           "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsMarkdownEditor, BsMarkdownTools } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-editor-example',\n  imports: [BsMarkdownEditor, BsMarkdownTools, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"article\">Article</label>\n    <bs-markdown-editor\n      inputId=\"article\"\n      mode=\"split\"\n      maxHeight=\"24rem\"\n      placeholder=\"Write something\"\n      [maxLength]=\"2000\"\n      [(ngModel)]=\"text\"\n    >\n      <ng-template bsMarkdownTools let-editor>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          (click)=\"editor.insert('می‌شود')\"\n        >\n          می‌شود\n        </button>\n      </ng-template>\n    </bs-markdown-editor>\n  `,\n})\nexport class EditorExample {\n  protected readonly text = signal(`## نان خانگی\n\nآرد و آب را مخلوط کنید و **یک شب** صبر کنید.\n\n- [x] آرد\n- [ ] نمک\n\nThe oven must be hot: *250 °C* or more.`);\n}\n"
+        },
+        {
+          "id": "upload",
+          "title": "Pictures and files",
+          "text": "Drop files, paste a picture or press the button for one. People can go on writing, and the form cannot be sent before all files have arrived. Here, every second one fails, so that you can try it again.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormControl, ReactiveFormsModule } from '@angular/forms';\nimport { BsUploadFn } from '@whiteink/ngxb/file-upload';\nimport { BsMarkdownEditor } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-upload-example',\n  imports: [BsMarkdownEditor, ReactiveFormsModule],\n  template: `\n    <label class=\"form-label\" for=\"report\">Report</label>\n    <bs-markdown-editor\n      inputId=\"report\"\n      accept=\"image/*,.pdf\"\n      maxHeight=\"20rem\"\n      [formControl]=\"report\"\n      [uploadFn]=\"send\"\n      [maxFileSize]=\"5_000_000\"\n    />\n    <button class=\"btn-solid theme-primary mt-3\" [disabled]=\"report.invalid\" (click)=\"save()\">\n      Save\n    </button>\n    <p class=\"mt-3 mb-0\" aria-live=\"polite\">{{ saved() }}</p>\n  `,\n})\nexport class UploadExample {\n  protected readonly report = new FormControl('Drop a picture here: ', { nonNullable: true });\n  protected readonly saved = signal('');\n\n  /** Pretends to be a server, for two seconds. Every second try fails. */\n  protected readonly send: BsUploadFn<string> = async (file, { signal, progress }) => {\n    const hasFailed = this.tries++ % 2 === 1;\n    for (let part = 1; part <= 10; part++) {\n      await new Promise((resolve) => setTimeout(resolve, 200));\n      signal.throwIfAborted();\n      progress(part, 10);\n    }\n    if (hasFailed) throw new Error('No connection');\n    return file.type.startsWith('image/') ? URL.createObjectURL(file) : `files/${file.name}`;\n  };\n  private tries = 0;\n\n  protected save(): void {\n    this.saved.set(`Saved ${this.report.value.length} characters.`);\n  }\n}\n"
         },
         {
           "id": "comment",

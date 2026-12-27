@@ -153,6 +153,8 @@
       (keyup)="onKeyup()"
       (paste)="onPaste($event)"
       (scroll)="follow(field, preview())"
+      (compositionstart)="onCompose(true)"
+      (compositionend)="onCompose(false)"
       (blur)="onTouched()"
     ></textarea>
     @if (view() !== 'write') {
@@ -178,6 +180,12 @@
       </div>
     }
   </div>
+  <bs-upload-rows
+    [files]="uploads()"
+    [messages]="messages()"
+    (retry)="retryUpload($event); focus()"
+    (leave)="cancelUpload($event); focus()"
+  />
   @if (statusBar()) {
     <div class="status">
       <span>{{ labels.words(numeral(counts().words)) }}</span>
