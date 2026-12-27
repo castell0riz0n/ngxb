@@ -301,22 +301,29 @@ describe('Toasts', () => {
         await rest(page);
         for (const index of [1, 1]) {
           const others = all().filter((_, other) => other !== index);
-          const place = others.map((toast) => boxOf(toast).top);
+          const tops = () => others.map((toast) => boxOf(toast).top);
+          const isNear = (a: number[], b: number[]) =>
+            a.forEach((top, i) => expect(Math.abs(top - b[i])).toBeLessThan(1));
+          const place = tops();
           const [gone] = refs.splice(index, 1);
           gone.hide();
           await page.settle();
-          // Still where they were, or near it.
-          others.forEach((toast, i) =>
-            expect(Math.abs(boxOf(toast).top - place[i])).toBeLessThan(40),
-          );
-          let last: number[] = [];
-          const watch = setInterval(() => (last = others.map((toast) => boxOf(toast).top)));
+          // At the first and the last moment, and not at a time that a slow computer can miss.
+          const moves = all()
+            .flatMap((toast) => toast.getAnimations())
+            .filter((one) => one instanceof CSSTransition);
+          expect(moves.length).toBeGreaterThan(0);
+          for (const move of moves) move.currentTime = 0;
+          isNear(tops(), place);
+          for (const move of moves) {
+            move.currentTime = Number(move.effect!.getComputedTiming().endTime) - 1;
+          }
+          const last = tops();
           await gone.hidden;
-          clearInterval(watch);
-          const end = others.map((toast) => boxOf(toast).top);
-          end.forEach((top, i) => expect(Math.abs(top - last[i])).toBeLessThan(6));
+          const end = tops();
+          isNear(end, last);
           await rest(page);
-          expect(others.map((toast) => boxOf(toast).top)).toEqual(end);
+          expect(tops()).toEqual(end);
         }
       },
     );
