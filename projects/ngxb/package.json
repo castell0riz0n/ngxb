@@ -41,7 +41,9 @@
       "optional": true
     }
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./src/public-api.ts",
     "./accordion": "./src/lib/accordion/public-api.ts",

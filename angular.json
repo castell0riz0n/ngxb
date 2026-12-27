@@ -22,6 +22,10 @@
                 "glob": "*.css",
                 "input": "projects/ngxb/src/lib/themes",
                 "output": "themes"
+              },
+              {
+                "glob": "{CHANGELOG.md,ngxb-manifest.json}",
+                "input": "."
               }
             ]
           },
