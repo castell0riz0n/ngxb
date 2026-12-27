@@ -15,6 +15,10 @@
   margin-inline: 0;
   padding: 0.75rem 1rem;
 }
+.is-small {
+  flex-wrap: nowrap;
+  border: 0;
+}
 .is-phone {
   margin-inline: auto;
   inline-size: 100%;
@@ -30,7 +34,7 @@
   inline-size: 100%;
   min-block-size: inherit;
   padding: 0.75rem 1rem;
-  font-family: var(--bs-font-monospace);
+  font-family: var(--bs-font-mono);
   font-size: var(--bs-font-size-sm);
   line-height: 1.625;
   field-sizing: content;

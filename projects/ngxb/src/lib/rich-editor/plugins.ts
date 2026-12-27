@@ -1,11 +1,12 @@
 import { baseKeymap } from 'prosemirror-commands';
 import { history } from 'prosemirror-history';
+import { InputRule, inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import type { Node } from 'prosemirror-model';
-import { Plugin, PluginKey, Transaction } from 'prosemirror-state';
+import { EditorState, Plugin, PluginKey, Selection, Transaction } from 'prosemirror-state';
 import { tableEditing } from 'prosemirror-tables';
 import { Decoration, DecorationSet } from 'prosemirror-view';
-import { KEYMAP } from './commands';
+import { commandOf, isInList, KEYMAP } from './commands';
 import {
   directionOf,
   hasAddedLine,
@@ -15,16 +16,22 @@ import {
   wrongDirs,
 } from './html';
 import { TABLE_KEYMAP } from './tables';
-import type { BsRichEditorDir } from './types';
+import type { BsRichEditorDir, BsRichEditorTool } from './types';
+
+/** The directions that are missing, and a line behind what nobody can write in. */
+function mend(tr: Transaction, dir: BsRichEditorDir): void {
+  const { doc } = tr;
+  for (const wrong of wrongDirs(doc, dir)) tr.setNodeAttribute(wrong.pos, 'dir', wrong.dir);
+  if (needsLineAfter(doc.lastChild))
+    tr.insert(doc.content.size, doc.type.schema.node('paragraph', { dir }));
+}
 
 /** Keeps the rules of the document, whatever has changed it. */
 const keepRules = (dir: () => BsRichEditorDir) =>
   new Plugin({
-    appendTransaction: (transactions, old, { doc, schema, selection, tr }) => {
+    appendTransaction: (transactions, old, { doc, selection, tr }) => {
       if (!transactions.some(({ docChanged }) => docChanged)) return null;
-      for (const wrong of wrongDirs(doc, dir())) tr.setNodeAttribute(wrong.pos, 'dir', wrong.dir);
-      if (needsLineAfter(doc.lastChild))
-        tr.insert(doc.content.size, schema.node('paragraph', { dir: dir() }));
+      mend(tr, dir());
       const { size } = doc.content;
       const start = size - doc.lastChild!.nodeSize;
       const isLeftOver =
@@ -61,6 +68,55 @@ const guessDirection = (pageDir: () => string) =>
               return false;
             });
           last = (dir === 'auto' ? directionOf(text) : dir) ?? last;
+        });
+        return DecorationSet.create(doc, found);
+      },
+    },
+  });
+
+/** Signs that people know from elsewhere, at the beginning of a paragraph. */
+const signFor = (
+  dir: () => BsRichEditorDir,
+  sign: RegExp,
+  tool: BsRichEditorTool,
+  valueOf?: (match: RegExpMatchArray) => number,
+) =>
+  new InputRule(sign, (state, match, start, end) => {
+    if (state.doc.resolve(start).parent.type.name !== 'paragraph' || isInList(state)) return null;
+    const tr = state.tr.delete(start, end);
+    // The command sees the text without the signs, and both are one step for undo.
+    const { doc, selection } = tr;
+    const wasDone = commandOf(tool, valueOf?.(match))(
+      EditorState.create({ doc, selection }),
+      (done) => {
+        for (const step of done.steps) tr.step(step);
+        tr.setSelection(Selection.near(tr.doc.resolve(done.selection.from)));
+      },
+    );
+    // Here and not later, or Backspace could not give the signs back.
+    if (wasDone) mend(tr, dir());
+    return wasDone ? tr : null;
+  });
+const signs = (dir: () => BsRichEditorDir) => [
+  signFor(dir, /^(#{1,6})\s$/, 'heading', ([, level]) => level.length),
+  signFor(dir, /^[-*]\s$/, 'bulletList'),
+  signFor(dir, /^[1۱١][.)]\s$/, 'orderedList'),
+  signFor(dir, /^\[ ?\]\s$/, 'taskList'),
+  signFor(dir, /^>\s$/, 'quote'),
+  signFor(dir, /^```$/, 'codeBlock'),
+];
+
+/** Beside each block, for people who write in two directions. */
+const showBadges = (badges: () => Record<BsRichEditorDir, string> | null) =>
+  new Plugin({
+    props: {
+      decorations: ({ doc }) => {
+        const names = badges();
+        if (!names) return null;
+        const found: Decoration[] = [];
+        doc.forEach(({ attrs, nodeSize }, pos) => {
+          const name = names[attrs['dir'] as BsRichEditorDir];
+          if (name) found.push(Decoration.node(pos, pos + nodeSize, { 'data-dir-badge': name }));
         });
         return DecorationSet.create(doc, found);
       },
@@ -121,10 +177,13 @@ export interface PluginOptions {
   dir: () => BsRichEditorDir;
   pageDir: () => string;
   placeholder: () => string;
+  badges: () => Record<BsRichEditorDir, string> | null;
 }
 
-export const pluginsOf = ({ dir, pageDir, placeholder }: PluginOptions): Plugin[] => [
+export const pluginsOf = ({ dir, pageDir, placeholder, badges }: PluginOptions): Plugin[] => [
   history(),
+  inputRules({ rules: signs(dir) }),
+  keymap({ Backspace: undoInputRule }),
   keymap(TABLE_KEYMAP),
   keymap(KEYMAP),
   tableEditing(),
@@ -132,5 +191,6 @@ export const pluginsOf = ({ dir, pageDir, placeholder }: PluginOptions): Plugin[
   keepRules(dir),
   guessDirection(pageDir),
   showPlaceholder(placeholder),
+  showBadges(badges),
   holdPlaces(),
 ];

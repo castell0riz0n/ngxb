@@ -34,6 +34,18 @@ export const API: ApiTable[] = [
         'six, and four',
         'Each is a label and a class, such as fg-emphasis-danger. Other classes are taken out of a text.',
       ],
+      [
+        'bubbleMenu',
+        'boolean',
+        'true',
+        'A small menu beside selected words: bold, italic, code, link and the direction of the words.',
+      ],
+      [
+        'dirBadges',
+        'boolean',
+        'false',
+        'Names the direction of each block beside it. Only people who write see it.',
+      ],
       ['statusBar', 'boolean', 'true', 'Words, characters, direction and view.'],
       ['spellcheck', 'boolean', 'true', 'The one of the browser.'],
       ['minHeight', 'string', "'12rem'", 'Of the text, without its bars.'],
@@ -157,6 +169,10 @@ export const API: ApiTable[] = [
       [
         'Control+left Shift, Control+right Shift',
         'The paragraph left to right, and right to left. Not on a Mac.',
+      ],
+      [
+        '#, -, 1., [], >, ```',
+        'At the beginning of a paragraph, with a space: a heading of one to six levels, a list, a numbered list, tasks, a quote and code. Backspace gives the signs back.',
       ],
       ['Shift+Enter', 'A new line in the same paragraph.'],
       ['Control+Enter', 'Ticks off a task. In code, goes on behind it.'],

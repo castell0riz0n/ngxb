@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   afterEveryRender,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
@@ -35,7 +36,8 @@ import {
 import { BsUploadFile, ɵBsUploadRows, ɵEditorBase } from '@whiteink/ngxb/file-upload';
 import { BsMenu, BsMenuRadio, BsMenuRadioGroup, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { BsPopover } from '@whiteink/ngxb/popover';
-import { EditorState, Selection, Transaction } from 'prosemirror-state';
+import type { Node, Slice } from 'prosemirror-model';
+import { EditorState, Selection, TextSelection, Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import {
   activeValue,
@@ -54,6 +56,7 @@ import { ImageForm, Picture } from './image-form';
 import { ImageView } from './image-view';
 import { COLORS, HIGHLIGHTS, LABELS, LANGUAGES } from './labels';
 import { Link, LinkForm } from './link-form';
+import { cleanPasted, fileOf } from './paste';
 import { dropPlace, holdPlace, placeOf, pluginsOf } from './plugins';
 import { createSchema } from './schema';
 import { BsRichEditorMedia, BsRichEditorTools, MediaContext } from './slots';
@@ -124,6 +127,14 @@ const ACTIONS: readonly BsRichEditorTool[] = [
   'attachment',
 ];
 const PAUSE = 150;
+const SELECTION_TOOLS: readonly BsRichEditorTool[] = [
+  'bold',
+  'italic',
+  'code',
+  'link',
+  'inlineLtr',
+  'inlineRtl',
+];
 
 interface Choice {
   value: string | number;
@@ -178,6 +189,10 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   /** Only these stay in a text. Others are taken out of it. */
   readonly colors = input<readonly BsRichEditorColor[]>(this.config.colors ?? COLORS);
   readonly highlights = input<readonly BsRichEditorColor[]>(this.config.highlights ?? HIGHLIGHTS);
+  /** A small menu beside selected words. */
+  readonly bubbleMenu = input(true, { transform: booleanAttribute });
+  /** The direction of each block, beside it. Only for those who write. */
+  readonly dirBadges = input(false, { transform: booleanAttribute });
   /** As the attribute of an input: `image/*`, `.pdf`. What is no picture becomes a link. */
   readonly accept = input('');
 
@@ -187,6 +202,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     tools: { ...LABELS.tools, ...this.config.labels?.tools },
     modes: { ...LABELS.modes, ...this.config.labels?.modes },
     dirs: { ...LABELS.dirs, ...this.config.labels?.dirs },
+    dirBadges: { ...LABELS.dirBadges, ...this.config.labels?.dirBadges },
     marks: { ...LABELS.marks, ...this.config.labels?.marks },
     table: { ...LABELS.table, ...this.config.labels?.table },
   };
@@ -198,7 +214,10 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     ...['alignStart', 'alignEnd'],
   ] as BsRichEditorTool[];
   protected readonly tableActions = TABLE_ACTIONS;
+  protected readonly selectionTools = SELECTION_TOOLS;
   protected readonly keysId = `bs-rich-editor-keys-${++count}`;
+  /** Angular does not know what a template gets. */
+  protected readonly toolOf = (name: BsRichEditorTool) => name;
   protected readonly isText = (text: string | null) => !!text;
   protected readonly tools = contentChild(BsRichEditorTools);
   protected readonly groups = computed(() => {
@@ -287,6 +306,27 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     insert: (asset) => this.insertAsset(asset),
     close: () => this.stopAsking(true),
   };
+  private readonly hasFocus = signal(false);
+  private readonly isPressing = signal(false);
+  /** The selection for which somebody has closed the menu. */
+  private readonly closedFor = signal<Selection | null>(null);
+  private readonly isTouch = signal(false);
+  protected readonly menuPlacement = signal<'top' | 'bottom'>('top');
+  protected readonly isSelecting = computed(() => {
+    const state = this.state();
+    if (!state || !this.bubbleMenu() || !this.canWrite() || this.asking()) return false;
+    const { selection } = state;
+    return (
+      this.hasFocus() &&
+      !this.isPressing() &&
+      selection instanceof TextSelection &&
+      !selection.empty &&
+      this.can('bold') &&
+      !this.closedFor()?.eq(selection)
+    );
+  });
+  /** Where pictures belong that were written out in what was pasted. */
+  private readonly landings = new Map<File, number>();
   /** After Escape, Tab leaves the field also in a list. */
   private isLeaving = false;
   private readonly places = new Map<string, HTMLElement>();
@@ -300,6 +340,22 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         this.onPageClick(event as MouseEvent),
       );
       destroyRef.onDestroy(stop);
+      // The menu waits until the selection is made. On phones, it leaves the place above to theirs.
+      const stopPress = ɵlisten(this.document, ['pointerup', 'pointercancel'], () =>
+        this.isPressing.set(false),
+      );
+      destroyRef.onDestroy(stopPress);
+      this.isTouch.set(matchMedia('(pointer: coarse)').matches);
+    });
+    afterRenderEffect(() => {
+      const state = this.state();
+      if (!this.isSelecting()) return;
+      this.putSpot(state!.selection);
+      // Above the first lines, it would cover the toolbar.
+      const isNearBar =
+        !!this.toolbar() &&
+        this.spot().nativeElement.offsetTop - this.box().nativeElement.scrollTop < 48;
+      this.menuPlacement.set(isNearBar || this.isTouch() ? 'bottom' : 'top');
     });
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
@@ -344,6 +400,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
       this.showInvalid();
       this.spellcheck();
       this.placeholder();
+      this.dirBadges();
       this.inputId();
       if (this.isReady()) untracked(() => this.view!.setProps({}));
     });
@@ -544,11 +601,21 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
           return true;
         },
         handleKeyDown: (_, event) => this.onKeydown(event),
-        handlePaste: (_, event) => this.onPaste(event),
+        transformPastedHTML: (html) => cleanPasted(html, !!untracked(this.uploadFn)),
+        handlePaste: (_, event, slice) => this.onPaste(event, slice),
+        handleDrop: (view, event, slice, moved) => {
+          const place = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          return !moved && !!place && this.insertWithPictures(slice, place.pos);
+        },
         handleDOMEvents: {
           keydown: (_, event) => this.passesBy(event),
           keyup: () => this.onKeyup(),
-          blur: () => this.onTouched(),
+          focus: () => this.hasFocus.set(true),
+          blur: (_, { relatedTarget }) => {
+            this.onTouched();
+            this.hasFocus.set(this.isInMenu(relatedTarget));
+          },
+          pointerdown: () => this.isPressing.set(true),
           compositionend: () => {
             // ProseMirror reads the last letters first.
             setTimeout(() => this.afterComposing.splice(0).forEach((run) => run()));
@@ -569,6 +636,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         dir: () => untracked(this.defaultDir),
         pageDir: () => getComputedStyle(this.host).direction,
         placeholder: () => untracked(this.placeholder),
+        badges: () => (untracked(this.dirBadges) ? this.labels.dirBadges : null),
       }),
     });
   }
@@ -587,6 +655,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   private show(state: EditorState): void {
     this.view!.updateState(state);
     this.state.set(state);
+    if (!this.closedFor()?.eq(state.selection)) this.closedFor.set(null);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.counted.set(this.state()), PAUSE);
     this.dropLostUploads();
@@ -665,12 +734,26 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     return !!tool;
   }
 
+  protected onMenuDismissed(reason: 'escape' | 'outside'): void {
+    if (reason !== 'escape') return;
+    this.closedFor.set(this.view!.state.selection);
+    this.view!.focus();
+  }
+
+  protected onMenuBlur({ relatedTarget }: FocusEvent): void {
+    if (!this.isInMenu(relatedTarget) && relatedTarget !== this.view?.dom) this.hasFocus.set(false);
+  }
+
+  private isInMenu(target: EventTarget | null): boolean {
+    return target instanceof Element && !!target.closest('.is-small');
+  }
+
   private onKeyup(): void {
     const dir = this.directionKeys.release();
     if (dir && !this.isApple()) this.run(dir === 'rtl' ? 'dirRtl' : 'dirLtr');
   }
 
-  private onPaste(event: ClipboardEvent): boolean {
+  private onPaste(event: ClipboardEvent, slice: Slice): boolean {
     if (!this.canWrite()) return false;
     const files = this.uploadFn() ? this.copiedFiles(event.clipboardData) : [];
     if (files.length) {
@@ -680,9 +763,49 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     // An address over some words makes a link of them.
     const { state, dispatch } = this.view!;
     const address = event.clipboardData?.getData('text/plain').trim() ?? '';
-    if (state.selection.empty || !/^(?:https?:\/\/|mailto:)\S+$/i.test(address)) return false;
-    if (!ɵisSafeLink(address) || !commandOf('link')(state)) return false;
-    return setLink({ href: address, newTab: false })(state, dispatch);
+    const isLink =
+      !state.selection.empty &&
+      /^(?:https?:\/\/|mailto:)\S+$/i.test(address) &&
+      ɵisSafeLink(address) &&
+      commandOf('link')(state);
+    if (isLink) return setLink({ href: address, newTab: false })(state, dispatch);
+    return this.insertWithPictures(slice);
+  }
+
+  /** Sends the pictures that are written out in what is pasted. Without any, it does nothing. */
+  private insertWithPictures(slice: Slice, place?: number): boolean {
+    const isWrittenOut = ({ attrs }: Node) => /^data:/i.test(attrs['src'] ?? '');
+    let hasSome = false;
+    slice.content.descendants((node) => {
+      hasSome ||= isWrittenOut(node);
+    });
+    if (!hasSome || !this.uploadFn() || !this.canWrite()) return false;
+    const { tr } = this.view!.state;
+    if (place !== undefined) tr.setSelection(Selection.near(tr.doc.resolve(place)));
+    tr.replaceSelection(slice);
+    const found: { pos: number; node: Node }[] = [];
+    // Not those of the app, which were there before.
+    tr.mapping.maps.forEach((map, index) =>
+      map.forEach((_, __, start, end) => {
+        const later = tr.mapping.slice(index + 1);
+        tr.doc.nodesBetween(later.map(start, -1), later.map(end), (node, pos) => {
+          if (isWrittenOut(node) && !found.some((other) => other.pos === pos))
+            found.push({ pos, node });
+        });
+      }),
+    );
+    for (const { pos, node } of found.reverse()) {
+      const start = tr.steps.length;
+      tr.delete(pos, pos + node.nodeSize);
+      for (const [file, landing] of this.landings)
+        this.landings.set(file, tr.mapping.slice(start).map(landing));
+      const file = fileOf(node.attrs['src']);
+      if (file) this.landings.set(file, pos);
+    }
+    this.view!.dispatch(tr.scrollIntoView());
+    this.upload([...this.landings.keys()].reverse());
+    this.landings.clear();
+    return true;
   }
 
   protected override onDrop(event: DragEvent): void {
@@ -716,7 +839,8 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
       this.places.set(file.id, dom);
       // A picture is a block, and stands behind the paragraph that somebody writes in.
       const isImage = file.type.startsWith('image/');
-      const pos = isImage ? placeForImage(state) : state.selection.to;
+      const pos =
+        this.landings.get(file.file) ?? (isImage ? placeForImage(state) : state.selection.to);
       return { id: file.id, pos, dom };
     });
     dispatch(holdPlace(state.tr, held));

@@ -10,6 +10,7 @@ import { BsRichEditor, BsRichEditorMode } from '@whiteink/ngxb/rich-editor';
     <bs-rich-editor
       inputId="article"
       toolbar="full"
+      dirBadges
       maxHeight="28rem"
       [maxLength]="2000"
       [formControl]="article"

@@ -466,7 +466,7 @@ const breakLine: Command = (state, dispatch) => {
 };
 
 /** Of a list in a cell, or of a table in a list, the inner one. */
-const isInList = (state: EditorState) =>
+export const isInList = (state: EditorState) =>
   closest(state.selection.$from, (node) => (isList(node) ? 'list' : isCell(node) && 'cell')) ===
   'list';
 

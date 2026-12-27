@@ -25,6 +25,8 @@ import { BsRichEditor } from '@whiteink/ngxb/rich-editor';
 - Give it a `<label for>` with `inputId`, or an `aria-label`.
 - `toolbar` is `'minimal'`, `'standard'`, `'full'`, `false`, or groups of names such as `[['bold', 'link'], ['dirLtr', 'dirRtl']]`. Bind an array from a field of the class, not a literal of a new array each time.
 - `mode` is `'wysiwyg'`, `'preview'` or `'source'`, and can be bound in both directions, as can `fullscreen`.
+- `bubbleMenu` (on) is a small menu beside selected words. `dirBadges` (off) names the direction of each block beside it while people write.
+- At the beginning of a paragraph, `# `, `- `, `1. `, `[] `, `> ` and three backticks make a heading, a list, tasks, a quote and code.
 - Your own buttons stand in `<ng-template bsRichEditorTools let-editor>`, and call `editor.run('bold')`, `editor.run('heading', 2)`, `editor.run('table', '3x2')`, `editor.run('table', 'rowAfter')` or `editor.insertHtml(html)`.
 
 ## Directions
@@ -43,6 +45,10 @@ In a line that goes the other way, a number, a code or a bracket can move to the
 - The HTML has no `style`, no `id` and no script, so Angular's sanitizer leaves it as it is. Never use `bypassSecurityTrustHtml` for it.
 - The editor is no protection for a server: anybody can send other HTML to it. Clean it there, too. Allow the attributes `dir`, `class`, `href`, `src`, `alt`, `width`, `height`, `scope`, `target`, `rel`, `download`, `start`, `colspan` and `rowspan`.
 - The editor changes a value only when people write. HTML from elsewhere stays as it is until then, and what the editor does not know, such as `style`, goes with the first change.
+
+## What people paste
+
+Text from Word, Google Docs and web pages keeps its headings, lists, tables, links and directions. Fonts, sizes, colours and classes go. There is nothing to set for this. A picture that is written out in what is pasted (`data:`) is sent with `uploadFn`, and left out without one. Word gives only the address of a picture on the computer, so such a picture has to be copied alone.
 
 ## Pictures and files
 
