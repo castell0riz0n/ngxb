@@ -341,6 +341,8 @@ describe('[bsTooltip]', () => {
   it('may be opened again while it is closing', async () => {
     const page = await start();
     await vi.waitFor(() => expect(page.host.log).toEqual(['shown']));
+    // Or a busy browser has closed it before it is opened again.
+    tip()!.style.transitionDuration = '10s';
     el('#after').focus();
     await page.settle();
     el('#host').focus();

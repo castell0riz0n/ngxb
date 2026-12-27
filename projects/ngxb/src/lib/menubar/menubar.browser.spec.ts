@@ -143,10 +143,13 @@ describe('[bsMenubar]', () => {
     expect(focused()).toBe('share');
     await press(page, into);
     expect(focused()).toBe('mail');
-    const parent = el('#file-menu').getBoundingClientRect();
-    const child = el('#share-menu').getBoundingClientRect();
-    if (dir === 'ltr') expect(child.left).toBeGreaterThan(parent.right - 10);
-    else expect(child.right).toBeLessThan(parent.left + 10);
+    // They may still grow.
+    await vi.waitFor(() => {
+      const parent = el('#file-menu').getBoundingClientRect();
+      const child = el('#share-menu').getBoundingClientRect();
+      if (dir === 'ltr') expect(child.left).toBeGreaterThan(parent.right - 10);
+      else expect(child.right).toBeLessThan(parent.left + 10);
+    });
     await press(page, back);
     expect(focused()).toBe('share');
     expect([isOpen('#file-menu'), isOpen('#share-menu')]).toEqual([true, false]);

@@ -129,6 +129,8 @@ describe('[bsMenu]', () => {
     const page = await start();
     // A closing that starts halfway through the opening is over almost at once.
     await vi.waitFor(() => expect(page.host.log).toEqual(['shown']));
+    // Or a busy browser has closed it before it is opened again.
+    el('#menu').style.transitionDuration = '10s';
     for (const open of [false, true]) {
       page.host.open.set(open);
       await page.settle();
