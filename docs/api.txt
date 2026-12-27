@@ -2990,6 +2990,187 @@ export declare class BsListbox<V> implements ControlValueAccessor {
     ]>;
 }
 
+// whiteink-ngxb-markdown
+export type BsMarkdownDir = 'auto' | 'ltr' | 'rtl';
+export type BsMarkdownHtml = 'escape' | 'sanitize';
+export type BsMarkdownCallout = 'caution' | 'important' | 'note' | 'tip' | 'warning';
+export interface BsMarkdownHeading {
+    id: string;
+    level: 1 | 2 | 3 | 4 | 5 | 6;
+    text: string;
+}
+export type BsMarkdownDrawn = SafeHtml | string;
+export type BsMarkdownHighlightFn = (code: string, lang: string) => BsMarkdownDrawn | Promise<BsMarkdownDrawn | null> | null;
+export type BsMarkdownMathFn = (tex: string, isBlock: boolean) => BsMarkdownDrawn | Promise<BsMarkdownDrawn>;
+export interface BsMarkdownBlock {
+    readonly code: InputSignal<string>;
+    readonly lang: InputSignal<string>;
+}
+export interface BsMarkdownLabels {
+    copyCode: string;
+    anchor: (heading: string) => string;
+    zoom: (alt: string) => string;
+    close: string;
+    task: (isDone: boolean) => string;
+    callouts: Record<BsMarkdownCallout, string>;
+}
+export interface BsMarkdownConfig {
+    highlight?: BsMarkdownHighlightFn;
+    math?: BsMarkdownMathFn;
+    blocks?: Record<string, Type<BsMarkdownBlock>>;
+    linkTarget?: '_blank';
+    labels?: Partial<BsMarkdownLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        markdown?: BsMarkdownConfig;
+    }
+}
+type Direction = 'ltr' | 'rtl' | null;
+interface MarkdownCell {
+    align: 'center' | 'end' | null;
+    children: MarkdownNode[];
+}
+type MarkdownNode = ({
+    type: 'heading';
+    children: MarkdownNode[];
+} & BsMarkdownHeading) | {
+    type: 'br' | 'hr';
+} | {
+    type: 'callout';
+    kind: BsMarkdownCallout;
+    direction: Direction;
+    children: MarkdownNode[];
+} | {
+    type: 'code' | 'text';
+    text: string;
+} | {
+    type: 'del' | 'em' | 'paragraph' | 'strong';
+    children: MarkdownNode[];
+} | {
+    type: 'fence';
+    code: string;
+    lang: string;
+} | {
+    type: 'html';
+    html: string;
+} | {
+    type: 'image';
+    src: string;
+    title: null | string;
+    alt: string;
+    isLinked: boolean;
+} | {
+    type: 'link';
+    href: string;
+    title: null | string;
+    children: MarkdownNode[];
+} | {
+    type: 'list';
+    direction: Direction;
+    isMixed: boolean;
+    isOrdered: boolean;
+    start: number;
+    items: {
+        isDone: boolean | null;
+        children: MarkdownNode[];
+    }[];
+} | {
+    type: 'math';
+    tex: string;
+    isBlock: boolean;
+} | {
+    type: 'quote';
+    direction: Direction;
+    children: MarkdownNode[];
+} | {
+    type: 'table';
+    direction: Direction;
+    head: MarkdownCell[];
+    rows: MarkdownCell[][];
+};
+type Kind<T extends MarkdownNode['type']> = Extract<MarkdownNode, {
+    type: T;
+}>;
+export declare class BsMarkdown {
+    readonly value: import("@angular/core").InputSignal<null | string | undefined>;
+    readonly dir: import("@angular/core").InputSignal<BsMarkdownDir>;
+    readonly html: import("@angular/core").InputSignal<BsMarkdownHtml>;
+    readonly sanitizer: import("@angular/core").InputSignal<((html: string) => SafeHtml | string) | undefined>;
+    readonly copyCode: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly languageBadge: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly anchors: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly zoomImages: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly breaks: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly idPrefix: import("@angular/core").InputSignal<string>;
+    readonly linkTarget: import("@angular/core").InputSignal<"_blank" | undefined>;
+    readonly tocChange: import("@angular/core").OutputEmitterRef<BsMarkdownHeading[]>;
+    readonly toc: import("@angular/core").Signal<BsMarkdownHeading[]>;
+    constructor();
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsMarkdown, "bs-markdown", [
+        "bsMarkdown"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "dir": {
+            "alias": "dir";
+            "required": false;
+            "isSignal": true;
+        };
+        "html": {
+            "alias": "html";
+            "required": false;
+            "isSignal": true;
+        };
+        "sanitizer": {
+            "alias": "sanitizer";
+            "required": false;
+            "isSignal": true;
+        };
+        "copyCode": {
+            "alias": "copyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "languageBadge": {
+            "alias": "languageBadge";
+            "required": false;
+            "isSignal": true;
+        };
+        "anchors": {
+            "alias": "anchors";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomImages": {
+            "alias": "zoomImages";
+            "required": false;
+            "isSignal": true;
+        };
+        "breaks": {
+            "alias": "breaks";
+            "required": false;
+            "isSignal": true;
+        };
+        "idPrefix": {
+            "alias": "idPrefix";
+            "required": false;
+            "isSignal": true;
+        };
+        "linkTarget": {
+            "alias": "linkTarget";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "tocChange": "tocChange";
+    }, never, never, true, never>;
+}
+export {};
+
 // whiteink-ngxb-mask
 export declare class BsMask implements ControlValueAccessor, Validator {
     readonly pattern: import("@angular/core").InputSignal<string>;

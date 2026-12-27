@@ -34,3 +34,4 @@ export * from './lib/core/split-matches';
 export * from './lib/core/copy-text';
 export * from './lib/core/breakpoint';
 export * from './lib/core/browser';
+export * from './lib/core/safe-url';

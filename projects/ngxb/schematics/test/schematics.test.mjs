@@ -45,6 +45,7 @@ test('ng add with the defaults only needs the CSS', async () => {
   ]);
   assert.equal(dependenciesOf(tree).bootstrap, '6.0.0-alpha.2');
   assert.equal(dependenciesOf(tree)['@angular/aria'], undefined);
+  assert.equal(dependenciesOf(tree).marked, undefined);
   for (const path of [CONFIG, INDEX]) assert.equal(tree.readContent(path), start[path]);
 });
 
@@ -55,6 +56,7 @@ test('ng add for Persian', async () => {
     locale: 'fa',
     theme: 'signal',
     aria: true,
+    markdown: true,
   };
   const tree = await add(copy(standalone), options);
   const config = tree.readContent(CONFIG);
@@ -72,6 +74,7 @@ test('ng add for Persian', async () => {
   const { ['@angular/core']: core, ...others } = dependenciesOf(tree);
   assert.equal(others['@angular/aria'], core);
   assert.equal(others['@angular/cdk'], core);
+  assert.equal(others.marked, '^18.0.0');
 
   // Once more, and nothing is there twice.
   const once = read(tree);

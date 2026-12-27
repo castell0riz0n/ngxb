@@ -11,6 +11,7 @@ interface Options {
   calendar?: 'gregorian' | 'jalali' | 'hijri' | 'hebrew';
   theme?: 'default' | 'slate-indigo' | 'signal';
   aria?: boolean;
+  markdown?: boolean;
   locale?: string;
 }
 
@@ -28,14 +29,16 @@ const inputOf = (style: Style) => (typeof style === 'string' ? style : style.inp
 
 export default function ngAdd(options: Options): Rule {
   return async (tree) => {
-    const bootstrap = checkBootstrap(tree);
+    const { peerDependencies } = readOwn();
+    checkBootstrap(tree, peerDependencies['bootstrap']);
     const { name, project } = await findApp(tree, options.project);
     const root = project.sourceRoot ?? join(project.root, 'src');
     const build = project.targets.get('build')!.options ?? {};
     const index = build['index'] ?? `${root}/index.html`;
     return chain([
-      addDependency('bootstrap', bootstrap),
+      addDependency('bootstrap', peerDependencies['bootstrap']),
       options.aria ? addAria : noop(),
+      options.markdown ? addDependency('marked', peerDependencies['marked']) : noop(),
       addStyles(name, options.theme),
       addSettings(name, root, options),
       writeIndex(typeof index === 'string' ? index : (index as { input: string }).input, options),
@@ -43,18 +46,20 @@ export default function ngAdd(options: Options): Rule {
   };
 }
 
-/** The version that this library is made for. Stops when the app has an older Bootstrap. */
-function checkBootstrap(tree: Tree): string {
-  const own = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8'));
+/** The package.json of this library, with the versions that it is made for. */
+const readOwn = (): { peerDependencies: Record<string, string> } =>
+  JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8'));
+
+/** Stops when the app has an older Bootstrap. */
+function checkBootstrap(tree: Tree, needed: string): void {
   const { dependencies, devDependencies } = readPackage(tree);
   const version = dependencies?.['bootstrap'] ?? devDependencies?.['bootstrap'];
   if (Number(version?.match(/\d+/)?.[0]) < 6) {
     throw new SchematicsException(
-      `This app uses Bootstrap ${version}, and @whiteink/ngxb needs Bootstrap ${own.peerDependencies.bootstrap}. ` +
+      `This app uses Bootstrap ${version}, and @whiteink/ngxb needs Bootstrap ${needed}. ` +
         'Its classes have other names, so move the app to Bootstrap 6 first. Nothing was changed.',
     );
   }
-  return own.peerDependencies.bootstrap;
 }
 
 function readPackage(tree: Tree) {

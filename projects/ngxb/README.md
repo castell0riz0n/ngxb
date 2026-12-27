@@ -30,6 +30,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV        |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
+| `@whiteink/ngxb/markdown`       | `<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction                           |
 | `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
 | `@whiteink/ngxb/menu`           | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`        | The menus of a program, side by side                                                                                        |
@@ -98,7 +99,7 @@ For slate greys and indigo instead of Bootstrap's own colours, add `node_modules
 
 If you do not like the ring around what has focus, do not take it away: people who use the keyboard need to see where they are. Add `node_modules/@whiteink/ngxb/themes/focus-fill.css` and write `<html data-ngxb-focus="fill">`. What has the keyboard is then filled with a colour, and fields get a strong border. `--ngxb-focus-bg` and `--ngxb-focus-ink` change the two colours, and it goes with every theme.
 
-The grid, the data grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. Nothing else needs them.
+The grid, the data grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. `markdown` needs `marked`: `npm install marked`, or `ng add @whiteink/ngxb --markdown`. Nothing else needs them.
 
 ## First example
 

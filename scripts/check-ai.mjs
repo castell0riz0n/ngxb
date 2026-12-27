@@ -17,9 +17,20 @@ const members = (kind) => exports.flatMap((it) => (it[kind] ?? []).map(({ name }
 const inputs = new Set([...members('inputs'), ...attributes]);
 const models = exports.flatMap((it) => (it.inputs ?? []).filter(({ model }) => model));
 const outputs = new Set([...members('outputs'), ...models.map(({ name }) => `${name}Change`)]);
-const names = new Set(exports.map(({ name }) => name));
+const names = new Set(
+  exports.flatMap(({ name, exportAs }) => [name, ...(exportAs?.split(', ') ?? [])]),
+);
 /** Of Angular and HTML. */
-const OTHERS = ['formControl', 'formControlName', 'formField', 'ngModel', 'class', 'click', 'dir'];
+const OTHERS = [
+  'formControl',
+  'formControlName',
+  'formField',
+  'ngModel',
+  'class',
+  'click',
+  'dir',
+  'href',
+];
 
 /** The bindings of an element that no part of the library on it has. */
 function* strangers(element) {

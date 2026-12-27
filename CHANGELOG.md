@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
+## Unreleased
+
+- New: `@whiteink/ngxb/markdown` with `<bs-markdown>`. It draws Markdown with tables, tasks, callouts and code, and each paragraph, list and table finds its own direction. HTML in a text is shown as text unless you ask for it. It needs the package `marked`, an optional peer: `npm install marked`, or `ng add @whiteink/ngxb --markdown`.
+
 ## 1.2.1, 2026-12-27
 
 - Fixed: in a data grid whose head stays in view, a row that gets focus as soon as the grid is there is no longer hidden under the head.
