@@ -2,7 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsUploadContext, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, Page } from '../../../testing/dom';
 import { BsMarkdownEditor } from './public-api';
 
 interface Stored {
@@ -76,7 +76,7 @@ const data = (files: File[], texts: Record<string, string> = {}) => {
   return transfer;
 };
 const paste = (clipboardData: DataTransfer) => {
-  const event = new ClipboardEvent('paste', { clipboardData, cancelable: true, bubbles: true });
+  const event = clipboardEvent('paste', clipboardData);
   field().dispatchEvent(event);
   return event;
 };

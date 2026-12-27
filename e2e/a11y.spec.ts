@@ -13,9 +13,10 @@ const BOOTSTRAP_COLORS = [
 
 // Whole pages. Each component is tested by itself, and open, beside its code.
 const PAGES = [
-  ...['', 'school', 'school/enrol', 'harbour'],
+  ...['', 'school', 'school/enrol', 'school/letters', 'harbour'],
   ...['money-input', 'select', 'combobox', 'multiselect', 'datepicker', 'table', 'scheduler'],
   ...['timeline', 'dialog', 'bottom-sheet', 'toast', 'fab', 'countdown', 'file-upload'],
+  ...['markdown', 'rich-editor'],
   ...['services', 'services/datetime', 'services/pipes', 'services/directives'],
 ];
 

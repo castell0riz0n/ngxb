@@ -30,6 +30,9 @@ const SCREENS: Screen[] = [
     before: scale(name),
   })),
   { name: 'timeline-down', address: '/timeline', part: 'app-vertical-example' },
+  // Persian and English in one text.
+  { name: 'markdown', address: '/markdown', part: 'app-markdown-directions-example' },
+  { name: 'rich-editor', address: '/rich-editor', part: 'app-rich-editor-basic-example' },
   { name: 'progress', address: '/progress', part: 'app-progress-circular-example' },
   {
     name: 'fab',

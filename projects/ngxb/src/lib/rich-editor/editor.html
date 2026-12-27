@@ -6,7 +6,13 @@
   [class.form-control-lg]="size() === 'lg'"
 >
   @if (groups(); as groups) {
-    <div bsTools class="tools" [attr.aria-label]="labels.toolbar" [attr.aria-controls]="inputId()">
+    <div
+      bsTools
+      class="tools"
+      [attr.aria-label]="labels.toolbar"
+      [attr.aria-controls]="inputId()"
+      (keydown.escape)="leaveTools($event)"
+    >
       @for (group of groups; track $index) {
         <div class="group" role="group">
           @for (tool of group; track tool) {
@@ -179,14 +185,25 @@
   />
   @if (statusBar()) {
     <div class="status">
-      <span>{{ labels.words(numeral(counts().words)) }}</span>
-      <span class="place" [class.is-over]="isOver()">{{
-        labels.characters(numeral(counts().characters), maxLength() ? numeral(maxLength()!) : null)
-      }}</span>
+      <span
+        ><bdi>{{ labels.words(numeral(counts().words)) }}</bdi></span
+      >
+      <span class="place" [class.is-over]="isOver()"
+        ><bdi>{{
+          labels.characters(
+            numeral(counts().characters),
+            maxLength() ? numeral(maxLength()!) : null
+          )
+        }}</bdi></span
+      >
       @if (activeDir(); as dir) {
-        <span>{{ labels.dirs[dir] }}</span>
+        <span
+          ><bdi>{{ labels.dirs[dir] }}</bdi></span
+        >
       }
-      <span>{{ labels.modes[mode()] }}</span>
+      <span
+        ><bdi>{{ labels.modes[mode()] }}</bdi></span
+      >
     </div>
   }
 </div>

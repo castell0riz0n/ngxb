@@ -3213,9 +3213,7 @@ type MarkdownNode = ({
     head: MarkdownCell[];
     rows: MarkdownCell[][];
 };
-type Kind<T extends MarkdownNode['type']> = Extract<MarkdownNode, {
-    type: T;
-}>;
+type Kind<T extends MarkdownNode['type'], N = MarkdownNode> = N extends MarkdownNode ? T extends N['type'] ? N : never : never;
 export declare class BsMarkdown {
     readonly value: import("@angular/core").InputSignal<null | string | undefined>;
     readonly dir: import("@angular/core").InputSignal<BsMarkdownDir>;

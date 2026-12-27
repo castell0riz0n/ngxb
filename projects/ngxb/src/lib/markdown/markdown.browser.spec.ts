@@ -347,6 +347,13 @@ describe('bs-markdown for everybody', () => {
     await expectAccessible();
   });
 
+  it('leaves little beside the elements, which Safari and Firefox go through at each new one', async () => {
+    await open('A\n\n'.repeat(100));
+    const { childNodes, children } = el('.prose');
+    expect(children).toHaveLength(100);
+    expect(childNodes.length).toBeLessThan(400);
+  });
+
   it('is quick with a long text', async () => {
     const page = await open('');
     const start = performance.now();

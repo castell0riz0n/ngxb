@@ -14,7 +14,7 @@ import {
 import type { SafeHtml } from '@angular/platform-browser';
 import { ɵActiveTemplate, ɵBsInnerField, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
-import { MarkdownCode, MarkdownMath } from './drawn';
+import { Kind, MarkdownCode, MarkdownKind, MarkdownMath } from './drawn';
 import { LABELS } from './labels';
 import { MarkdownNode, parseMarkdown } from './parse';
 import type {
@@ -24,8 +24,6 @@ import type {
   BsMarkdownHtml,
   BsMarkdownLabels,
 } from './types';
-
-type Kind<T extends MarkdownNode['type']> = Extract<MarkdownNode, { type: T }>;
 
 let count = 0;
 
@@ -44,7 +42,7 @@ const decode = (text: string): string => {
 @Component({
   selector: 'bs-markdown',
   exportAs: 'bsMarkdown',
-  imports: [ɵBsInnerField, MarkdownCode, MarkdownMath, NgTemplateOutlet],
+  imports: [ɵBsInnerField, MarkdownCode, MarkdownKind, MarkdownMath, NgTemplateOutlet],
   templateUrl: './markdown.html',
   styleUrl: './markdown.css',
   host: { '[attr.dir]': "dir() === 'auto' ? null : dir()" },

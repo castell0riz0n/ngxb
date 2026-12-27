@@ -6,7 +6,13 @@
   [class.form-control-lg]="size() === 'lg'"
 >
   @if (groups(); as groups) {
-    <div bsTools class="tools" [attr.aria-label]="labels.toolbar" [attr.aria-controls]="inputId()">
+    <div
+      bsTools
+      class="tools"
+      [attr.aria-label]="labels.toolbar"
+      [attr.aria-controls]="inputId()"
+      (keydown.escape)="leaveTools($event)"
+    >
       @for (group of groups; track $index) {
         <div class="group" role="group">
           @for (tool of group; track tool) {
@@ -155,6 +161,7 @@
       (scroll)="follow(field, preview())"
       (compositionstart)="onCompose(true)"
       (compositionend)="onCompose(false)"
+      (focus)="onFocus()"
       (blur)="onTouched()"
     ></textarea>
     @if (view() !== 'write') {
@@ -188,15 +195,26 @@
   />
   @if (statusBar()) {
     <div class="status">
-      <span>{{ labels.words(numeral(counts().words)) }}</span>
-      <span [class.is-over]="isOver()">{{
-        labels.characters(numeral(counts().characters), maxLength() ? numeral(maxLength()!) : null)
-      }}</span>
-      <span class="place">{{
-        labels.position(numeral(place().line), numeral(place().column))
-      }}</span>
-      <span>{{ labels.dirs[dir()] }}</span>
-      <span>{{ labels.modes[view()] }}</span>
+      <span
+        ><bdi>{{ labels.words(numeral(counts().words)) }}</bdi></span
+      >
+      <span [class.is-over]="isOver()"
+        ><bdi>{{
+          labels.characters(
+            numeral(counts().characters),
+            maxLength() ? numeral(maxLength()!) : null
+          )
+        }}</bdi></span
+      >
+      <span class="place"
+        ><bdi>{{ labels.position(numeral(place().line), numeral(place().column)) }}</bdi></span
+      >
+      <span
+        ><bdi>{{ labels.dirs[dir()] }}</bdi></span
+      >
+      <span
+        ><bdi>{{ labels.modes[view()] }}</bdi></span
+      >
     </div>
   }
 </div>

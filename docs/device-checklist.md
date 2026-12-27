@@ -54,6 +54,20 @@ Use Chrome on Android and Safari on the iPhone, held upright. In the demo, menus
 - [ ] **Command palette, "Commands of an app".** Press the button. The keyboard comes up, and the first results are above it.
 - [ ] **Floating button** on an iPhone without a home button: it is clear of the line at the bottom, also when the phone is held sideways.
 
+### Writing in the editors
+
+Once with a Persian or Arabic keyboard and once with an English one. Use the pages Markdown and Rich editor. A computer cannot imitate the keyboards of phones, so this is the least tested part of both editors.
+
+- [ ] **Rich editor, "Two directions in one text".** Write a Persian sentence with half-spaces, then an English one. No letter is lost or doubled, and the caret stays where you write.
+- [ ] Accept a word that the keyboard suggests, and let it correct one. The text has it once.
+- [ ] Delete back over the end of a line, into a list and into a cell. Lines join, and the keyboard stays open.
+- [ ] Write `- ` at the beginning of a line. It becomes a list, and in a Persian line its points are on the right.
+- [ ] Hold a finger on a word. The menu of the phone and the small menu of the editor do not cover each other, and the handles can be pulled.
+- [ ] Undo with the button, and on an iPhone also by shaking it. Both take back the last words.
+- [ ] Copy a few lines from the Word and Google Docs apps, and paste them. Lists and bold words are still there.
+- [ ] Touch a picture and pull one of its corners. It changes its size and the page does not scroll.
+- [ ] **Markdown, "An editor".** The same sentences. Undo and Redo of the toolbar take back what the keyboard wrote.
+
 ## 2. Safari on a Mac
 
 The tests use WebKit, which is Safari's engine but not Safari. Version 26 or later is needed.
@@ -63,6 +77,7 @@ The tests use WebKit, which is Safari's engine but not Safari. Version 26 or lat
 - [ ] **Range, "With two thumbs".** Both thumbs can be dragged and moved with the arrow keys.
 - [ ] **Datepicker, "Basic input".** Type a date, press Tab, and see it in the calendar. Then switch the page to right to left and try the arrow keys.
 - [ ] **Carousel.** Swipe with two fingers. The dots follow.
+- [ ] **Rich editor.** In a table from right to left, the left arrow goes to the cell on the left. On Windows, also try left and right Shift with Control for the direction of a paragraph.
 
 ## 3. Screen readers
 
@@ -75,6 +90,8 @@ Go through this once with NVDA and Firefox or Chrome on Windows, and once with V
 - [ ] **Menu, "Items to check".** You hear the menu open, whether each item is checked, and the change when you press Space.
 - [ ] **Tree, "Basic".** You hear the level, and whether a node is open or closed. Opening one says so.
 - [ ] **Tree, "Check boxes".** You hear whether a node is checked, and the change when you press Space.
+
+- [ ] **Rich editor, "Two directions in one text".** You hear its name and that it takes several lines. Alt+F10 goes to the toolbar, and Escape back. In a table, a new row is said once.
 
 ## 4. Contrast themes on Windows
 

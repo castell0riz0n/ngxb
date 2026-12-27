@@ -4,7 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, Page } from '../../../testing/dom';
 import {
   BsRichEditor,
   BsRichEditorConfig,
@@ -24,6 +24,7 @@ import {
         inputId="text"
         placeholder="Write …"
         maxHeight="20rem"
+        [bubbleMenu]="false"
         [formControl]="control"
         [(mode)]="mode"
         [(fullscreen)]="fullscreen"
@@ -281,6 +282,17 @@ describe('BsRichEditor', () => {
     expect(page.host.fullscreen()).toBe(false);
     await page.press('{Alt>}{F10}{/Alt}');
     expect(document.activeElement!.closest('[role="toolbar"]')).not.toBeNull();
+    // A menu closes first.
+    await page.click(button('Heading'));
+    expect(button('Heading').getAttribute('aria-expanded')).toBe('true');
+    await page.press('{Escape}');
+    expect(button('Heading').getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button('Heading'));
+    await page.press('{Enter}');
+    await page.press('{Escape}');
+    expect(document.activeElement).toBe(button('Heading'));
+    await page.press('{Escape}');
+    expect(document.activeElement).toBe(text());
   });
 
   it('moves items with Tab, and lets people leave', async () => {
@@ -322,7 +334,9 @@ describe('BsRichEditor', () => {
     await page.click(button('Link'));
     await wait(20);
     expect(field().value).toBe('https://example.com');
-    await page.click('bs-link-form input[type="checkbox"]');
+    // Not with the mouse: in Safari, a click gives a checkbox no focus.
+    el('bs-link-form input[type="checkbox"]').focus();
+    await page.press(' ');
     await page.press('{Enter}');
     expect(control.value).toBe(
       '<p dir="auto">one <a href="https://example.com" target="_blank" rel="noopener noreferrer">word</a></p>',
@@ -341,9 +355,7 @@ describe('BsRichEditor', () => {
     await select(page, 'word');
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', 'https://a.test/b');
-    text().dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
-    );
+    text().dispatchEvent(clipboardEvent('paste', clipboardData));
     expect(page.host.control.value).toBe(
       '<p dir="auto">one <a href="https://a.test/b">word</a></p>',
     );
@@ -393,6 +405,14 @@ describe('BsRichEditor', () => {
     await page.press('c');
     expect(control.errors).toEqual({ maxlength: { requiredLength: 8, actualLength: 9 } });
     await vi.waitFor(() => expect(el('.is-over').textContent).toBe('9 of 8 characters'));
+    // From right to left, the number stays before its words, and both counts at the start.
+    page.host.page.set('rtl');
+    await page.settle();
+    expect(getComputedStyle(el('.is-over bdi')).direction).toBe('ltr');
+    const [words, characters, mode] = [...document.querySelectorAll('.status > *')].map(
+      (part) => part.getBoundingClientRect().left,
+    );
+    expect(words - characters).toBeLessThan(characters - mode);
   });
 
   it('cannot be changed while it is read-only or off', async () => {

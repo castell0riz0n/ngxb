@@ -3,6 +3,7 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  Directive,
   input,
   isDevMode,
   linkedSignal,
@@ -10,7 +11,28 @@ import {
 } from '@angular/core';
 import { ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsCopyButton } from '@whiteink/ngxb/copy-button';
+import type { MarkdownNode } from './parse';
 import type { BsMarkdownDrawn } from './types';
+
+/** `Extract` leaves out those that several types share. */
+export type Kind<T extends MarkdownNode['type'], N = MarkdownNode> = N extends MarkdownNode
+  ? T extends N['type']
+    ? N
+    : never
+  : never;
+
+/** Says which kind of node a template draws, so that Angular can check it. */
+@Directive({ selector: 'ng-template[bsKind]' })
+export class MarkdownKind<T extends MarkdownNode['type']> {
+  readonly bsKind = input.required<T>();
+
+  static ngTemplateContextGuard<T extends MarkdownNode['type']>(
+    _: MarkdownKind<T>,
+    context: unknown,
+  ): context is { $implicit: Kind<T> } {
+    return true;
+  }
+}
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof (value as Promise<T> | null)?.then === 'function';

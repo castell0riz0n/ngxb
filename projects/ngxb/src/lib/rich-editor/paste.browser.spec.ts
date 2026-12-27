@@ -1,7 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsUploadFn } from '@whiteink/ngxb/file-upload';
-import { el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, Page } from '../../../testing/dom';
 import { BsRichEditor } from './public-api';
 
 @Component({
@@ -34,9 +34,7 @@ const paste = async (page: Page<Host>, html: string) => {
   const clipboardData = new DataTransfer();
   clipboardData.setData('text/html', html);
   clipboardData.setData('text/plain', 'plain');
-  text().dispatchEvent(
-    new ClipboardEvent('paste', { clipboardData, cancelable: true, bubbles: true }),
-  );
+  text().dispatchEvent(clipboardEvent('paste', clipboardData));
   await page.settle();
   return page.host.control.value!.replace(/ dir="auto"/g, '');
 };
@@ -168,13 +166,9 @@ lang=FA dir=RTL style='font-family:"B Nazanin"'>کد سفارش </span><span dir
     text().focus();
     await page.press('{Control>}a{/Control}');
     const clipboardData = new DataTransfer();
-    text().dispatchEvent(
-      new ClipboardEvent('cut', { clipboardData, cancelable: true, bubbles: true }),
-    );
+    text().dispatchEvent(clipboardEvent('cut', clipboardData));
     expect(page.host.control.value).toBe('');
-    text().dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, cancelable: true, bubbles: true }),
-    );
+    text().dispatchEvent(clipboardEvent('paste', clipboardData));
     expect(page.host.control.value).toBe(value);
   });
 

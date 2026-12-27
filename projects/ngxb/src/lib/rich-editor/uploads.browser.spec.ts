@@ -2,7 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsUploadContext, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, Page } from '../../../testing/dom';
 import { BsRichEditor } from './public-api';
 
 interface Upload {
@@ -45,7 +45,8 @@ const end = async (page: Page<Host>, element = text().lastElementChild!) => {
   text().focus();
   getSelection()!.selectAllChildren(element);
   getSelection()!.collapseToEnd();
-  await new Promise((resolve) => setTimeout(resolve));
+  // ProseMirror reads the caret 20 ms after it gets the focus. Nobody pastes sooner.
+  await new Promise((resolve) => setTimeout(resolve, 50));
   await page.settle();
 };
 
@@ -56,9 +57,7 @@ describe('BsRichEditor with files', () => {
     await end(page);
     const clipboardData = new DataTransfer();
     clipboardData.items.add(picture());
-    text().dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, cancelable: true, bubbles: true }),
-    );
+    text().dispatchEvent(clipboardEvent('paste', clipboardData));
     await page.settle();
     expect(places()).toHaveLength(1);
     expect(places()[0].querySelector('img')!.src).toMatch(/^blob:/);
