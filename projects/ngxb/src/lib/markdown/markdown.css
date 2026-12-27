@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+/* How wide it is, and where it stands, is up to the page. */
+.prose {
+  max-inline-size: none;
+}
+.raw {
+  display: contents;
+}
+/* Markers of items that go the other way need room there. */
+[data-mixed] {
+  padding-inline-end: 2rem;
+}
+.task {
+  list-style: none;
+}
+.task > .check {
+  margin-block: 0;
+  margin-inline: -1.75rem 0.5rem;
+  vertical-align: -0.25em;
+  opacity: 1;
+}
+/* In line with the table, whichever way the text in the cell goes. */
+td,
+th {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.table {
+  margin: 0;
+}
+/* The colour of the theme is for the frame. Yellow text would be hard to read. */
+.alert {
+  display: block;
+  color: var(--bs-fg-body);
+}
+.alert > * + * {
+  margin-block-start: calc(var(--bs-content-gap) / 2);
+}
+.callout {
+  font-weight: var(--bs-font-weight-semibold);
+}
+.anchor {
+  margin-inline-start: 0.375rem;
+  color: var(--bs-fg-3);
+  text-decoration: none;
+  opacity: 0;
+}
+:is(h1, h2, h3, h4, h5, h6):hover > .anchor,
+.anchor:focus-visible {
+  opacity: 1;
+}
+.zoom {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+}
+.large {
+  display: block;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+.dialog-title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+/* What cannot be seen cannot be pressed on a screen without a mouse. */
+@media (hover: none) {
+  .anchor {
+    opacity: 1;
+  }
+}
+@media print {
+  .anchor {
+    display: none;
+  }
+}

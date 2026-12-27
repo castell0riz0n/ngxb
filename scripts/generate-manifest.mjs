@@ -349,14 +349,20 @@ function addFromDocs(exports, docs) {
   }
 }
 
-/** Angular Aria and the CDK, which only some entry points need. */
+/** The optional peers, which only some entry points need. */
+const { peerDependenciesMeta } = JSON.parse(read('projects/ngxb/package.json'));
+const packageOf = (id) =>
+  id
+    .split('/')
+    .slice(0, id.startsWith('@') ? 2 : 1)
+    .join('/');
 const peersOf = (name, seen = new Set()) => {
   if (seen.has(name)) return seen;
   seen.add(name);
   const code = read(`dist/whiteink/ngxb/fesm2022/${name}.mjs`);
   for (const [, from] of code.matchAll(/from '([^']+)'/g)) {
     if (from.startsWith(NAME)) peersOf(from.slice(1).replaceAll('/', '-'), seen);
-    else if (/^@angular\/(aria|cdk)/.test(from)) seen.add(from.split('/').slice(0, 2).join('/'));
+    else if (packageOf(from) in peerDependenciesMeta) seen.add(packageOf(from));
   }
   return seen;
 };
@@ -387,7 +393,7 @@ for (const path of paths) {
     name: name || 'core',
     import: from,
     description,
-    peers: [...peersOf(file)].filter((peer) => peer.startsWith('@angular/')).sort(),
+    peers: [...peersOf(file)].filter((peer) => peer in peerDependenciesMeta).sort(),
     config: configOf(source),
     exports,
     docs,

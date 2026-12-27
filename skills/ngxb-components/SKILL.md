@@ -290,6 +290,16 @@ A list in the page to choose from.
 | `BsListbox` | `[bsListbox]` | `value↔` `disabled` `id` `multi` `orientation` `wrap` `softDisabled` `readonly` `typeaheadDelay` |  |
 | `BsListboxOption` | `[bsListboxOption]` | `bsListboxOption` `id` `disabled` `label` |  |
 
+## @whiteink/ngxb/markdown
+
+`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction.
+
+Settings: `provideBsConfig({ markdown: … })`, a `BsMarkdownConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsMarkdown` | `bs-markdown` | `value` `dir` `html` `sanitizer` `copyCode` `languageBadge` `anchors` `zoomImages` `breaks` `idPrefix` `linkTarget` | `tocChange` |
+
 ## @whiteink/ngxb/mask
 
 `input[bsMask]`: a text in a pattern such as `(000) 000-0000`.

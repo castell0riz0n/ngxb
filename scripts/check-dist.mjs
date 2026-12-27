@@ -1,16 +1,39 @@
 // Fails when the built library imports something it must not depend on.
 import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+import ts from 'typescript';
 
 const DIST = 'dist/whiteink/ngxb';
-const FORBIDDEN =
-  /(?:from|import)\s*\(?\s*['"](?:bootstrap|@floating-ui|vanilla-calendar-pro)(?:['"/])/;
+const ALWAYS = /^(?:@whiteink\/ngxb|@angular\/(?:common|core|forms|platform-browser)|rxjs)(?:\/|$)/;
+const ARIA = /^@angular\/(?:aria|cdk)\//;
+/** The optional peers, and who may need them. */
+const OPTIONAL = {
+  aria: ARIA,
+  grid: ARIA,
+  listbox: ARIA,
+  menubar: ARIA,
+  table: ARIA,
+  toolbar: ARIA,
+  tree: ARIA,
+  markdown: /^marked$/,
+};
 
 const files = globSync(`${DIST}/**/*.{mjs,d.ts}`);
 if (!files.length) {
   console.error(`Nothing to check in ${DIST}. Build the library first.`);
   process.exit(1);
 }
-const bad = files.filter((file) => FORBIDDEN.test(readFileSync(file, 'utf8')));
+const bad = files.flatMap((file) => {
+  const optional = OPTIONAL[basename(file).match(/^whiteink-ngxb-(.+?)\.(?:mjs|d\.ts)$/)?.[1]];
+  // Types of another library that people see would have to keep to its versions.
+  const isAllowed = (id) =>
+    ALWAYS.test(id) || (optional?.test(id) && (optional === ARIA || !file.endsWith('.d.ts')));
+  return ts
+    .preProcessFile(readFileSync(file, 'utf8'), true, true)
+    .importedFiles.map(({ fileName }) => fileName)
+    .filter((id) => !id.startsWith('.') && !isAllowed(id))
+    .map((id) => `${file}: ${id}`);
+});
 if (bad.length) {
   console.error(`Forbidden import in:\n${bad.join('\n')}`);
   process.exit(1);

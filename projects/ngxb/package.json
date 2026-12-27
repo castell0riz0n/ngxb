@@ -31,6 +31,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "bootstrap": "6.0.0-alpha.2",
+    "marked": "^18.0.0",
     "rxjs": "^7.4.0"
   },
   "peerDependenciesMeta": {
@@ -38,6 +39,9 @@
       "optional": true
     },
     "@angular/cdk": {
+      "optional": true
+    },
+    "marked": {
       "optional": true
     }
   },
@@ -74,6 +78,7 @@
     "./file-upload": "./src/lib/file-upload/public-api.ts",
     "./grid": "./src/lib/grid/public-api.ts",
     "./listbox": "./src/lib/listbox/public-api.ts",
+    "./markdown": "./src/lib/markdown/public-api.ts",
     "./mask": "./src/lib/mask/public-api.ts",
     "./menu": "./src/lib/menu/public-api.ts",
     "./menubar": "./src/lib/menubar/public-api.ts",

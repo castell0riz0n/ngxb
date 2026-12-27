@@ -15,31 +15,11 @@
     <h1>Handbook</h1>
     <section id="the-day" aria-labelledby="the-day-title">
       <h2 id="the-day-title">The day</h2>
-      <p>
-        The doors open at half past seven. Lessons start at eight and last an hour, with ten minutes
-        between them for the way to the next room. Those who come early can sit in the library,
-        where somebody is always there to help with the last exercise.
-      </p>
-      <p>
-        At ten there is a break of twenty minutes. Everybody goes outside unless it rains hard.
-        Lunch is at noon, in two groups: the seventh year first, the eighth half an hour later.
-      </p>
-      <p>
-        The last lesson ends at four. The clubs begin right after it and are over at half past five.
-        The late bus waits for them.
-      </p>
+      <bs-markdown [value]="texts.theDay" />
     </section>
     <section id="absence" aria-labelledby="absence-title">
       <h2 id="absence-title">When you cannot come</h2>
-      <p>
-        Call the office before eight. If we have not heard from you by nine, we call you. This is
-        not because we doubt you: we want to be sure that nobody got lost on the way.
-      </p>
-      <p>
-        After three days we need a letter from a doctor. For a family event, ask the class teacher a
-        week before. Teachers put the exercises of the day into the folder of the class, so nothing
-        is missed.
-      </p>
+      <bs-markdown [value]="texts.absence" />
     </section>
     <section id="curriculum" aria-labelledby="curriculum-title">
       <h2 id="curriculum-title">What we teach</h2>
@@ -75,14 +55,7 @@
     </section>
     <section id="trips" aria-labelledby="trips-title">
       <h2 id="trips-title">Trips</h2>
-      <p>
-        Every class goes away for three days in May. The seventh year walks along the coast, the
-        eighth visits a city where another language is spoken.
-      </p>
-      <p>
-        Nobody stays at home because of money. Tell the office, and the school pays. Only the head
-        of school knows for whom.
-      </p>
+      <bs-markdown [value]="texts.trips" />
     </section>
     <section id="questions" aria-labelledby="questions-title">
       <h2 id="questions-title">Questions</h2>

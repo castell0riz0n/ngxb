@@ -1,0 +1,275 @@
+<div class="prose">
+  <ng-container
+    [ngTemplateOutlet]="tree"
+    [ngTemplateOutletContext]="{ $implicit: parsed().nodes }"
+  />
+</div>
+
+<ng-template #tree let-given>
+  @for (node of nodesOf(given); track $index) {
+    @switch (node.type) {
+      @case ('text') {
+        <ng-container>{{ node.text }}</ng-container>
+      }
+      @case ('code') {
+        <code dir="ltr">{{ node.text }}</code>
+      }
+      @case ('br') {
+        <br />
+      }
+      @case ('hr') {
+        <hr />
+      }
+      @case ('strong') {
+        <strong
+          ><ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+        /></strong>
+      }
+      @case ('em') {
+        <em
+          ><ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+        /></em>
+      }
+      @case ('del') {
+        <del
+          ><ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+        /></del>
+      }
+      @case ('paragraph') {
+        <p [attr.dir]="auto()">
+          <ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </p>
+      }
+      @case ('heading') {
+        @switch (node.level) {
+          @case (1) {
+            <h1 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h1>
+          }
+          @case (2) {
+            <h2 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h2>
+          }
+          @case (3) {
+            <h3 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h3>
+          }
+          @case (4) {
+            <h4 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h4>
+          }
+          @case (5) {
+            <h5 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h5>
+          }
+          @case (6) {
+            <h6 [id]="node.id" [attr.dir]="auto()">
+              <ng-container
+                [ngTemplateOutlet]="heading"
+                [ngTemplateOutletContext]="{ $implicit: node }"
+              />
+            </h6>
+          }
+        }
+      }
+      @case ('link') {
+        <a
+          [href]="addressOf(node.href)"
+          [attr.title]="node.title"
+          [attr.target]="targetOf(node.href)"
+          [attr.rel]="targetOf(node.href) ? 'noopener noreferrer' : null"
+          ><ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+        /></a>
+      }
+      @case ('image') {
+        @if (zoomImages() && !node.isLinked) {
+          <button
+            type="button"
+            class="zoom"
+            [attr.aria-label]="labels.zoom(node.alt)"
+            (click)="zoom(node)"
+          >
+            <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
+          </button>
+        } @else {
+          <img loading="lazy" [src]="node.src" [alt]="node.alt" [attr.title]="node.title" />
+        }
+      }
+      @case ('fence') {
+        <bs-markdown-code
+          [code]="node.code"
+          [lang]="node.lang"
+          [hasBadge]="languageBadge()"
+          [copyLabel]="copyCode() ? labels.copyCode : null"
+        />
+      }
+      @case ('math') {
+        <bs-markdown-math [tex]="node.tex" [isBlock]="node.isBlock" />
+      }
+      @case ('html') {
+        <div class="raw" [attr.dir]="auto()" [innerHTML]="clean(node.html)"></div>
+      }
+      @case ('quote') {
+        <blockquote [attr.dir]="sideOf(node.direction)">
+          <ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </blockquote>
+      }
+      @case ('callout') {
+        <div
+          class="alert"
+          role="note"
+          [class]="themes[node.kind]"
+          [attr.aria-label]="labels.callouts[node.kind]"
+          [attr.dir]="sideOf(node.direction)"
+        >
+          <p class="callout">{{ labels.callouts[node.kind] }}</p>
+          <ng-container
+            [ngTemplateOutlet]="tree"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </div>
+      }
+      @case ('list') {
+        @if (node.isOrdered) {
+          <ol
+            [start]="node.start"
+            [attr.dir]="sideOf(node.direction)"
+            [attr.data-mixed]="mixed(node)"
+          >
+            <ng-container
+              [ngTemplateOutlet]="items"
+              [ngTemplateOutletContext]="{ $implicit: node }"
+            />
+          </ol>
+        } @else {
+          <ul [attr.dir]="sideOf(node.direction)" [attr.data-mixed]="mixed(node)">
+            <ng-container
+              [ngTemplateOutlet]="items"
+              [ngTemplateOutletContext]="{ $implicit: node }"
+            />
+          </ul>
+        }
+      }
+      @case ('table') {
+        <div class="table-responsive" tabindex="0" role="group" [attr.dir]="sideOf(node.direction)">
+          <table class="table">
+            <thead>
+              <tr>
+                @for (cell of node.head; track $index) {
+                  <th scope="col" [style.text-align]="cell.align">
+                    <bdi
+                      ><ng-container
+                        [ngTemplateOutlet]="tree"
+                        [ngTemplateOutletContext]="{ $implicit: cell.children }"
+                    /></bdi>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of node.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td [style.text-align]="cell.align">
+                      <bdi
+                        ><ng-container
+                          [ngTemplateOutlet]="tree"
+                          [ngTemplateOutletContext]="{ $implicit: cell.children }"
+                      /></bdi>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #heading let-node>
+  <ng-container
+    [ngTemplateOutlet]="tree"
+    [ngTemplateOutletContext]="{ $implicit: node.children }"
+  />
+  @if (anchors()) {
+    <a class="anchor" [href]="path() + '#' + node.id" [attr.aria-label]="labels.anchor(node.text)"
+      >#</a
+    >
+  }
+</ng-template>
+
+<ng-template #items let-list>
+  @for (item of itemsOf(list); track $index) {
+    <li [attr.dir]="auto()" [class.task]="item.isDone !== null">
+      @if (item.isDone !== null) {
+        <input
+          bsInnerField
+          class="check"
+          type="checkbox"
+          disabled
+          [checked]="item.isDone"
+          [attr.aria-label]="labels.task(item.isDone)"
+        />
+      }
+      <ng-container
+        [ngTemplateOutlet]="tree"
+        [ngTemplateOutletContext]="{ $implicit: item.children }"
+      />
+    </li>
+  }
+</ng-template>
+
+<ng-template #zoomed let-dialog>
+  @if (picture(); as image) {
+    <div class="dialog-header">
+      <h2 class="dialog-title" [id]="zoomId">
+        <bdi>{{ image.alt || labels.zoom('') }}</bdi>
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        [attr.aria-label]="labels.close"
+        (click)="dialog.dismiss()"
+      ></button>
+    </div>
+    <div class="dialog-body">
+      <img class="large" [src]="image.src" [alt]="image.alt" />
+    </div>
+  }
+</ng-template>

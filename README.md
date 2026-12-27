@@ -47,7 +47,7 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | `npm run test:e2e` | The built demo in Chromium, on a wide screen in both directions and on a phone: what people do, and axe on whole pages. Needs the built demo |
 | `npm run test:e2e:container` | The same in Playwright's container, with screenshots. Letters look different on every system, so they are only compared there. Needs Docker. `test:e2e:update` takes them again |
 | `npm run test:schematics` | `ng add`, `ng generate` and what `ng update` is made of, on invented apps. Needs the built library |
-| `npm run test:smoke` | Installs the packed library into a new app outside this folder with `ng add`, and builds that, with and without Angular Aria. Takes 2 minutes. Needs the built library and the internet |
+| `npm run test:smoke` | Installs the packed library into a new app outside this folder with `ng add`, and builds that, with and without the optional peers. Takes 2 minutes. Needs the built library and the internet |
 | `npm run check:server` | Draws every page of the demo on a server, and two with everything open, then lets the app take them over in Chromium, as wide as a computer and as a phone. Needs the built library and Chromium |
 | `npm run check:ai` | That `ngxb-manifest.json` is up to date, that every name in the skills exists, that every example compiles, and that the MCP server answers. Needs the built library |
 

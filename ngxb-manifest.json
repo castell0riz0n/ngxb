@@ -9967,6 +9967,353 @@
       ]
     },
     {
+      "name": "markdown",
+      "import": "@whiteink/ngxb/markdown",
+      "description": "`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction",
+      "config": {
+        "key": "markdown",
+        "type": "BsMarkdownConfig"
+      },
+      "exports": [
+        {
+          "name": "BsMarkdown",
+          "kind": "component",
+          "description": "Draws Markdown, also that of people whom you do not know: with tables, tasks, callouts and code. Each paragraph finds its own direction.",
+          "selector": "bs-markdown",
+          "exportAs": "bsMarkdown",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "null | string | undefined",
+              "default": "''",
+              "description": "Not `required`: a table of contents above it asks for `toc` before this has a value."
+            },
+            {
+              "name": "dir",
+              "type": "BsMarkdownDir",
+              "default": "'auto'",
+              "description": "With `'auto'`, the first letter of each paragraph, list and table says where it begins."
+            },
+            {
+              "name": "html",
+              "type": "BsMarkdownHtml",
+              "default": "'escape'",
+              "description": "What happens to HTML in the text."
+            },
+            {
+              "name": "sanitizer",
+              "type": "((html: string) => SafeHtml | string) | undefined",
+              "description": "Cleans HTML in the text in your own way, with `html=\"sanitize\"`. Angular sanitizes the `string` that it gives once more. For `SafeHtml` you answer yourself."
+            },
+            {
+              "name": "copyCode",
+              "type": "boolean",
+              "default": "true",
+              "description": "A button on code that copies it."
+            },
+            {
+              "name": "languageBadge",
+              "type": "boolean",
+              "default": "true",
+              "description": "The language above the code."
+            },
+            {
+              "name": "anchors",
+              "type": "boolean",
+              "default": "true",
+              "description": "A link beside each heading that leads to it."
+            },
+            {
+              "name": "zoomImages",
+              "type": "boolean",
+              "default": "false",
+              "description": "A press on a picture shows it in a dialog."
+            },
+            {
+              "name": "breaks",
+              "type": "boolean",
+              "default": "false",
+              "description": "The end of a line is one in the text, too."
+            },
+            {
+              "name": "idPrefix",
+              "type": "string",
+              "default": "''",
+              "description": "Before the `id` of each heading, so that a text cannot take one of the page."
+            },
+            {
+              "name": "linkTarget",
+              "type": "\"_blank\" | undefined",
+              "description": "`'_blank'` opens links to other sites in a new tab."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "tocChange",
+              "type": "BsMarkdownHeading[]",
+              "description": "The headings, at first and whenever they change."
+            }
+          ],
+          "members": [
+            {
+              "name": "toc",
+              "type": "Signal<BsMarkdownHeading[]>",
+              "description": "The headings."
+            }
+          ]
+        },
+        {
+          "name": "BsMarkdownBlock",
+          "kind": "interface",
+          "description": "A component of the app for one language of code, such as `mermaid`.",
+          "code": "interface BsMarkdownBlock {\n    readonly code: InputSignal<string>;\n    readonly lang: InputSignal<string>;\n}"
+        },
+        {
+          "name": "BsMarkdownConfig",
+          "kind": "interface",
+          "code": "interface BsMarkdownConfig {\n    highlight?: BsMarkdownHighlightFn;\n    /** Without it, `$x$` is only text. */\n    math?: BsMarkdownMathFn;\n    /** By the language after the three backticks. */\n    blocks?: Record<string, Type<BsMarkdownBlock>>;\n    /** Where links to other sites open. */\n    linkTarget?: '_blank';\n    labels?: Partial<BsMarkdownLabels>;\n}"
+        },
+        {
+          "name": "BsMarkdownHeading",
+          "kind": "interface",
+          "description": "One line of a table of contents.",
+          "code": "interface BsMarkdownHeading {\n    id: string;\n    level: 1 | 2 | 3 | 4 | 5 | 6;\n    text: string;\n}"
+        },
+        {
+          "name": "BsMarkdownLabels",
+          "kind": "interface",
+          "code": "interface BsMarkdownLabels {\n    copyCode: string;\n    anchor: (heading: string) => string;\n    zoom: (alt: string) => string;\n    /** In the dialog with a picture. */\n    close: string;\n    task: (isDone: boolean) => string;\n    callouts: Record<BsMarkdownCallout, string>;\n}"
+        },
+        {
+          "name": "BsMarkdownCallout",
+          "kind": "type",
+          "code": "type BsMarkdownCallout = 'caution' | 'important' | 'note' | 'tip' | 'warning';"
+        },
+        {
+          "name": "BsMarkdownDir",
+          "kind": "type",
+          "code": "type BsMarkdownDir = 'auto' | 'ltr' | 'rtl';"
+        },
+        {
+          "name": "BsMarkdownDrawn",
+          "kind": "type",
+          "description": "HTML that is drawn in the text. Angular sanitizes a `string`, which takes away styles and SVG. For `SafeHtml`, from `DomSanitizer.bypassSecurityTrustHtml`, the app answers itself.",
+          "code": "type BsMarkdownDrawn = SafeHtml | string;"
+        },
+        {
+          "name": "BsMarkdownHighlightFn",
+          "kind": "type",
+          "description": "Colours code. `null` leaves it plain. On a server, only what comes without a Promise counts.",
+          "code": "type BsMarkdownHighlightFn = (code: string, lang: string) => BsMarkdownDrawn | Promise<BsMarkdownDrawn | null> | null;"
+        },
+        {
+          "name": "BsMarkdownHtml",
+          "kind": "type",
+          "description": "`'escape'` shows HTML in a text as text. `'sanitize'` draws what Angular's sanitizer leaves.",
+          "code": "type BsMarkdownHtml = 'escape' | 'sanitize';"
+        },
+        {
+          "name": "BsMarkdownMathFn",
+          "kind": "type",
+          "description": "Draws a formula, in a line or as a block of its own.",
+          "code": "type BsMarkdownMathFn = (tex: string, isBlock: boolean) => BsMarkdownDrawn | Promise<BsMarkdownDrawn>;"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-markdown",
+          "text": "Its text has the look of .prose, which is Bootstrap’s own.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "string | null | undefined",
+              "''",
+              "The Markdown."
+            ],
+            [
+              "dir",
+              "'auto' | 'ltr' | 'rtl'",
+              "'auto'",
+              "With auto, the first letter of each paragraph, list and table says where it begins. Code always runs from left to right."
+            ],
+            [
+              "html",
+              "'escape' | 'sanitize'",
+              "'escape'",
+              "HTML in the text is shown as text, or drawn as far as Angular’s sanitizer lets it."
+            ],
+            [
+              "sanitizer",
+              "(html: string) => string | SafeHtml",
+              "none",
+              "Cleans that HTML in your own way, such as with DOMPurify. Angular sanitizes a string once more. For SafeHtml, you answer yourself."
+            ],
+            [
+              "breaks",
+              "boolean",
+              "false",
+              "The end of a line is one in the text, too."
+            ],
+            [
+              "copyCode",
+              "boolean",
+              "true",
+              "A button on code that copies it."
+            ],
+            [
+              "languageBadge",
+              "boolean",
+              "true",
+              "The language above the code."
+            ],
+            [
+              "anchors",
+              "boolean",
+              "true",
+              "A link beside each heading that leads to it."
+            ],
+            [
+              "zoomImages",
+              "boolean",
+              "false",
+              "A press on a picture shows it in a dialog."
+            ],
+            [
+              "idPrefix",
+              "string",
+              "''",
+              "Before the id of each heading, for a page with several texts, and so that a text cannot take an id of the page."
+            ],
+            [
+              "linkTarget",
+              "'_blank'",
+              "none",
+              "Opens links to other sites in a new tab."
+            ],
+            [
+              "toc",
+              "Signal<BsMarkdownHeading[]>",
+              "",
+              "The headings, with id, level and text. Read it through #text=\"bsMarkdown\"."
+            ],
+            [
+              "(tocChange)",
+              "BsMarkdownHeading[]",
+              "",
+              "The headings, at first and when they change."
+            ]
+          ]
+        },
+        {
+          "title": "What it reads",
+          "text": "CommonMark and the additions of GitHub.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "> [!NOTE]",
+              "A callout. Also TIP, IMPORTANT, WARNING and CAUTION."
+            ],
+            [
+              "- [x]",
+              "A task. Its box is only to look at."
+            ],
+            [
+              "$x$ and $$ x $$",
+              "A formula in the line or as a block, once the settings have math."
+            ],
+            [
+              "&zwnj;",
+              "The names of HTML for signs, those that people type."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ markdown })",
+          "text": "A string that these functions give is sanitized, which takes away styles and SVG. Give SafeHtml for output that you trust. A page from a server only has what comes without a Promise, and the rest follows in the browser.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "highlight",
+              "(code, lang) => html | null | Promise",
+              "Colours code, such as with highlight.js or Shiki. With null, or when it fails, code stays plain."
+            ],
+            [
+              "math",
+              "(tex, isBlock) => html | Promise",
+              "Draws a formula, such as with KaTeX."
+            ],
+            [
+              "blocks",
+              "Record<string, Type<BsMarkdownBlock>>",
+              "A component for a language of code, with the inputs code and lang. This is the place for Mermaid."
+            ],
+            [
+              "linkTarget",
+              "'_blank'",
+              "Where links to other sites open."
+            ],
+            [
+              "labels",
+              "Partial<BsMarkdownLabels>",
+              "Every text of its own, such as for callouts."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-markdown-code-bg",
+              "Behind blocks of code. Default: --bs-bg-1."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "While you type",
+          "text": "Tables, tasks and callouts are those of GitHub. HTML in the text is shown as text, and links that would run a script are only words.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsMarkdown } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-basic-example',\n  imports: [BsMarkdown, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"markdown-text\">Your text</label>\n    <textarea\n      id=\"markdown-text\"\n      class=\"form-control mb-4\"\n      rows=\"10\"\n      dir=\"auto\"\n      [(ngModel)]=\"text\"\n    ></textarea>\n    <bs-markdown [value]=\"text()\" [anchors]=\"false\" />\n  `,\n})\nexport class BasicExample {\n  protected readonly text = signal(`### A trip to Shiraz\n\nWe leave on **Friday** at \\`07:30\\`. The way is [on the map](https://www.openstreetmap.org).\n\n- [x] Tickets\n- [ ] Rooms near the garden\n\n| Day | Place | Price |\n| :-: | ----- | ----: |\n| 1 | Eram Garden | 12 € |\n| 2 | Persepolis | 25 € |\n\n> [!TIP]\n> Take water with you. There is no shop on the way.`);\n}\n"
+        },
+        {
+          "id": "directions",
+          "title": "Persian and English",
+          "text": "Each paragraph, list, quote and table begins where its first letter says. Code always runs from left to right.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsMarkdown, BsMarkdownDir } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-directions-example',\n  imports: [BsMarkdown],\n  template: `\n    <div class=\"btn-group mb-4\" role=\"group\" aria-label=\"Direction\">\n      @for (choice of choices; track choice) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary\"\n          [class.active]=\"dir() === choice\"\n          [attr.aria-pressed]=\"dir() === choice\"\n          (click)=\"dir.set(choice)\"\n        >\n          {{ choice }}\n        </button>\n      }\n    </div>\n    <bs-markdown [value]=\"text\" [dir]=\"dir()\" [anchors]=\"false\" />\n  `,\n})\nexport class DirectionsExample {\n  protected readonly choices: BsMarkdownDir[] = ['auto', 'ltr', 'rtl'];\n  protected readonly dir = signal<BsMarkdownDir>('auto');\n  protected readonly text = `### نصب کتابخانه\n\nبرای شروع، \\`npm install\\` را در پوشه‌ی پروژه اجرا کنید.\n\nThe same in English: run \\`npm install\\` in the folder of your project.\n\n1. فایل \\`angular.json\\` را باز کنید.\n2. نشانی CSS را به \\`styles\\` اضافه کنید.\n\n> [!NOTE]\n> کد همیشه از چپ به راست نوشته می‌شود.\n\n\\`\\`\\`bash\nnpm install @whiteink/ngxb\n\\`\\`\\`\n\n| نام | قیمت |\n| --- | ---: |\n| کتاب | ۱۲۰٬۰۰۰ |\n| Pen | ۱۵٬۰۰۰ |`;\n}\n"
+        },
+        {
+          "id": "code",
+          "title": "Code, formulas and your own blocks",
+          "text": "The library colours no code and draws no formula itself. Give it a function of the package that you like, or a component for a language of code.",
+          "source": "import { Component, input } from '@angular/core';\nimport { provideBsScopedConfig } from '@whiteink/ngxb';\nimport { BsMarkdown } from '@whiteink/ngxb/markdown';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\nimport hljs from 'highlight.js/lib/core';\nimport typescript from 'highlight.js/lib/languages/typescript';\n\nhljs.registerLanguage('ts', typescript);\n\n/** Draws three backticks with the language `trend`. Mermaid would work in the same way. */\n@Component({\n  selector: 'app-trend-block',\n  imports: [BsSparkline],\n  template: `<bs-sparkline\n    aria-label=\"Guests in a week\"\n    [values]=\"code().trim().split(' ').map(toNumber)\"\n  />`,\n})\nclass TrendBlock {\n  readonly code = input.required<string>();\n  readonly lang = input.required<string>();\n  protected readonly toNumber = Number;\n}\n\n@Component({\n  selector: 'app-markdown-code-example',\n  imports: [BsMarkdown],\n  // Usually for the whole app, in provideBsConfig({ markdown: { … } }).\n  providers: [\n    provideBsScopedConfig({\n      markdown: {\n        highlight: (code, lang) =>\n          hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : null,\n        math: (tex) => tex.replace(/\\^(\\w)/g, '<sup>$1</sup>'),\n        blocks: { trend: TrendBlock },\n      },\n    }),\n  ],\n  template: `<bs-markdown [value]=\"text\" />`,\n})\nexport class CodeExample {\n  protected readonly text = `\\`\\`\\`ts\nconst nights = signal(3);\nconst price = computed(() => nights() * 80); // in euros\n\\`\\`\\`\n\nA formula in the text, such as $a^2 + b^2 = c^2$, and a component of the app:\n\n\\`\\`\\`trend\n12 18 15 22 30 41 38\n\\`\\`\\``;\n}\n"
+        },
+        {
+          "id": "contents",
+          "title": "A table of contents, pictures and HTML",
+          "text": "toc has the headings. With html=\"sanitize\", the text may have HTML, as far as Angular thinks it harmless.",
+          "source": "import { Component } from '@angular/core';\nimport { BsMarkdown } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-contents-example',\n  imports: [BsMarkdown],\n  template: `\n    <nav class=\"mb-4\" aria-label=\"On this page\">\n      <ul class=\"mb-0\">\n        @for (heading of text.toc(); track heading.id) {\n          <li [style.margin-inline-start.rem]=\"heading.level - 3\">\n            <a [href]=\"'markdown#' + heading.id\">{{ heading.text }}</a>\n          </li>\n        }\n      </ul>\n    </nav>\n    <bs-markdown\n      #text=\"bsMarkdown\"\n      idPrefix=\"house-\"\n      html=\"sanitize\"\n      zoomImages\n      linkTarget=\"_blank\"\n      [value]=\"rules\"\n    />\n  `,\n})\nexport class ContentsExample {\n  protected readonly rules = `### The house\n\nOur sign, which a press shows larger: ![A sign with a letter](sign.svg)\n\n### The kitchen\n\nPress <kbd>Start</kbd> once. More is <u>not</u> needed.\n\n#### The oven\n\nIt is hot for an hour. [What to do with a burn](https://en.wikipedia.org/wiki/Burn).`;\n}\n"
+        }
+      ]
+    },
+    {
       "name": "mask",
       "import": "@whiteink/ngxb/mask",
       "description": "`input[bsMask]`: a text in a pattern such as `(000) 000-0000`",

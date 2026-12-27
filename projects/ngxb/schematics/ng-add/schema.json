@@ -61,6 +61,11 @@
       "default": false,
       "x-prompt": "Install @angular/aria and @angular/cdk too? Only the grids, listbox, menubar, toolbar and tree need them."
     },
+    "markdown": {
+      "type": "boolean",
+      "description": "Also installs marked, which only markdown needs.",
+      "default": false
+    },
     "locale": {
       "type": "string",
       "description": "The language of the page, of numbers and of dates, such as fa or de-DE."

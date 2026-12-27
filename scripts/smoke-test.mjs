@@ -1,15 +1,24 @@
 // Installs the packed library into a new app outside the workspace, as people do: `ng new` with a
-// server, `ng add` twice and `ng update`, and builds that. Without the optional peers, which only the entry points
-// on Angular Aria may miss, and with them.
+// server, `ng add` twice and `ng update`, and builds that. Without the optional peers, which only some
+// entry points may miss, and with them.
 import { execSync } from 'node:child_process';
 import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
 const DIST = 'dist/whiteink/ngxb';
-const PEERS = ['@angular/aria', '@angular/cdk'];
-/** What the README says needs them, and what these share. */
-const ON_PEERS = ['aria', 'grid', 'listbox', 'menubar', 'table', 'toolbar', 'tree'];
+/** What the README says needs an optional peer, and what these share. */
+const ARIA = ['@angular/aria', '@angular/cdk'];
+const ON_PEERS = {
+  aria: ARIA,
+  grid: ARIA,
+  listbox: ARIA,
+  markdown: ['marked'],
+  menubar: ARIA,
+  table: ARIA,
+  toolbar: ARIA,
+  tree: ARIA,
+};
 const ADD = '--direction rtl --calendar jalali --theme slate-indigo --locale fa';
 const { name, exports } = JSON.parse(readFileSync(join(DIST, 'package.json'), 'utf8'));
 const entries = Object.keys(exports).flatMap((path) =>
@@ -68,15 +77,20 @@ try {
   }
 
   // All at once.
-  const onPeers = ON_PEERS.map((part) => `${name}/${part}`);
+  const onPeers = Object.keys(ON_PEERS).map((part) => `${name}/${part}`);
   const others = entries.filter((entry) => !onPeers.includes(entry));
   writeAll(others);
   succeeds(`${others.length} entry points without the optional peers`);
   writeAll(onPeers);
   for (const missing of findMissing()) {
-    if (!PEERS.some((peer) => missing.startsWith(peer))) fail(`${missing} is missing too`);
+    if (
+      !Object.values(ON_PEERS)
+        .flat()
+        .some((peer) => missing.startsWith(peer))
+    )
+      fail(`${missing} is missing too`);
   }
-  run(`npx ng add ${name} --aria --skip-confirmation`);
+  run(`npx ng add ${name} --aria --markdown --skip-confirmation`);
   writeAll(entries);
   succeeds(`${entries.length} entry points with the optional peers`);
   run('npm ls');
