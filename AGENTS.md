@@ -23,6 +23,7 @@ Read the one that fits before you use the library in an app or an example.
 - [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms and errors
 - [ngxb-grid](skills/ngxb-grid/SKILL.md): the data grid, also with a server
 - [ngxb-markdown](skills/ngxb-markdown/SKILL.md): Markdown that is drawn, safely and in both directions
+- [ngxb-rich-editor](skills/ngxb-rich-editor/SKILL.md): an editor for HTML in two directions, and how that HTML is stored and shown
 - [ngxb-file-upload](skills/ngxb-file-upload/SKILL.md): files from people, and how they are sent
 - [ngxb-scheduler](skills/ngxb-scheduler/SKILL.md): the scheduler, the timeline, context menus and themes
 - [ngxb-feedback](skills/ngxb-feedback/SKILL.md): spinners, progress, skeletons, empty states, confirm, copy, rating
@@ -31,7 +32,7 @@ Read the one that fits before you use the library in an app or an example.
 
 ## Rules
 
-- No Bootstrap JavaScript, Floating UI or other runtime dependency. Some entry points need optional peers, and nothing else may: `aria`, `grid`, `listbox`, `menubar`, `table`, `toolbar` and `tree` need Angular Aria and the CDK, and `markdown` needs `marked`. `npm run build:lib` checks this.
+- No Bootstrap JavaScript, Floating UI or other runtime dependency. Some entry points need optional peers, and nothing else may: `aria`, `grid`, `listbox`, `menubar`, `table`, `toolbar` and `tree` need Angular Aria and the CDK, `markdown` needs `marked`, and `rich-editor` needs ProseMirror. `npm run build:lib` checks this.
 - Standalone, signals (`input()`, `model()`, `output()`), `OnPush`, no Zone.js. It must render on a server.
 - Left to right and right to left are equal: logical CSS properties, `start` and `end`, and tests in both directions.
 - Everything works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.

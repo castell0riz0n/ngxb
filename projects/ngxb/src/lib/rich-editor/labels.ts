@@ -1,0 +1,90 @@
+import type { BsRichEditorColor, BsRichEditorLabels, BsRichEditorLanguage } from './types';
+
+export const LABELS: BsRichEditorLabels = {
+  toolbar: 'Formatting',
+  tools: {
+    undo: 'Undo',
+    redo: 'Redo',
+    heading: 'Heading',
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    strike: 'Strikethrough',
+    sub: 'Subscript',
+    sup: 'Superscript',
+    code: 'Code',
+    color: 'Text colour',
+    highlight: 'Highlight',
+    clear: 'Clear the formatting',
+    alignStart: 'Align to the start',
+    alignCenter: 'Centre',
+    alignEnd: 'Align to the end',
+    alignJustify: 'Justify',
+    bulletList: 'Bullet list',
+    orderedList: 'Numbered list',
+    taskList: 'Task list',
+    indent: 'Move in',
+    outdent: 'Move out',
+    quote: 'Quote',
+    codeBlock: 'Code block',
+    rule: 'Line',
+    link: 'Link',
+    dirLtr: 'Paragraph left to right',
+    dirRtl: 'Paragraph right to left',
+    dirAuto: 'Paragraph by its text',
+    inlineLtr: 'Words left to right',
+    inlineRtl: 'Words right to left',
+    bdi: 'Words on their own',
+    insertMark: 'Invisible signs',
+    mode: 'View',
+    fullscreen: 'Fill the window',
+  },
+  heading: (level) => (level ? `Heading ${level}` : 'Paragraph'),
+  modes: { wysiwyg: 'Edit', preview: 'Preview', source: 'HTML' },
+  dirs: { auto: 'By the text', ltr: 'Left to right', rtl: 'Right to left' },
+  phone: 'As wide as a phone',
+  plainCode: 'Plain text',
+  noColor: 'No colour',
+  plainHighlight: 'Marker',
+  marks: { zwnj: 'Half-space', lrm: 'Left-to-right mark', rlm: 'Right-to-left mark' },
+  address: 'Address',
+  newTab: 'Open in a new tab',
+  apply: 'Apply',
+  remove: 'Remove the link',
+  wrongAddress: 'This address cannot be a link.',
+  words: (count) => `${count} words`,
+  characters: (count, max) => (max ? `${count} of ${max} characters` : `${count} characters`),
+  keys:
+    'Alt+F10 goes to the toolbar. In a list, Tab moves an item. ' +
+    'Control+Enter ticks off a task. Press Escape and then Tab to leave the field.',
+};
+
+/** Dark enough on the page, and light enough in the dark. */
+export const COLORS: readonly BsRichEditorColor[] = [
+  { label: 'Primary', class: 'fg-emphasis-primary' },
+  { label: 'Accent', class: 'fg-emphasis-accent' },
+  { label: 'Success', class: 'fg-emphasis-success' },
+  { label: 'Danger', class: 'fg-emphasis-danger' },
+  { label: 'Warning', class: 'fg-emphasis-warning' },
+  { label: 'Info', class: 'fg-emphasis-info' },
+];
+
+export const HIGHLIGHTS: readonly BsRichEditorColor[] = [
+  { label: 'Primary', class: 'bg-subtle-primary' },
+  { label: 'Success', class: 'bg-subtle-success' },
+  { label: 'Danger', class: 'bg-subtle-danger' },
+  { label: 'Info', class: 'bg-subtle-info' },
+];
+
+export const LANGUAGES: readonly BsRichEditorLanguage[] = [
+  { label: 'Bash', value: 'bash' },
+  { label: 'C#', value: 'csharp' },
+  { label: 'CSS', value: 'css' },
+  { label: 'HTML', value: 'html' },
+  { label: 'Java', value: 'java' },
+  { label: 'JavaScript', value: 'js' },
+  { label: 'JSON', value: 'json' },
+  { label: 'Python', value: 'python' },
+  { label: 'SQL', value: 'sql' },
+  { label: 'TypeScript', value: 'ts' },
+];

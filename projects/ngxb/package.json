@@ -32,6 +32,16 @@
     "@angular/platform-browser": "^22.3.0",
     "bootstrap": "6.0.0-alpha.2",
     "marked": "^18.0.0",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-inputrules": "^1.7.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-transform": "^1.14.0",
+    "prosemirror-view": "^1.46.0",
     "rxjs": "^7.4.0"
   },
   "peerDependenciesMeta": {
@@ -42,6 +52,36 @@
       "optional": true
     },
     "marked": {
+      "optional": true
+    },
+    "prosemirror-commands": {
+      "optional": true
+    },
+    "prosemirror-history": {
+      "optional": true
+    },
+    "prosemirror-inputrules": {
+      "optional": true
+    },
+    "prosemirror-keymap": {
+      "optional": true
+    },
+    "prosemirror-model": {
+      "optional": true
+    },
+    "prosemirror-schema-list": {
+      "optional": true
+    },
+    "prosemirror-state": {
+      "optional": true
+    },
+    "prosemirror-tables": {
+      "optional": true
+    },
+    "prosemirror-transform": {
+      "optional": true
+    },
+    "prosemirror-view": {
       "optional": true
     }
   },
@@ -94,6 +134,7 @@
     "./progress": "./src/lib/progress/public-api.ts",
     "./range": "./src/lib/range/public-api.ts",
     "./rating": "./src/lib/rating/public-api.ts",
+    "./rich-editor": "./src/lib/rich-editor/public-api.ts",
     "./scheduler": "./src/lib/scheduler/public-api.ts",
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./search-input": "./src/lib/search-input/public-api.ts",
@@ -115,6 +156,7 @@
     "./toolbar": "./src/lib/toolbar/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts",
     "./tree": "./src/lib/tree/public-api.ts",
+    "./themes/content.css": "./themes/content.css",
     "./themes/focus-fill.css": "./themes/focus-fill.css",
     "./themes/theme-signal.css": "./themes/theme-signal.css",
     "./themes/theme-slate-indigo.css": "./themes/theme-slate-indigo.css"

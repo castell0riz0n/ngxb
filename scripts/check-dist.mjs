@@ -16,6 +16,7 @@ const OPTIONAL = {
   toolbar: ARIA,
   tree: ARIA,
   markdown: /^marked$/,
+  'rich-editor': /^prosemirror-/,
 };
 
 const files = globSync(`${DIST}/**/*.{mjs,d.ts}`);
@@ -43,6 +44,17 @@ const grid = readFileSync(`${DIST}/fesm2022/whiteink-ngxb-grid.mjs`, 'utf8');
 if (/@whiteink\/ngxb\/(?:table|datepicker)/.test(grid)) {
   console.error('The light grid must not import the data grid or the datepicker.');
   process.exit(1);
+}
+// Who needs one of the two editors does not install the parser of the other.
+for (const [name, other] of [
+  ['markdown', 'rich-editor'],
+  ['rich-editor', 'markdown'],
+]) {
+  const code = readFileSync(`${DIST}/fesm2022/whiteink-ngxb-${name}.mjs`, 'utf8');
+  if (code.includes(`@whiteink/ngxb/${other}`)) {
+    console.error(`${name} must not import ${other}.`);
+    process.exit(1);
+  }
 }
 // Calendars are large, and these are for every app.
 for (const name of ['directives', 'services']) {

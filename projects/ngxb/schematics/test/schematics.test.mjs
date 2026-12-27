@@ -46,6 +46,7 @@ test('ng add with the defaults only needs the CSS', async () => {
   assert.equal(dependenciesOf(tree).bootstrap, '6.0.0-alpha.2');
   assert.equal(dependenciesOf(tree)['@angular/aria'], undefined);
   assert.equal(dependenciesOf(tree).marked, undefined);
+  assert.equal(dependenciesOf(tree)['prosemirror-view'], undefined);
   for (const path of [CONFIG, INDEX]) assert.equal(tree.readContent(path), start[path]);
 });
 
@@ -57,6 +58,7 @@ test('ng add for Persian', async () => {
     theme: 'signal',
     aria: true,
     markdown: true,
+    richEditor: true,
   };
   const tree = await add(copy(standalone), options);
   const config = tree.readContent(CONFIG);
@@ -75,6 +77,7 @@ test('ng add for Persian', async () => {
   assert.equal(others['@angular/aria'], core);
   assert.equal(others['@angular/cdk'], core);
   assert.equal(others.marked, '^18.0.0');
+  assert.equal(Object.keys(others).filter((name) => name.startsWith('prosemirror-')).length, 10);
 
   // Once more, and nothing is there twice.
   const once = read(tree);

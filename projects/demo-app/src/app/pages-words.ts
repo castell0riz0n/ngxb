@@ -33,6 +33,7 @@ export const WORDS: Record<string, string[]> = {
   'otp-input': ['code', 'pin', 'verification'],
   range: ['slider', 'two thumbs'],
   'file-upload': ['drop', 'attachments', 'images', 'progress'],
+  'rich-editor': ['wysiwyg', 'html', 'text', 'rtl', 'bidi', 'write', 'prosemirror'],
   rating: ['stars', 'review'],
   stepper: ['wizard', 'steps', 'progress'],
   dialog: ['modal', 'confirm', 'alert', 'popup'],

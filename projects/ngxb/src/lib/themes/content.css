@@ -1,0 +1,51 @@
+/*
+ * What bs-rich-editor of @whiteink/ngxb writes and Bootstrap 6 has no style for. Load it after
+ * Bootstrap, and draw the text in an element with the class prose:
+ *   <div class="prose" [innerHTML]="html"></div>
+ * Fonts for each direction: --ngxb-editor-font-ltr and --ngxb-editor-font-rtl.
+ */
+.prose {
+  .ngxb-justify {
+    text-align: justify;
+  }
+  .ngxb-tasks {
+    padding-inline-start: 1.75rem;
+  }
+  /* Not a checkbox, because sanitizers take that out. Safari knows only this way to change it. */
+  .ngxb-tasks > li {
+    list-style-type: '☐\FE0E   ';
+  }
+  .ngxb-tasks > .ngxb-done {
+    list-style-type: '☑\FE0E   ';
+  }
+  .ngxb-tasks > li:not(:last-child) {
+    margin-block-end: calc(var(--bs-content-gap) / 4);
+  }
+  .figure {
+    align-items: flex-start;
+    margin: 0;
+  }
+  .figure.text-center {
+    align-items: center;
+  }
+  .figure.text-end {
+    align-items: flex-end;
+  }
+  .table {
+    margin: 0;
+  }
+  :is(td, th) > * + * {
+    margin-block-start: calc(var(--bs-content-gap) / 4);
+  }
+  :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th, figcaption, bdi, span[dir]):dir(ltr) {
+    font-family: var(--ngxb-editor-font-ltr, revert-layer);
+  }
+  :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th, figcaption, bdi, span[dir]):dir(rtl) {
+    font-family: var(--ngxb-editor-font-rtl, revert-layer);
+  }
+}
+@media print {
+  .prose :is(.figure, pre, tr, h1, h2, h3, h4, h5, h6) {
+    break-inside: avoid;
+  }
+}

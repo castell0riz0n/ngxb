@@ -1,0 +1,12 @@
+form {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+form > div {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+select {
+  max-inline-size: 12rem;
+}

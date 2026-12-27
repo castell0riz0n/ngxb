@@ -101,6 +101,7 @@
               "projects/ngxb/src/lib/themes/theme-signal.css",
               "projects/ngxb/src/lib/themes/theme-slate-indigo.css",
               "projects/ngxb/src/lib/themes/focus-fill.css",
+              "projects/ngxb/src/lib/themes/content.css",
               "projects/demo-app/src/styles.scss"
             ]
           },

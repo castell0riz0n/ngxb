@@ -40,6 +40,12 @@ export const SECTIONS: Section[] = [
     load: () => import('./enrol/enrol').then((module) => module.Enrol),
   },
   {
+    id: 'school/letters',
+    title: 'Letters',
+    description: 'A letter to the parents in two languages, each in its own direction.',
+    load: () => import('./letters/letters').then((module) => module.Letters),
+  },
+  {
     id: 'school/handbook',
     title: 'Handbook',
     description: 'The rules, what is taught, and answers, with links that follow the reader.',

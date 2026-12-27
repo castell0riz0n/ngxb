@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   computed,
@@ -20,13 +21,17 @@ import {
   BsOverlayStackService,
   ɵDirectionKeys,
   ɵFieldBase,
+  ɵfitsShortcut,
   ɵformatSize,
   ɵinjectBsConfig,
   ɵinjectLocale,
   ɵinjectStatus,
+  ɵisApple,
   ɵmaximize,
   ɵnumberFormat,
+  ɵreadShortcut,
   ɵvalidateOnChange,
+  ɵwriteShortcut,
 } from '@whiteink/ngxb';
 import { ɵrefuseFile } from './files';
 import { LABELS } from './labels';
@@ -110,12 +115,24 @@ export abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
   protected readonly directionKeys = new ɵDirectionKeys();
   private onValidatorChange: () => void = () => {};
 
+  /** For each tool. The first is shown to people. */
+  protected readonly shortcuts: Readonly<Record<string, readonly string[]>> = {};
+  /** The names of keys are those of the machine, which a server does not know. */
+  protected readonly isApple = signal(false);
+  private readonly keys = computed(() =>
+    Object.entries(this.shortcuts).map(([tool, shortcuts]) => ({
+      tool,
+      shortcuts: shortcuts.map((keys) => ɵreadShortcut(keys, this.isApple())),
+    })),
+  );
+
   constructor() {
     super();
     ɵvalidateOnChange(
       () => [this.maxLength(), this.queue.isPending(), this.queue.failedCount()],
       () => this.onValidatorChange(),
     );
+    afterNextRender(() => this.isApple.set(ɵisApple(this.document.defaultView!)));
     afterRenderEffect((onCleanup) => {
       if (this.fullscreen())
         onCleanup(ɵmaximize(this.host, this.stack, () => this.fullscreen.set(false)));
@@ -183,6 +200,25 @@ export abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
   /** Sends one again that failed. */
   retryUpload(id: string): void {
     this.queue.retry(id);
+  }
+
+  protected toolFor(event: KeyboardEvent): string | undefined {
+    const fits = (keys: readonly string[]) => ɵfitsShortcut(event, keys);
+    return this.keys().find(({ shortcuts }) => shortcuts.some(fits))?.tool;
+  }
+
+  /** For `aria-keyshortcuts`. */
+  protected keysOf(tool: string): string | null {
+    return this.firstKeys(tool)?.join('+') ?? null;
+  }
+
+  protected titleOf(tool: string, label: string): string {
+    const keys = this.firstKeys(tool);
+    return keys ? `${label} (${ɵwriteShortcut(keys, this.isApple())})` : label;
+  }
+
+  private firstKeys(tool: string): string[] | undefined {
+    return this.keys().find((shortcut) => shortcut.tool === tool)?.shortcuts[0];
   }
 
   /** Lets people choose files. */

@@ -95,7 +95,7 @@
                   class="btn-icon btn-text theme-secondary btn-sm"
                   [class.disabled]="!can(tool)"
                   [class.active]="tool === 'fullscreen' && fullscreen()"
-                  [title]="titleOf(tool)"
+                  [title]="titleOf(tool, labels.tools[tool])"
                   [attr.aria-label]="labels.tools[tool]"
                   [attr.aria-disabled]="!can(tool) || null"
                   [attr.aria-pressed]="tool === 'fullscreen' ? fullscreen() : null"

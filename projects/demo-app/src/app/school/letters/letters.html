@@ -1,0 +1,29 @@
+<h1>Letters</h1>
+<form novalidate (submit)="send($event)">
+  <div>
+    <label class="form-label" for="letter-group">To the parents of</label>
+    <select id="letter-group" class="form-control" [formField]="form.group">
+      @for (group of groups; track group) {
+        <option [value]="group">{{ group }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="letter-text">Letter</label>
+    <bs-rich-editor
+      inputId="letter-text"
+      minHeight="16rem"
+      [formField]="form.text"
+      [showInvalid]="form.text().touched() && form.text().invalid()"
+      aria-describedby="letter-error"
+    />
+    <div id="letter-error" class="invalid-feedback d-block">
+      @if (form.text().touched()) {
+        @for (error of form.text().errors(); track error) {
+          {{ error.message }}
+        }
+      }
+    </div>
+  </div>
+  <button class="btn-solid theme-primary">Send to {{ count() }} homes</button>
+</form>

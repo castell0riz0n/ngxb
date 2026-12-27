@@ -1,0 +1,73 @@
+/* What ProseMirror needs, and what is only there while somebody writes. */
+bs-rich-editor-surface {
+  flex: 1 1 auto;
+  max-inline-size: none;
+  margin-inline: 0;
+  overflow-wrap: break-word;
+  white-space: break-spaces;
+  outline: 0;
+  font-variant-ligatures: none;
+
+  /* Chrome puts the caret beside a picture with this one. */
+  img.ProseMirror-separator {
+    display: inline !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+  &.ProseMirror-hideselection {
+    caret-color: transparent;
+    & ::selection {
+      background: transparent;
+    }
+  }
+  .ProseMirror-selectednode {
+    outline: 2px solid var(--bs-primary-border);
+    outline-offset: 2px;
+  }
+  .is-empty::before {
+    float: inline-start;
+    block-size: 0;
+    color: var(--bs-fg-3);
+    pointer-events: none;
+    content: attr(data-placeholder);
+  }
+  [data-placeholder]:dir(rtl)::before {
+    float: right;
+  }
+  /* A wide table scrolls, and its caret would be cut off at the edge. */
+  .table-responsive {
+    padding: 1px;
+  }
+  .ngxb-upload {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-inline-size: 16rem;
+    padding: 0.25rem 0.5rem;
+    font-size: var(--bs-font-size-sm);
+    vertical-align: middle;
+    color: var(--bs-fg-2);
+    border: 1px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    img {
+      max-block-size: 10rem;
+      object-fit: contain;
+      opacity: 0.5;
+    }
+    span {
+      block-size: 0.25rem;
+      background: var(--bs-primary-bg);
+    }
+    &.has-failed {
+      border-color: var(--bs-danger-border);
+      span {
+        background: var(--bs-danger-bg);
+      }
+    }
+  }
+}
+@media (forced-colors: active) {
+  bs-rich-editor-surface .ngxb-upload span {
+    background: Highlight;
+  }
+}

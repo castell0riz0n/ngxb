@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 const SIGN = 'M7.5 9V2.5M10 9V2.5M11.5 2.5H6.75a2 2 0 0 0 0 4h.75M3 12.5h10';
+const PEN = 'M11 2.5 13.5 5l-8 8H3v-2.5z';
 const FRAME = 'M2 3h12v10H2z';
 const LINES = 'M7 4h7M7 8h7M7 12h7';
 
@@ -11,6 +12,24 @@ export const ɵTOOL_ICONS: Record<string, string> = {
   heading: 'M4 3v10M12 3v10M4 8h8',
   bold: 'M5 3h3.5a2.5 2.5 0 0 1 0 5H5zM5 8h4.25a2.5 2.5 0 0 1 0 5H5zM5.8 3v10',
   italic: 'M7 3h5M4 13h5M9.5 3l-3 10',
+  underline: 'M4.5 2.5v5a3.5 3.5 0 0 0 7 0v-5M3.5 13.5h9',
+  sub: 'm3 4 6 7M9 4l-6 7M11.3 10.3c.4-1.1 2.4-.9 2.4.3 0 .9-2.4 1.6-2.4 2.9h2.6',
+  sup: 'm3 5 6 7M9 5l-6 7M11.3 3.3c.4-1.1 2.4-.9 2.4.3 0 .9-2.4 1.6-2.4 2.9h2.6',
+  color: 'm4 10 4-8 4 8M5.5 7.5h5M2.5 13.5h11',
+  highlight: 'm9.5 2.5 4 4-5.5 5H5l-1-1v-3zM2 14h12',
+  clear: 'M4 3h8.5M8.5 3 7 9M3 13h5M10 10l3.5 3.5M13.5 10 10 13.5',
+  alignStart: 'M2 4h12M2 8h7M2 12h10',
+  alignCenter: 'M2 4h12M4.5 8h7M3 12h10',
+  alignEnd: 'M2 4h12M7 8h7M4 12h10',
+  alignJustify: 'M2 4h12M2 8h12M2 12h12',
+  indent: 'M2 3h12M8 8h6M2 13h12M2.5 6l2 2-2 2',
+  outdent: 'M2 3h12M8 8h6M2 13h12M4.5 6l-2 2 2 2',
+  inlineLtr: 'M2 3.5h12M4 8h8M2 12.5h12M10 6l2 2-2 2',
+  inlineRtl: 'M2 3.5h12M4 8h8M2 12.5h12M6 6 4 8l2 2',
+  bdi: 'M5 3H3v10h2M11 3h2v10h-2M6 8h4',
+  insertMark: 'M8 2.5v11M5.5 2.5h5M5.5 13.5h5M3 5v6M13 5v6',
+  source: 'M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 3l-3 10',
+  phone: 'M5 1.5h6a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM7 12.5h2',
   strike:
     'M2.5 8h11M11.5 5C11 3.7 9.8 3 8 3 6 3 4.5 4 4.5 5.5 4.5 6.6 5.2 7.4 6.5 8M4.3 10.8C4.7 12.2 6 13 8 13c2.2 0 3.7-1 3.7-2.7 0-.9-.3-1.7-1-2.3',
   code: 'm5.5 4-4 4 4 4M10.5 4l4 4-4 4',
@@ -26,7 +45,8 @@ export const ɵTOOL_ICONS: Record<string, string> = {
   dirLtr: `${SIGN}m-2-2 2 2-2 2`,
   dirRtl: `${SIGN}M5 10.5l-2 2 2 2`,
   dirAuto: `${SIGN}m-2-2 2 2-2 2M5 10.5l-2 2 2 2`,
-  write: 'M11 2.5 13.5 5l-8 8H3v-2.5z',
+  wysiwyg: PEN,
+  write: PEN,
   preview:
     'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM6 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   split: `${FRAME}M8 3v10`,

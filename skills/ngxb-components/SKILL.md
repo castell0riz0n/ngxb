@@ -480,6 +480,17 @@ Settings: `provideBsConfig({ rating: … })`, a `BsRatingConfig`.
 | `BsRating` | `bs-rating` | `value↔` `max` `step` `readonly` `disabled` `clearable` `aria-label` `aria-labelledby` |  |
 | `BsRatingIcon` | `ng-template[bsRatingIcon]` |  |  |
 
+## @whiteink/ngxb/rich-editor
+
+`<bs-rich-editor>`: an editor for HTML in which each paragraph, list and a few words can have their own direction.
+
+Settings: `provideBsConfig({ richEditor: … })`, a `BsRichEditorConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsRichEditor` | `bs-rich-editor` | `value↔` `mode↔` `previewWidth↔` `toolbar` `defaultDir` `colors` `highlights` `accept` `fullscreen↔` `statusBar` `spellcheck` `minHeight` `maxHeight` `maxLength` `uploadFn` `uploadUrl` `maxFileSize` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `uploadStart` `uploadSuccess` `uploadError` `uploadCancel` `fileRejected` |
+| `BsRichEditorTools` | `ng-template[bsRichEditorTools]` |  |  |
+
 ## @whiteink/ngxb/scheduler
 
 `<bs-scheduler>`: events in a month, a week or a day, in the four calendars, to move, resize and drop.

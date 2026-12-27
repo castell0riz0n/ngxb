@@ -22,6 +22,7 @@ const names = new Set(
 );
 /** Of Angular and HTML. */
 const OTHERS = [
+  'innerHTML',
   'formControl',
   'formControlName',
   'formField',
