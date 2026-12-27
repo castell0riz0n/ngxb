@@ -265,6 +265,18 @@ describe('BsMarkdownEditor', () => {
     await page.press('{Alt>}{F10}{/Alt}');
     await page.press('{Escape}');
     expect(document.activeElement).toBe(field());
+    // A menu closes first.
+    await page.click(button('Heading'));
+    await page.press('{Escape}');
+    expect(button('Heading').getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button('Heading'));
+    // In full screen too, one key does one thing.
+    page.host.fullscreen.set(true);
+    await page.settle();
+    button('Bold').focus();
+    await page.press('{Escape}');
+    expect(document.activeElement).toBe(field());
+    expect(page.host.fullscreen()).toBe(true);
   });
 
   it('shows a preview a moment later', async () => {
@@ -403,6 +415,9 @@ describe('BsMarkdownEditor', () => {
     expect(el('.menu.show').checkVisibility()).toBe(true);
     await page.press('{Escape}');
     expect(page.host.fullscreen()).toBe(true);
+    // From the toolbar to the text, and only then out.
+    await page.press('{Escape}');
+    expect(document.activeElement).toBe(field());
     await page.press('{Escape}');
     expect(page.host.fullscreen()).toBe(false);
     expect(el('#after').inert).toBe(false);

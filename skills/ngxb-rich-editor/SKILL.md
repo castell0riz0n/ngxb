@@ -88,7 +88,7 @@ this.text.valueChanges
   .subscribe((html) => this.storage.set('letter', html, { ttlMs: 86_400_000 }));
 ```
 
-An app with Trusted Types allows the policies `angular`, `ngxb-rich-editor` and `ProseMirrorClipboard`.
+An app with Trusted Types allows the policies `angular`, `angular#unsafe-bypass`, `ngxb-rich-editor` and `ProseMirrorClipboard`. Angular uses the second one for each `[innerHTML]`, also after it has sanitized it.
 
 ## Settings
 

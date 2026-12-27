@@ -66,6 +66,8 @@ Once with a Persian or Arabic keyboard and once with an English one. Use the pag
 - [ ] Undo with the button, and on an iPhone also by shaking it. Both take back the last words.
 - [ ] Copy a few lines from the Word and Google Docs apps, and paste them. Lists and bold words are still there.
 - [ ] Touch a picture and pull one of its corners. It changes its size and the page does not scroll.
+- [ ] On a computer with Windows and a Persian or Arabic keyboard: Control with the left or the right Shift changes the direction of the paragraph.
+- [ ] In Firefox, copy a text with a picture from a page, and paste it. The tests can only imitate this there.
 - [ ] **Markdown, "An editor".** The same sentences. Undo and Redo of the toolbar take back what the keyboard wrote.
 
 ## 2. Safari on a Mac
@@ -77,7 +79,7 @@ The tests use WebKit, which is Safari's engine but not Safari. Version 26 or lat
 - [ ] **Range, "With two thumbs".** Both thumbs can be dragged and moved with the arrow keys.
 - [ ] **Datepicker, "Basic input".** Type a date, press Tab, and see it in the calendar. Then switch the page to right to left and try the arrow keys.
 - [ ] **Carousel.** Swipe with two fingers. The dots follow.
-- [ ] **Rich editor.** In a table from right to left, the left arrow goes to the cell on the left. On Windows, also try left and right Shift with Control for the direction of a paragraph.
+- [ ] **Rich editor.** In a table from right to left, the left arrow goes to the cell on the left.
 
 ## 3. Screen readers
 
