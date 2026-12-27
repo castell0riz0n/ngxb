@@ -3785,6 +3785,13 @@ export declare class BsDateTimePipe implements PipeTransform {
     transform(value: BsDateTimeInput | null | undefined, options?: BsDateTimeFormatOptions): string;
     static ɵpipe: i0.ɵɵPipeDeclaration<BsDateTimePipe, "bsDateTime", true>;
 }
+export interface BsWeekPipeOptions extends BsWeekOptions {
+    locale?: string;
+}
+export declare class BsWeekPipe implements PipeTransform {
+    transform(value: BsDateTimeInput | null | undefined, { locale, ...options }?: BsWeekPipeOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsWeekPipe, "bsWeek", true>;
+}
 export interface BsTimeAgoOptions extends Intl.RelativeTimeFormatOptions {
     locale?: string;
 }

@@ -207,7 +207,8 @@ describe('bsSortable', () => {
   it('takes a move back, also after others', async () => {
     const page = await Page.open(Host);
     handle('Chess').focus();
-    await page.press(' {ArrowDown}{ArrowDown} ');
+    // One at a time: the browser sends no click if the handle moves while Space is down.
+    for (const key of [' ', '{ArrowDown}', '{ArrowDown}', ' ']) await page.press(key);
     page.host.clubs.update((all) => all.filter(({ name }) => name !== 'Choir'));
     await page.settle();
     page.host.moves[0].revert();

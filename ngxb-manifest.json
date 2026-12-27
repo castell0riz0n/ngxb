@@ -12683,7 +12683,7 @@
     {
       "name": "pipes",
       "import": "@whiteink/ngxb/pipes",
-      "description": "Pipes for templates: dates, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals",
+      "description": "Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals",
       "exports": [
         {
           "name": "BsCurrencyPipe",
@@ -12854,6 +12854,18 @@
           ]
         },
         {
+          "name": "BsWeekPipe",
+          "kind": "pipe",
+          "description": "The number of the week, such as `53`. It is the ISO week, unless the calendar or the options begin weeks on another day than Monday: `{{ day | bsWeek: { firstDayOfWeek: 7 } }}`. For the year that it counts in, use `getWeek` of the service.",
+          "selector": "bsWeek",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: BsDateTimeInput | null | undefined, { locale, ...options }?: BsWeekPipeOptions | undefined) => string"
+            }
+          ]
+        },
+        {
           "name": "BsDurationOptions",
           "kind": "interface",
           "code": "interface BsDurationOptions {\n    /** What the number counts. Default `'ms'`. */\n    unit?: 'ms' | 's';\n    /** Of `short` and `long`, how many units at most. Default 2. */\n    units?: number;\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
@@ -12872,6 +12884,11 @@
           "name": "BsTruncateOptions",
           "kind": "interface",
           "code": "interface BsTruncateOptions {\n    /** Where it may be cut. Default `'character'`. */\n    by?: 'character' | 'word';\n    /** What stands in place of the rest. Default `'…'`. */\n    ellipsis?: string;\n}"
+        },
+        {
+          "name": "BsWeekPipeOptions",
+          "kind": "interface",
+          "code": "interface BsWeekPipeOptions extends BsWeekOptions {\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
         },
         {
           "name": "BsPluralForms",
@@ -12896,6 +12913,12 @@
               "{ calendar, locale, timeZone, useUtc, dateStyle, … }",
               "BsDateTimePipe",
               "A date and a time, in any calendar and zone. The options are those of BsDateTimeService.format()."
+            ],
+            [
+              "bsWeek",
+              "{ calendar, firstDayOfWeek, locale, minimalDays, timeZone, useUtc }",
+              "BsWeekPipe",
+              "The number of the week: the ISO week, or as the calendar counts. For the United States, { firstDayOfWeek: 7 }."
             ],
             [
               "bsTimeAgo",
@@ -12982,8 +13005,8 @@
         {
           "id": "dates",
           "title": "Dates, and how long something takes",
-          "text": "bsDateTime takes the options of the service for date and time. bsTimeAgo only stays true with a time that goes on, so give it now.",
-          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\nimport { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-dates-example',\n  imports: [BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe],\n  template: `\n    <table class=\"table\">\n      <tbody>\n        <tr>\n          <th scope=\"row\">bsDateTime</th>\n          <td>{{ order | bsDateTime }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">in Tehran</th>\n          <td>\n            <bdi>{{\n              order\n                | bsDateTime\n                  : {\n                      locale: 'fa',\n                      dateStyle: 'long',\n                      timeStyle: 'short',\n                      timeZone: 'Asia/Tehran',\n                    }\n            }}</bdi>\n          </td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsTimeAgo</th>\n          <td>{{ start | bsTimeAgo: dates.now() }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsDuration</th>\n          <td>\n            {{ seconds() | bsDuration: 'short' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'long' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'HH:mm:ss' : { unit: 's' } }}\n          </td>\n        </tr>\n      </tbody>\n    </table>\n    <label class=\"form-label\" for=\"dates-seconds\">Seconds</label>\n    <input\n      class=\"form-control\"\n      type=\"number\"\n      id=\"dates-seconds\"\n      [value]=\"seconds()\"\n      (input)=\"seconds.set($any($event.target).valueAsNumber)\"\n    />\n  `,\n})\nexport class DatesExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly order = '2026-12-27T05:24:00Z';\n  protected readonly start = this.dates.add(new Date(), -5, 'minute');\n  protected readonly seconds = signal(5045);\n}\n"
+          "text": "bsDateTime takes the options of the service for date and time. bsWeek is the ISO week, or that of another calendar. bsTimeAgo only stays true with a time that goes on, so give it now.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\nimport { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe, BsWeekPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-dates-example',\n  imports: [BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe, BsWeekPipe],\n  template: `\n    <table class=\"table\">\n      <tbody>\n        <tr>\n          <th scope=\"row\">bsDateTime</th>\n          <td>{{ order | bsDateTime }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">in Tehran</th>\n          <td>\n            <bdi>{{\n              order\n                | bsDateTime\n                  : {\n                      locale: 'fa',\n                      dateStyle: 'long',\n                      timeStyle: 'short',\n                      timeZone: 'Asia/Tehran',\n                    }\n            }}</bdi>\n          </td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsWeek</th>\n          <td>\n            {{ order | bsWeek }}, or in Iran\n            <bdi>{{ order | bsWeek: { calendar: 'persian', locale: 'fa' } }}</bdi>\n          </td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsTimeAgo</th>\n          <td>{{ start | bsTimeAgo: dates.now() }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsDuration</th>\n          <td>\n            {{ seconds() | bsDuration: 'short' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'long' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'HH:mm:ss' : { unit: 's' } }}\n          </td>\n        </tr>\n      </tbody>\n    </table>\n    <label class=\"form-label\" for=\"dates-seconds\">Seconds</label>\n    <input\n      class=\"form-control\"\n      type=\"number\"\n      id=\"dates-seconds\"\n      [value]=\"seconds()\"\n      (input)=\"seconds.set($any($event.target).valueAsNumber)\"\n    />\n  `,\n})\nexport class DatesExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly order = '2026-12-27T05:24:00Z';\n  protected readonly start = this.dates.add(new Date(), -5, 'minute');\n  protected readonly seconds = signal(5045);\n}\n"
         },
         {
           "id": "numbers",

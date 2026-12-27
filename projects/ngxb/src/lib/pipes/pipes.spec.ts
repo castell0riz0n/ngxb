@@ -16,6 +16,7 @@ import {
   BsSafeHtmlPipe,
   BsTimeAgoPipe,
   BsTruncatePipe,
+  BsWeekPipe,
 } from './public-api';
 
 const open = <T>(pipe: Type<T>, config: BsConfig = { locale: 'en' }): T => {
@@ -31,6 +32,7 @@ it('nothing is an empty text', () => {
     const texts = [
       open(BsDateTimePipe).transform(nothing),
       open(BsTimeAgoPipe).transform(nothing),
+      open(BsWeekPipe).transform(nothing),
       open(BsDurationPipe).transform(nothing),
       open(BsNumberFormatPipe).transform(nothing),
       open(BsCurrencyPipe).transform(nothing, 'EUR'),
@@ -57,6 +59,20 @@ describe('dates', () => {
     const options = { locale: 'en', calendar: 'gregorian', useUtc: true } as const;
     expect(plain(pipe.transform(MOMENT, { ...options, timeStyle: 'short' }))).toBe('5:24 AM');
     expect(pipe.transform('no date')).toBe('');
+  });
+
+  it('bsWeek', () => {
+    const day = '2027-01-01';
+    const pipe = open(BsWeekPipe);
+    expect(pipe.transform(day)).toBe('53');
+    expect(pipe.transform(day, { firstDayOfWeek: 7 })).toBe('1');
+    expect(pipe.transform('no date')).toBe('');
+    // It is Saturday in Tehran already, the first day of a Jalali week.
+    const friday = '2026-03-27T21:00:00Z';
+    const datetime = { calendar: 'persian', timeZone: 'Asia/Tehran' } as const;
+    const nearest = open(BsWeekPipe, { locale: 'fa', datetime });
+    expect(nearest.transform(friday)).toBe('۲');
+    expect(nearest.transform(friday, { timeZone: 'UTC', locale: 'en' })).toBe('1');
   });
 
   it('bsTimeAgo', () => {
