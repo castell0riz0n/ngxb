@@ -1,0 +1,78 @@
+# Publishes a version: push a tag such as v1.2.0. Started by hand, it does all but publish.
+# See "A new version" in CONTRIBUTING.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: checks
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.plan.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build:lib
+      - id: plan
+        run: node scripts/release.mjs
+      - run: npm pack ./dist/whiteink/ngxb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: |
+            *.tgz
+            release-notes.md
+          if-no-files-found: error
+
+  # The two that may write run no code of the repository or of its dependencies.
+  npm:
+    needs: package
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    permissions:
+      # npm trusts this file by its name, so there is no token to keep.
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - run: npm publish ./*.tgz --access public --provenance --tag "$CHANNEL"
+        env:
+          CHANNEL: ${{ needs.package.outputs.channel }}
+
+  github:
+    needs: [package, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - run: gh release create "$GITHUB_REF_NAME" ./*.tgz --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md "$KIND"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KIND: ${{ needs.package.outputs.channel == 'latest' && '--latest' || '--prerelease' }}

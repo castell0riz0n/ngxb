@@ -1,0 +1,52 @@
+name: Right to left, keyboard or screen reader
+description: Something is on the wrong side, or cannot be used without a mouse or without seeing it.
+labels: [bug, accessibility]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: '@whiteink/ngxb/select'
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      multiple: true
+      options:
+        - Right to left
+        - The keyboard
+        - A screen reader
+        - Colours, contrast or zoom
+        - Touch
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: For a screen reader, what it says. For right to left, a picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The example of the demo, or the smallest template, and the keys you press.
+    validations:
+      required: true
+  - type: input
+    id: with
+    attributes:
+      label: Browser, system and screen reader
+      placeholder: Firefox 147 on Windows 11 with NVDA 2026.3
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: NGXB 1.1.0, Angular 22.3.4, Bootstrap 6.0.0-alpha.2
+    validations:
+      required: true
