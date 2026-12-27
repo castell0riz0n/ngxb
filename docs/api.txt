@@ -3547,6 +3547,83 @@ export declare class BsPasswordRules {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-pipes
+export declare class BsDateTimePipe implements PipeTransform {
+    transform(value: BsDateTimeInput | null | undefined, options?: BsDateTimeFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsDateTimePipe, "bsDateTime", true>;
+}
+export interface BsTimeAgoOptions extends Intl.RelativeTimeFormatOptions {
+    locale?: string;
+}
+export declare class BsTimeAgoPipe implements PipeTransform {
+    transform(value: BsDateTimeInput | null | undefined, now?: BsDateTimeInput, { locale, ...options }?: BsTimeAgoOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsTimeAgoPipe, "bsTimeAgo", true>;
+}
+export interface BsDurationOptions {
+    unit?: 'ms' | 's';
+    units?: number;
+    locale?: string;
+}
+export declare class BsDurationPipe implements PipeTransform {
+    transform(value: null | number | undefined, format?: 'long' | 'short' | (string & {}), { unit, units, locale }?: BsDurationOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsDurationPipe, "bsDuration", true>;
+}
+export declare class BsNumberFormatPipe implements PipeTransform {
+    transform(value: BsNumberValue, options?: BsNumberFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsNumberFormatPipe, "bsNumber", true>;
+}
+export declare class BsCurrencyPipe implements PipeTransform {
+    transform(value: BsNumberValue, currency: string, options?: BsNumberFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsCurrencyPipe, "bsCurrency", true>;
+}
+export declare class BsFileSizePipe implements PipeTransform {
+    transform(bytes: null | number | undefined, options?: BsBytesFormatOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsFileSizePipe, "bsFileSize", true>;
+}
+export declare class BsDigitsPipe implements PipeTransform {
+    transform(value: null | number | string | undefined, numerals: BsNumerals): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsDigitsPipe, "bsDigits", true>;
+}
+export interface BsTruncateOptions {
+    by?: 'character' | 'word';
+    ellipsis?: string;
+}
+export declare class BsTruncatePipe implements PipeTransform {
+    transform(text: null | string | undefined, length?: number, { by, ellipsis }?: BsTruncateOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsTruncatePipe, "bsTruncate", true>;
+}
+export declare class BsHighlightPipe implements PipeTransform {
+    transform(text: null | string | undefined, query: null | string | undefined): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsHighlightPipe, "bsHighlight", true>;
+}
+export declare class BsInitialsPipe implements PipeTransform {
+    transform(name: null | string | undefined): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsInitialsPipe, "bsInitials", true>;
+}
+export declare class BsSafeHtmlPipe implements PipeTransform {
+    transform(html: null | string | undefined): SafeHtml;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsSafeHtmlPipe, "bsSafeHtml", true>;
+}
+export declare class BsMaskPipe implements PipeTransform {
+    transform(value: null | number | string | undefined, pattern: string): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsMaskPipe, "bsMask", true>;
+}
+export declare class BsJoinPipe implements PipeTransform {
+    transform<T>(items: null | readonly T[] | undefined, separator?: 'and' | 'or' | (string & {}), of?: ((item: T) => unknown) | keyof T): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsJoinPipe, "bsJoin", true>;
+}
+export type BsPluralForms = Partial<Record<Intl.LDMLPluralRule | `=${number}`, string>> & {
+    other: string;
+};
+export interface BsPluralOptions {
+    locale?: string;
+    type?: Intl.PluralRuleType;
+}
+export declare class BsPluralPipe implements PipeTransform {
+    transform(count: null | number | undefined, forms: BsPluralForms, { locale, type }?: BsPluralOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsPluralPipe, "bsPlural", true>;
+}
+
 // whiteink-ngxb-popover
 export interface BsPopoverConfig extends BsTipConfig {
     autoClose?: boolean;

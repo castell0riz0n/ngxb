@@ -42,10 +42,10 @@ afterEach(() => document.documentElement.removeAttribute('data-bs-theme'));
 
 describe('bs-avatar', () => {
   it.each([
-    ['Ada Lovelace', 'A\u200cL'],
-    ['Ada King of Lovelace', 'A\u200cL'],
+    ['Ada Lovelace', 'AL'],
+    ['Ada King of Lovelace', 'AL'],
     ['Ada', 'A'],
-    ['  Émile - Zola ', 'É\u200cZ'],
+    ['  Émile - Zola ', 'ÉZ'],
     // Not joined into a word.
     ['سارا کریمی', 'س\u200cک'],
     ['', ''],
