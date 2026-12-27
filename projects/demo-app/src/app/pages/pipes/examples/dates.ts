@@ -1,10 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { BsDateTimeService } from '@whiteink/ngxb/datetime';
-import { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe } from '@whiteink/ngxb/pipes';
+import { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe, BsWeekPipe } from '@whiteink/ngxb/pipes';
 
 @Component({
   selector: 'app-dates-example',
-  imports: [BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe],
+  imports: [BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe, BsWeekPipe],
   template: `
     <table class="table">
       <tbody>
@@ -25,6 +25,13 @@ import { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe } from '@whiteink/ngxb/pi
                       timeZone: 'Asia/Tehran',
                     }
             }}</bdi>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">bsWeek</th>
+          <td>
+            {{ order | bsWeek }}, or in Iran
+            <bdi>{{ order | bsWeek: { calendar: 'persian', locale: 'fa' } }}</bdi>
           </td>
         </tr>
         <tr>

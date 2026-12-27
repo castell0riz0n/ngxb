@@ -404,7 +404,7 @@ Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
 
 ## @whiteink/ngxb/pipes
 
-Pipes for templates: dates, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals.
+Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
@@ -422,6 +422,7 @@ Pipes for templates: dates, time ago, durations, numbers, money, sizes, digits, 
 | `BsSafeHtmlPipe` | `bsSafeHtml` |  |  |
 | `BsTimeAgoPipe` | `bsTimeAgo` |  |  |
 | `BsTruncatePipe` | `bsTruncate` |  |  |
+| `BsWeekPipe` | `bsWeek` |  |  |
 
 ## @whiteink/ngxb/popover
 

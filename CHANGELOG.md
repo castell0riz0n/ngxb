@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 
 - New: `@whiteink/ngxb/services`, sixteen services for what nearly every app needs from the browser: storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, and an event bus.
 - New: `@whiteink/ngxb/datetime` with `BsDateTimeService`: dates and times between UTC, time zones and the Gregorian, Jalali, Hijri and Hebrew calendars, also in the nights when clocks change. It knows weeks, ISO ones and those of other countries, weekdays, quarters, leap years, the first and last moment of each, and how far two dates are apart, in every calendar.
-- New: `@whiteink/ngxb/pipes`, fourteen pipes for dates, durations, numbers, money, sizes, digits, texts, lists and plurals.
+- New: `@whiteink/ngxb/pipes`, fifteen pipes for dates, week numbers, durations, numbers, money, sizes, digits, texts, lists and plurals.
 - New: `@whiteink/ngxb/directives`, ten small directives: click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadow and lazy pictures.
 - New: `locale` in `provideBsConfig`, how numbers and dates are written, unless a section has its own `locale`. Without it, `LOCALE_ID` counts.
 - Fixed: the fields inside comboboxes, uploads, amounts, ranges and other components have an `id`, so Chrome and Edge no longer write that they need one.

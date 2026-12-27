@@ -90,6 +90,7 @@ export const WORDS: Record<string, string[]> = {
     'image',
   ],
   'services/pipes': [
+    'week number',
     'format',
     'currency',
     'truncate',

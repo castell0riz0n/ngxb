@@ -11,6 +11,7 @@ import {
   BsDateTimeFormatOptions,
   BsDateTimeInput,
   BsDateTimeService,
+  BsWeekOptions,
 } from '@whiteink/ngxb/datetime';
 
 /**
@@ -31,6 +32,33 @@ export class BsDateTimePipe implements PipeTransform {
     if (!this.dates.isValid(value)) return '';
     const { calendar = this.config?.calendar, timeZone = this.config?.timeZone } = options;
     return this.dates.format(value, { locale: this.locale, ...options, calendar, timeZone });
+  }
+}
+
+export interface BsWeekPipeOptions extends BsWeekOptions {
+  /** Default is the `locale` of the app. */
+  locale?: string;
+}
+
+/**
+ * The number of the week, such as `53`. It is the ISO week, unless the calendar or the options begin
+ * weeks on another day than Monday: `{{ day | bsWeek: { firstDayOfWeek: 7 } }}`. For the year that it
+ * counts in, use `getWeek` of the service.
+ */
+@Pipe({ name: 'bsWeek' })
+export class BsWeekPipe implements PipeTransform {
+  private readonly dates = inject(BsDateTimeService);
+  private readonly locale = ɵinjectLocale();
+  private readonly config = ɵinjectBsConfig().datetime;
+
+  transform(
+    value: BsDateTimeInput | null | undefined,
+    { locale = this.locale, ...options }: BsWeekPipeOptions = {},
+  ): string {
+    if (!this.dates.isValid(value)) return '';
+    const { calendar = this.config?.calendar, timeZone = this.config?.timeZone } = options;
+    const { week } = this.dates.getWeek(value, { ...options, calendar, timeZone });
+    return ɵnumberFormat(locale).format(week);
   }
 }
 

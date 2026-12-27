@@ -14,6 +14,12 @@ export const API: ApiTable[] = [
         'A date and a time, in any calendar and zone. The options are those of BsDateTimeService.format().',
       ],
       [
+        'bsWeek',
+        '{ calendar, firstDayOfWeek, locale, minimalDays, timeZone, useUtc }',
+        'BsWeekPipe',
+        'The number of the week: the ISO week, or as the calendar counts. For the United States, { firstDayOfWeek: 7 }.',
+      ],
+      [
         'bsTimeAgo',
         'now, { locale, numeric, style }',
         'BsTimeAgoPipe',

@@ -11,7 +11,7 @@ export const EXAMPLES: Example[] = [
   {
     id: 'dates',
     title: 'Dates, and how long something takes',
-    text: 'bsDateTime takes the options of the service for date and time. bsTimeAgo only stays true with a time that goes on, so give it now.',
+    text: 'bsDateTime takes the options of the service for date and time. bsWeek is the ISO week, or that of another calendar. bsTimeAgo only stays true with a time that goes on, so give it now.',
     component: DatesExample,
     source: SOURCES['dates'],
   },

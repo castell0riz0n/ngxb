@@ -1,6 +1,6 @@
 ---
 name: ngxb-pipes-directives
-description: The pipes and small directives of @whiteink/ngxb. Pipes for dates, time ago, durations, numbers, money, file sizes, digits, truncated and highlighted texts, initials, masks, lists and plurals. Directives for clicks outside, autofocus, double clicks, long presses, trimming, digits only, IntersectionObserver, ResizeObserver, scroll shadows and lazy pictures. Use it before writing such a pipe or directive.
+description: The pipes and small directives of @whiteink/ngxb. Pipes for dates, week numbers, time ago, durations, numbers, money, file sizes, digits, truncated and highlighted texts, initials, masks, lists and plurals. Directives for clicks outside, autofocus, double clicks, long presses, trimming, digits only, IntersectionObserver, ResizeObserver, scroll shadows and lazy pictures. Use it before writing such a pipe or directive.
 ---
 
 # Pipes and directives of @whiteink/ngxb
@@ -12,6 +12,7 @@ From `@whiteink/ngxb/pipes`. All are pure, and `null` gives an empty text. The l
 | In a template | Gives |
 | --- | --- |
 | `at \| bsDateTime: { dateStyle: 'long', timeZone: 'UTC' }` | a date in any calendar and zone, with the options of `BsDateTimeService` |
+| `at \| bsWeek`, `at \| bsWeek: { firstDayOfWeek: 7 }` | 53, the ISO week, or 1 as in the United States |
 | `at \| bsTimeAgo: dates.now()` | 5 minutes ago |
 | `ms \| bsDuration`, `s \| bsDuration: 'HH:mm:ss' : { unit: 's' }` | 1h 24m, 01:24:05 |
 | `n \| bsNumber: { notation: 'compact' }` | 1.2M |
