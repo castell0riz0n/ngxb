@@ -9969,7 +9969,7 @@
     {
       "name": "markdown",
       "import": "@whiteink/ngxb/markdown",
-      "description": "`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction",
+      "description": "`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction. `<bs-markdown-editor>`: a field to write it",
       "config": {
         "key": "markdown",
         "type": "BsMarkdownConfig"
@@ -10063,6 +10063,172 @@
           ]
         },
         {
+          "name": "BsMarkdownEditor",
+          "kind": "component",
+          "description": "A field to write Markdown in, with a toolbar and a preview. Its value is the text. Works in every kind of form.",
+          "selector": "bs-markdown-editor",
+          "exportAs": "bsMarkdownEditor",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "string",
+              "default": "''",
+              "model": true,
+              "description": "The Markdown."
+            },
+            {
+              "name": "mode",
+              "type": "BsMarkdownMode",
+              "default": "'write'",
+              "model": true,
+              "description": "In a narrow place, `'split'` shows only one of the two, with buttons for both."
+            },
+            {
+              "name": "fullscreen",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Fills the window."
+            },
+            {
+              "name": "dir",
+              "type": "BsMarkdownDir",
+              "default": "'auto'",
+              "model": true,
+              "description": "Of the text, and of the preview."
+            },
+            {
+              "name": "toolbar",
+              "type": "BsMarkdownToolbar | false",
+              "description": "Which buttons, in groups: undo, redo, heading, bold, italic, strike, code, bulletList, orderedList, taskList, quote, codeBlock, link, image, table, rule, dir, mode, fullscreen.",
+              "default": "'full'"
+            },
+            {
+              "name": "statusBar",
+              "type": "boolean",
+              "default": "true",
+              "description": "Words, characters, where the caret is, the direction and the view."
+            },
+            {
+              "name": "syncScroll",
+              "type": "boolean",
+              "default": "true",
+              "description": "Side by side, the two scroll together."
+            },
+            {
+              "name": "spellcheck",
+              "type": "boolean",
+              "default": "true",
+              "description": "The one of the browser."
+            },
+            {
+              "name": "autoResize",
+              "type": "boolean",
+              "default": "false",
+              "description": "Grows with the text, up to `maxHeight`."
+            },
+            {
+              "name": "minHeight",
+              "type": "string",
+              "default": "'12rem'",
+              "description": "Such as `'20rem'`."
+            },
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "default": "''",
+              "description": "The same."
+            },
+            {
+              "name": "maxLength",
+              "type": "number | undefined",
+              "description": "Longer texts are an error, `maxlength`. A letter with its marks counts as one."
+            },
+            {
+              "name": "html",
+              "type": "BsMarkdownHtml",
+              "default": "'escape'",
+              "description": "For the preview: what happens to HTML in the text."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "readonly",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "showInvalid",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws the red border. A form binds `invalid` itself, before anyone has touched the field."
+            },
+            {
+              "name": "size",
+              "type": "\"lg\" | \"sm\" | undefined"
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "default": "''"
+            },
+            {
+              "name": "inputId",
+              "type": "string",
+              "description": "For the `for` of a label."
+            },
+            {
+              "name": "aria-label",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "null | string",
+              "default": "null"
+            }
+          ],
+          "members": [
+            {
+              "name": "focus",
+              "type": "() => void"
+            },
+            {
+              "name": "run",
+              "type": "(tool: \"bold\" | \"bulletList\" | \"code\" | \"codeBlock\" | \"fullscreen\" | \"heading\" | \"image\" | \"italic\" | \"link\" | \"orderedList\" | \"quote\" | \"redo\" | \"rule\" | \"strike\" | \"table\" | \"taskList\" | \"undo\", options?: FormatOptions | undefined) => void",
+              "description": "Does what a button does."
+            },
+            {
+              "name": "undo",
+              "type": "() => void"
+            },
+            {
+              "name": "redo",
+              "type": "() => void"
+            },
+            {
+              "name": "insert",
+              "type": "(added: string) => void",
+              "description": "Puts a text where the caret is, in place of what is selected."
+            }
+          ]
+        },
+        {
+          "name": "BsMarkdownTools",
+          "kind": "directive",
+          "description": "What stands at the end of the toolbar. It gets the editor: `let-editor`.",
+          "selector": "ng-template[bsMarkdownTools]",
+          "context": "{ $implicit: BsMarkdownEditor; }"
+        },
+        {
           "name": "BsMarkdownBlock",
           "kind": "interface",
           "description": "A component of the app for one language of code, such as `mermaid`.",
@@ -10071,7 +10237,17 @@
         {
           "name": "BsMarkdownConfig",
           "kind": "interface",
-          "code": "interface BsMarkdownConfig {\n    highlight?: BsMarkdownHighlightFn;\n    /** Without it, `$x$` is only text. */\n    math?: BsMarkdownMathFn;\n    /** By the language after the three backticks. */\n    blocks?: Record<string, Type<BsMarkdownBlock>>;\n    /** Where links to other sites open. */\n    linkTarget?: '_blank';\n    labels?: Partial<BsMarkdownLabels>;\n}"
+          "code": "interface BsMarkdownConfig {\n    highlight?: BsMarkdownHighlightFn;\n    /** Without it, `$x$` is only text. */\n    math?: BsMarkdownMathFn;\n    /** By the language after the three backticks. */\n    blocks?: Record<string, Type<BsMarkdownBlock>>;\n    /** Where links to other sites open. */\n    linkTarget?: '_blank';\n    labels?: Partial<BsMarkdownLabels>;\n    editor?: BsMarkdownEditorConfig;\n}"
+        },
+        {
+          "name": "BsMarkdownEditorConfig",
+          "kind": "interface",
+          "code": "interface BsMarkdownEditorConfig {\n    toolbar?: BsMarkdownToolbar;\n    labels?: Partial<BsMarkdownEditorLabels>;\n    /** Classes of an icon font, such as `'bi bi-type-bold'`. */\n    icons?: Partial<Record<BsMarkdownTool, string>>;\n}"
+        },
+        {
+          "name": "BsMarkdownEditorLabels",
+          "kind": "interface",
+          "code": "interface BsMarkdownEditorLabels {\n    toolbar: string;\n    tools: Record<BsMarkdownTool, string>;\n    /** 0 is a paragraph. */\n    heading: (level: number) => string;\n    modes: Record<BsMarkdownMode, string>;\n    dirs: Record<BsMarkdownDir, string>;\n    /** In place of the preview while there is no text. */\n    empty: string;\n    rows: string;\n    columns: string;\n    insert: string;\n    /** Numbers are written out, in the language of the app. */\n    words: (count: string) => string;\n    characters: (count: string, max: null | string) => string;\n    position: (line: string, column: string) => string;\n    /** How to leave the field with the keyboard, for screen readers. */\n    leave: string;\n}"
         },
         {
           "name": "BsMarkdownHeading",
@@ -10117,6 +10293,23 @@
           "kind": "type",
           "description": "Draws a formula, in a line or as a block of its own.",
           "code": "type BsMarkdownMathFn = (tex: string, isBlock: boolean) => BsMarkdownDrawn | Promise<BsMarkdownDrawn>;"
+        },
+        {
+          "name": "BsMarkdownMode",
+          "kind": "type",
+          "code": "type BsMarkdownMode = 'preview' | 'split' | 'write';"
+        },
+        {
+          "name": "BsMarkdownTool",
+          "kind": "type",
+          "description": "A button of the editor. `dir` and `mode` are choices.",
+          "code": "type BsMarkdownTool = 'bold' | 'bulletList' | 'code' | 'codeBlock' | 'dir' | 'fullscreen' | 'heading' | 'image' | 'italic' | 'link' | 'mode' | 'orderedList' | 'quote' | 'redo' | 'rule' | 'strike' | 'table' | 'taskList' | 'undo';"
+        },
+        {
+          "name": "BsMarkdownToolbar",
+          "kind": "type",
+          "description": "Groups of buttons, or one of two lists of them.",
+          "code": "type BsMarkdownToolbar = 'full' | 'minimal' | readonly (readonly BsMarkdownTool[])[];"
         }
       ],
       "docs": [
@@ -10211,6 +10404,168 @@
           ]
         },
         {
+          "title": "bs-markdown-editor",
+          "text": "A field for every kind of form. It also has disabled, readonly, showInvalid, size, placeholder, inputId, aria-label, aria-labelledby and aria-describedby.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "[(value)]",
+              "string",
+              "''",
+              "The Markdown."
+            ],
+            [
+              "[(mode)]",
+              "'write' | 'split' | 'preview'",
+              "'write'",
+              "With split, both stand side by side if there are 640 pixels for them. Otherwise people switch between the two."
+            ],
+            [
+              "[(fullscreen)]",
+              "boolean",
+              "false",
+              "Fills the window. Escape ends it."
+            ],
+            [
+              "[(dir)]",
+              "'auto' | 'ltr' | 'rtl'",
+              "'auto'",
+              "Of the field and of the preview. With auto, the first letter of each line in the field decides, which can be a sign such as the x of a task."
+            ],
+            [
+              "toolbar",
+              "'full' | 'minimal' | BsMarkdownTool[][] | false",
+              "'full'",
+              "Which buttons, in groups: undo, redo, heading, bold, italic, strike, code, bulletList, orderedList, taskList, quote, codeBlock, link, image, table, rule, dir, mode, fullscreen."
+            ],
+            [
+              "statusBar",
+              "boolean",
+              "true",
+              "Words, characters, line and column, direction and view."
+            ],
+            [
+              "syncScroll",
+              "boolean",
+              "true",
+              "Side by side, both scroll together."
+            ],
+            [
+              "spellcheck",
+              "boolean",
+              "true",
+              "The one of the browser."
+            ],
+            [
+              "autoResize",
+              "boolean",
+              "false",
+              "Grows with the text, up to maxHeight."
+            ],
+            [
+              "minHeight",
+              "string",
+              "'12rem'",
+              "Of the field, without its bars."
+            ],
+            [
+              "maxHeight",
+              "string",
+              "''",
+              "The same."
+            ],
+            [
+              "maxLength",
+              "number",
+              "none",
+              "A longer text is the error maxlength. A letter with its marks, or an emoji, counts as one."
+            ],
+            [
+              "html",
+              "'escape' | 'sanitize'",
+              "'escape'",
+              "For the preview, as above."
+            ],
+            [
+              "focus()",
+              "",
+              "",
+              "Moves the focus to the field."
+            ],
+            [
+              "run(tool)",
+              "",
+              "",
+              "Does what a button does."
+            ],
+            [
+              "insert(text)",
+              "",
+              "",
+              "Puts a text where the caret is."
+            ],
+            [
+              "undo(), redo()",
+              "",
+              "",
+              "Its own history, which knows the buttons, too."
+            ],
+            [
+              "ng-template[bsMarkdownTools]",
+              "$implicit: BsMarkdownEditor",
+              "",
+              "Your own buttons at the end of the toolbar."
+            ]
+          ]
+        },
+        {
+          "title": "Keys of the editor",
+          "text": "With Command in place of Control on a Mac.",
+          "columns": [
+            "Key",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Control+B, Control+I, Control+K",
+              "Bold, italic and link."
+            ],
+            [
+              "Control+Z, Control+Shift+Z, Control+Y",
+              "Undo and redo."
+            ],
+            [
+              "Control+Shift+F",
+              "Fills the window, and gives it back."
+            ],
+            [
+              "Control+left Shift, Control+right Shift",
+              "Left to right, and right to left. Not on a Mac, which has no such keys."
+            ],
+            [
+              "Enter",
+              "Goes on with a list, a task list or a quote. In an empty item, it ends it."
+            ],
+            [
+              "Tab, Shift+Tab",
+              "In a list, moves an item in or out. Elsewhere, they leave the field."
+            ],
+            [
+              "Escape, then Tab",
+              "Leaves the field also in a list."
+            ],
+            [
+              "Alt+F10",
+              "Moves to the toolbar, which has the arrow keys, Home and End."
+            ]
+          ]
+        },
+        {
           "title": "What it reads",
           "text": "CommonMark and the additions of GitHub.",
           "columns": [
@@ -10269,6 +10624,11 @@
               "labels",
               "Partial<BsMarkdownLabels>",
               "Every text of its own, such as for callouts."
+            ],
+            [
+              "editor",
+              "BsMarkdownEditorConfig",
+              "For the editor: its toolbar, its labels, and icons, which are classes of an icon font."
             ]
           ]
         },
@@ -10282,6 +10642,10 @@
             [
               "--ngxb-markdown-code-bg",
               "Behind blocks of code. Default: --bs-bg-1."
+            ],
+            [
+              "--ngxb-markdown-editor-font",
+              "Of the field of the editor. Default: that of the page."
             ]
           ]
         }
@@ -10310,6 +10674,18 @@
           "title": "A table of contents, pictures and HTML",
           "text": "toc has the headings. With html=\"sanitize\", the text may have HTML, as far as Angular thinks it harmless.",
           "source": "import { Component } from '@angular/core';\nimport { BsMarkdown } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-contents-example',\n  imports: [BsMarkdown],\n  template: `\n    <nav class=\"mb-4\" aria-label=\"On this page\">\n      <ul class=\"mb-0\">\n        @for (heading of text.toc(); track heading.id) {\n          <li [style.margin-inline-start.rem]=\"heading.level - 3\">\n            <a [href]=\"'markdown#' + heading.id\">{{ heading.text }}</a>\n          </li>\n        }\n      </ul>\n    </nav>\n    <bs-markdown\n      #text=\"bsMarkdown\"\n      idPrefix=\"house-\"\n      html=\"sanitize\"\n      zoomImages\n      linkTarget=\"_blank\"\n      [value]=\"rules\"\n    />\n  `,\n})\nexport class ContentsExample {\n  protected readonly rules = `### The house\n\nOur sign, which a press shows larger: ![A sign with a letter](sign.svg)\n\n### The kitchen\n\nPress <kbd>Start</kbd> once. More is <u>not</u> needed.\n\n#### The oven\n\nIt is hot for an hour. [What to do with a burn](https://en.wikipedia.org/wiki/Burn).`;\n}\n"
+        },
+        {
+          "id": "editor",
+          "title": "An editor",
+          "text": "The value is the text, as Markdown. Where there is no room for both, one of the two is shown. Alt+F10 moves to the toolbar, and in a list Tab moves an item. The last button is one of the app.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsMarkdownEditor, BsMarkdownTools } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-editor-example',\n  imports: [BsMarkdownEditor, BsMarkdownTools, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"article\">Article</label>\n    <bs-markdown-editor\n      inputId=\"article\"\n      mode=\"split\"\n      maxHeight=\"24rem\"\n      placeholder=\"Write something\"\n      [maxLength]=\"2000\"\n      [(ngModel)]=\"text\"\n    >\n      <ng-template bsMarkdownTools let-editor>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          (click)=\"editor.insert('می‌شود')\"\n        >\n          می‌شود\n        </button>\n      </ng-template>\n    </bs-markdown-editor>\n  `,\n})\nexport class EditorExample {\n  protected readonly text = signal(`## نان خانگی\n\nآرد و آب را مخلوط کنید و **یک شب** صبر کنید.\n\n- [x] آرد\n- [ ] نمک\n\nThe oven must be hot: *250 °C* or more.`);\n}\n"
+        },
+        {
+          "id": "comment",
+          "title": "A small editor in a form",
+          "text": "It grows with the text. Paste an address over a selected word to make it a link.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsMarkdown, BsMarkdownEditor } from '@whiteink/ngxb/markdown';\n\n@Component({\n  selector: 'app-markdown-comment-example',\n  imports: [BsMarkdown, BsMarkdownEditor, ReactiveFormsModule],\n  template: `\n    @for (comment of comments(); track $index) {\n      <bs-markdown class=\"mb-3\" [value]=\"comment\" [idPrefix]=\"'comment-' + $index + '-'\" />\n    }\n    <form novalidate (submit)=\"$event.preventDefault(); send()\">\n      <label class=\"form-label\" for=\"comment\">Your comment</label>\n      <bs-markdown-editor\n        inputId=\"comment\"\n        toolbar=\"minimal\"\n        autoResize\n        minHeight=\"6rem\"\n        maxHeight=\"20rem\"\n        aria-describedby=\"comment-error\"\n        [statusBar]=\"false\"\n        [formControl]=\"control\"\n        [showInvalid]=\"control.invalid && control.touched\"\n      />\n      <div\n        class=\"invalid-feedback\"\n        id=\"comment-error\"\n        [class.d-block]=\"control.invalid && control.touched\"\n      >\n        {{ control.invalid && control.touched ? 'Write something first.' : '' }}\n      </div>\n      <button class=\"btn-solid theme-primary mt-3\">Send</button>\n    </form>\n  `,\n})\nexport class CommentExample {\n  protected readonly comments = signal(['Works for me with `npm ci`. **Thank you!**']);\n  protected readonly control = new FormControl('', {\n    nonNullable: true,\n    validators: Validators.required,\n  });\n\n  protected send(): void {\n    this.control.markAsTouched();\n    if (this.control.invalid) return;\n    this.comments.update((comments) => [...comments, this.control.value]);\n    this.control.reset();\n  }\n}\n"
         }
       ]
     },

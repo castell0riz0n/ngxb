@@ -1,4 +1,4 @@
-import type { BsMarkdownLabels } from './types';
+import type { BsMarkdownEditorLabels, BsMarkdownLabels } from './types';
 
 export const LABELS: BsMarkdownLabels = {
   copyCode: 'Copy the code',
@@ -13,4 +13,40 @@ export const LABELS: BsMarkdownLabels = {
     warning: 'Warning',
     caution: 'Caution',
   },
+};
+
+export const EDITOR_LABELS: BsMarkdownEditorLabels = {
+  toolbar: 'Formatting',
+  tools: {
+    undo: 'Undo',
+    redo: 'Redo',
+    heading: 'Heading',
+    bold: 'Bold',
+    italic: 'Italic',
+    strike: 'Strikethrough',
+    code: 'Code',
+    bulletList: 'Bullet list',
+    orderedList: 'Numbered list',
+    taskList: 'Task list',
+    quote: 'Quote',
+    codeBlock: 'Code block',
+    link: 'Link',
+    image: 'Picture',
+    table: 'Table',
+    rule: 'Line',
+    dir: 'Direction',
+    mode: 'View',
+    fullscreen: 'Fill the window',
+  },
+  heading: (level) => (level ? `Heading ${level}` : 'Paragraph'),
+  modes: { write: 'Write', preview: 'Preview', split: 'Side by side' },
+  dirs: { auto: 'By the text', ltr: 'Left to right', rtl: 'Right to left' },
+  empty: 'Nothing to show yet.',
+  rows: 'Rows',
+  columns: 'Columns',
+  insert: 'Insert',
+  words: (count) => `${count} words`,
+  characters: (count, max) => (max ? `${count} of ${max} characters` : `${count} characters`),
+  position: (line, column) => `Line ${line}, column ${column}`,
+  leave: 'In a list, Tab moves an item. Press Escape and then Tab to leave the field.',
 };

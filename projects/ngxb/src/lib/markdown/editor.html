@@ -1,0 +1,195 @@
+<div
+  class="form-control frame"
+  [class.is-invalid]="showInvalid()"
+  [class.disabled]="isDisabled()"
+  [class.form-control-sm]="size() === 'sm'"
+  [class.form-control-lg]="size() === 'lg'"
+>
+  @if (groups(); as groups) {
+    <div bsTools class="tools" [attr.aria-label]="labels.toolbar" [attr.aria-controls]="inputId()">
+      @for (group of groups; track $index) {
+        <div class="group" role="group">
+          @for (tool of group; track tool) {
+            @switch (tool) {
+              @case ('mode') {
+                @for (mode of modes(); track mode) {
+                  <button
+                    type="button"
+                    class="btn-icon btn-text theme-secondary btn-sm"
+                    [class.active]="view() === mode"
+                    [title]="labels.modes[mode]"
+                    [attr.aria-label]="labels.modes[mode]"
+                    [attr.aria-pressed]="view() === mode"
+                    (click)="setMode(mode)"
+                  >
+                    <bs-tool-icon [path]="icons[mode]" />
+                  </button>
+                }
+              }
+              @case ('dir') {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  [title]="labels.tools.dir + ': ' + labels.dirs[dir()]"
+                  [attr.aria-label]="labels.tools.dir + ': ' + labels.dirs[dir()]"
+                  [bsMenuToggle]="dirMenu"
+                >
+                  <bs-tool-icon [path]="icons[dirIcons[dir()]]" [font]="config.icons?.dir" />
+                </button>
+                <div bsMenu #dirMenu="bsMenu">
+                  <div [attr.aria-label]="labels.tools.dir" [(bsMenuRadioGroup)]="dir">
+                    @for (choice of dirs; track choice) {
+                      <button [bsMenuRadio]="choice">
+                        <bs-tool-icon [path]="icons[dirIcons[choice]]" />
+                        {{ labels.dirs[choice] }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+              @case ('heading') {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  [class.disabled]="!canWrite()"
+                  [title]="labels.tools.heading"
+                  [disabled]="!canWrite()"
+                  [attr.aria-label]="labels.tools.heading"
+                  [bsMenuToggle]="headingMenu"
+                >
+                  <bs-tool-icon [path]="icons['heading']" [font]="config.icons?.heading" />
+                </button>
+                <div bsMenu #headingMenu="bsMenu">
+                  @for (level of levels; track level) {
+                    <button type="button" class="menu-item" (click)="run('heading', { level })">
+                      {{ labels.heading(level) }}
+                    </button>
+                  }
+                </div>
+              }
+              @case ('table') {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  placement="bottom"
+                  #popover="bsPopover"
+                  [bsPopover]="picker"
+                  [popoverTitle]="labels.tools.table"
+                  [title]="labels.tools.table"
+                  [disabled]="!canWrite()"
+                  [attr.aria-label]="labels.tools.table"
+                  (shown)="focusPicker()"
+                >
+                  <bs-tool-icon [path]="icons['table']" [font]="config.icons?.table" />
+                </button>
+                <ng-template #picker>
+                  <bs-table-picker
+                    [labels]="labels"
+                    (chosen)="popover.close(); run('table', $event)"
+                  />
+                </ng-template>
+              }
+              @default {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  [class.disabled]="!can(tool)"
+                  [class.active]="tool === 'fullscreen' && fullscreen()"
+                  [title]="titleOf(tool)"
+                  [attr.aria-label]="labels.tools[tool]"
+                  [attr.aria-disabled]="!can(tool) || null"
+                  [attr.aria-pressed]="tool === 'fullscreen' ? fullscreen() : null"
+                  [attr.aria-keyshortcuts]="keysOf(tool)"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="run(tool)"
+                >
+                  <bs-tool-icon
+                    [class.is-directed]="tool === 'bulletList' || tool === 'quote'"
+                    [path]="icons[tool === 'fullscreen' && fullscreen() ? 'fullscreenExit' : tool]"
+                    [font]="config.icons?.[tool]"
+                  />
+                </button>
+              }
+            }
+          }
+        </div>
+      }
+      @if (tools(); as slot) {
+        <div class="group" role="group">
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: this }"
+          />
+        </div>
+      }
+    </div>
+  }
+  <div
+    #panes
+    class="panes"
+    [style.min-block-size]="minHeight()"
+    [style.max-block-size]="maxHeight() || null"
+  >
+    <textarea
+      #field
+      class="form-ghost field"
+      [class.is-invalid]="showInvalid()"
+      [class.is-growing]="autoResize()"
+      [hidden]="view() === 'preview'"
+      [id]="inputId()"
+      [value]="text()"
+      [dir]="dir()"
+      [disabled]="isDisabled()"
+      [readOnly]="readonly()"
+      [placeholder]="placeholder()"
+      [attr.spellcheck]="spellcheck()"
+      [attr.aria-label]="ariaLabel() ?? labelText()"
+      [attr.aria-labelledby]="ariaLabelledby()"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="showInvalid() || null"
+      (beforeinput)="onBeforeInput($event)"
+      (input)="onInput()"
+      (keydown)="onKeydown($event)"
+      (keyup)="onKeyup()"
+      (paste)="onPaste($event)"
+      (scroll)="follow(field, preview())"
+      (blur)="onTouched()"
+    ></textarea>
+    @if (view() !== 'write') {
+      <div
+        #preview
+        class="preview"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="labels.modes.preview"
+        (scroll)="follow(preview, field)"
+      >
+        @if (settled().trim()) {
+          <bs-markdown
+            [value]="settled()"
+            [dir]="dir()"
+            [html]="html()"
+            [anchors]="false"
+            [idPrefix]="inputId() + '-'"
+          />
+        } @else {
+          <p class="empty">{{ labels.empty }}</p>
+        }
+      </div>
+    }
+  </div>
+  @if (statusBar()) {
+    <div class="status">
+      <span>{{ labels.words(numeral(counts().words)) }}</span>
+      <span [class.is-over]="isOver()">{{
+        labels.characters(numeral(counts().characters), maxLength() ? numeral(maxLength()!) : null)
+      }}</span>
+      <span class="place">{{
+        labels.position(numeral(place().line), numeral(place().column))
+      }}</span>
+      <span>{{ labels.dirs[dir()] }}</span>
+      <span>{{ labels.modes[view()] }}</span>
+    </div>
+  }
+</div>
+<span hidden [id]="hintId">{{ labels.leave }}</span>

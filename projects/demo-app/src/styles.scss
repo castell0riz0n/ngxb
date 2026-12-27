@@ -7,7 +7,7 @@
 // Fields in the examples are as wide as a date needs, not as wide as the page.
 .live
   :is(
-    .form-control,
+    .form-control:not(bs-markdown-editor *),
     bs-select,
     bs-autocomplete,
     bs-combobox,

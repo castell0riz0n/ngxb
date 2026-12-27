@@ -30,7 +30,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV        |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
-| `@whiteink/ngxb/markdown`       | `<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction                           |
+| `@whiteink/ngxb/markdown`       | `<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction. `<bs-markdown-editor>`: a field to write it |
 | `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |
 | `@whiteink/ngxb/menu`           | Menus and submenus beside a button                                                                                          |
 | `@whiteink/ngxb/menubar`        | The menus of a program, side by side                                                                                        |

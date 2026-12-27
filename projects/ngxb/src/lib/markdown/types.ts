@@ -58,6 +58,61 @@ export interface BsMarkdownConfig {
   /** Where links to other sites open. */
   linkTarget?: '_blank';
   labels?: Partial<BsMarkdownLabels>;
+  editor?: BsMarkdownEditorConfig;
+}
+
+export type BsMarkdownMode = 'write' | 'preview' | 'split';
+
+/** A button of the editor. `dir` and `mode` are choices. */
+export type BsMarkdownTool =
+  | 'undo'
+  | 'redo'
+  | 'heading'
+  | 'bold'
+  | 'italic'
+  | 'strike'
+  | 'code'
+  | 'bulletList'
+  | 'orderedList'
+  | 'taskList'
+  | 'quote'
+  | 'codeBlock'
+  | 'link'
+  | 'image'
+  | 'table'
+  | 'rule'
+  | 'dir'
+  | 'mode'
+  | 'fullscreen';
+
+/** Groups of buttons, or one of two lists of them. */
+export type BsMarkdownToolbar = 'minimal' | 'full' | readonly (readonly BsMarkdownTool[])[];
+
+export interface BsMarkdownEditorLabels {
+  toolbar: string;
+  tools: Record<BsMarkdownTool, string>;
+  /** 0 is a paragraph. */
+  heading: (level: number) => string;
+  modes: Record<BsMarkdownMode, string>;
+  dirs: Record<BsMarkdownDir, string>;
+  /** In place of the preview while there is no text. */
+  empty: string;
+  rows: string;
+  columns: string;
+  insert: string;
+  /** Numbers are written out, in the language of the app. */
+  words: (count: string) => string;
+  characters: (count: string, max: string | null) => string;
+  position: (line: string, column: string) => string;
+  /** How to leave the field with the keyboard, for screen readers. */
+  leave: string;
+}
+
+export interface BsMarkdownEditorConfig {
+  toolbar?: BsMarkdownToolbar;
+  labels?: Partial<BsMarkdownEditorLabels>;
+  /** Classes of an icon font, such as `'bi bi-type-bold'`. */
+  icons?: Partial<Record<BsMarkdownTool, string>>;
 }
 
 declare module '@whiteink/ngxb' {

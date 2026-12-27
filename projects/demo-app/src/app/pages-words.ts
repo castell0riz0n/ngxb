@@ -44,7 +44,7 @@ export const WORDS: Record<string, string[]> = {
   toast: ['notification', 'message', 'snackbar', 'undo'],
   customization: ['css variables', 'classes', 'theme', 'unstyled', 'appearance', 'settings'],
   utilities: ['directives', 'helpers'],
-  markdown: ['readme', 'text', 'code', 'callouts', 'gfm', 'comments'],
+  markdown: ['readme', 'text', 'code', 'callouts', 'gfm', 'comments', 'editor', 'preview', 'write'],
   progress: ['bar', 'ring', 'percent'],
   spinner: ['loading', 'busy', 'overlay'],
   skeleton: ['loading', 'placeholder'],
