@@ -95,7 +95,13 @@ For maintainers. [release.yml](.github/workflows/release.yml) publishes what a t
 
 A version such as `2.0.0-beta.1` goes to the channel `beta`, so `npm install` does not give it to anyone who has not asked for it.
 
-There is no token to keep. npm trusts the workflow instead, which has to be set up once: on npmjs.com, in the settings of the package, under Trusted publishing, choose GitHub Actions with `castell0riz0n`, `ngxb` and `release.yml`, and allow `npm publish`. Do it shortly before a release: npm forgets it if nothing is published within two days.
+There is no token to keep. npm trusts the workflow instead, which has to be set up once: on npmjs.com, in the settings of the package, under Trusted publishing, choose GitHub Actions with `castell0riz0n`, `ngxb` and `release.yml`, and allow `npm publish`. Do it shortly before a release: npm forgets it if nothing is published within two days. Or in a terminal, after `npm login`. Older versions of npm cannot say what is allowed, and get an error 400:
+
+```sh
+npx npm@12 trust github "@whiteink/ngxb" --file release.yml --repo castell0riz0n/ngxb --allow-publish
+```
+
+If only the job `npm` has failed, set this up and choose "Re-run failed jobs". The tag can stay. The page on npmjs.com may take some minutes to show the new version and its README.
 
 ## Licence
 

@@ -29,6 +29,15 @@ for (const theme of ['light', 'dark'] as const) {
         return Math.max(inner, document.documentElement.scrollHeight) + 200;
       });
       await page.setViewportSize({ width: page.viewportSize()!.width, height });
+      // What still fades in has too little contrast. Spinners never end, and bars take seconds.
+      await page.evaluate(() =>
+        Promise.allSettled(
+          document
+            .getAnimations()
+            .filter(({ effect }) => Number(effect?.getComputedTiming().endTime) < 1000)
+            .map(({ finished }) => finished),
+        ),
+      );
       const { violations } = await new AxeBuilder({ page }).analyze();
       const found = violations
         .filter(({ impact }) => impact === 'critical' || impact === 'serious')
