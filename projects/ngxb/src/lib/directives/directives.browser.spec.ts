@@ -1,6 +1,7 @@
 import { Component, ElementRef, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { el, Page, parkMouse } from '../../../testing/dom';
@@ -195,10 +196,11 @@ describe('BsAutoFocus', () => {
 
 describe('BsTrim', () => {
   @Component({
-    imports: [BsTrim, ReactiveFormsModule, FormsModule],
+    imports: [BsTrim, FormField, ReactiveFormsModule, FormsModule],
     template: `
       <input id="now" aria-label="Now" bsTrim [formControl]="now" />
       <textarea id="later" aria-label="Later" bsTrim [formControl]="later"></textarea>
+      <input id="signal" aria-label="Signal" bsTrim [formField]="fields.name" />
       <form (submit)="$event.preventDefault(); sent = field.value">
         <input id="sent" aria-label="Sent" #field bsTrim />
       </form>
@@ -209,6 +211,8 @@ describe('BsTrim', () => {
     readonly now = new FormControl('');
     readonly later = new FormControl('', { updateOn: 'blur' });
     model = '';
+    readonly value = signal({ name: '' });
+    readonly fields = form(this.value);
     sent = '';
   }
 
@@ -226,8 +230,10 @@ describe('BsTrim', () => {
     expect(page.host.now.value).toBe('a b');
     await userEvent.type(el('#model'), ' d ');
     expect(page.host.later.value).toBe('c');
-    el('#model').blur();
+    await userEvent.type(el('#signal'), ' f ');
     expect(page.host.model).toBe('d');
+    el('#signal').blur();
+    expect(page.host.value().name).toBe('f');
     expect(el<HTMLInputElement>('#now').value).toBe('a b');
   });
 });
