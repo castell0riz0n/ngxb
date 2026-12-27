@@ -29,14 +29,10 @@ import {
   ɵBsTools,
   ɵcountCharacters,
   ɵcountText,
-  ɵfitsShortcut,
   ɵinjectBsConfig,
-  ɵisApple,
   ɵlisten,
   ɵonFormReset,
-  ɵreadShortcut,
   ɵTOOL_ICONS,
-  ɵwriteShortcut,
 } from '@whiteink/ngxb';
 import { BsUploadFile, ɵBsUploadRows, ɵEditorBase } from '@whiteink/ngxb/file-upload';
 import { BsMenu, BsMenuRadio, BsMenuRadioGroup, BsMenuToggle } from '@whiteink/ngxb/menu';
@@ -55,6 +51,9 @@ import type {
   BsMarkdownToolbar,
 } from './types';
 
+/** Those that a press on a button does. */
+type ButtonTool = Exclude<BsMarkdownTool, 'dir' | 'mode'>;
+
 const TOOLBARS: Record<'minimal' | 'full', BsMarkdownTool[][]> = {
   minimal: [['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['mode']],
   full: [
@@ -66,8 +65,7 @@ const TOOLBARS: Record<'minimal' | 'full', BsMarkdownTool[][]> = {
     ['mode', 'fullscreen'],
   ],
 };
-/** The first is shown to people. */
-const KEYS: Partial<Record<BsMarkdownTool, string[]>> = {
+const KEYS: Partial<Record<ButtonTool, string[]>> = {
   bold: ['Control+B'],
   italic: ['Control+I'],
   link: ['Control+K'],
@@ -111,7 +109,7 @@ const signOf = (id: string) =>
     ɵBsUploadRows,
   ],
   templateUrl: './editor.html',
-  styleUrl: './editor.css',
+  styleUrls: ['../file-upload/editor-base.css', './editor.css'],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BsMarkdownEditor), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => BsMarkdownEditor), multi: true },
@@ -197,14 +195,7 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     () => !this.isDisabled() && !this.readonly() && this.view() !== 'preview',
   );
 
-  /** The names of keys are those of the machine, which a server does not know. */
-  private readonly isApple = signal(false);
-  private readonly keys = computed(() =>
-    Object.entries(KEYS).map(([tool, shortcuts]) => ({
-      tool: tool as Exclude<BsMarkdownTool, 'dir' | 'mode'>,
-      shortcuts: shortcuts.map((keys) => ɵreadShortcut(keys, this.isApple())),
-    })),
-  );
+  protected override readonly shortcuts = KEYS as Record<string, string[]>;
   /** While the editor fills the window, a `<label>` outside of it names nothing. */
   protected readonly labelText = signal<string | null>(null);
   /** After Escape, Tab leaves the field also in a list. */
@@ -221,7 +212,6 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
 
     afterRenderEffect((onCleanup) => {
-      this.isApple.set(ɵisApple(this.document.defaultView!));
       onCleanup(ɵlisten(this.document, ['selectionchange'], () => this.readCaret()));
       // The browser of unit tests has none.
       if (typeof ResizeObserver === 'undefined') return;
@@ -267,7 +257,7 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
   }
 
   /** Does what a button does. */
-  run(tool: Exclude<BsMarkdownTool, 'dir' | 'mode'>, options?: FormatOptions): void {
+  run(tool: ButtonTool, options?: FormatOptions): void {
     if (!this.can(tool)) return;
     if (tool === 'fullscreen') return this.fullscreen.update((isOn) => !isOn);
     if (tool === 'undo') return this.undo();
@@ -302,17 +292,6 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
 
   protected setMode(mode: BsMarkdownMode): void {
     this.mode.set(mode);
-  }
-
-  protected titleOf(tool: BsMarkdownTool): string {
-    const keys = this.keys().find((shortcut) => shortcut.tool === tool)?.shortcuts[0];
-    const label = this.labels.tools[tool];
-    return keys ? `${label} (${ɵwriteShortcut(keys, this.isApple())})` : label;
-  }
-
-  protected keysOf(tool: BsMarkdownTool): string | null {
-    const keys = this.keys().find((shortcut) => shortcut.tool === tool)?.shortcuts[0];
-    return keys?.join('+') ?? null;
   }
 
   protected onBeforeInput(event: Event): void {
@@ -355,12 +334,10 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
       this.bar()?.focus();
       return;
     }
-    const found = this.keys().find(({ shortcuts }) =>
-      shortcuts.some((keys) => ɵfitsShortcut(event, keys)),
-    );
-    if (found) {
+    const tool = this.toolFor(event);
+    if (tool) {
       event.preventDefault();
-      this.run(found.tool);
+      this.run(tool as ButtonTool);
       return;
     }
     if (!this.canWrite() || event.ctrlKey || event.metaKey || event.altKey) return;

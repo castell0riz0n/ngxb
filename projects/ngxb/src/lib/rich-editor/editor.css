@@ -1,0 +1,65 @@
+.box {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 0;
+  overflow: auto;
+}
+.box:has(:focus-visible) {
+  outline: 0;
+}
+.text {
+  flex: 1 1 auto;
+  max-inline-size: none;
+  margin-inline: 0;
+  padding: 0.75rem 1rem;
+}
+.is-phone {
+  margin-inline: auto;
+  inline-size: 100%;
+  max-inline-size: 390px;
+  border-inline: 1px solid var(--bs-border-color);
+}
+.is-off {
+  color: var(--bs-fg-3);
+}
+.source {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  min-block-size: inherit;
+  padding: 0.75rem 1rem;
+  font-family: var(--bs-font-monospace);
+  font-size: var(--bs-font-size-sm);
+  line-height: 1.625;
+  field-sizing: content;
+  resize: none;
+}
+[hidden] {
+  display: none !important;
+}
+/* Where a link is asked for. */
+.spot {
+  position: absolute;
+  pointer-events: none;
+}
+.swatch {
+  display: inline-block;
+  min-inline-size: 1.5em;
+  text-align: center;
+}
+.empty {
+  margin: 0;
+  color: var(--bs-fg-2);
+}
+:host([popover]) .box {
+  max-block-size: none !important;
+  min-block-size: 0 !important;
+}
+@media print {
+  .box {
+    max-block-size: none !important;
+    overflow: visible;
+  }
+}

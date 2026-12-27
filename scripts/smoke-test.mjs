@@ -15,6 +15,7 @@ const ON_PEERS = {
   listbox: ARIA,
   markdown: ['marked'],
   menubar: ARIA,
+  'rich-editor': ['prosemirror-'],
   table: ARIA,
   toolbar: ARIA,
   tree: ARIA,
@@ -90,7 +91,7 @@ try {
     )
       fail(`${missing} is missing too`);
   }
-  run(`npx ng add ${name} --aria --markdown --skip-confirmation`);
+  run(`npx ng add ${name} --aria --markdown --rich-editor --skip-confirmation`);
   writeAll(entries);
   succeeds(`${entries.length} entry points with the optional peers`);
   run('npm ls');

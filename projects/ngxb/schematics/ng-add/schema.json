@@ -66,6 +66,11 @@
       "description": "Also installs marked, which only markdown needs.",
       "default": false
     },
+    "richEditor": {
+      "type": "boolean",
+      "description": "Also installs ProseMirror, which only rich-editor needs.",
+      "default": false
+    },
     "locale": {
       "type": "string",
       "description": "The language of the page, of numbers and of dates, such as fa or de-DE."

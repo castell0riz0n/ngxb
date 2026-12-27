@@ -1,0 +1,167 @@
+<div
+  class="form-control frame"
+  [class.is-invalid]="showInvalid()"
+  [class.disabled]="isDisabled()"
+  [class.form-control-sm]="size() === 'sm'"
+  [class.form-control-lg]="size() === 'lg'"
+>
+  @if (groups(); as groups) {
+    <div bsTools class="tools" [attr.aria-label]="labels.toolbar" [attr.aria-controls]="inputId()">
+      @for (group of groups; track $index) {
+        <div class="group" role="group">
+          @for (tool of group; track tool) {
+            @let choices = menus()[tool];
+            @if (tool === 'mode') {
+              @for (choice of modes; track choice) {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  [class.active]="mode() === choice"
+                  [title]="labels.modes[choice]"
+                  [attr.aria-label]="labels.modes[choice]"
+                  [attr.aria-pressed]="mode() === choice"
+                  (click)="mode.set(choice)"
+                >
+                  <bs-tool-icon [path]="icons[choice]" />
+                </button>
+              }
+              @if (mode() === 'preview') {
+                <button
+                  type="button"
+                  class="btn-icon btn-text theme-secondary btn-sm"
+                  [class.active]="previewWidth() === 'mobile'"
+                  [title]="labels.phone"
+                  [attr.aria-label]="labels.phone"
+                  [attr.aria-pressed]="previewWidth() === 'mobile'"
+                  (click)="previewWidth.set(previewWidth() === 'mobile' ? 'desktop' : 'mobile')"
+                >
+                  <bs-tool-icon [path]="icons['phone']" />
+                </button>
+              }
+            } @else if (choices) {
+              <button
+                type="button"
+                class="btn-icon btn-text theme-secondary btn-sm"
+                [class.active]="!!isActive(tool)"
+                [class.disabled]="!can(tool)"
+                [title]="labels.tools[tool]"
+                [disabled]="!can(tool)"
+                [attr.aria-label]="labels.tools[tool]"
+                [bsMenuToggle]="menu"
+              >
+                <bs-tool-icon [path]="icons[tool]" [font]="config.icons?.[tool]" />
+              </button>
+              <div bsMenu #menu="bsMenu">
+                <div
+                  [attr.aria-label]="labels.tools[tool]"
+                  [bsMenuRadioGroup]="choiceOf(tool)"
+                  (bsMenuRadioGroupChange)="run(tool, $event ?? undefined)"
+                >
+                  @for (choice of choices; track choice.value) {
+                    <button [bsMenuRadio]="choice.value">
+                      <span [class]="choice.class">{{ choice.label }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else {
+              @let isOn = tool === 'fullscreen' ? fullscreen() : !!isActive(tool);
+              <button
+                type="button"
+                class="btn-icon btn-text theme-secondary btn-sm"
+                [class.disabled]="!can(tool)"
+                [class.active]="isOn"
+                [title]="titleOf(tool, labels.tools[tool])"
+                [attr.aria-label]="labels.tools[tool]"
+                [attr.aria-disabled]="!can(tool) || null"
+                [attr.aria-pressed]="isToggle(tool) ? isOn : null"
+                [attr.aria-keyshortcuts]="keysOf(tool)"
+                (mousedown)="$event.preventDefault()"
+                (click)="run(tool)"
+              >
+                <bs-tool-icon
+                  [class.is-directed]="directed.includes(tool)"
+                  [path]="icons[tool === 'fullscreen' && isOn ? 'fullscreenExit' : tool]"
+                  [font]="config.icons?.[tool]"
+                />
+              </button>
+            }
+          }
+        </div>
+      }
+      @if (tools(); as slot) {
+        <div class="group" role="group">
+          <ng-container
+            [ngTemplateOutlet]="slot.template"
+            [ngTemplateOutletContext]="{ $implicit: this }"
+          />
+        </div>
+      }
+    </div>
+  }
+  <div
+    #box
+    class="box"
+    [class.is-off]="isDisabled()"
+    [style.min-block-size]="minHeight()"
+    [style.max-block-size]="maxHeight() || null"
+  >
+    <bs-rich-editor-surface class="text" [hidden]="!isReady() || mode() !== 'wysiwyg'" />
+    @if (mode() === 'source') {
+      <textarea
+        #source
+        bsInnerField
+        class="form-ghost source"
+        dir="ltr"
+        spellcheck="false"
+        [value]="sourceText()"
+        [readOnly]="readonly() || isDisabled()"
+        [attr.aria-label]="[labelText(), labels.modes.source].filter(isText).join(' ')"
+        (input)="onSource(source.value)"
+        (blur)="onTouched()"
+      ></textarea>
+    } @else if (mode() === 'preview' || !isReady()) {
+      <!-- On a server and until the editor is there, this is the text. -->
+      <div
+        class="prose text"
+        role="region"
+        tabindex="0"
+        [class.is-phone]="mode() === 'preview' && previewWidth() === 'mobile'"
+        [attr.aria-label]="[labelText(), labels.modes.preview].filter(isText).join(' ')"
+        [innerHTML]="value() ?? ''"
+      ></div>
+    }
+    <span #spot class="spot" aria-hidden="true"></span>
+  </div>
+  <bs-upload-rows
+    [files]="uploads()"
+    [messages]="messages()"
+    (retry)="retryUpload($event); focus()"
+    (leave)="cancelUpload($event); focus()"
+  />
+  @if (statusBar()) {
+    <div class="status">
+      <span>{{ labels.words(numeral(counts().words)) }}</span>
+      <span class="place" [class.is-over]="isOver()">{{
+        labels.characters(numeral(counts().characters), maxLength() ? numeral(maxLength()!) : null)
+      }}</span>
+      @if (activeDir(); as dir) {
+        <span>{{ labels.dirs[dir] }}</span>
+      }
+      <span>{{ labels.modes[mode()] }}</span>
+    </div>
+  }
+</div>
+<div
+  role="dialog"
+  [bsFloat]="isAsking() ? spot : null"
+  [attr.aria-label]="labels.tools.link"
+  (dismissed)="stopAsking($event === 'escape')"
+>
+  @if (isAsking()) {
+    <div class="popover-body">
+      <bs-link-form [link]="link()" [labels]="labels" (done)="applyLink($event)" />
+    </div>
+  }
+</div>
+<span hidden [id]="keysId">{{ labels.keys }}</span>

@@ -173,6 +173,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/file-upload/page').then((module) => module.PAGE),
       },
       {
+        id: 'rich-editor',
+        title: 'Rich editor',
+        load: () => import('./pages/rich-editor/page').then((module) => module.PAGE),
+      },
+      {
         id: 'rating',
         title: 'Rating',
         load: () => import('./pages/rating/page').then((module) => module.PAGE),

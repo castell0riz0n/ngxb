@@ -3307,6 +3307,7 @@ export declare class BsMarkdownTools {
     };
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsMarkdownTools, "ng-template[bsMarkdownTools]", never, {}, {}, never, never, true, never>;
 }
+type ButtonTool = Exclude<BsMarkdownTool, 'dir' | 'mode'>;
 export declare class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     readonly value: import("@angular/core").ModelSignal<string>;
     readonly mode: import("@angular/core").ModelSignal<BsMarkdownMode>;
@@ -3318,7 +3319,7 @@ export declare class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     readonly accept: import("@angular/core").InputSignal<string>;
     constructor();
     focus(): void;
-    run(tool: Exclude<BsMarkdownTool, 'dir' | 'mode'>, options?: FormatOptions): void;
+    run(tool: ButtonTool, options?: FormatOptions): void;
     undo(): void;
     redo(): void;
     insert(added: string): void;
@@ -4632,6 +4633,158 @@ export declare class BsRating implements ControlValueAccessor {
         "icon"
     ], never, true, never>;
 }
+
+// whiteink-ngxb-rich-editor
+export type BsRichEditorDir = 'auto' | 'ltr' | 'rtl';
+export type BsRichEditorMode = 'preview' | 'source' | 'wysiwyg';
+export type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'taskList' | 'underline' | 'undo';
+export type BsRichEditorPreset = 'full' | 'minimal' | 'standard';
+export type BsRichEditorToolbar = BsRichEditorPreset | readonly (readonly BsRichEditorTool[])[];
+export interface BsRichEditorColor {
+    label: string;
+    class: string;
+}
+export interface BsRichEditorLanguage {
+    label: string;
+    value: string;
+}
+export interface BsRichEditorNode {
+    type: string;
+    attrs?: Record<string, unknown>;
+    text?: string;
+    marks?: {
+        type: string;
+        attrs?: Record<string, unknown>;
+    }[];
+    content?: BsRichEditorNode[];
+}
+export interface BsRichEditorLabels {
+    toolbar: string;
+    tools: Record<BsRichEditorTool, string>;
+    heading: (level: number) => string;
+    modes: Record<BsRichEditorMode, string>;
+    dirs: Record<BsRichEditorDir, string>;
+    phone: string;
+    plainCode: string;
+    noColor: string;
+    plainHighlight: string;
+    marks: Record<'lrm' | 'rlm' | 'zwnj', string>;
+    address: string;
+    newTab: string;
+    apply: string;
+    remove: string;
+    wrongAddress: string;
+    words: (count: string) => string;
+    characters: (count: string, max: null | string) => string;
+    keys: string;
+}
+export interface BsRichEditorConfig {
+    toolbar?: BsRichEditorToolbar;
+    defaultDir?: BsRichEditorDir;
+    colors?: readonly BsRichEditorColor[];
+    highlights?: readonly BsRichEditorColor[];
+    languages?: readonly BsRichEditorLanguage[];
+    labels?: Partial<BsRichEditorLabels>;
+    icons?: Partial<Record<BsRichEditorTool, string>>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        richEditor?: BsRichEditorConfig;
+    }
+}
+interface Link {
+    href: string;
+    newTab: boolean;
+}
+export declare class BsRichEditorTools {
+    readonly template: TemplateRef<{
+        $implicit: BsRichEditor<any>;
+    }>;
+    static ngTemplateContextGuard(_: BsRichEditorTools, context: unknown): context is {
+        $implicit: BsRichEditor<any>;
+    };
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsRichEditorTools, "ng-template[bsRichEditorTools]", never, {}, {}, never, never, true, never>;
+}
+interface Choice {
+    value: number | string;
+    label: string;
+    class?: string;
+}
+export declare class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
+    readonly value: import("@angular/core").ModelSignal<string>;
+    readonly mode: import("@angular/core").ModelSignal<BsRichEditorMode>;
+    readonly previewWidth: import("@angular/core").ModelSignal<"desktop" | "mobile">;
+    readonly toolbar: import("@angular/core").InputSignal<BsRichEditorToolbar | false>;
+    readonly defaultDir: import("@angular/core").InputSignal<BsRichEditorDir>;
+    readonly colors: import("@angular/core").InputSignal<readonly BsRichEditorColor[]>;
+    readonly highlights: import("@angular/core").InputSignal<readonly BsRichEditorColor[]>;
+    readonly accept: import("@angular/core").InputSignal<string>;
+    readonly isEmpty: import("@angular/core").Signal<boolean>;
+    readonly activeDir: import("@angular/core").Signal<BsRichEditorDir | null>;
+    readonly counts: import("@angular/core").Signal<{
+        words: number;
+        characters: number;
+    }>;
+    constructor();
+    focus(): void;
+    can(tool: BsRichEditorTool): boolean;
+    isActive(tool: BsRichEditorTool): boolean | number | string;
+    run(tool: BsRichEditorTool, value?: number | string): void;
+    insertHtml(html: string): void;
+    getText(): string;
+    getJSON(): BsRichEditorNode | null;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsRichEditor<any>, "bs-rich-editor", [
+        "bsRichEditor"
+    ], {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "mode": {
+            "alias": "mode";
+            "required": false;
+            "isSignal": true;
+        };
+        "previewWidth": {
+            "alias": "previewWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "toolbar": {
+            "alias": "toolbar";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultDir": {
+            "alias": "defaultDir";
+            "required": false;
+            "isSignal": true;
+        };
+        "colors": {
+            "alias": "colors";
+            "required": false;
+            "isSignal": true;
+        };
+        "highlights": {
+            "alias": "highlights";
+            "required": false;
+            "isSignal": true;
+        };
+        "accept": {
+            "alias": "accept";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+        "mode": "modeChange";
+        "previewWidth": "previewWidthChange";
+    }, [
+        "tools"
+    ], never, true, never>;
+}
+export {};
 
 // whiteink-ngxb-scheduler
 type BsSchedulerView = 'day' | 'month' | 'week';

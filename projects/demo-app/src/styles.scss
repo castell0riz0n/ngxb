@@ -7,7 +7,7 @@
 // Fields in the examples are as wide as a date needs, not as wide as the page.
 .live
   :is(
-    .form-control:not(bs-markdown-editor *),
+    .form-control:not(:is(bs-markdown-editor, bs-rich-editor) *),
     bs-select,
     bs-autocomplete,
     bs-combobox,
@@ -56,7 +56,7 @@
 }
 
 // The texts are English in either direction, so their full stops belong on the right.
-:is(p, td, .invalid-feedback):dir(rtl):not(bs-markdown *) {
+:is(p, td, .invalid-feedback):dir(rtl):not(:is(bs-markdown, .prose) *) {
   text-align: right;
   unicode-bidi: plaintext;
 }

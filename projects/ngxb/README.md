@@ -45,6 +45,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/progress`       | A bar, several in one bar, and a ring that tell how much is done                                                            |
 | `@whiteink/ngxb/range`          | Fills the track of a range, shows its value and marks, and a range with two thumbs                                          |
 | `@whiteink/ngxb/rating`         | `bs-rating`: stars, or icons of your own, to give or to show a number of points, also halves                                |
+| `@whiteink/ngxb/rich-editor`    | `<bs-rich-editor>`: an editor for HTML in which each paragraph, list and a few words can have their own direction           |
 | `@whiteink/ngxb/scheduler`      | `<bs-scheduler>`: events in a month, a week or a day, in the four calendars, to move, resize and drop                       |
 | `@whiteink/ngxb/scrollspy`      | Marks the link to the section that is being read                                                                            |
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
@@ -99,7 +100,7 @@ For slate greys and indigo instead of Bootstrap's own colours, add `node_modules
 
 If you do not like the ring around what has focus, do not take it away: people who use the keyboard need to see where they are. Add `node_modules/@whiteink/ngxb/themes/focus-fill.css` and write `<html data-ngxb-focus="fill">`. What has the keyboard is then filled with a colour, and fields get a strong border. `--ngxb-focus-bg` and `--ngxb-focus-ink` change the two colours, and it goes with every theme.
 
-The grid, the data grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. `markdown` needs `marked`: `npm install marked`, or `ng add @whiteink/ngxb --markdown`. Nothing else needs them.
+The grid, the data grid, the listbox, the menubar, the toolbar and the tree are built on Angular Aria. If you use one of them, install `@angular/aria` and `@angular/cdk` too, both in the version of your Angular. `markdown` needs `marked`: `npm install marked`, or `ng add @whiteink/ngxb --markdown`. `rich-editor` needs ten packages of ProseMirror: `ng add @whiteink/ngxb --rich-editor`. Nothing else needs them.
 
 ## First example
 

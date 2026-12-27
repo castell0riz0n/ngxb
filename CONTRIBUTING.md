@@ -39,7 +39,7 @@ Before you write something large, open an issue, so that we agree on it first.
 
 ### What a change keeps to
 
-- No JavaScript of Bootstrap, and no new dependency at runtime. `markdown` has its own as an optional peer; nothing else gets one.
+- No JavaScript of Bootstrap, and no new dependency at runtime. `markdown` and `rich-editor` have their own as optional peers; nothing else gets one.
 - Standalone, with signals and `OnPush`, and without Zone.js. It renders on a server.
 - It works from left to right and from right to left: logical CSS properties, and tests in both directions.
 - It works with the keyboard and passes axe. Texts for screen readers can be changed in the settings.

@@ -14,11 +14,11 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 - Inputs, outputs and two-way values are signals. Apps work without Zone.js.
 - Look a name up before you use it: the skill `ngxb-components` has every selector and input. If the MCP server `ngxb` is there, `get_component_api` has the types and `get_usage_example` a tested component.
 - It needs Angular 22.3 or later in the 22 line, and exactly `bootstrap@6.0.0-alpha.2`.
-- `grid`, `table`, `listbox`, `menubar`, `toolbar` and `tree` also need `@angular/aria` and `@angular/cdk`. `markdown` needs `marked`.
+- `grid`, `table`, `listbox`, `menubar`, `toolbar` and `tree` also need `@angular/aria` and `@angular/cdk`. `markdown` needs `marked`, and `rich-editor` needs ProseMirror.
 
 ## Set it up
 
-`ng add @whiteink/ngxb` does all of this. It asks nothing when its options are given: `--direction rtl --calendar jalali --locale fa --theme signal --aria --defaults`. `--aria` also installs what the grids, listbox, menubar, toolbar and tree need, and `--markdown` what `markdown` needs. `ng generate @whiteink/ngxb:form booking` makes a form to start from. By hand:
+`ng add @whiteink/ngxb` does all of this. It asks nothing when its options are given: `--direction rtl --calendar jalali --locale fa --theme signal --aria --defaults`. `--aria` also installs what the grids, listbox, menubar, toolbar and tree need, `--markdown` what `markdown` needs, and `--rich-editor` what `rich-editor` needs. `ng generate @whiteink/ngxb:form booking` makes a form to start from. By hand:
 
 Put `node_modules/bootstrap/dist/css/bootstrap.min.css` into the `styles` of `angular.json`. Settings are optional:
 

@@ -12,6 +12,7 @@ interface Options {
   theme?: 'default' | 'slate-indigo' | 'signal';
   aria?: boolean;
   markdown?: boolean;
+  richEditor?: boolean;
   locale?: string;
 }
 
@@ -39,6 +40,9 @@ export default function ngAdd(options: Options): Rule {
       addDependency('bootstrap', peerDependencies['bootstrap']),
       options.aria ? addAria : noop(),
       options.markdown ? addDependency('marked', peerDependencies['marked']) : noop(),
+      ...Object.entries(peerDependencies)
+        .filter(([peer]) => options.richEditor && peer.startsWith('prosemirror-'))
+        .map(([peer, version]) => addDependency(peer, version)),
       addStyles(name, options.theme),
       addSettings(name, root, options),
       writeIndex(typeof index === 'string' ? index : (index as { input: string }).input, options),

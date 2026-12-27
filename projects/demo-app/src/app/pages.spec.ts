@@ -1,5 +1,7 @@
 // @ts-expect-error: TypeScript does not know the `loader` attribute yet.
 import css from '../../../../node_modules/bootstrap/dist/css/bootstrap.css' with { loader: 'text' };
+// @ts-expect-error: the same.
+import content from '../../../ngxb/src/lib/themes/content.css' with { loader: 'text' };
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -12,7 +14,7 @@ import { WORDS } from './pages-words';
 
 const classesOf = (text: string) =>
   new Set([...text.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, name]) => name.replaceAll('\\', '')));
-const classes = classesOf(css);
+const classes = classesOf(css + content);
 
 describe('pages', () => {
   it.each(PAGES.map((page) => [page.id, page] as const))('%s is complete', async (id, page) => {
@@ -22,14 +24,16 @@ describe('pages', () => {
     expect(new Set(examples.map((example) => example.id)).size).toBe(examples.length);
     for (const { source, title } of examples) expect(source, title).toContain('@Component');
 
-    // Every class is one of Bootstrap's, of its icons or of the example itself.
+    // Every class is one of Bootstrap's, of its icons, of the HTML editor or of the example itself.
     for (const { source } of examples) {
       const names = [...source.matchAll(/\bclass="([^"{]*)"/g)].flatMap(([, text]) =>
         text.split(/\s+/),
       );
       const own = classesOf(source);
       const unknown = names.filter((name) => name && !classes.has(name) && !own.has(name));
-      expect(unknown.filter((name) => !/^bi\b|^nav-overflow-keep$/.test(name))).toEqual([]);
+      expect(unknown.filter((name) => !/^bi\b|^nav-overflow-keep$|^language-/.test(name))).toEqual(
+        [],
+      );
     }
 
     // Every CSS variable in the tables is one of Bootstrap's.
