@@ -1,6 +1,5 @@
-import type { BsPlacement } from '@whiteink/ngxb';
+import type { BsNumerals, BsPlacement } from '@whiteink/ngxb';
 import type { BsCalendarInput } from './calendars/calendar';
-import type { BsNumerals } from './i18n';
 
 /** Interface text that the browser cannot supply. */
 export interface BsDatepickerLabels {

@@ -7,6 +7,7 @@ import {
   BsCalendarHijri,
   BsCalendarJalali,
 } from '@whiteink/ngxb/datepicker';
+import { BsThemeService } from '@whiteink/ngxb/services';
 import { LABELS, Locale } from './labels';
 
 export const THEMES = ['auto', 'light', 'dark'] as const;
@@ -38,7 +39,7 @@ export class DemoSettings {
   private readonly directionality = inject(BsDirectionality);
   private readonly stored = this.read();
 
-  readonly theme = signal<Theme>(THEMES.find((theme) => theme === this.stored['theme']) ?? 'auto');
+  readonly theme = inject(BsThemeService).mode;
   /** What someone chose, which counts more than what an example app comes with. */
   private readonly chosen = signal<Partial<Look>>(readLook(this.stored['look']));
   /** The look of the example app that is open. */
@@ -59,11 +60,9 @@ export class DemoSettings {
   constructor() {
     const root = inject(DOCUMENT).documentElement;
     if (this.stored['dir'] === 'rtl') this.setDir('rtl');
-    effect(() => {
-      const theme = this.theme();
-      if (theme === 'auto') root.removeAttribute('data-bs-theme');
-      else root.setAttribute('data-bs-theme', theme);
-    });
+    // Where the demo kept it before the library had a service for it.
+    const theme = THEMES.find((one) => one === this.stored['theme']);
+    if (theme) this.theme.set(theme);
     effect(() => {
       const { preset, focus } = this.look();
       if (preset === 'none') root.removeAttribute('data-ngxb-theme');
@@ -73,7 +72,6 @@ export class DemoSettings {
     });
     effect(() => {
       const choices = {
-        theme: this.theme(),
         look: this.chosen(),
         calendar: this.calendar().id,
         locale: this.locale(),

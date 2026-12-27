@@ -1524,11 +1524,40 @@ export declare class BsDateStructAdapter extends BsDateAdapter<BsDateStruct> {
     fromModel(value: BsDateStruct | null): null | number;
     toModel(jdn: number): BsDateStruct;
 }
+interface BsDatepickerLabels {
+    calendar: string;
+    previousMonth: string;
+    nextMonth: string;
+    previousYears: string;
+    nextYears: string;
+    chooseMonth: string;
+    chooseYear: string;
+    chooseEndDate: string;
+}
+interface BsDatepickerConfig {
+    calendar?: BsCalendarInput;
+    locale?: string;
+    numerals?: BsNumerals$1;
+    firstDayOfWeek?: number;
+    displayMonths?: number;
+    outsideDays?: 'hidden' | 'visible';
+    secondaryCalendar?: BsCalendarInput;
+    secondaryLocale?: string;
+    placement?: BsPlacement;
+    showOnFocus?: boolean;
+    panelClass?: string;
+    format?: string;
+    labels?: Partial<BsDatepickerLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        datepicker?: BsDatepickerConfig;
+    }
+}
 interface BsI18nContext {
     calendar: BsCalendar;
     locale: string;
 }
-type BsNumerals = 'arab' | 'arabext' | 'latn';
 export declare abstract class BsDatepickerI18n {
     abstract getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', ctx: BsI18nContext): string;
     abstract getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
@@ -1546,37 +1575,6 @@ export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 declare function formatNumber(value: number, locale: string, minimumDigits?: number): string;
-declare function withNumerals(locale: string, numerals: BsNumerals | undefined): string;
-interface BsDatepickerLabels {
-    calendar: string;
-    previousMonth: string;
-    nextMonth: string;
-    previousYears: string;
-    nextYears: string;
-    chooseMonth: string;
-    chooseYear: string;
-    chooseEndDate: string;
-}
-interface BsDatepickerConfig {
-    calendar?: BsCalendarInput;
-    locale?: string;
-    numerals?: BsNumerals;
-    firstDayOfWeek?: number;
-    displayMonths?: number;
-    outsideDays?: 'hidden' | 'visible';
-    secondaryCalendar?: BsCalendarInput;
-    secondaryLocale?: string;
-    placement?: BsPlacement;
-    showOnFocus?: boolean;
-    panelClass?: string;
-    format?: string;
-    labels?: Partial<BsDatepickerLabels>;
-}
-declare module '@whiteink/ngxb' {
-    interface BsConfig {
-        datepicker?: BsDatepickerConfig;
-    }
-}
 export declare abstract class BsDateParserFormatter {
     abstract format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
     abstract parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
@@ -1831,7 +1829,7 @@ interface MonthGrid {
     weeks: DayCell[][];
 }
 declare function buildMonth(calendar: BsCalendar, year: number, month: number, firstDayOfWeek: number): MonthGrid;
-export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, withNumerals as ɵwithNumerals };
+export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, ɵwithNumerals };
 
 // whiteink-ngxb-dialog
 export type BsDialogSize = '2xl' | 'lg' | 'sm' | 'xl';
@@ -3031,7 +3029,6 @@ export declare class BsNavOverflow {
 }
 
 // whiteink-ngxb-number-input
-export type BsNumerals = 'arab' | 'arabext' | 'latn';
 export declare class ɵNumberFormat {
     constructor(locale: string, numerals?: BsNumerals);
     parse(text: string, isPasted?: boolean): null | string;
@@ -3257,6 +3254,7 @@ export declare class BsNumberStep {
         };
     }, {}, never, never, true, never>;
 }
+export type { BsNumerals };
 
 // whiteink-ngxb-otp-input
 export declare class BsOtpInput implements ControlValueAccessor {
@@ -4273,6 +4271,252 @@ export declare class BsSearchInput {
 
 // whiteink-ngxb-select
 export { type BsComboboxConfig, BsComboboxEmpty, type BsComboboxLabels, BsComboboxLoading, BsComboboxTrigger, BsHighlight, BsOption, type BsOptionContext, BsOptionGroup, BsSelect };
+
+// whiteink-ngxb-services
+export type BsLogLevel = 'debug' | 'error' | 'info' | 'warn';
+export interface BsLogEntry {
+    level: BsLogLevel;
+    scope: string;
+    message: string;
+    data: readonly unknown[];
+    time: Date;
+}
+export type BsLogSink = (entry: BsLogEntry) => void;
+export interface BsLogger {
+    debug(message: string, ...data: unknown[]): void;
+    info(message: string, ...data: unknown[]): void;
+    warn(message: string, ...data: unknown[]): void;
+    error(message: string, ...data: unknown[]): void;
+    scope(name: string): BsLogger;
+}
+export declare const bsConsoleSink: BsLogSink;
+export declare class BsLoggerService implements BsLogger {
+    readonly level: import("@angular/core").WritableSignal<"off" | BsLogLevel>;
+    debug(message: string, ...data: unknown[]): void;
+    info(message: string, ...data: unknown[]): void;
+    warn(message: string, ...data: unknown[]): void;
+    error(message: string, ...data: unknown[]): void;
+    scope(name: string): BsLogger;
+    addSink(sink: BsLogSink): () => void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface BsServicesConfig {
+    storagePrefix?: string;
+    titleTemplate?: string;
+    logLevel?: 'off' | BsLogLevel;
+    logSinks?: readonly BsLogSink[];
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        services?: BsServicesConfig;
+    }
+}
+export interface BsStorageOptions {
+    ttlMs?: number;
+}
+export declare class BsStorageArea {
+    constructor(browser: ɵBsBrowser, store: Storage | null, prefix: string);
+    get<T>(key: string): T | null;
+    get<T>(key: string, fallback: T): T;
+    set<T>(key: string, value: T, { ttlMs }?: BsStorageOptions): boolean;
+    has(key: string): boolean;
+    remove(key: string): void;
+    clear(prefix?: string): void;
+    watch<T>(key: string, fallback: T): Signal<T>;
+}
+export declare class BsStorageService extends BsStorageArea {
+    readonly session: BsStorageArea;
+    constructor();
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsClipboardResult {
+    ok: boolean;
+    error?: unknown;
+}
+export interface BsClipboardText extends BsClipboardResult {
+    text: string;
+}
+export declare class BsClipboardService {
+    readonly isSupported: import("@angular/core").Signal<boolean>;
+    readonly lastCopied: import("@angular/core").Signal<null | string>;
+    readonly isCopied: import("@angular/core").Signal<boolean>;
+    constructor();
+    writeText(text: string, { resetAfterMs }?: {
+        resetAfterMs?: number | undefined;
+    }): Promise<BsClipboardResult>;
+    readText(): Promise<BsClipboardText>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsBreakpointService {
+    readonly up: Readonly<Record<BsBreakpoint, Signal<boolean>>>;
+    readonly currentBreakpoint: Signal<'xs' | BsBreakpoint>;
+    readonly isMobile: Signal<boolean>;
+    readonly isTablet: Signal<boolean>;
+    readonly isDesktop: Signal<boolean>;
+    readonly prefersReducedMotion: Signal<boolean>;
+    readonly prefersColorScheme: Signal<"dark" | "light">;
+    readonly viewportSize: Signal<{
+        width: number;
+        height: number;
+    }>;
+    readonly scrollPosition: Signal<{
+        x: number;
+        y: number;
+    }>;
+    matches(query: string): Signal<boolean>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsNetworkService {
+    readonly isOnline: import("@angular/core").Signal<boolean>;
+    readonly effectiveType: import("@angular/core").Signal<null | string>;
+    readonly downlink: import("@angular/core").Signal<null | number>;
+    readonly rtt: import("@angular/core").Signal<null | number>;
+    readonly saveData: import("@angular/core").Signal<boolean | null>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsFullscreenService {
+    readonly isSupported: import("@angular/core").Signal<boolean>;
+    readonly activeElement: import("@angular/core").Signal<Element | null>;
+    readonly isFullscreen: import("@angular/core").Signal<boolean>;
+    enter(element?: HTMLElement): Promise<boolean>;
+    exit(): Promise<void>;
+    toggle(element?: HTMLElement): Promise<boolean>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type BsColorMode = 'auto' | 'dark' | 'light';
+export declare class BsThemeService {
+    readonly mode: import("@angular/core").WritableSignal<BsColorMode>;
+    readonly current: import("@angular/core").Signal<"dark" | "light">;
+    constructor();
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsPageMeta {
+    title?: string;
+    titleTemplate?: null | string;
+    description?: null | string;
+    keywords?: null | readonly string[] | string;
+    ogTitle?: null | string;
+    ogDescription?: null | string;
+    ogImage?: null | string;
+    canonical?: null | string;
+    robots?: null | string;
+}
+export declare class BsTitleMetaService {
+    set(page: BsPageMeta): void;
+    setLang(lang: string, dir?: BsDirection): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsHotkey {
+    keys: string;
+    description?: string;
+    group?: string;
+    allowInInputs?: boolean;
+    preventDefault?: boolean;
+    within?: Element | ElementRef<Element>;
+}
+export interface BsRegisteredHotkey extends BsHotkey {
+    label: string;
+}
+export declare class BsHotkeysService {
+    readonly shortcuts: Signal<readonly BsRegisteredHotkey[]>;
+    constructor();
+    register(hotkey: BsHotkey, run: (event: KeyboardEvent) => void, destroyRef?: DestroyRef | null): () => void;
+    getRegisteredShortcuts(): readonly BsRegisteredHotkey[];
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsScrollOptions {
+    offset?: number;
+    behavior?: ScrollBehavior;
+    container?: HTMLElement;
+}
+export declare class BsScrollService {
+    readonly isLocked: import("@angular/core").Signal<boolean>;
+    constructor();
+    scrollToTop(behavior?: ScrollBehavior, container?: HTMLElement): void;
+    scrollToElement(target: Element | string, { offset, behavior, container }?: BsScrollOptions): boolean;
+    lock(key?: string): void;
+    unlock(key?: string): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsIdleOptions {
+    timeoutMs?: number;
+    syncTabs?: boolean;
+}
+export declare class BsIdleService {
+    readonly isIdle: import("@angular/core").Signal<boolean>;
+    readonly isRunning: import("@angular/core").Signal<boolean>;
+    readonly lastActiveAt: import("@angular/core").Signal<Date>;
+    readonly idleDurationMs: import("@angular/core").Signal<number>;
+    constructor();
+    start({ timeoutMs, syncTabs }?: BsIdleOptions): void;
+    stop(): void;
+    reset(): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsPageVisibilityService {
+    readonly state: import("@angular/core").Signal<DocumentVisibilityState>;
+    readonly isVisible: import("@angular/core").Signal<boolean>;
+    readonly lastHiddenAt: import("@angular/core").Signal<Date | null>;
+    readonly lastVisibleAt: import("@angular/core").Signal<Date | null>;
+    readonly hiddenDurationMs: import("@angular/core").Signal<number>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface BsCsvFileOptions {
+    delimiter?: string;
+    bom?: boolean;
+    headers?: Readonly<Record<string, string>> | readonly string[];
+}
+export declare class BsDownloadService {
+    downloadBlob(blob: Blob, filename: string): void;
+    downloadUrl(url: string, filename?: string): void;
+    downloadJson(data: unknown, filename: string, pretty?: boolean): void;
+    downloadText(content: string, filename: string, mimeType?: string): void;
+    downloadCsv(rows: readonly (object | readonly unknown[])[], filename: string, { bom, ...options }?: BsCsvFileOptions): void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsPrintOptions {
+    title?: string;
+    dir?: 'ltr' | 'rtl';
+    styles?: string;
+}
+export declare class BsPrintService {
+    print(content: Element | TemplateRef<unknown> | string, { title, dir, styles }?: BsPrintOptions): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsNumberFormatOptions extends Intl.NumberFormatOptions {
+    locale?: string;
+    numerals?: BsNumerals;
+}
+export interface BsBytesFormatOptions extends Pick<BsNumberFormatOptions, 'locale' | 'numerals'> {
+    base?: 1000 | 1024;
+    digits?: number;
+}
+export type BsNumberValue = bigint | null | number | undefined;
+export declare class BsNumberFormatService {
+    formatNumber(value: BsNumberValue, options?: BsNumberFormatOptions): string;
+    formatCurrency(value: BsNumberValue, currency: string, options?: BsNumberFormatOptions): string;
+    formatPercent(value: BsNumberValue, options?: BsNumberFormatOptions): string;
+    formatCompact(value: BsNumberValue, options?: BsNumberFormatOptions): string;
+    formatBytes(bytes: null | number | undefined, { locale, numerals, base, digits }?: BsBytesFormatOptions): string;
+    convertDigits(text: string, numerals: BsNumerals): string;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsBroadcastService {
+    send<T>(channel: string, payload: T): void;
+    on<T>(channel: string): Observable<T>;
+    toSignal<T>(channel: string, initialValue: T): Signal<T>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsEventMap {
+}
+export declare class BsEventBusService {
+    constructor();
+    emit<K extends keyof BsEventMap>(key: K, payload: BsEventMap[K]): void;
+    on<K extends keyof BsEventMap>(key: K, destroyRef?: DestroyRef | null): Observable<BsEventMap[K]>;
+    once<K extends keyof BsEventMap>(key: K, destroyRef?: DestroyRef | null): Observable<BsEventMap[K]>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export type { BsCsvFileOptions, BsServicesConfig };
 
 // whiteink-ngxb-skeleton
 export type BsSkeletonShape = 'card' | 'circle' | 'rect' | 'text';
@@ -6472,6 +6716,7 @@ export interface ɵShortcut {
 export declare class ɵBsInnerField {
     static ɵdir: i0.ɵɵDirectiveDeclaration<ɵBsInnerField, "[bsInnerField]", never, {}, {}, never, never, true, never>;
 }
+export type BsNumerals = 'arab' | 'arabext' | 'latn';
 export interface ɵTimeParts {
     days: number;
     hours: number;

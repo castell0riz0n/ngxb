@@ -29,6 +29,7 @@
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
     "bootstrap": "6.0.0-alpha.2",
     "rxjs": "^7.4.0"
   },
@@ -83,6 +84,7 @@
     "./scrollspy": "./src/lib/scrollspy/public-api.ts",
     "./search-input": "./src/lib/search-input/public-api.ts",
     "./select": "./src/lib/select/public-api.ts",
+    "./services": "./src/lib/services/public-api.ts",
     "./skeleton": "./src/lib/skeleton/public-api.ts",
     "./sortable": "./src/lib/sortable/public-api.ts",
     "./sparkline": "./src/lib/sparkline/public-api.ts",

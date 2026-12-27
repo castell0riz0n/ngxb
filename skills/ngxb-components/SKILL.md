@@ -470,6 +470,14 @@ Settings: `provideBsConfig({ searchInput: … })`, a `BsSearchInputConfig`.
 | `BsOption` | `ng-template[bsOption]` | `bsOption` |  |
 | `BsOptionGroup` | `ng-template[bsOptionGroup]` |  |  |
 
+## @whiteink/ngxb/services
+
+Services for the browser and the app: storage, theme, clipboard, breakpoints, network, full screen, title and meta, shortcuts, scrolling, idle, visibility, downloads, print, numbers, logs, other tabs and events.
+
+Settings: `provideBsConfig({ services: … })`, a `BsServicesConfig`.
+
+Also: `BsBreakpointService`, `BsBroadcastService`, `BsClipboardService`, `BsDownloadService`, `BsEventBusService`, `BsFullscreenService`, `BsHotkeysService`, `BsIdleService`, `BsLoggerService`, `BsNetworkService`, `BsNumberFormatService`, `BsPageVisibilityService`, `BsPrintService`, `BsScrollService`, `BsStorageService`, `BsThemeService`, `BsTitleMetaService`, `BsStorageArea`, `bsConsoleSink`.
+
 ## @whiteink/ngxb/skeleton
 
 `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading.

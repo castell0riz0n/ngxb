@@ -45,6 +45,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/scrollspy`      | Marks the link to the section that is being read                                                                            |
 | `@whiteink/ngxb/search-input`   | `<bs-search-input>` and `input[bsSearchInput]`: a search that waits for a pause, with a shortcut                            |
 | `@whiteink/ngxb/select`         | `<bs-select>`: one value from a list, with groups and a search in the menu                                                  |
+| `@whiteink/ngxb/services`       | Services for the browser and the app: storage, theme, clipboard, breakpoints, network, full screen, title and meta, shortcuts, scrolling, idle, visibility, downloads, print, numbers, logs, other tabs and events |
 | `@whiteink/ngxb/skeleton`       | `bs-skeleton` and rows for tables: gray shapes that stand where something is still loading                                  |
 | `@whiteink/ngxb/sortable`       | `[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard   |
 | `@whiteink/ngxb/sparkline`     | `<bs-sparkline>`: how numbers went on, as a line or as bars, in the height of a text                                        |

@@ -334,6 +334,16 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
       },
     ],
   },
+  {
+    title: 'Toolkit',
+    pages: [
+      {
+        id: 'services',
+        title: 'Services',
+        load: () => import('./pages/services/page').then((module) => module.PAGE),
+      },
+    ],
+  },
 ];
 
 /** Pages about something else than one entry point of the library. */

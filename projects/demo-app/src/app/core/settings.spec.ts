@@ -65,12 +65,13 @@ describe('DemoSettings', () => {
     settings.choose({ focus: 'fill' });
     TestBed.tick();
     expect(JSON.parse(localStorage.getItem('ngxb-demo')!)).toEqual({
-      theme: 'light',
       look: { focus: 'fill' },
       calendar: 'hebrew',
       locale: 'he',
       dir: 'rtl',
     });
+    TestBed.resetTestingModule();
+    expect(start().theme()).toBe('light');
   });
 
   it.each([
