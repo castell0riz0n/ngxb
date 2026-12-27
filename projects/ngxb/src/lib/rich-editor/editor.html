@@ -38,6 +38,56 @@
                   <bs-tool-icon [path]="icons['phone']" />
                 </button>
               }
+            } @else if (tool === 'table' && isActive(tool)) {
+              <button
+                type="button"
+                class="btn-icon btn-text theme-secondary btn-sm active"
+                [title]="labels.tools.table"
+                [disabled]="!can(tool)"
+                [attr.aria-label]="labels.tools.table"
+                [bsMenuToggle]="tableMenu"
+              >
+                <bs-tool-icon [path]="icons[tool]" [font]="config.icons?.table" />
+              </button>
+              <div bsMenu #tableMenu="bsMenu">
+                @for (group of tableActions; track $index) {
+                  @if ($index) {
+                    <hr class="menu-divider" />
+                  }
+                  @for (action of group; track action) {
+                    <button
+                      type="button"
+                      class="menu-item"
+                      [disabled]="!can(tool, action)"
+                      (click)="run(tool, action)"
+                    >
+                      {{ labels.table[action] }}
+                    </button>
+                  }
+                }
+              </div>
+            } @else if (tool === 'table') {
+              <button
+                type="button"
+                class="btn-icon btn-text theme-secondary btn-sm"
+                placement="bottom"
+                #popover="bsPopover"
+                [bsPopover]="picker"
+                [popoverTitle]="labels.tools.table"
+                [title]="labels.tools.table"
+                [class.disabled]="!can(tool)"
+                [disabled]="!can(tool)"
+                [attr.aria-label]="labels.tools.table"
+                (shown)="focusPicker()"
+              >
+                <bs-tool-icon [path]="icons[tool]" [font]="config.icons?.table" />
+              </button>
+              <ng-template #picker>
+                <bs-table-picker
+                  [labels]="labels"
+                  (chosen)="popover.close(); run(tool, $event.rows + 'x' + $event.columns)"
+                />
+              </ng-template>
             } @else if (choices) {
               <button
                 type="button"

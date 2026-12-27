@@ -1,7 +1,9 @@
 import { baseKeymap } from 'prosemirror-commands';
 import { history } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
+import type { Node } from 'prosemirror-model';
 import { Plugin, PluginKey, Transaction } from 'prosemirror-state';
+import { tableEditing } from 'prosemirror-tables';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import { KEYMAP } from './commands';
 import {
@@ -12,6 +14,7 @@ import {
   needsLineAfter,
   wrongDirs,
 } from './html';
+import { TABLE_KEYMAP } from './tables';
 import type { BsRichEditorDir } from './types';
 
 /** Keeps the rules of the document, whatever has changed it. */
@@ -35,7 +38,7 @@ const keepRules = (dir: () => BsRichEditorDir) =>
 
 /**
  * With `dir="auto"`, browsers put the caret of an empty line on the left. There it goes on as the
- * line before, or as the page.
+ * line before, or as the page. An empty cell goes on as its table.
  */
 const guessDirection = (pageDir: () => string) =>
   new Plugin({
@@ -43,15 +46,20 @@ const guessDirection = (pageDir: () => string) =>
       decorations: ({ doc }) => {
         const found: Decoration[] = [];
         let last: string | null = null;
+        const draw = (node: Node, pos: number, direction: string) =>
+          found.push(
+            Decoration.node(pos, pos + node.nodeSize, { style: `direction: ${direction}` }),
+          );
         doc.forEach((node, pos) => {
           const text = node.textContent;
           const { dir } = node.attrs;
-          if (dir === 'auto' && !text && !node.isAtom)
-            found.push(
-              Decoration.node(pos, pos + node.nodeSize, {
-                style: `direction: ${last ?? pageDir()}`,
-              }),
-            );
+          if (dir === 'auto' && !text && !node.isAtom) draw(node, pos, last ?? pageDir());
+          if (node.type.name === 'table')
+            node.descendants((cell, at) => {
+              if (cell.type.spec['tableRole'] === 'row') return true;
+              if (cell.attrs['dir'] === 'auto' && !cell.textContent) draw(cell, pos + 1 + at, dir);
+              return false;
+            });
           last = (dir === 'auto' ? directionOf(text) : dir) ?? last;
         });
         return DecorationSet.create(doc, found);
@@ -117,7 +125,9 @@ export interface PluginOptions {
 
 export const pluginsOf = ({ dir, pageDir, placeholder }: PluginOptions): Plugin[] => [
   history(),
+  keymap(TABLE_KEYMAP),
   keymap(KEYMAP),
+  tableEditing(),
   keymap(baseKeymap),
   keepRules(dir),
   guessDirection(pageDir),

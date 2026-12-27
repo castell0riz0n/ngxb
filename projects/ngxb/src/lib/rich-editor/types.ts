@@ -35,6 +35,7 @@ export type BsRichEditorTool =
   | 'codeBlock'
   | 'rule'
   | 'link'
+  | 'table'
   | 'dirLtr'
   | 'dirRtl'
   | 'dirAuto'
@@ -44,6 +45,24 @@ export type BsRichEditorTool =
   | 'insertMark'
   | 'mode'
   | 'fullscreen';
+
+/** What can be done with the table at the caret. `ltr` and `rtl` say on which side it begins. */
+export type BsRichEditorTableAction =
+  | 'rowBefore'
+  | 'rowAfter'
+  | 'columnBefore'
+  | 'columnAfter'
+  | 'merge'
+  | 'split'
+  | 'headerRow'
+  | 'headerColumn'
+  | 'ltr'
+  | 'rtl'
+  | 'lineBefore'
+  | 'lineAfter'
+  | 'deleteRow'
+  | 'deleteColumn'
+  | 'deleteTable';
 
 export type BsRichEditorPreset = 'minimal' | 'standard' | 'full';
 
@@ -87,6 +106,13 @@ export interface BsRichEditorLabels {
   plainHighlight: string;
   /** Signs that cannot be seen: the half-space of Persian, and two that set a direction. */
   marks: Record<'zwnj' | 'lrm' | 'rlm', string>;
+  /** What can be done with a table. */
+  table: Record<BsRichEditorTableAction, string>;
+  rows: string;
+  columns: string;
+  insert: string;
+  /** For screen readers, after a change of a table. */
+  tableSize: (rows: string, columns: string) => string;
   address: string;
   newTab: string;
   apply: string;
