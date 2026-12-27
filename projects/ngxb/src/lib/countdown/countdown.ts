@@ -129,6 +129,8 @@ const UNITS = [
     :host {
       display: inline-block;
       font-variant-numeric: tabular-nums;
+      /* Some fonts move two ones closer together, also when all digits are equally wide. */
+      font-kerning: none;
     }
     :host(:is(.is-warning, .is-danger):not([data-ngxb-appearance='unstyled'])) {
       color: var(--ngxb-countdown-color, var(--bs-theme-fg-emphasis));

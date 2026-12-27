@@ -11,6 +11,10 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `locale` in `provideBsConfig`, how numbers and dates are written, unless a section has its own `locale`. Without it, `LOCALE_ID` counts.
 - Fixed: in Safari, the newest of many toasts is not cut off at the end of the window.
 - Fixed: a submenu that opens while its menu still grows is no longer a few pixels off.
+- Fixed: a dialog or drawer that is opened again just as it has faded out has the focus again.
+- Fixed: a countdown keeps its width in fonts such as Arial, which move two ones closer together.
+- Fixed: a menu of the menubar whose item comes later no longer writes an error into the console.
+- Fixed: a context menu that is open when the app goes no longer listens to scrolling.
 - Fixed: the fields inside comboboxes, uploads, amounts, ranges and other components have an `id`, so Chrome and Edge no longer write that they need one.
 - New: `ng add @whiteink/ngxb`. It installs Bootstrap, adds its CSS, and writes the direction, the calendar, the language and the theme that you choose. It can run again.
 - New: `ng generate @whiteink/ngxb:form`, a component with a form to start from.

@@ -158,7 +158,13 @@ export abstract class ɵDialogBase<R = unknown> {
     }
     element.classList.remove('hiding');
     element.inert = false;
-    if (this.phase === 'hiding') this.lastFocused?.focus({ preventScroll: true });
+    if (this.phase === 'hiding') {
+      // Once it has faded out, it is hidden until the next frame, and nothing hidden takes focus.
+      for (const animation of element.getAnimations?.() ?? []) {
+        if ((animation as CSSTransition).transitionProperty === 'visibility') animation.finish();
+      }
+      this.lastFocused?.focus({ preventScroll: true });
+    }
     this.phase = 'open';
     this.afterTransitions(() => this.shown.emit());
   }

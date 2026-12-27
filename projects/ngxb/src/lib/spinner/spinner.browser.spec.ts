@@ -153,9 +153,7 @@ describe('BsSpinnerService', () => {
     page.host.spinner.show();
     await page.settle();
     const overlay = global();
-    // A busy WebKit sometimes draws nothing for longer than the usual second.
-    const isThere = () =>
-      vi.waitFor(() => expect(getComputedStyle(overlay).opacity).toBe('1'), 10_000);
+    const isThere = () => vi.waitFor(() => expect(getComputedStyle(overlay).opacity).toBe('1'));
     // Until it is there, it has nothing to fade.
     await isThere();
     page.host.spinner.hide();

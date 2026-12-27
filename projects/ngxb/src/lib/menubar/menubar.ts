@@ -189,7 +189,8 @@ export class BsMenubarMenu {
     afterRenderEffect({
       // Before Angular Aria moves focus into it, in `write`.
       earlyRead: () => {
-        const isVisible = aria.visible();
+        // Without an item that opens it, Angular Aria takes it for visible.
+        const isVisible = !!aria.parent() && aria.visible();
         untracked(() => {
           if (isVisible && !this.isShown) this.show();
           else if (!isVisible && this.isShown) this.hide();

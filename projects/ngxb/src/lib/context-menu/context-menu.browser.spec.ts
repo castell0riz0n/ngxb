@@ -142,7 +142,7 @@ describe('context menu', () => {
     expect(focused()).toContain('Edit');
     await page.click(itemWith('Edit'));
     expect(page.host.log).toEqual(['edit Budget']);
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
   });
 
   it('is only one, of the innermost element', async () => {
@@ -238,16 +238,26 @@ describe('context menu', () => {
     await rightClick(page, '#items');
     await page.press('{Escape}');
     expect(document.activeElement).toBe(el('#template'));
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
 
     await rightClick(page, '#items');
     await page.clickAt(900, 500);
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
 
     await rightClick(page, '#items');
     window.scrollTo(0, 100);
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
     window.scrollTo(0, 0);
+  });
+
+  it('leaves nothing behind when the app goes while it is open', async () => {
+    const page = await Page.open(Host);
+    await rightClick(page, '#items');
+    const warn = vi.spyOn(console, 'warn');
+    TestBed.resetTestingModule();
+    document.dispatchEvent(new Event('scroll'));
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it('takes a template, with the data, checks and submenus in submenus', async () => {
@@ -262,7 +272,7 @@ describe('context menu', () => {
     expect(focused()).toBe('Deepest');
     await page.press('{Enter}');
     expect(page.host.log).toEqual(['deepest']);
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
   });
 
   it('opens when a finger rests, and does not click when it lets go', async () => {
@@ -299,7 +309,7 @@ describe('context menu', () => {
     await rightClick(page, '#items');
     expect(menu().classList).toContain('bs-sheet');
     await page.press('{Escape}');
-    await expect.poll(() => el('bs-context-menu')).toBeNull();
+    await vi.waitFor(() => expect(el('bs-context-menu')).toBeNull());
   });
 
   it('is accessible', async () => {

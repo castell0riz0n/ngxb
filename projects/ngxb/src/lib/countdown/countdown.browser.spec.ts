@@ -176,6 +176,20 @@ describe('bs-countdown', () => {
     expect(widths.size).toBe(1);
   });
 
+  it('never changes its width in a font that moves two ones closer together', async () => {
+    const page = await Page.open(Host, (host) => {
+      host.autoStart.set(false);
+      host.duration.set(60_000);
+    });
+    host().style.fontFamily = "Arial, 'Liberation Sans'";
+    expect(text()).toBe('01:00');
+    const { width } = host().getBoundingClientRect();
+    page.host.duration.set(71_000);
+    await page.settle();
+    expect(text()).toBe('01:11');
+    expect(host().getBoundingClientRect().width).toBeCloseTo(width, 1);
+  });
+
   it.each(['inline', 'cards', 'bar', 'ring'] as const)('is accessible: %s', async (layout) => {
     const page = await Page.open(Host, (host) => {
       host.layout.set(layout);

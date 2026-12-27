@@ -304,6 +304,21 @@ describe('dialog[bsDialog]', () => {
     expect(document.activeElement).toBe(el('#pick'));
   });
 
+  it('has the focus again when it is opened again as it has just faded out', async () => {
+    const page = await start();
+    await shown(page);
+    el('#pick').focus();
+    page.host.open.set(false);
+    await page.settle();
+    await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
+    // All in one go, before the dialog can tell that the fade is over.
+    for (const animation of dialog().getAnimations()) animation.finish();
+    page.host.open.set(true);
+    TestBed.tick();
+    expect(dialog().open).toBe(true);
+    expect(document.activeElement).toBe(el('#pick'));
+  });
+
   it('asks anew after it was closed and opened while a question was open', async () => {
     const answers: ((answer: boolean) => void)[] = [];
     const ask = vi.fn(() => new Promise<boolean>((resolve) => answers.push(resolve)));

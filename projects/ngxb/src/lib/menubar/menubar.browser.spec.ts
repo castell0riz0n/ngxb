@@ -305,7 +305,10 @@ describe('[bsMenubar]', () => {
     class Later {
       readonly allowed = signal(false);
     }
+    const error = vi.spyOn(console, 'error');
     const page = await Page.open(Later);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
     page.host.allowed.set(true);
     await page.settle();
     el('#file').focus();

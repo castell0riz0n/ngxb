@@ -65,7 +65,7 @@ const active = () => {
   expect([...document.querySelectorAll('[aria-current="location"]')]).toEqual(links);
   return links.map((link) => link.textContent);
 };
-const until = (check: () => void) => vi.waitFor(check, { timeout: 4000 });
+const until = (check: () => void) => vi.waitFor(check);
 const scrollTo = async (top: number) => {
   el('#pane').scrollTo({ top, behavior: 'instant' });
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
