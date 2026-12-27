@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
+## Unreleased
+
+- Fixed: in a data grid whose head stays in view, a row that gets focus as soon as the grid is there is no longer hidden under the head.
+
 ## 1.2.0, 2026-12-27
 
 - New: `@whiteink/ngxb/services`, sixteen services for what nearly every app needs from the browser: storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, and an event bus.

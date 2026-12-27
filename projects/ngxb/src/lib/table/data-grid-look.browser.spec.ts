@@ -146,6 +146,23 @@ describe('how bs-data-grid looks', () => {
     }
   });
 
+  it('knows how high the head is before the browser tells of sizes', async () => {
+    // A busy one tells late, and what had focus by then stayed under the head.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    await Page.open(Host, (host) => host.stickyHeader.set(true));
+    const { height } = box(el('thead'));
+    expect(height).toBeGreaterThan(20);
+    expect(parseFloat(getComputedStyle(scroller()).scrollPaddingTop)).toBeCloseTo(height, 0);
+  });
+
   it.each(['ltr', 'rtl'] as const)('keeps columns in view at both sides, %s', async (dir) => {
     const page = await Page.open(Host, (host) => {
       host.dir.set(dir);
