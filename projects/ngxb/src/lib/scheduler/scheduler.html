@@ -212,7 +212,7 @@
                 [disabled]="!views().includes('day')"
                 (click)="openDay(column.jdn)"
               >
-                <span class="visually-hidden">{{ column.label }}</span>
+                <span class="visually-hidden">{{ column.heading }}</span>
                 <span aria-hidden="true">{{ column.name }}</span>
                 <span class="number" aria-hidden="true">{{ column.text }}</span>
                 @if (column.secondary) {

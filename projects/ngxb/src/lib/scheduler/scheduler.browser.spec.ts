@@ -525,7 +525,8 @@ describe('scheduler', () => {
     ).toEqual([cellOf(22), cellOf(22).querySelector('div')]);
     expect(day(31)).toBe('311031');
     expect(document.querySelector('.month')!.textContent).toContain('30 other');
-    // The name has the whole date, and not the small number of the second calendar.
+    // Both dates are in full in the name, and not only their numbers side by side.
+    expect(cellOf(22).ariaLabel).toBe('Tuesday 22 December 2026, Tuesday 1 Dey 1405');
     await expectAccessible(['label-content-name-mismatch']);
     await page.click('#on');
     expect(el('h2').textContent).toBe('January 2027');
@@ -533,6 +534,7 @@ describe('scheduler', () => {
     expect(document.querySelectorAll('.month small').length).toBeGreaterThan(27);
     expect(document.querySelector('.month')!.textContent).toContain(' today');
     await page.click('#week');
+    expect(el('.scheduler, bs-scheduler').textContent).toMatch(/December 2026, \w+ \d+ Dey 1405/);
     expect(getComputedStyle(el('.now')).borderBlockStartColor).toBe('rgb(1, 2, 3)');
     expect(getComputedStyle(el('.column.today')).backgroundColor).toBe('rgb(4, 5, 6)');
   });

@@ -44,7 +44,7 @@ const SHIPS = ['Aurora', 'Blue Heron', 'Caspian Star', 'Dolfin', 'Ester', 'Fjord
         <ng-container bsColumn="hours" header="Hours" type="number" sortable [cellClass]="long" />
       </bs-data-grid>
     </div>
-    <pre class="mt-3 mb-0"><code>{{ css() }}</code></pre>
+    <pre class="mt-3 mb-0" tabindex="0"><code>{{ css() }}</code></pre>
   `,
   styles: `
     .ledger {
