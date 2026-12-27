@@ -68,12 +68,12 @@ class Host {
 const container = () => el('.toast-container');
 const shown = () => [...document.querySelectorAll<HTMLElement>('.toast.show')];
 const texts = () => shown().map((toast) => toast.textContent?.trim());
-/** Until they have come in. */
+/** Until they have come in. Many at once take WebKit on GitHub's computers more than a second. */
 const arrived = () =>
   vi.waitFor(() => {
     expect(shown().every((toast) => toast.classList.contains('bs-toast-shown'))).toBe(true);
     expect(shown().flatMap((toast) => toast.getAnimations())).toEqual([]);
-  });
+  }, 10_000);
 const closeButton = () => el('.toast .btn-close');
 
 describe('BsToastService', () => {
