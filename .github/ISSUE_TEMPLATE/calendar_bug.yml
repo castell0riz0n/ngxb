@@ -1,0 +1,41 @@
+name: A wrong date
+description: A calendar, a time zone or a number is wrong.
+labels: [bug]
+body:
+  - type: dropdown
+    id: calendar
+    attributes:
+      label: Calendar
+      options: [Gregorian, Jalali, Hijri, Hebrew, My own]
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where do you see it?
+      placeholder: '@whiteink/ngxb/datepicker, scheduler, timeline, datetime or pipes'
+    validations:
+      required: true
+  - type: textarea
+    id: dates
+    attributes:
+      label: Which date does it show, and which one is right?
+      description: Please also give the Gregorian date, and where the right one comes from. Hijri is the tabular calendar, which can differ by a day from announced dates. There is an offset for that.
+      placeholder: 2026-03-20 shows 30 Esfand 1404. It should be 29 Esfand.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: The locale, the time zone of the computer and of the component, and the value that you give it.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: NGXB 1.1.0, Angular 22.3.4, Chrome 138 on Windows 11
+    validations:
+      required: true

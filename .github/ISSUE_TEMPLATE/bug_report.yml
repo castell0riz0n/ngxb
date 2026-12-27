@@ -43,7 +43,5 @@ body:
     attributes:
       label: Does it depend on one of these?
       options:
-        - label: Right to left
-        - label: A calendar other than the Gregorian one
         - label: Rendering on a server
-        - label: The keyboard or a screen reader
+        - label: A phone or tablet

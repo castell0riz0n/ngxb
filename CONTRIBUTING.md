@@ -84,6 +84,19 @@ npm run test:e2e
 - `check:ai` fails when `ngxb-manifest.json` is out of date. Run `npm run generate:ai-manifest` and commit what it writes.
 - GitHub also compares screenshots, in `e2e/screens`. If something should look different, run `npm run test:e2e:update`, look at the new pictures and commit them. It needs Docker. Without it, say so in the pull request, and we do it.
 
+### A new version
+
+For maintainers. [release.yml](.github/workflows/release.yml) publishes what a tag names:
+
+1. Set `version` in `projects/ngxb/package.json`, and give "Unreleased" in `CHANGELOG.md` that number and the date.
+2. Run `npm run build:lib` and `npm run generate:ai-manifest`, and merge that into `main`.
+3. Try it: start the workflow Release by hand. It runs all checks, packs the library and shows the notes, and publishes nothing.
+4. Push the tag, such as `v1.2.0`. When all checks pass, it goes to npm with a proof of where it was built, and to the releases of GitHub with its part of the changelog.
+
+A version such as `2.0.0-beta.1` goes to the channel `beta`, so `npm install` does not give it to anyone who has not asked for it.
+
+There is no token to keep. npm trusts the workflow instead, which has to be set up once: on npmjs.com, in the settings of the package, under Trusted publishing, choose GitHub Actions with `castell0riz0n`, `ngxb` and `release.yml`, and allow `npm publish`. Do it shortly before a release: npm forgets it if nothing is published within two days.
+
 ## Licence
 
 What you contribute is under the [MIT licence](LICENSE) of this project.

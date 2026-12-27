@@ -5,12 +5,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Before a version is published, see release.yml.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,12 +33,18 @@ jobs:
       - run: npm run check:api
       - run: npm run check:ai
       - run: npm run test:schematics
+      - run: node --test scripts/release.test.mjs
       - run: npm run test:smoke
 
   demo:
     # Free in a public repository. In a private one it would cost, so it does not run there.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    # Its letters are those of the screenshots in e2e/screens. The version is that of Playwright in
+    # package-lock.json: change both, and take the screenshots again with test:e2e:update.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,11 +52,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run build:lib
       - run: npm run build:demo
       - run: npm run test:demo
       - run: npm run check:server
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: e2e-report
+          path: |
+            tmp/e2e-report
+            tmp/e2e
+          if-no-files-found: ignore
 
   components:
     # Free in a public repository. In a private one it would cost, so it does not run there.

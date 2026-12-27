@@ -47,3 +47,4 @@ Thumbs.db
 
 # npm pack
 *.tgz
+release-notes.md
