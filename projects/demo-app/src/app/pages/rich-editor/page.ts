@@ -82,6 +82,8 @@ export const PAGE: DemoPage = {
               columns: 'ستون‌ها',
               insert: 'درج',
               tableSize: (rows, columns) => `${rows} سطر، ${columns} ستون`,
+              selection: 'متن برگزیده',
+              dirBadges: { ltr: 'چپ', rtl: 'راست', auto: 'خودکار' },
               address: 'نشانی',
               newTab: 'باز شدن در زبانه تازه',
               apply: 'اعمال',

@@ -2,6 +2,8 @@ import type { BsRichEditorColor, BsRichEditorLabels, BsRichEditorLanguage } from
 
 export const LABELS: BsRichEditorLabels = {
   toolbar: 'Formatting',
+  selection: 'Selection',
+  dirBadges: { ltr: 'LTR', rtl: 'RTL', auto: 'Auto' },
   tools: {
     undo: 'Undo',
     redo: 'Redo',

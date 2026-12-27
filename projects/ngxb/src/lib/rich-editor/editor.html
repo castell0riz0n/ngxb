@@ -115,26 +115,10 @@
                 </div>
               </div>
             } @else {
-              @let isOn = tool === 'fullscreen' ? fullscreen() : !!isActive(tool);
-              <button
-                type="button"
-                class="btn-icon btn-text theme-secondary btn-sm"
-                [class.disabled]="!can(tool)"
-                [class.active]="isOn"
-                [title]="titleOf(tool, labels.tools[tool])"
-                [attr.aria-label]="labels.tools[tool]"
-                [attr.aria-disabled]="!can(tool) || null"
-                [attr.aria-pressed]="isToggle(tool) ? isOn : null"
-                [attr.aria-keyshortcuts]="keysOf(tool)"
-                (mousedown)="$event.preventDefault()"
-                (click)="run(tool)"
-              >
-                <bs-tool-icon
-                  [class.is-directed]="directed.includes(tool)"
-                  [path]="icons[tool === 'fullscreen' && isOn ? 'fullscreenExit' : tool]"
-                  [font]="config.icons?.[tool]"
-                />
-              </button>
+              <ng-container
+                [ngTemplateOutlet]="plain"
+                [ngTemplateOutletContext]="{ $implicit: tool }"
+              />
             }
           }
         </div>
@@ -156,7 +140,11 @@
     [style.min-block-size]="minHeight()"
     [style.max-block-size]="maxHeight() || null"
   >
-    <bs-rich-editor-surface class="text" [hidden]="!isReady() || mode() !== 'wysiwyg'" />
+    <bs-rich-editor-surface
+      class="text"
+      [class.has-badges]="dirBadges()"
+      [hidden]="!isReady() || mode() !== 'wysiwyg'"
+    />
     @if (mode() === 'source') {
       <textarea
         #source
@@ -226,4 +214,41 @@
     </div>
   }
 </div>
+<div
+  [bsFloat]="isSelecting() ? spot : null"
+  [placement]="menuPlacement()"
+  (dismissed)="onMenuDismissed($event)"
+  (focusout)="onMenuBlur($event)"
+>
+  @if (isSelecting()) {
+    <div bsTools class="tools is-small" [attr.aria-label]="labels.selection">
+      @for (tool of selectionTools; track tool) {
+        <ng-container [ngTemplateOutlet]="plain" [ngTemplateOutletContext]="{ $implicit: tool }" />
+      }
+    </div>
+  }
+</div>
+<ng-template #plain let-name>
+  @let tool = toolOf(name);
+  @let isOn = tool === 'fullscreen' ? fullscreen() : !!isActive(tool);
+  <button
+    type="button"
+    class="btn-icon btn-text theme-secondary btn-sm"
+    [class.disabled]="!can(tool)"
+    [class.active]="isOn"
+    [title]="titleOf(tool, labels.tools[tool])"
+    [attr.aria-label]="labels.tools[tool]"
+    [attr.aria-disabled]="!can(tool) || null"
+    [attr.aria-pressed]="isToggle(tool) ? isOn : null"
+    [attr.aria-keyshortcuts]="keysOf(tool)"
+    (mousedown)="$event.preventDefault()"
+    (click)="run(tool)"
+  >
+    <bs-tool-icon
+      [class.is-directed]="directed.includes(tool)"
+      [path]="icons[tool === 'fullscreen' && isOn ? 'fullscreenExit' : tool]"
+      [font]="config.icons?.[tool]"
+    />
+  </button>
+</ng-template>
 <span hidden [id]="keysId">{{ labels.keys }}</span>

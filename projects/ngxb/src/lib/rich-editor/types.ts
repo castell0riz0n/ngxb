@@ -107,11 +107,15 @@ export interface BsRichEditorNode {
 
 export interface BsRichEditorLabels {
   toolbar: string;
+  /** Of the small menu over selected words. */
+  selection: string;
   tools: Record<BsRichEditorTool, string>;
   /** 0 is a paragraph. */
   heading: (level: number) => string;
   modes: Record<BsRichEditorMode, string>;
   dirs: Record<BsRichEditorDir, string>;
+  /** Short, for `dirBadges`. */
+  dirBadges: Record<BsRichEditorDir, string>;
   /** Shows the preview as wide as a phone. */
   phone: string;
   /** Code without a language. */

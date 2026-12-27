@@ -35,6 +35,29 @@ bs-rich-editor-surface {
       display: none;
     }
   }
+  &.text.has-badges {
+    padding-inline-start: 3.25rem;
+  }
+  [data-dir-badge] {
+    position: relative;
+  }
+  [data-dir-badge]::after {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    left: -2.75rem;
+    font: 400 0.625rem/1 var(--bs-font-mono);
+    color: var(--bs-fg-2);
+    pointer-events: none;
+    content: attr(data-dir-badge) / '';
+  }
+  &:dir(rtl) > [data-dir-badge]::after {
+    right: -2.75rem;
+    left: auto;
+  }
+  /* It cuts off what is beside it. */
+  .table-responsive[data-dir-badge]::after {
+    position: static;
+  }
   .is-empty::before {
     float: inline-start;
     block-size: 0;
@@ -95,7 +118,7 @@ bs-rich-editor-surface {
     vertical-align: middle;
     color: var(--bs-fg-2);
     border: 1px dashed var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
+    border-radius: var(--bs-radius-5);
     img {
       max-block-size: 10rem;
       object-fit: contain;

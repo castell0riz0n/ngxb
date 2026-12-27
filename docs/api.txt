@@ -4669,10 +4669,12 @@ export interface BsRichEditorNode {
 }
 export interface BsRichEditorLabels {
     toolbar: string;
+    selection: string;
     tools: Record<BsRichEditorTool, string>;
     heading: (level: number) => string;
     modes: Record<BsRichEditorMode, string>;
     dirs: Record<BsRichEditorDir, string>;
+    dirBadges: Record<BsRichEditorDir, string>;
     phone: string;
     plainCode: string;
     noColor: string;
@@ -4756,6 +4758,8 @@ export declare class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
     readonly defaultDir: import("@angular/core").InputSignal<BsRichEditorDir>;
     readonly colors: import("@angular/core").InputSignal<readonly BsRichEditorColor[]>;
     readonly highlights: import("@angular/core").InputSignal<readonly BsRichEditorColor[]>;
+    readonly bubbleMenu: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dirBadges: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly accept: import("@angular/core").InputSignal<string>;
     readonly isEmpty: import("@angular/core").Signal<boolean>;
     readonly activeDir: import("@angular/core").Signal<BsRichEditorDir | null>;
@@ -4806,6 +4810,16 @@ export declare class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
         };
         "highlights": {
             "alias": "highlights";
+            "required": false;
+            "isSignal": true;
+        };
+        "bubbleMenu": {
+            "alias": "bubbleMenu";
+            "required": false;
+            "isSignal": true;
+        };
+        "dirBadges": {
+            "alias": "dirBadges";
             "required": false;
             "isSignal": true;
         };
