@@ -7,7 +7,7 @@ import { BsSkeletonRow } from '@whiteink/ngxb/skeleton';
   imports: [BsSkeletonRow, FormsModule],
   template: `
     <label class="d-flex gap-2 mb-4">
-      <input type="checkbox" class="check" [(ngModel)]="isLoading" />
+      <input name="isLoading" type="checkbox" class="check" [(ngModel)]="isLoading" />
       Loading
     </label>
     <table class="table" [attr.aria-busy]="isLoading()">

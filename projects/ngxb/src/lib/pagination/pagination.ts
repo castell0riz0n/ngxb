@@ -8,7 +8,7 @@ import {
   model,
   numberAttribute,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵBsInnerField, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsNumberInput } from '@whiteink/ngxb/number-input';
 
 export interface BsPaginationLabels {
@@ -83,7 +83,7 @@ function numbersAround(page: number, pages: number, max: number): number[] {
 @Component({
   selector: 'bs-pagination',
   exportAs: 'bsPagination',
-  imports: [BsNumberInput],
+  imports: [ɵBsInnerField, BsNumberInput],
   template: `
     <div class="all">
       @if (summary()) {
@@ -122,7 +122,12 @@ function numbersAround(page: number, pages: number, max: number): number[] {
       @if (pageSizeOptions().length) {
         <label>
           {{ labels.pageSize }}
-          <select class="form-control" [disabled]="disabled()" (change)="setSize($event)">
+          <select
+            bsInnerField
+            class="form-control"
+            [disabled]="disabled()"
+            (change)="setSize($event)"
+          >
             @for (size of sizes(); track size) {
               <option [value]="size" [selected]="size === pageSize()">{{ write(size) }}</option>
             }
@@ -133,6 +138,7 @@ function numbersAround(page: number, pages: number, max: number): number[] {
         <label>
           {{ labels.goToPage }}
           <input
+            bsInnerField
             #field="bsNumberInput"
             bsNumberInput
             class="form-control"

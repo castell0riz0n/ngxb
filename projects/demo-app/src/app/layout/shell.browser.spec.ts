@@ -48,14 +48,19 @@ describe('Shell in a browser', () => {
     });
 
     // A text for screen readers is out of the flow, and must not stick out of what scrolls.
-    it('stands still on every page', async () => {
+    it('stands still on every page, and has no field that browsers warn about', async () => {
       const { go } = await open(`/${PAGES[0].id}`, 1280);
       const moved: string[] = [];
+      const nameless: string[] = [];
       for (const { id } of PAGES) {
         await go(`/${id}`);
         if (root.scrollHeight > window.innerHeight) moved.push(id);
+        const fields = document.querySelectorAll<HTMLInputElement>('input, select, textarea');
+        for (const field of fields)
+          if (!field.id && !field.name) nameless.push(`${id}: ${field.outerHTML}`);
       }
       expect(moved).toEqual([]);
+      expect(nameless).toEqual([]);
     }, 30_000);
 
     it('shows a new page from its top, and leaves the list where it is', async () => {

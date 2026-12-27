@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
+  ɵBsInnerField,
   BsOverlayStackService,
   BsPlacement,
   BsSheetOnMobile,
@@ -129,7 +130,7 @@ let lastId = 0;
 @Component({
   selector: 'bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input',
   exportAs: 'bsCombobox',
-  imports: [BsHighlight, NgTemplateOutlet],
+  imports: [ɵBsInnerField, BsHighlight, NgTemplateOutlet],
   templateUrl: './combobox.html',
   styles: `
     :host {

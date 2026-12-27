@@ -48,7 +48,13 @@ async function fetchStations(query: BsGridQueryState, fails: boolean) {
       <ng-container bsColumn="platforms" header="Platforms" type="number" sortable />
       <ng-template bsGridToolbar>
         <label class="d-flex gap-2 align-items-center">
-          <input type="checkbox" class="check" [checked]="fails()" (change)="fails.set(!fails())" />
+          <input
+            name="fails"
+            type="checkbox"
+            class="check"
+            [checked]="fails()"
+            (change)="fails.set(!fails())"
+          />
           The server fails
         </label>
         <button type="button" class="btn-outline theme-secondary btn-sm" (click)="load(query()!)">

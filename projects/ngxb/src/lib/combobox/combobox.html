@@ -166,6 +166,7 @@
     @if (hasSearchField()) {
       <div class="combobox-search">
         <input
+          bsInnerField
           #searchField
           class="form-control combobox-search-input"
           type="text"
@@ -264,6 +265,7 @@
     >
       @if (multiple() && checkboxes()) {
         <input
+          bsInnerField
           type="checkbox"
           form=""
           class="check"

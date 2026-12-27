@@ -9,6 +9,7 @@ import { BsMask } from '@whiteink/ngxb/mask';
     <label class="form-label" for="iban">German IBAN</label>
     <input
       id="iban"
+      autocomplete="off"
       class="form-control"
       [class.is-invalid]="iban.touched && iban.invalid"
       aria-describedby="iban-error"

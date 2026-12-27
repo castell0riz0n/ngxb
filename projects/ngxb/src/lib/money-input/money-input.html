@@ -37,6 +37,7 @@
 <ng-template #unit>
   @if (currencies(); as codes) {
     <select
+      bsInnerField
       #choice
       class="form-ghost"
       [attr.aria-label]="labels.currency"

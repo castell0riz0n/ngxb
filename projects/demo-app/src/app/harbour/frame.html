@@ -96,6 +96,7 @@
     <label>
       Appearance
       <select
+        name="appearance"
         class="form-control form-control-sm form-control-caret"
         (change)="harbour.appearance.set($any($event.target).value)"
       >
@@ -107,6 +108,7 @@
     <label>
       Table rows
       <select
+        name="density"
         class="form-control form-control-sm form-control-caret"
         (change)="harbour.setDensity($any($event.target).value)"
       >

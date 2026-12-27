@@ -16,7 +16,13 @@ import {
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { ɵinjectBsConfig, ɵinjectForcedColors, ɵinjectShortcut, ɵnormalize } from '@whiteink/ngxb';
+import {
+  ɵBsInnerField,
+  ɵinjectBsConfig,
+  ɵinjectForcedColors,
+  ɵinjectShortcut,
+  ɵnormalize,
+} from '@whiteink/ngxb';
 import { BsHighlight } from '@whiteink/ngxb/combobox';
 import { BsDialog } from '@whiteink/ngxb/dialog';
 
@@ -97,7 +103,7 @@ let lastId = 0;
 @Component({
   selector: 'bs-command',
   exportAs: 'bsCommand',
-  imports: [BsDialog, BsHighlight, NgTemplateOutlet],
+  imports: [ɵBsInnerField, BsDialog, BsHighlight, NgTemplateOutlet],
   templateUrl: './command.html',
   styleUrl: './command.css',
 })

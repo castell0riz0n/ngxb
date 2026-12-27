@@ -12,7 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
+import { ɵBsInnerField, ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import { BsRange } from './range';
 
 export interface BsRangeLabels {
@@ -36,12 +36,13 @@ declare module '@whiteink/ngxb' {
 @Component({
   selector: 'bs-dual-range',
   exportAs: 'bsDualRange',
-  imports: [BsRange],
+  imports: [ɵBsInnerField, BsRange],
   template: `
     <div class="form-range track" (click)="onTrack($event)"><div class="fill"></div></div>
     @for (label of [labels.from, labels.to]; track $index) {
       <div class="form-range" [class.on-top]="$index === 0 && isAtEnd()">
         <input
+          bsInnerField
           #thumb
           type="range"
           bsRange

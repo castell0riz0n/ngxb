@@ -9,7 +9,7 @@ import { BsAvatar } from '@whiteink/ngxb/avatar';
       <bs-avatar name="Mina Karimi" size="xl" status="online" [src]="picture" />
       <bs-avatar name="Jonas Weber" size="lg" status="busy" class="theme-primary" />
       <bs-avatar name="سارا احمدی" status="away" />
-      <bs-avatar name="No picture" size="sm" src="missing.png" />
+      <bs-avatar name="No picture" size="sm" src="data:," />
     </div>
   `,
 })

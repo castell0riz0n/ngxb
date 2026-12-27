@@ -11,7 +11,7 @@ import { BsFab } from '@whiteink/ngxb/fab';
   template: `
     <label class="mb-3">
       appearance
-      <select class="form-control" [(ngModel)]="appearance">
+      <select name="appearance" class="form-control" [(ngModel)]="appearance">
         @for (value of all; track value) {
           <option>{{ value }}</option>
         }
