@@ -66,6 +66,22 @@ describe('ɵtrackPosition', () => {
     expect(popup.style.overflow).toBe('visible');
   });
 
+  it('places again when what is around the anchor has stopped moving', async () => {
+    box.style.transform = 'translateY(-40px)';
+    box.getBoundingClientRect();
+    box.style.transition = 'transform 100ms';
+    box.style.transform = 'none';
+    stop = ɵtrackPosition(
+      anchor,
+      popup,
+      () => 'bottom-start',
+      () => {},
+    );
+    expect(anchor.getBoundingClientRect().top).toBeLessThan(250);
+    await vi.waitFor(() => expect(anchor.getBoundingClientRect().top).toBe(250));
+    await vi.waitFor(() => expect(gap()).toBeCloseTo(4));
+  });
+
   it('places again when the popup grows', async () => {
     stop = ɵtrackPosition(
       anchor,

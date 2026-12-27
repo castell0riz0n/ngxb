@@ -216,11 +216,14 @@ describe('context menu', () => {
     expect(focused()).toBe('Move');
     await page.press(into);
     expect(focused()).toBe('Up');
-    const [parent, child] = [menu(), menu().querySelector('.menu')!].map((element) =>
-      element.getBoundingClientRect(),
-    );
-    if (dir === 'rtl') expect(child.right).toBeLessThanOrEqual(parent.left + 8);
-    else expect(child.left).toBeGreaterThanOrEqual(parent.right - 8);
+    // The menu grows for a moment when it opens, and the submenu is in place after that.
+    await vi.waitFor(() => {
+      const [parent, child] = [menu(), menu().querySelector('.menu')!].map((element) =>
+        element.getBoundingClientRect(),
+      );
+      if (dir === 'rtl') expect(child.right).toBeLessThanOrEqual(parent.left + 8);
+      else expect(child.left).toBeGreaterThanOrEqual(parent.right - 8);
+    });
     await page.press(back);
     expect(focused()).toBe('Move');
     await page.press(into);

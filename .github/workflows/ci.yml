@@ -70,6 +70,8 @@ jobs:
     # Free in a public repository. In a private one it would cost, so it does not run there.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    # They take about four. A browser that stands still would go on for six hours.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
