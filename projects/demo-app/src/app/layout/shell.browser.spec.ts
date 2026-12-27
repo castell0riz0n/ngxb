@@ -89,7 +89,7 @@ describe('Shell in a browser', () => {
     });
 
     it('brings the link of the page into view', async () => {
-      await open(`/${PAGES.at(-1)!.id}`, 1280);
+      await open('/css-only', 1280);
       const link = el('nav [aria-current=page]').getBoundingClientRect();
       await vi.waitFor(() => expect(nav().scrollTop).toBeGreaterThan(0));
       expect(link.bottom).toBeLessThanOrEqual(window.innerHeight);
@@ -144,6 +144,35 @@ describe('Shell in a browser', () => {
     settings.theme.set('auto');
     settings.setDir('ltr');
     await fixture.whenStable();
+  });
+
+  it.each(['/services', '/services/pipes'])(
+    'has the services by themselves at %s',
+    async (path) => {
+      await open(path, 1280);
+      const site = page.getByRole('navigation', { name: 'Site' });
+      const link = (name: string) => site.getByRole('link', { name });
+      await expect.element(link('Services')).toHaveAttribute('aria-current', 'true');
+      await expect.element(link('Components')).not.toHaveAttribute('aria-current');
+      const list = el('nav[aria-label=Services]');
+      const links = [...list.querySelectorAll('ul a')].map((it) => it.getAttribute('href'));
+      expect(links).toEqual(
+        ['', '/datetime', '/pipes', '/directives'].map((it) => `/services${it}`),
+      );
+      const current = [...list.querySelectorAll('[aria-current=page]')];
+      expect(current.map((it) => it.getAttribute('href'))).toEqual([path]);
+    },
+  );
+
+  it.each([768, 1023, 1024, 1151, 1152])('has a header that fits %s pixels', async (width) => {
+    await open('/services', width);
+    const header = el('header');
+    expect(header.scrollWidth).toBe(header.clientWidth);
+    for (const link of header.querySelectorAll('.places a')) {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      expect(range.getClientRects().length).toBeLessThan(2);
+    }
   });
 
   it('leads to the school, and marks it', async () => {

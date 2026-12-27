@@ -21,7 +21,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ɵinjectLocale, BsDirectionality, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
+import {
+  ɵinjectLocale,
+  BsDirectionality,
+  ɵinjectBsConfig,
+  ɵinjectClock,
+  ɵweekendOf,
+} from '@whiteink/ngxb';
 import {
   BsContextMenu,
   BsContextMenuContent,
@@ -50,7 +56,6 @@ import {
   snap,
   stack,
   toMinutes,
-  weekendOf,
 } from './timeline-math';
 
 export interface BsTimelineItem<T = unknown> {
@@ -875,7 +880,7 @@ export class BsTimeline<T = unknown> {
       this.scale(),
       this.visibleDays(),
       this.monthRange(),
-      this.weekendDays() ?? this.config.weekendDays ?? weekendOf(first),
+      this.weekendDays() ?? this.config.weekendDays ?? ɵweekendOf(first),
     );
   });
 

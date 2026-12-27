@@ -1,6 +1,6 @@
 ---
 name: ngxb-services
-description: The services of @whiteink/ngxb that are no component. Storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, an event bus, and BsDateTimeService for time zones, UTC, calendars and relative time. Use it before writing such a service, or before touching localStorage, matchMedia, Intl or time zones by hand.
+description: The services of @whiteink/ngxb that are no component. Storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, an event bus, and BsDateTimeService for time zones, UTC, calendars, week numbers, weekdays, ages and relative time. Use it before writing such a service, or before touching localStorage, matchMedia, Intl or time zones by hand.
 ---
 
 # Services of @whiteink/ngxb
@@ -84,6 +84,18 @@ const jalali = dates.convertCalendar(meeting, 'persian');
 const nextMonth = dates.add(meeting, 1, 'month', { calendar: 'persian' });
 ```
 
+```ts
+const { week, year } = dates.getWeek('2027-01-01'); // 53 of 2026
+const jalaliWeek = dates.getWeek(meeting, { calendar: 'persian' });
+const sunday = dates.getWeekdayName('2026-12-27', { locale: 'en' });
+const age = dates.diff('2000-02-29', dates.now(), 'year');
+const monthEnd = dates.endOf(meeting, 'month', { calendar: 'persian' });
+```
+
+- `getWeek` is the ISO week for Gregorian dates. Show its `year` with it, not that of the date. For the United States, pass `{ firstDayOfWeek: 7 }`.
+- `getWeekday` is 1 for Monday to 7 for Sunday, unlike `getDay()` of a `Date`.
+- Also `getWeekdayNames`, `getMonthName`, `getMonthNames`, `getQuarter`, `getDayOfYear`, `getDaysInMonth`, `getDaysInYear`, `getWeeksInYear`, `isLeapYear`, `isWeekend`, `isToday` and `startOf`. They count in the calendar of the call or of the settings, and else in the Gregorian one.
+- `diff` counts whole units. For days on the calendar, whatever the time, give it the `startOfDay` of both.
 - A number is in milliseconds. Seconds are `{ unix: 1798349040 }`.
 - A text with `Z` or an offset is a moment. One without is what clocks show: `toUtc` reads it in UTC, and everything else in the `timeZone` of the call, of the settings, or of the browser.
 - Texts are always Gregorian, whatever their digits. For another calendar, pass parts: `{ year: 1405, month: 10, day: 6, calendar: 'persian' }`. What `convertCalendar` gives can be passed on as it is.

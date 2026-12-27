@@ -12,6 +12,7 @@
     </p>
     <p class="actions">
       <a class="btn-solid main" routerLink="/datepicker">See the components</a>
+      <a class="btn-outline theme-secondary" routerLink="/services">See the services</a>
       <a class="btn-outline theme-secondary" routerLink="/harbour/manifest"
         >See what you can change</a
       >
@@ -66,6 +67,25 @@
       <app-code-block [code]="example" />
     </li>
   </ol>
+</section>
+
+<section aria-labelledby="services">
+  <h2 id="services">More than components</h2>
+  <p>
+    What nearly every app writes again: keeping things in the browser, dates between time zones and
+    calendars, numbers in the digits of a language. They show nothing of their own, and work on a
+    server.
+  </p>
+  <dl>
+    @for (page of toolkit; track page.id) {
+      <div>
+        <dt>
+          <a [routerLink]="'/' + page.id">{{ page.title }}</a>
+        </dt>
+        <dd>{{ page.description }}</dd>
+      </div>
+    }
+  </dl>
 </section>
 
 <section aria-labelledby="school">

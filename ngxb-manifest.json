@@ -5785,7 +5785,7 @@
     {
       "name": "datetime",
       "import": "@whiteink/ngxb/datetime",
-      "description": "`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with nothing but `Intl`",
+      "description": "`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with weeks, weekdays, quarters and leap years, with nothing but `Intl`",
       "config": {
         "key": "datetime",
         "type": "BsDateTimeConfig"
@@ -5883,13 +5883,96 @@
               "name": "add",
               "type": "(input: BsDateTimeInput, amount: number, unit: BsTimeUnit, { calendar, ...options }?: BsAddOptions | undefined) => Date",
               "description": "Days and more keep the time that clocks show, also over the change to summer time. The 31st becomes the last day of a shorter month. Hours and less are exact."
+            },
+            {
+              "name": "diff",
+              "type": "(from: BsDateTimeInput, to: BsDateTimeInput, unit: BsTimeUnit, options?: BsAddOptions | undefined) => number",
+              "description": "How many whole units it is from one to the other, and less than 0 if that is back. Of a birthday until now, `'year'` is the age. From 23:00 to 1:00 it is no whole day."
+            },
+            {
+              "name": "startOf",
+              "type": "(input: BsDateTimeInput, unit: BsDateUnit, options?: BsWeekOptions | undefined) => Date",
+              "description": "The first moment of the year, quarter, month, week or day."
+            },
+            {
+              "name": "endOf",
+              "type": "(input: BsDateTimeInput, unit: BsDateUnit, options?: BsWeekOptions | undefined) => Date",
+              "description": "The last millisecond of it."
+            },
+            {
+              "name": "isToday",
+              "type": "(input: BsDateTimeInput, options?: BsZoneOptions | undefined) => boolean",
+              "description": "Whether it is today there."
+            },
+            {
+              "name": "getWeekday",
+              "type": "(input: BsDateTimeInput, options?: BsZoneOptions | undefined) => number",
+              "description": "1 = Monday … 7 = Sunday, in every calendar."
+            },
+            {
+              "name": "getWeekdayName",
+              "type": "(input: BsDateTimeInput, options?: BsNameOptions | undefined) => string",
+              "description": "Such as `Sunday`."
+            },
+            {
+              "name": "getWeekdayNames",
+              "type": "(options?: (BsNameOptions & Pick<BsWeekOptions, \"firstDayOfWeek\">) | undefined) => string[]",
+              "description": "All seven, from the first day of the week on. For the head of a table, or a list."
+            },
+            {
+              "name": "getMonthName",
+              "type": "(input: BsDateTimeInput, options?: BsNameOptions | undefined) => string",
+              "description": "Such as `December`."
+            },
+            {
+              "name": "getMonthNames",
+              "type": "(options?: (BsNameOptions & { year?: number | undefined; }) | undefined) => string[]",
+              "description": "All of a year. A Hebrew one can have 13. Default is this year."
+            },
+            {
+              "name": "getWeek",
+              "type": "(input: BsDateTimeInput, options?: BsWeekOptions | undefined) => BsWeek",
+              "description": "The ISO week, unless the calendar or the options begin weeks on another day than Monday."
+            },
+            {
+              "name": "getWeeksInYear",
+              "type": "(input: BsDateTimeInput, options?: BsWeekOptions | undefined) => number",
+              "description": "52 or 53, of the year that the week of this day counts in. Fewer in calendars of the moon."
+            },
+            {
+              "name": "getQuarter",
+              "type": "(input: BsDateTimeInput, options?: BsAddOptions | undefined) => number",
+              "description": "1 to 4. The 13th month of a Hebrew leap year is in the last."
+            },
+            {
+              "name": "getDayOfYear",
+              "type": "(input: BsDateTimeInput, options?: BsAddOptions | undefined) => number",
+              "description": "From 1 on."
+            },
+            {
+              "name": "getDaysInMonth",
+              "type": "(input: BsDateTimeInput, options?: BsAddOptions | undefined) => number"
+            },
+            {
+              "name": "getDaysInYear",
+              "type": "(input: BsDateTimeInput, options?: BsAddOptions | undefined) => number"
+            },
+            {
+              "name": "isLeapYear",
+              "type": "(input: BsDateTimeInput, options?: BsAddOptions | undefined) => boolean",
+              "description": "Whether the year has a day more than others, or a month in the Hebrew calendar."
+            },
+            {
+              "name": "isWeekend",
+              "type": "(input: BsDateTimeInput, options?: (BsAddOptions & { weekendDays?: readonly number[] | undefined; }) | undefined) => boolean",
+              "description": "Whether most people have it off: Saturday and Sunday, or Friday in the Jalali and Hijri calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` can say which, with 1 = Monday."
             }
           ]
         },
         {
           "name": "BsAddOptions",
           "kind": "interface",
-          "code": "interface BsAddOptions extends BsZoneOptions {\n    /** Whose months and years are added. Default is that of the settings, or else the Gregorian. */\n    calendar?: BsDateTimeCalendar;\n}"
+          "code": "interface BsAddOptions extends BsZoneOptions {\n    /** Whose months and years count. Default is that of the settings, or else the Gregorian. */\n    calendar?: BsDateTimeCalendar;\n}"
         },
         {
           "name": "BsCalendarDate",
@@ -5912,6 +5995,22 @@
           "kind": "interface",
           "description": "What a calendar and a clock on the wall show. What is left out of the time is 0.",
           "code": "interface BsDateTimeParts extends BsDateStruct {\n    hour?: number;\n    minute?: number;\n    second?: number;\n    millisecond?: number;\n    /** What the date counts in. Default is the Gregorian calendar. */\n    calendar?: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsNameOptions",
+          "kind": "interface",
+          "code": "interface BsNameOptions extends BsAddOptions {\n    /** Default `'long'`. */\n    style?: 'long' | 'narrow' | 'short';\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
+        },
+        {
+          "name": "BsWeek",
+          "kind": "interface",
+          "description": "The number of a week, and the year that it counts in: 1 January can be in week 53 of the last.",
+          "code": "interface BsWeek {\n    year: number;\n    week: number;\n}"
+        },
+        {
+          "name": "BsWeekOptions",
+          "kind": "interface",
+          "code": "interface BsWeekOptions extends BsAddOptions {\n    /** 1 = Monday … 7 = Sunday. Default is that of the calendar. */\n    firstDayOfWeek?: number;\n    /**\n     * How many of its days week 1 has in the new year, at least. Default is 4 where weeks begin on\n     * Monday, as in ISO 8601, and 1 elsewhere.\n     */\n    minimalDays?: number;\n}"
         },
         {
           "name": "BsZoneOptions",
@@ -5937,9 +6036,14 @@
           "code": "type BsDateTimeInput = BsDateTimeParts | Date | number | string | {\n    unix: number;\n};"
         },
         {
+          "name": "BsDateUnit",
+          "kind": "type",
+          "code": "type BsDateUnit = 'day' | 'month' | 'quarter' | 'week' | 'year';"
+        },
+        {
           "name": "BsTimeUnit",
           "kind": "type",
-          "code": "type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'second' | 'week' | 'year';"
+          "code": "type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'quarter' | 'second' | 'week' | 'year';"
         }
       ],
       "docs": [
@@ -6027,13 +6131,23 @@
               "From day on, clocks show the same time after it. Hours and less are exact."
             ],
             [
+              "diff",
+              "(from, to, unit, { calendar, timeZone }?) => number",
+              "Whole units from one to the other, and less than 0 if that is back. With year, an age."
+            ],
+            [
+              "startOf, endOf",
+              "(input, unit, { calendar, firstDayOfWeek, timeZone }?) => Date",
+              "The first and the last moment of the year, quarter, month, week or day."
+            ],
+            [
               "startOfDay, endOfDay",
               "(input, options?) => Date",
               "The first and the last moment."
             ],
             [
-              "isSameDay",
-              "(a, b, options?) => boolean",
+              "isSameDay, isToday",
+              "(a, b, options?), (input, options?) => boolean",
               ""
             ],
             [
@@ -6060,6 +6174,67 @@
               "listSupportedTimeZones",
               "() => string[]",
               ""
+            ]
+          ]
+        },
+        {
+          "title": "BsDateTimeService: weeks, months and years",
+          "text": "All take { calendar, timeZone, useUtc }. The calendar is that of the settings, or else the Gregorian one, also where the language uses another.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "getWeek",
+              "(input, { firstDayOfWeek, minimalDays }?) => { year, week }",
+              "The ISO week, or as the calendar counts. For the United States, { firstDayOfWeek: 7 }."
+            ],
+            [
+              "getWeeksInYear",
+              "(input, options?) => number",
+              "Of the year that the week counts in."
+            ],
+            [
+              "getWeekday",
+              "(input, options?) => number",
+              "1 is Monday and 7 is Sunday."
+            ],
+            [
+              "getWeekdayName, getMonthName",
+              "(input, { style, locale }?) => string",
+              "style is 'long', 'short' or 'narrow'."
+            ],
+            [
+              "getWeekdayNames, getMonthNames",
+              "({ style, locale, firstDayOfWeek }?), ({ style, locale, year }?) => string[]",
+              "All of them, for a list or the head of a table."
+            ],
+            [
+              "isWeekend",
+              "(input, { weekendDays }?) => boolean",
+              "Saturday and Sunday, or what is usual with the calendar. Countries differ, so weekendDays can say it."
+            ],
+            [
+              "getQuarter",
+              "(input, options?) => number",
+              "1 to 4."
+            ],
+            [
+              "getDayOfYear",
+              "(input, options?) => number",
+              "From 1 on."
+            ],
+            [
+              "getDaysInMonth, getDaysInYear",
+              "(input, options?) => number",
+              ""
+            ],
+            [
+              "isLeapYear",
+              "(input, options?) => boolean",
+              "Also in the other calendars."
             ]
           ]
         },
@@ -6120,6 +6295,18 @@
           "title": "One moment, many clocks",
           "text": "fromTimezoneToUtc reads what clocks show somewhere. format and toLocalIso write the moment as others see it.",
           "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-zones-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <div>\n        <label class=\"form-label\" for=\"zones-text\">The meeting is at</label>\n        <input\n          class=\"form-control\"\n          type=\"datetime-local\"\n          id=\"zones-text\"\n          [value]=\"text()\"\n          (input)=\"text.set($any($event.target).value)\"\n        />\n      </div>\n      <div>\n        <label class=\"form-label\" for=\"zones-zone\">on the clocks in</label>\n        <select class=\"form-control\" id=\"zones-zone\" (change)=\"zone.set($any($event.target).value)\">\n          @for (name of names; track name) {\n            <option [value]=\"name\" [selected]=\"name === zone()\">{{ name }}</option>\n          }\n        </select>\n      </div>\n    </div>\n    @if (moment(); as moment) {\n      <table class=\"table mb-0\">\n        <tbody>\n          @for (name of shown; track name) {\n            <tr>\n              <th scope=\"row\">{{ name }}</th>\n              <td>{{ dates.format(moment, { timeZone: name }) }}</td>\n              <td>\n                <code>{{ dates.toLocalIso(moment, name) }}</code>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    } @else {\n      <p class=\"mb-0\">Choose a date and a time.</p>\n    }\n  `,\n})\nexport class ZonesExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly names = this.dates.listSupportedTimeZones();\n  protected readonly shown = ['UTC', 'Europe/Berlin', 'Asia/Tehran', 'America/New_York'];\n  protected readonly text = signal('2026-12-27T10:00');\n  protected readonly zone = signal('Europe/Berlin');\n  protected readonly moment = computed(() =>\n    this.dates.isValid(this.text()) ? this.dates.fromTimezoneToUtc(this.text(), this.zone()) : null,\n  );\n}\n"
+        },
+        {
+          "id": "week",
+          "title": "The week, the weekday and the rest of a day",
+          "text": "The first of January 2027 is still in week 53 of 2026, so a week comes with its year. Weeks follow ISO 8601 where they begin on Monday. For other countries, set firstDayOfWeek and minimalDays.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsCalendarName, BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-week-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <div>\n        <label class=\"form-label\" for=\"week-day\">Day</label>\n        <input\n          class=\"form-control\"\n          type=\"date\"\n          id=\"week-day\"\n          [value]=\"day()\"\n          (input)=\"day.set($any($event.target).value)\"\n        />\n      </div>\n      <div>\n        <label class=\"form-label\" for=\"week-calendar\">Calendar</label>\n        <select\n          class=\"form-control\"\n          id=\"week-calendar\"\n          (change)=\"calendar.set($any($event.target).value)\"\n        >\n          @for (name of calendars; track name) {\n            <option>{{ name }}</option>\n          }\n        </select>\n      </div>\n    </div>\n    <table class=\"table mb-0\">\n      <tbody>\n        @for (row of rows(); track row[0]) {\n          <tr>\n            <th scope=\"row\">\n              <code>{{ row[0] }}</code>\n            </th>\n            <td>{{ row[1] }}</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class WeekExample {\n  private readonly dates = inject(BsDateTimeService);\n  protected readonly calendars: BsCalendarName[] = ['gregorian', 'persian', 'hijri', 'hebrew'];\n  protected readonly day = signal('2027-01-01');\n  protected readonly calendar = signal<BsCalendarName>('gregorian');\n\n  protected readonly rows = computed(() => {\n    const [day, options] = [this.day(), { calendar: this.calendar() }];\n    if (!this.dates.isValid(day)) return [];\n    const { week, year } = this.dates.getWeek(day, options);\n    return [\n      ['getWeek', `week ${week} of ${year}`],\n      ['getWeeksInYear', this.dates.getWeeksInYear(day, options)],\n      ['getWeekday', this.dates.getWeekday(day)],\n      ['getWeekdayName', this.dates.getWeekdayName(day)],\n      ['isWeekend', this.dates.isWeekend(day, options)],\n      ['getMonthName', this.dates.getMonthName(day, options)],\n      ['getQuarter', this.dates.getQuarter(day, options)],\n      ['getDayOfYear', this.dates.getDayOfYear(day, options)],\n      ['getDaysInMonth', this.dates.getDaysInMonth(day, options)],\n      ['getDaysInYear', this.dates.getDaysInYear(day, options)],\n      ['isLeapYear', this.dates.isLeapYear(day, options)],\n    ];\n  });\n}\n"
+        },
+        {
+          "id": "diff",
+          "title": "How old, and from when to when",
+          "text": "diff counts whole units between two dates. startOf and endOf give the first and the last moment of a week, month, quarter or year.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService, BsDateUnit } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-diff-example',\n  template: `\n    <label class=\"form-label\" for=\"diff-day\">Born on</label>\n    <input\n      class=\"form-control mb-3\"\n      type=\"date\"\n      id=\"diff-day\"\n      [value]=\"day()\"\n      (input)=\"day.set($any($event.target).value)\"\n    />\n    @if (age(); as age) {\n      <p>{{ age.years }} years old, which is {{ age.days }} days.</p>\n    }\n    <dl class=\"mb-0\">\n      @for (row of rows(); track row.unit) {\n        <dt>This {{ row.unit }}</dt>\n        <dd>{{ row.start }} to {{ row.end }}</dd>\n      }\n    </dl>\n  `,\n})\nexport class DiffExample {\n  private readonly dates = inject(BsDateTimeService);\n  private readonly units: BsDateUnit[] = ['week', 'month', 'quarter', 'year'];\n  protected readonly day = signal('2000-02-29');\n\n  protected readonly age = computed(() => {\n    const [day, now] = [this.day(), this.dates.now()];\n    if (!this.dates.isValid(day)) return null;\n    return { years: this.dates.diff(day, now, 'year'), days: this.dates.diff(day, now, 'day') };\n  });\n\n  protected readonly rows = computed(() =>\n    this.units.map((unit) => ({\n      unit,\n      start: this.write(this.dates.startOf(this.dates.now(), unit)),\n      end: this.write(this.dates.endOf(this.dates.now(), unit)),\n    })),\n  );\n\n  private write(date: Date): string {\n    return this.dates.format(date, { dateStyle: 'medium' });\n  }\n}\n"
         },
         {
           "id": "calendars",

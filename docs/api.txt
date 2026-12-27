@@ -1885,7 +1885,20 @@ export interface BsDateTimeFormatOptions extends BsZoneOptions, Omit<Intl.DateTi
 export interface BsAddOptions extends BsZoneOptions {
     calendar?: BsDateTimeCalendar;
 }
-export type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'second' | 'week' | 'year';
+export interface BsWeekOptions extends BsAddOptions {
+    firstDayOfWeek?: number;
+    minimalDays?: number;
+}
+export interface BsNameOptions extends BsAddOptions {
+    style?: 'long' | 'narrow' | 'short';
+    locale?: string;
+}
+export interface BsWeek {
+    year: number;
+    week: number;
+}
+export type BsTimeUnit = 'day' | 'hour' | 'millisecond' | 'minute' | 'month' | 'quarter' | 'second' | 'week' | 'year';
+export type BsDateUnit = 'day' | 'month' | 'quarter' | 'week' | 'year';
 export declare class BsDateTimeService {
     get now(): Signal<Date>;
     isValid(input: BsDateTimeInput | null | undefined): input is BsDateTimeInput;
@@ -1905,6 +1918,27 @@ export declare class BsDateTimeService {
     startOfDay(input: BsDateTimeInput, options?: BsZoneOptions): Date;
     endOfDay(input: BsDateTimeInput, options?: BsZoneOptions): Date;
     add(input: BsDateTimeInput, amount: number, unit: BsTimeUnit, { calendar, ...options }?: BsAddOptions): Date;
+    diff(from: BsDateTimeInput, to: BsDateTimeInput, unit: BsTimeUnit, options?: BsAddOptions): number;
+    startOf(input: BsDateTimeInput, unit: BsDateUnit, options?: BsWeekOptions): Date;
+    endOf(input: BsDateTimeInput, unit: BsDateUnit, options?: BsWeekOptions): Date;
+    isToday(input: BsDateTimeInput, options?: BsZoneOptions): boolean;
+    getWeekday(input: BsDateTimeInput, options?: BsZoneOptions): number;
+    getWeekdayName(input: BsDateTimeInput, options?: BsNameOptions): string;
+    getWeekdayNames(options?: BsNameOptions & Pick<BsWeekOptions, 'firstDayOfWeek'>): string[];
+    getMonthName(input: BsDateTimeInput, options?: BsNameOptions): string;
+    getMonthNames(options?: BsNameOptions & {
+        year?: number;
+    }): string[];
+    getWeek(input: BsDateTimeInput, options?: BsWeekOptions): BsWeek;
+    getWeeksInYear(input: BsDateTimeInput, options?: BsWeekOptions): number;
+    getQuarter(input: BsDateTimeInput, options?: BsAddOptions): number;
+    getDayOfYear(input: BsDateTimeInput, options?: BsAddOptions): number;
+    getDaysInMonth(input: BsDateTimeInput, options?: BsAddOptions): number;
+    getDaysInYear(input: BsDateTimeInput, options?: BsAddOptions): number;
+    isLeapYear(input: BsDateTimeInput, options?: BsAddOptions): boolean;
+    isWeekend(input: BsDateTimeInput, options?: BsAddOptions & {
+        weekendDays?: readonly number[];
+    }): boolean;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export type { BsCalendarName, BsDateTimeCalendar, BsDateTimeConfig };

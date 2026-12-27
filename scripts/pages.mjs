@@ -17,7 +17,7 @@ const pages = [
     text: 'Make a theme for Bootstrap 6 and the components, see it at work, and copy its CSS.',
   },
   ...[...read('pages.ts').matchAll(/^ +id: '(.+)',\n +title: '(.+)',$/gm)].map(([, id, title]) => {
-    const entry = entries.find(({ name }) => name === id);
+    const entry = entries.find(({ name }) => name === id.replace('services/', ''));
     return { id, title, text: entry && `${entry.description.replaceAll('`', '')}.` };
   }),
   ...['school', 'harbour'].flatMap((demo) =>

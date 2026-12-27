@@ -62,8 +62,20 @@ export const WORDS: Record<string, string[]> = {
   button: ['loading', 'async', 'toggle', 'pressed'],
   avatar: ['user', 'picture', 'initials', 'status'],
   'css-only': ['chips', 'togglers', 'badges'],
-  datetime: ['time zone', 'utc', 'calendar', 'jalali', 'hijri', 'relative time', 'intl'],
-  directives: [
+  'services/datetime': [
+    'week number',
+    'weekday',
+    'leap year',
+    'age',
+    'time zone',
+    'utc',
+    'calendar',
+    'jalali',
+    'hijri',
+    'relative time',
+    'intl',
+  ],
+  'services/directives': [
     'click outside',
     'autofocus',
     'debounce',
@@ -77,6 +89,14 @@ export const WORDS: Record<string, string[]> = {
     'lazy',
     'image',
   ],
-  pipes: ['format', 'currency', 'truncate', 'highlight', 'plural', 'duration', 'time ago'],
+  'services/pipes': [
+    'format',
+    'currency',
+    'truncate',
+    'highlight',
+    'plural',
+    'duration',
+    'time ago',
+  ],
   services: ['storage', 'clipboard', 'breakpoint', 'hotkeys', 'csv', 'print', 'logger', 'idle'],
 };

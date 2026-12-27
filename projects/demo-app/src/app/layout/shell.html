@@ -25,6 +25,12 @@
       [attr.aria-current]="isComponent() || null"
       >Components</a
     >
+    <a
+      routerLink="/services"
+      [class.current]="isToolkit()"
+      [attr.aria-current]="isToolkit() || null"
+      >Services</a
+    >
     <a routerLink="/school" [class.current]="isSchool()" [attr.aria-current]="isSchool() || null"
       >School demo</a
     >
@@ -83,7 +89,12 @@
 />
 <ng-template #display><app-display-settings /></ng-template>
 
-<nav #nav class="list" [class.beside]="isComponent()" aria-label="Components">
+<nav
+  #nav
+  class="list"
+  [class.beside]="isComponent() || isToolkit()"
+  [attr.aria-label]="isToolkit() ? 'Services' : 'Components'"
+>
   <dialog bsDrawer responsive="lg" aria-label="Pages" [(open)]="listOpen">
     <div class="drawer-header">
       <h2 class="drawer-title">Pages</h2>
@@ -91,14 +102,18 @@
     </div>
     <div class="drawer-body">
       <div>
-        <bs-search-input
-          aria-label="Find a component"
-          placeholder="Find a component"
-          shortcut="/"
-          size="sm"
-          debounce="0"
-          [(value)]="search"
-        />
+        @if (!isToolkit()) {
+          <bs-search-input
+            aria-label="Find a component"
+            placeholder="Find a component"
+            shortcut="/"
+            size="sm"
+            debounce="0"
+            [(value)]="search"
+          />
+        }
+        <a class="nav-link school" routerLink="/datepicker" bsDrawerDismiss>Components</a>
+        <a class="nav-link school" routerLink="/services" bsDrawerDismiss>Services</a>
         <a class="nav-link school" routerLink="/school" bsDrawerDismiss>School demo</a>
         <a class="nav-link school" routerLink="/harbour" bsDrawerDismiss>Harbour demo</a>
         <a class="nav-link school" routerLink="/theme-studio" bsDrawerDismiss>Theme studio</a>
@@ -111,6 +126,7 @@
                   class="nav-link"
                   [routerLink]="'/' + page.id"
                   routerLinkActive="active"
+                  [routerLinkActiveOptions]="matching"
                   (isActiveChange)="$event && showCurrent()"
                   ariaCurrentWhenActive="page"
                   bsDrawerDismiss

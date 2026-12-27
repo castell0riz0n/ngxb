@@ -183,7 +183,7 @@ Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdap
 
 ## @whiteink/ngxb/datetime
 
-`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with nothing but `Intl`.
+`BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with weeks, weekdays, quarters and leap years, with nothing but `Intl`.
 
 Settings: `provideBsConfig({ datetime: … })`, a `BsDateTimeConfig`.
 

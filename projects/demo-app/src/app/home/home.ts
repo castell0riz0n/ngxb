@@ -4,7 +4,7 @@ import { BsCopyButton } from '@whiteink/ngxb/copy-button';
 import { BsDatepicker } from '@whiteink/ngxb/datepicker';
 import { CALENDARS, DemoSettings } from '../core/settings';
 import { ANGULAR, BOOTSTRAP, LINKS } from '../layout/links';
-import { GROUPS, PAGES, WITHOUT_ENTRY } from '../pages';
+import { GROUPS, PAGES, TOOLKIT, WITHOUT_ENTRY } from '../pages';
 import { SECTIONS as HARBOUR } from '../harbour/sections';
 import { SECTIONS } from '../school/sections';
 import { CodeBlock } from '../shared/code-block';
@@ -22,6 +22,7 @@ export class Home {
   protected readonly angular = ANGULAR;
   protected readonly bootstrap = BOOTSTRAP;
   protected readonly groups = GROUPS;
+  protected readonly toolkit = TOOLKIT;
   protected readonly school = SECTIONS;
   protected readonly harbour = HARBOUR;
   protected readonly count = PAGES.length - WITHOUT_ENTRY.length;

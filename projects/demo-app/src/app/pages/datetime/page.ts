@@ -4,7 +4,7 @@ import { EXAMPLES } from './examples';
 
 export const PAGE: DemoPage = {
   intro:
-    'A service for dates and times between time zones and calendars, with nothing but Intl and the calendars of the datepicker. For a date alone, the datepicker is enough.',
+    'A service for dates and times between time zones and calendars, for weeks, weekdays, quarters and the time between two dates, with nothing but Intl and the calendars of the datepicker. For a date alone, the datepicker is enough.',
   examples: EXAMPLES,
   api: API,
 };

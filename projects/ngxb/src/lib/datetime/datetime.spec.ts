@@ -144,6 +144,212 @@ describe('add', () => {
   });
 });
 
+describe('weeks', () => {
+  const service = () => open({ timeZone: 'UTC' });
+
+  it.each([
+    ['2026-12-27', 2026, 52],
+    ['2027-01-01', 2026, 53],
+    ['2027-01-04', 2027, 1],
+    ['2024-12-30', 2025, 1],
+    ['2021-01-03', 2020, 53],
+  ])('%s is in ISO week %d-%d', (day, year, week) => {
+    expect(service().getWeek(day)).toEqual({ year, week });
+  });
+
+  it('are as people count them elsewhere', () => {
+    const us = { firstDayOfWeek: 7 };
+    expect(service().getWeek('2027-01-01', us)).toEqual({ year: 2027, week: 1 });
+    expect(service().getWeek('2026-12-26', us)).toEqual({ year: 2026, week: 52 });
+    // Nouruz 1405 is a Saturday, on which weeks begin, and Nouruz 1406 a Sunday.
+    const persian = { calendar: 'persian' } as const;
+    expect(service().getWeek('2026-03-21', persian)).toEqual({ year: 1405, week: 1 });
+    expect(service().getWeek('2026-03-28', persian)).toEqual({ year: 1405, week: 2 });
+    expect(service().getWeek('2027-03-20', persian)).toEqual({ year: 1406, week: 1 });
+    expect(service().getWeek('2026-12-31', { minimalDays: 1 })).toEqual({ year: 2027, week: 1 });
+  });
+
+  it('are 52 or 53', () => {
+    expect(service().getWeeksInYear('2026-06-01')).toBe(53);
+    expect(service().getWeeksInYear('2027-01-01')).toBe(53);
+    expect(service().getWeeksInYear('2027-06-01')).toBe(52);
+  });
+
+  // In every calendar, for twenty years: the next day is in the same week or in the next one.
+  it.each(['gregorian', 'persian', 'hijri', 'hebrew'] as const)(
+    'follow each other, %s',
+    (calendar) => {
+      const dates = service();
+      const options = { calendar, useUtc: true };
+      let last = dates.getWeek(Date.UTC(2019, 11, 31), options);
+      for (let ms = Date.UTC(2020, 0, 1); ms < Date.UTC(2040, 0, 1); ms += 86_400_000) {
+        const next = dates.getWeek(ms, options);
+        if (dates.startOf(ms, 'week', options).getTime() !== ms) expect(next).toEqual(last);
+        else if (next.year === last.year) expect(next.week).toBe(last.week + 1);
+        else {
+          expect(next).toEqual({ year: last.year + 1, week: 1 });
+          expect(dates.getWeeksInYear(ms - 1, options)).toBe(last.week);
+        }
+        last = next;
+      }
+    },
+  );
+
+  it('have names and numbers for their days', () => {
+    const dates = service();
+    expect(dates.getWeekday('2026-12-27')).toBe(7);
+    expect(dates.getWeekday('2026-12-27T22:00Z', { timeZone: 'Asia/Tehran' })).toBe(1);
+    expect(dates.getWeekdayName('2026-12-27')).toBe('Sunday');
+    expect(dates.getWeekdayName('2026-12-27', { locale: 'fa' })).toBe('یکشنبه');
+    expect(dates.getWeekdayNames({ style: 'short' })).toEqual([
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun',
+    ]);
+    expect(dates.getWeekdayNames({ calendar: 'persian', locale: 'fa' })[0]).toBe('شنبه');
+    expect(dates.getWeekdayNames({ firstDayOfWeek: 7 })[0]).toBe('Sunday');
+  });
+
+  it('have days off', () => {
+    const off = (day: string, options = {}) => service().isWeekend(day, options);
+    // The 25th is a Friday.
+    expect(['25', '26', '27', '28'].map((day) => off(`2026-12-${day}`))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+    expect(off('2026-12-25', { calendar: 'persian' })).toBe(true);
+    expect(off('2026-12-26', { calendar: 'persian' })).toBe(false);
+    expect(off('2026-12-25', { calendar: 'hebrew' })).toBe(true);
+    expect(off('2026-12-24', { weekendDays: [4, 5] })).toBe(true);
+  });
+});
+
+describe('months, quarters and years', () => {
+  const options = (calendar: BsCalendarName) => ({ calendar, useUtc: true });
+
+  it('have names in every calendar', () => {
+    const service = open();
+    const day = '2026-12-27';
+    expect(service.getMonthName(day)).toBe('December');
+    expect(service.getMonthName(day, { calendar: 'persian', locale: 'fa' })).toBe('دی');
+    // Rajab begins two days earlier in this one, and Intl does not know that.
+    const early = { calendar: new BsCalendarHijri(2) };
+    expect(service.getMonthName('2026-12-09', { ...early, useUtc: true })).toBe('Rajab');
+    expect(service.getMonthNames({ style: 'short' })).toHaveLength(12);
+    expect(service.getMonthNames({ calendar: 'persian', locale: 'fa' })[0]).toBe('فروردین');
+    expect(service.getMonthNames({ calendar: 'hebrew', year: 5787 })).toHaveLength(13);
+    expect(service.getMonthNames({ calendar: 'hebrew', year: 5788 })).toHaveLength(12);
+  });
+
+  it('count their days', () => {
+    const service = open();
+    const day = '2026-12-27';
+    expect(service.getDayOfYear(day)).toBe(361);
+    expect(service.getDayOfYear(day, options('persian'))).toBe(6 * 31 + 3 * 30 + 6);
+    expect(service.getDaysInMonth(day)).toBe(31);
+    expect(service.getDaysInMonth(day, options('persian'))).toBe(30);
+    expect(service.getDaysInYear(day)).toBe(365);
+    expect(service.getQuarter(day)).toBe(4);
+    expect(
+      service.getQuarter({ year: 5787, month: 13, day: 1, calendar: 'hebrew' }, options('hebrew')),
+    ).toBe(4);
+  });
+
+  it.each<[BsCalendarName, number[]]>([
+    ['gregorian', [2024, 2028, 2032]],
+    ['persian', [1403, 1408, 1412]],
+    ['hijri', [1445, 1447, 1450, 1453]],
+    ['hebrew', [5784, 5787, 5790, 5793]],
+  ])('knows the leap years, %s', (calendar, leap) => {
+    const service = open();
+    const years = Array.from({ length: leap.at(-1)! - leap[0] + 1 }, (_, i) => leap[0] + i);
+    const found = years.filter((year) =>
+      service.isLeapYear({ year, month: 5, day: 1, calendar }, options(calendar)),
+    );
+    expect(found).toEqual(leap);
+  });
+
+  it.each([
+    ['year', '2026-01-01', '2026-12-31'],
+    ['quarter', '2026-10-01', '2026-12-31'],
+    ['month', '2026-12-01', '2026-12-31'],
+    ['week', '2026-12-21', '2026-12-27'],
+    ['day', '2026-12-27', '2026-12-27'],
+  ] as const)('begins and ends a %s', (unit, first, last) => {
+    const service = open({ timeZone: 'UTC' });
+    expect(service.startOf(MOMENT, unit).toISOString()).toBe(`${first}T00:00:00.000Z`);
+    expect(service.endOf(MOMENT, unit).toISOString()).toBe(`${last}T23:59:59.999Z`);
+  });
+
+  it('begins and ends them in other calendars and zones', () => {
+    const service = open();
+    const there = { calendar: 'persian', timeZone: 'Asia/Tehran' } as const;
+    const show = (date: Date) => service.toLocalIso(date, 'Asia/Tehran').slice(0, 16);
+    expect(show(service.startOf(MOMENT, 'year', there))).toBe('2026-03-21T00:00');
+    expect(show(service.endOf(MOMENT, 'quarter', there))).toBe('2027-03-20T23:59');
+    expect(show(service.startOf(MOMENT, 'week', there))).toBe('2026-12-26T00:00');
+    // The last quarter of a Hebrew leap year has four months.
+    const late = { year: 5787, month: 13, day: 1, calendar: 'hebrew' } as const;
+    const [start, end] = [
+      service.startOf(late, 'quarter', options('hebrew')),
+      service.endOf(late, 'quarter', options('hebrew')),
+    ].map((date) => service.convertCalendar(date, 'hebrew', { useUtc: true }));
+    expect(start).toMatchObject({ month: 10, day: 1 });
+    expect(end).toMatchObject({ month: 13, day: 29 });
+    expect(
+      service.startOf('2018-11-04T12:00', 'day', { timeZone: 'America/Sao_Paulo' }).getTime(),
+    ).toBe(service.startOfDay('2018-11-04T12:00', { timeZone: 'America/Sao_Paulo' }).getTime());
+  });
+});
+
+describe('diff', () => {
+  const diff = (...[from, to, unit, more]: Parameters<BsDateTimeService['diff']>) =>
+    open({ timeZone: 'Europe/Berlin' }).diff(from, to, unit, more);
+
+  it('counts whole units, both ways', () => {
+    expect(diff('2000-12-28', '2026-12-27', 'year')).toBe(25);
+    expect(diff('2000-12-27', '2026-12-27', 'year')).toBe(26);
+    expect(diff('2026-12-27', '2000-12-28', 'year')).toBe(-25);
+    expect(diff('2026-01-31', '2026-02-28', 'month')).toBe(1);
+    expect(diff('2026-01-15', '2026-12-14', 'quarter')).toBe(3);
+    expect(diff('2026-12-01', '2026-12-27', 'week')).toBe(3);
+    expect(diff('2026-12-26T23:00', '2026-12-27T01:00', 'day')).toBe(0);
+    expect(diff('2026-12-27', '2026-12-27', 'day')).toBe(0);
+    expect(Object.is(diff('2026-12-27T01:00', '2026-12-27', 'day'), 0)).toBe(true);
+    expect(diff('2026-12-27T01:59', '2026-12-27', 'hour')).toBe(-1);
+  });
+
+  it('counts days on the wall and exact hours over summer time', () => {
+    expect(diff('2026-03-28T12:00', '2026-03-29T12:00', 'day')).toBe(1);
+    expect(diff('2026-03-28T12:00', '2026-03-29T12:00', 'hour')).toBe(23);
+  });
+
+  it.each(['gregorian', 'persian', 'hijri', 'hebrew'] as const)(
+    'is what add adds, %s',
+    (calendar) => {
+      const service = open();
+      const more = { calendar, useUtc: true };
+      for (const unit of ['year', 'quarter', 'month', 'week', 'day'] as const)
+        for (const count of [-250, -13, -1, 0, 1, 7, 100]) {
+          const to = service.add('2024-02-10', count, unit, more);
+          expect(service.diff('2024-02-10', to, unit, more), `${count} ${unit}`).toBe(count);
+        }
+    },
+  );
+
+  it('knows today', () => {
+    const service = open();
+    expect(service.isToday(new Date())).toBe(true);
+    expect(service.isToday(Date.now() - 3 * 86_400_000)).toBe(false);
+  });
+});
+
 describe('calendars', () => {
   it('gives a date that it understands again', () => {
     const service = open();

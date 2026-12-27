@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import library from '../../../ngxb/package.json';
 import { routes } from './app.routes';
 import { LINKS } from './layout/links';
-import { PAGES, WITHOUT_ENTRY } from './pages';
+import { entryOf, PAGES, WITHOUT_ENTRY } from './pages';
 import { WORDS } from './pages-words';
 
 const classesOf = (text: string) =>
@@ -47,10 +47,11 @@ describe('pages', () => {
     const harness = await RouterTestingHarness.create(`/${id}`);
     const element = harness.routeNativeElement!;
     expect(element.querySelector('h1')?.textContent).toBe(page.title);
-    const entry = library.exports[`./${id}` as keyof typeof library.exports];
+    const name = entryOf(page);
+    const entry = library.exports[`./${name}` as keyof typeof library.exports];
     const from = element.querySelector('.entry');
-    expect(from?.querySelector('code')?.textContent).toBe(entry && `@whiteink/ngxb/${id}`);
-    expect(from?.querySelector('a')?.href).toBe(entry && `${LINKS.source}/${id}`);
+    expect(from?.querySelector('code')?.textContent).toBe(entry && `@whiteink/ngxb/${name}`);
+    expect(from?.querySelector('a')?.href).toBe(entry && `${LINKS.source}/${name}`);
     expect(element.querySelectorAll('[role=tabpanel] > section').length).toBe(examples.length);
     expect(handleError).not.toHaveBeenCalled();
   });
@@ -64,7 +65,7 @@ describe('pages', () => {
       // A theme is a file of CSS, not an entry point.
       (path) => (path.endsWith('.css') ? [] : (path.match(/^\.\/(.+)/)?.[1] ?? [])),
     );
-    const ids = PAGES.map((page) => page.id);
+    const ids = PAGES.map((page) => entryOf(page) || page.id);
     // Only for the library itself.
     const inside = ['aria'];
     expect(entries.filter((entry) => !ids.includes(entry))).toEqual(inside);
