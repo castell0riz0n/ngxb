@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Unreleased
+## 1.2.0, 2026-12-27
 
 - New: `@whiteink/ngxb/services`, sixteen services for what nearly every app needs from the browser: storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, and an event bus.
 - New: `@whiteink/ngxb/datetime` with `BsDateTimeService`: dates and times between UTC, time zones and the Gregorian, Jalali, Hijri and Hebrew calendars, also in the nights when clocks change. It knows weeks, ISO ones and those of other countries, weekdays, quarters, leap years, the first and last moment of each, and how far two dates are apart, in every calendar.
@@ -19,6 +19,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `ng add @whiteink/ngxb`. It installs Bootstrap, adds its CSS, and writes the direction, the calendar, the language and the theme that you choose. It can run again.
 - New: `ng generate @whiteink/ngxb:form`, a component with a form to start from.
 - New: `ng update @whiteink/ngxb` can change an app when something gets another name. Nothing has so far.
+- The package also asks for `@angular/platform-browser`, which every Angular app in a browser has.
 - The package brings `CHANGELOG.md` and `ngxb-manifest.json`, which describes every part for AI agents.
 - Fixed: the initials of Latin names in an avatar no longer have a hidden character between them, which came along when they were copied.
 - Fixed: the days of the scheduler say the date of the second calendar to screen readers, too, as those of the datepicker do.
