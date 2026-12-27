@@ -6742,6 +6742,592 @@
       ]
     },
     {
+      "name": "directives",
+      "import": "@whiteink/ngxb/directives",
+      "description": "Click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadows, lazy pictures",
+      "exports": [
+        {
+          "name": "BsAutoFocus",
+          "kind": "directive",
+          "description": "Moves the focus here when the element comes onto the page, or when the condition becomes true. Use it where people asked for something, and not when a page opens: screen readers would begin in the middle. Dialogs of this library take `autofocus`.",
+          "selector": "[bsAutoFocus]",
+          "inputs": [
+            {
+              "name": "bsAutoFocus",
+              "type": "boolean",
+              "default": "true",
+              "description": "The focus moves each time it becomes true."
+            },
+            {
+              "name": "focusDelay",
+              "type": "number",
+              "default": "0",
+              "description": "In milliseconds, such as until something has slid in."
+            },
+            {
+              "name": "focusSelect",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether the text in the field is chosen, too."
+            }
+          ]
+        },
+        {
+          "name": "BsClickOutside",
+          "kind": "directive",
+          "description": "Tells when people click or tap outside of the element, such as to close a panel. A click that begins inside, to choose a text, is none, and neither is scrolling. Menus and dialogs of this library do it by themselves.",
+          "selector": "[bsClickOutside]",
+          "inputs": [
+            {
+              "name": "ignoreElements",
+              "type": "readonly (Element | ElementRef<Element> | string)[]",
+              "default": "[]",
+              "description": "What counts as inside, such as the button that opens the panel: elements, or selectors."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "bsClickOutside",
+              "type": "PointerEvent"
+            }
+          ]
+        },
+        {
+          "name": "BsDebounceClick",
+          "kind": "directive",
+          "description": "Lets the first of several quick clicks through, and no other until there was a pause. The others reach neither `(click)` nor the form. For as long as something is saved, `[bsButton]` is better.",
+          "selector": "[bsDebounceClick]",
+          "inputs": [
+            {
+              "name": "debounceTime",
+              "type": "number",
+              "default": "300",
+              "description": "How long the pause is, in milliseconds."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "bsDebounceClick",
+              "type": "MouseEvent",
+              "description": "The same as `(click)`."
+            }
+          ]
+        },
+        {
+          "name": "BsIntersection",
+          "kind": "directive",
+          "description": "Tells when the element comes into view and when it leaves, to load more or to let it appear. As `#it=\"bsIntersection\"`, it has the signal `isIntersecting`.",
+          "selector": "[bsIntersection]",
+          "exportAs": "bsIntersection",
+          "inputs": [
+            {
+              "name": "root",
+              "type": "Element | null",
+              "default": "null",
+              "description": "What it has to be seen in. Default is the window."
+            },
+            {
+              "name": "rootMargin",
+              "type": "string",
+              "default": "'0px'",
+              "description": "Makes that larger or smaller. `'200px'` tells early enough to load something."
+            },
+            {
+              "name": "threshold",
+              "type": "number | readonly number[]",
+              "default": "0",
+              "description": "How much of it has to be seen, from 0 to 1. Several tell more often."
+            },
+            {
+              "name": "once",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether it is over after the first time in view."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "bsIntersection",
+              "type": "IntersectionObserverEntry"
+            }
+          ],
+          "members": [
+            {
+              "name": "isIntersecting",
+              "type": "Signal<boolean>"
+            }
+          ]
+        },
+        {
+          "name": "BsLazyImg",
+          "kind": "directive",
+          "description": "Loads a picture once people come near it, with the browser’s own `loading=\"lazy\"`, so it also works on a page from a server. Give it a `width` and a `height`, so that nothing moves.",
+          "selector": "img[bsLazyImg]",
+          "exportAs": "bsLazyImg",
+          "inputs": [
+            {
+              "name": "bsLazyImg",
+              "type": "string",
+              "required": true,
+              "description": "The address of the picture."
+            },
+            {
+              "name": "placeholder",
+              "type": "string | undefined",
+              "description": "The address of a small picture that stands there until then."
+            },
+            {
+              "name": "fallback",
+              "type": "string | undefined",
+              "description": "The address of a picture for when it cannot be loaded."
+            },
+            {
+              "name": "fadeTime",
+              "type": "number",
+              "default": "300",
+              "description": "How long it takes to appear, in milliseconds."
+            }
+          ],
+          "members": [
+            {
+              "name": "status",
+              "type": "Signal<BsImageStatus>",
+              "description": "`failed` also while the fallback is shown."
+            }
+          ]
+        },
+        {
+          "name": "BsLongPress",
+          "kind": "directive",
+          "description": "Tells when people hold the element down with a finger, the mouse or the space bar. The click that would follow does not come. Nobody expects it, so offer the same in another way, too.",
+          "selector": "[bsLongPress]",
+          "inputs": [
+            {
+              "name": "pressTime",
+              "type": "number",
+              "default": "500",
+              "description": "In milliseconds."
+            },
+            {
+              "name": "moveThreshold",
+              "type": "number",
+              "default": "10",
+              "description": "How far a finger may move and still rest, in pixels."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "bsLongPress",
+              "type": "KeyboardEvent | PointerEvent"
+            }
+          ]
+        },
+        {
+          "name": "BsNumericOnly",
+          "kind": "directive",
+          "description": "Lets only digits into a field, of any script, however they come: typed, pasted or dropped. They stay as they were typed. For codes and numbers of things. Amounts are better in `bsNumberInput`, which gives a number. Needs `type=\"text\"`.",
+          "selector": "input[bsNumericOnly]",
+          "inputs": [
+            {
+              "name": "allowDecimal",
+              "type": "boolean",
+              "default": "false",
+              "description": "Lets one decimal separator through: that of the language, or a point if it is not used for groups."
+            },
+            {
+              "name": "allowNegative",
+              "type": "boolean",
+              "default": "false",
+              "description": "Lets a minus through at the start."
+            }
+          ]
+        },
+        {
+          "name": "BsResizeObserver",
+          "kind": "directive",
+          "description": "Tells the size of the element, first and after each change. What only CSS needs, `@container` does.",
+          "selector": "[bsResizeObserver]",
+          "inputs": [
+            {
+              "name": "throttleTime",
+              "type": "number",
+              "default": "0",
+              "description": "Tells at most once in this time, in milliseconds."
+            },
+            {
+              "name": "debounceTime",
+              "type": "number",
+              "default": "0",
+              "description": "Only tells when nothing has changed for this time, in milliseconds. Counts more."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "bsResizeObserver",
+              "type": "BsElementSize"
+            }
+          ]
+        },
+        {
+          "name": "BsScrollShadow",
+          "kind": "directive",
+          "description": "Shows with a shadow where a part of the page scrolls on. The classes `ngxb-shadow-top`, `-bottom`, `-start` and `-end` say the same, for a look of your own. The shadow lies behind what has a background of its own, such as the cells of a table: make that transparent. Give the element a `tabindex=\"0\"` and a name, so that the keyboard can scroll it.",
+          "selector": "[bsScrollShadow]",
+          "exportAs": "bsScrollShadow",
+          "members": [
+            {
+              "name": "edges",
+              "type": "Signal<{ top: boolean; bottom: boolean; start: boolean; end: boolean; }>",
+              "description": "Where there is more."
+            }
+          ]
+        },
+        {
+          "name": "BsTrim",
+          "kind": "directive",
+          "description": "Takes away the spaces around a text when people leave the field, or send the form with Enter. Works with all kinds of forms.",
+          "selector": "input[bsTrim], textarea[bsTrim]"
+        },
+        {
+          "name": "BsElementSize",
+          "kind": "interface",
+          "code": "interface BsElementSize {\n    /** Without padding and border, in pixels. */\n    width: number;\n    height: number;\n    entry: ResizeObserverEntry;\n}"
+        },
+        {
+          "name": "BsImageStatus",
+          "kind": "type",
+          "code": "type BsImageStatus = 'failed' | 'loaded' | 'loading';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "[bsClickOutside]",
+          "text": "A click that begins inside is none, and neither is scrolling. Clicks in an iframe cannot be seen.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "(bsClickOutside)",
+              "PointerEvent",
+              "",
+              ""
+            ],
+            [
+              "ignoreElements",
+              "(Element | ElementRef | string)[]",
+              "[]",
+              "What counts as inside: elements, or selectors."
+            ]
+          ]
+        },
+        {
+          "title": "[bsAutoFocus]",
+          "text": "Not for when a page opens, since screen readers would begin in the middle.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsAutoFocus",
+              "boolean",
+              "true",
+              "The focus moves each time it becomes true."
+            ],
+            [
+              "focusDelay",
+              "number",
+              "0",
+              "In milliseconds."
+            ],
+            [
+              "focusSelect",
+              "boolean",
+              "false",
+              "Chooses the text in the field, too."
+            ]
+          ]
+        },
+        {
+          "title": "[bsDebounceClick]",
+          "text": "While something is saved, [bsButton] says more.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "debounceTime",
+              "number",
+              "300",
+              "How long the pause has to be before the next click counts, in milliseconds."
+            ],
+            [
+              "(bsDebounceClick)",
+              "MouseEvent",
+              "",
+              "The same as (click), which does not come either when it is too soon."
+            ]
+          ]
+        },
+        {
+          "title": "[bsLongPress]",
+          "text": "Offer the same in another way, too: nobody expects it.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "(bsLongPress)",
+              "PointerEvent | KeyboardEvent",
+              "",
+              "Held with a finger, the mouse or the space bar."
+            ],
+            [
+              "pressTime",
+              "number",
+              "500",
+              "In milliseconds."
+            ],
+            [
+              "moveThreshold",
+              "number",
+              "10",
+              "How far a finger may move, in pixels."
+            ]
+          ]
+        },
+        {
+          "title": "input[bsTrim], textarea[bsTrim]",
+          "text": "Trims when people leave the field or press Enter, and tells the form.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsTrim",
+              "",
+              "",
+              "Switches it on."
+            ]
+          ]
+        },
+        {
+          "title": "input[bsNumericOnly]",
+          "text": "Needs type='text'. Digits stay as they were typed: convertDigits(text, 'latn') of BsNumberFormatService changes them.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "allowDecimal",
+              "boolean",
+              "false",
+              "One separator, that of the language."
+            ],
+            [
+              "allowNegative",
+              "boolean",
+              "false",
+              "A minus at the start."
+            ]
+          ]
+        },
+        {
+          "title": "[bsIntersection]",
+          "text": "As #it=\"bsIntersection\", it has the signal isIntersecting().",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "(bsIntersection)",
+              "IntersectionObserverEntry",
+              "",
+              "When it comes into view, and when it leaves."
+            ],
+            [
+              "root",
+              "Element | null",
+              "null",
+              "What it has to be seen in. null is the window."
+            ],
+            [
+              "rootMargin",
+              "string",
+              "'0px'",
+              "'200px' tells earlier."
+            ],
+            [
+              "threshold",
+              "number | number[]",
+              "0",
+              "How much of it has to be seen, from 0 to 1."
+            ],
+            [
+              "once",
+              "boolean",
+              "false",
+              "Whether it is over after the first time in view."
+            ]
+          ]
+        },
+        {
+          "title": "[bsResizeObserver]",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "(bsResizeObserver)",
+              "{ width, height, entry }",
+              "",
+              "Without padding and border. First at the start."
+            ],
+            [
+              "throttleTime",
+              "number",
+              "0",
+              "At most once in this time, in milliseconds."
+            ],
+            [
+              "debounceTime",
+              "number",
+              "0",
+              "Only after this time without a change. Counts more."
+            ]
+          ]
+        },
+        {
+          "title": "[bsScrollShadow]",
+          "text": "As #it=\"bsScrollShadow\", it has the signal edges(). The shadow lies behind what has a background of its own. Give it a tabindex and a name.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              ".ngxb-shadow-top, .ngxb-shadow-bottom, .ngxb-shadow-start, .ngxb-shadow-end",
+              "class",
+              "",
+              "Where there is more."
+            ],
+            [
+              "--ngxb-scroll-shadow-color",
+              "CSS variable",
+              "rgb(0 0 0 / 0.4)",
+              "transparent for a look of your own."
+            ]
+          ]
+        },
+        {
+          "title": "img[bsLazyImg]",
+          "text": "As #it=\"bsLazyImg\", it has the signal status(): 'loading', 'loaded' or 'failed'. Give it a width and a height.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsLazyImg",
+              "string",
+              "required",
+              "The address."
+            ],
+            [
+              "placeholder",
+              "string",
+              "",
+              "The address of a small picture that stands there until then."
+            ],
+            [
+              "fallback",
+              "string",
+              "",
+              "The address of another picture if this one cannot be loaded."
+            ],
+            [
+              "fadeTime",
+              "number",
+              "300",
+              "In milliseconds. Nothing fades for people who asked for less motion."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "click-outside",
+          "title": "Close it with a click elsewhere",
+          "text": "Name the button that opens it in ignoreElements, or the same click would close it and open it again. Menus, popovers and dialogs of this library need none of this.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsClickOutside } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-click-outside-example',\n  imports: [BsClickOutside],\n  template: `\n    <button\n      #toggle\n      type=\"button\"\n      class=\"btn-solid theme-primary\"\n      aria-controls=\"click-outside-panel\"\n      [attr.aria-expanded]=\"isOpen()\"\n      (click)=\"isOpen.set(!isOpen())\"\n    >\n      {{ isOpen() ? 'Close' : 'Open' }} the filters\n    </button>\n    <div id=\"click-outside-panel\">\n      @if (isOpen()) {\n        <div class=\"card mt-3\" [ignoreElements]=\"[toggle]\" (bsClickOutside)=\"isOpen.set(false)\">\n          <div class=\"card-body\">Click anywhere outside of this card.</div>\n        </div>\n      }\n    </div>\n  `,\n})\nexport class ClickOutsideExample {\n  protected readonly isOpen = signal(false);\n}\n"
+        },
+        {
+          "id": "auto-focus",
+          "title": "Go right to the field",
+          "text": "When it appears, or when a condition becomes true. With focusSelect, its text is chosen.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsAutoFocus } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-auto-focus-example',\n  imports: [BsAutoFocus],\n  template: `\n    @if (isEditing()) {\n      <label class=\"form-label\" for=\"auto-focus-name\">Name of the boat</label>\n      <input\n        #field\n        class=\"form-control\"\n        id=\"auto-focus-name\"\n        autocomplete=\"off\"\n        bsAutoFocus\n        focusSelect\n        [value]=\"name()\"\n        (keydown.enter)=\"goesBack.set(true); save(field.value)\"\n        (blur)=\"save(field.value)\"\n      />\n    } @else {\n      <span class=\"me-3\">{{ name() }}</span>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        [bsAutoFocus]=\"goesBack()\"\n        (click)=\"goesBack.set(false); isEditing.set(true)\"\n      >\n        Rename\n      </button>\n    }\n  `,\n})\nexport class AutoFocusExample {\n  protected readonly isEditing = signal(false);\n  /** After Enter, the focus goes back to the button. After a click elsewhere, it stays there. */\n  protected readonly goesBack = signal(false);\n  protected readonly name = signal('Albatross');\n\n  protected save(name: string): void {\n    this.name.set(name || this.name());\n    this.isEditing.set(false);\n  }\n}\n"
+        },
+        {
+          "id": "clicks",
+          "title": "Clicks that are too fast, or long",
+          "text": "bsDebounceClick lets the first click through and none of the next, also not to a form. bsLongPress takes a finger, the mouse or the space bar, and the click after it does not come.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsDebounceClick, BsLongPress } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-clicks-example',\n  imports: [BsDebounceClick, BsLongPress],\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        bsDebounceClick\n        [debounceTime]=\"500\"\n        (click)=\"orders.set(orders() + 1)\"\n      >\n        Order (click fast)\n      </button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (bsLongPress)=\"last.set('Held')\"\n        (click)=\"last.set('Clicked')\"\n      >\n        Hold me\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\" role=\"status\">Orders: {{ orders() }}. {{ last() }}</p>\n  `,\n})\nexport class ClicksExample {\n  protected readonly orders = signal(0);\n  protected readonly last = signal('');\n}\n"
+        },
+        {
+          "id": "fields",
+          "title": "What people type",
+          "text": "Both work with all kinds of forms. For amounts, there are bsNumberInput and bsMoneyInput, which give numbers.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsNumericOnly, BsTrim } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-fields-example',\n  imports: [BsNumericOnly, BsTrim, FormsModule],\n  template: `\n    <div class=\"mb-3\">\n      <label class=\"form-label\" for=\"fields-name\">Name, without the spaces around it</label>\n      <input\n        class=\"form-control\"\n        id=\"fields-name\"\n        name=\"name\"\n        autocomplete=\"off\"\n        bsTrim\n        [(ngModel)]=\"name\"\n      />\n    </div>\n    <div class=\"mb-3\">\n      <label class=\"form-label\" for=\"fields-code\">Only digits, such as 12, ۱۲ or ١٢</label>\n      <input\n        class=\"form-control\"\n        id=\"fields-code\"\n        name=\"code\"\n        autocomplete=\"off\"\n        bsNumericOnly\n        [(ngModel)]=\"code\"\n      />\n    </div>\n    <div class=\"mb-3\">\n      <label class=\"form-label\" for=\"fields-degrees\">Degrees, also below zero</label>\n      <input\n        class=\"form-control\"\n        id=\"fields-degrees\"\n        name=\"degrees\"\n        autocomplete=\"off\"\n        bsNumericOnly\n        allowDecimal\n        allowNegative\n        [(ngModel)]=\"degrees\"\n      />\n    </div>\n    <p class=\"mb-0\">[{{ name() }}] [{{ code() }}] [{{ degrees() }}]</p>\n  `,\n})\nexport class FieldsExample {\n  protected readonly name = signal('');\n  protected readonly code = signal('');\n  protected readonly degrees = signal('');\n}\n"
+        },
+        {
+          "id": "observers",
+          "title": "Load more, and know the size",
+          "text": "bsIntersection tells when the last line comes into view. bsResizeObserver tells the size, here at most ten times in a second.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsElementSize, BsIntersection, BsResizeObserver } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-observers-example',\n  imports: [BsIntersection, BsResizeObserver],\n  template: `\n    <div\n      #list\n      class=\"list border rounded p-3\"\n      tabindex=\"0\"\n      role=\"region\"\n      aria-label=\"Ferries\"\n      [throttleTime]=\"100\"\n      (bsResizeObserver)=\"size.set($event)\"\n    >\n      @for (item of items(); track item) {\n        <p>Ferry {{ item }}</p>\n      }\n      @if (items().length < 40) {\n        <p class=\"mb-0\" [root]=\"list\" (bsIntersection)=\"$event.isIntersecting && more()\">Loading</p>\n      }\n    </div>\n    <p class=\"mt-3 mb-0\">\n      {{ items().length }} ferries are there. The list is {{ size()?.width?.toFixed() }} pixels\n      wide: pull its corner.\n    </p>\n  `,\n  styles: `\n    .list {\n      block-size: 10rem;\n      max-inline-size: 100%;\n      overflow: auto;\n      resize: both;\n    }\n  `,\n})\nexport class ObserversExample {\n  protected readonly items = signal(Array.from({ length: 10 }, (_, index) => index + 1));\n  protected readonly size = signal<BsElementSize | null>(null);\n\n  protected more(): void {\n    this.items.update((items) => [...items, ...items.slice(0, 10).map((it) => it + items.length)]);\n  }\n}\n"
+        },
+        {
+          "id": "scroll-shadow",
+          "title": "There is more",
+          "text": "A shadow on each side where it scrolls on, from left to right and from right to left. It lies behind what has a background of its own, so the table here has none. The classes on the element are for a look of your own.",
+          "source": "import { Component } from '@angular/core';\nimport { BsScrollShadow } from '@whiteink/ngxb/directives';\n\n@Component({\n  selector: 'app-scroll-shadow-example',\n  imports: [BsScrollShadow],\n  template: `\n    <div\n      bsScrollShadow\n      class=\"area border rounded\"\n      tabindex=\"0\"\n      role=\"region\"\n      aria-label=\"Departures\"\n    >\n      <table class=\"table mb-0\">\n        <thead>\n          <tr>\n            <th scope=\"col\">Pier</th>\n            @for (hour of hours; track hour) {\n              <th scope=\"col\">{{ hour }}:00</th>\n            }\n          </tr>\n        </thead>\n        <tbody>\n          @for (pier of piers; track pier) {\n            <tr>\n              <th scope=\"row\">{{ pier }}</th>\n              @for (hour of hours; track hour) {\n                <td>{{ (hour + pier.length) % 3 ? 'free' : 'taken' }}</td>\n              }\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n  `,\n  styles: `\n    .area {\n      block-size: 12rem;\n      overflow: auto;\n    }\n    /* The shadow is behind what has a background of its own. */\n    .table {\n      --bs-table-bg: transparent;\n    }\n  `,\n})\nexport class ScrollShadowExample {\n  protected readonly hours = Array.from({ length: 14 }, (_, index) => index + 6);\n  protected readonly piers = ['North', 'East', 'South', 'West', 'Harbour', 'Island', 'Bridge'];\n}\n"
+        },
+        {
+          "id": "lazy-img",
+          "title": "Pictures",
+          "text": "Loaded when people come near them. Until then, a small one stands there, and another one if it cannot be loaded.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsLazyImg } from '@whiteink/ngxb/directives';\n\nconst draw = (color: string, shape: string) =>\n  `data:image/svg+xml,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 90\"><path fill=\"${color}\" d=\"M0 0h160v90H0z\"/>${shape}</svg>`,\n  )}`;\n\n@Component({\n  selector: 'app-lazy-img-example',\n  imports: [BsLazyImg],\n  template: `\n    <div class=\"d-flex flex-wrap gap-3 mb-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"address.set(sail)\">\n        A picture\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"address.set(broken)\">\n        One that is broken\n      </button>\n    </div>\n    <img\n      #picture=\"bsLazyImg\"\n      class=\"rounded\"\n      width=\"320\"\n      height=\"180\"\n      alt=\"A sail on the sea\"\n      [bsLazyImg]=\"address()\"\n      [placeholder]=\"gray\"\n      [fallback]=\"fallback\"\n      [fadeTime]=\"600\"\n    />\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ picture.status() }}</p>\n  `,\n})\nexport class LazyImgExample {\n  protected readonly sail = draw(\n    '#1b6ec2',\n    '<path fill=\"#fff\" d=\"M80 15v50H45zM86 30l25 35H86z\"/>',\n  );\n  protected readonly gray = draw('#ccc', '');\n  protected readonly fallback = draw(\n    '#ddd',\n    '<path stroke=\"#555\" stroke-width=\"4\" d=\"M65 30l30 30M95 30L65 60\"/>',\n  );\n  /** No picture, but nothing that the browser would write into its console either. */\n  protected readonly broken = 'data:image/png,broken';\n  protected readonly address = signal(this.sail);\n}\n"
+        }
+      ]
+    },
+    {
       "name": "drawer",
       "import": "@whiteink/ngxb/drawer",
       "description": "Panels from a side of the window, also for a navbar that collapses",

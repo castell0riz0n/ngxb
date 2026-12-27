@@ -2019,6 +2019,205 @@ export declare class BsDialogService extends ɵDialogOpener {
 }
 export type { BsConfirmOptions, BsDialogOptions, BsDialogRef };
 
+// whiteink-ngxb-directives
+export declare class BsAutoFocus {
+    readonly bsAutoFocus: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly focusDelay: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly focusSelect: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsAutoFocus, "[bsAutoFocus]", never, {
+        "bsAutoFocus": {
+            "alias": "bsAutoFocus";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusDelay": {
+            "alias": "focusDelay";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusSelect": {
+            "alias": "focusSelect";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsTrim {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTrim, "input[bsTrim], textarea[bsTrim]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsNumericOnly {
+    readonly allowDecimal: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly allowNegative: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsNumericOnly, "input[bsNumericOnly]", never, {
+        "allowDecimal": {
+            "alias": "allowDecimal";
+            "required": false;
+            "isSignal": true;
+        };
+        "allowNegative": {
+            "alias": "allowNegative";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export type BsImageStatus = 'failed' | 'loaded' | 'loading';
+export declare class BsLazyImg {
+    readonly bsLazyImg: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
+    readonly fallback: import("@angular/core").InputSignal<string | undefined>;
+    readonly fadeTime: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly status: import("@angular/core").Signal<BsImageStatus>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsLazyImg, "img[bsLazyImg]", [
+        "bsLazyImg"
+    ], {
+        "bsLazyImg": {
+            "alias": "bsLazyImg";
+            "required": true;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "fallback": {
+            "alias": "fallback";
+            "required": false;
+            "isSignal": true;
+        };
+        "fadeTime": {
+            "alias": "fadeTime";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsIntersection {
+    readonly root: import("@angular/core").InputSignal<Element | null>;
+    readonly rootMargin: import("@angular/core").InputSignal<string>;
+    readonly threshold: import("@angular/core").InputSignal<number | readonly number[]>;
+    readonly once: import("@angular/core").InputSignal<boolean>;
+    readonly bsIntersection: import("@angular/core").OutputEmitterRef<IntersectionObserverEntry>;
+    readonly isIntersecting: import("@angular/core").Signal<boolean>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsIntersection, "[bsIntersection]", [
+        "bsIntersection"
+    ], {
+        "root": {
+            "alias": "root";
+            "required": false;
+            "isSignal": true;
+        };
+        "rootMargin": {
+            "alias": "rootMargin";
+            "required": false;
+            "isSignal": true;
+        };
+        "threshold": {
+            "alias": "threshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "once": {
+            "alias": "once";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsIntersection": "bsIntersection";
+    }, never, never, true, never>;
+}
+export interface BsElementSize {
+    width: number;
+    height: number;
+    entry: ResizeObserverEntry;
+}
+export declare class BsResizeObserver {
+    readonly throttleTime: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly debounceTime: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly bsResizeObserver: import("@angular/core").OutputEmitterRef<BsElementSize>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsResizeObserver, "[bsResizeObserver]", never, {
+        "throttleTime": {
+            "alias": "throttleTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "debounceTime": {
+            "alias": "debounceTime";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsResizeObserver": "bsResizeObserver";
+    }, never, never, true, never>;
+}
+export declare class BsScrollShadow {
+    readonly edges: import("@angular/core").Signal<{
+        top: boolean;
+        bottom: boolean;
+        start: boolean;
+        end: boolean;
+    }>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsScrollShadow, "[bsScrollShadow]", [
+        "bsScrollShadow"
+    ], {}, {}, never, never, true, never>;
+}
+export declare class BsClickOutside {
+    readonly ignoreElements: import("@angular/core").InputSignal<readonly (Element | ElementRef<Element> | string)[]>;
+    readonly bsClickOutside: import("@angular/core").OutputEmitterRef<PointerEvent>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsClickOutside, "[bsClickOutside]", never, {
+        "ignoreElements": {
+            "alias": "ignoreElements";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsClickOutside": "bsClickOutside";
+    }, never, never, true, never>;
+}
+export declare class BsDebounceClick {
+    readonly debounceTime: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly bsDebounceClick: import("@angular/core").OutputEmitterRef<MouseEvent>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDebounceClick, "[bsDebounceClick]", never, {
+        "debounceTime": {
+            "alias": "debounceTime";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsDebounceClick": "bsDebounceClick";
+    }, never, never, true, never>;
+}
+export declare class BsLongPress {
+    readonly pressTime: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly moveThreshold: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly bsLongPress: import("@angular/core").OutputEmitterRef<KeyboardEvent | PointerEvent>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsLongPress, "[bsLongPress]", never, {
+        "pressTime": {
+            "alias": "pressTime";
+            "required": false;
+            "isSignal": true;
+        };
+        "moveThreshold": {
+            "alias": "moveThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "bsLongPress": "bsLongPress";
+    }, never, never, true, never>;
+}
+
 // whiteink-ngxb-drawer
 export type BsDrawerPlacement = 'bottom' | 'end' | 'start' | 'top';
 export type BsDrawerBreakpoint = '2xl' | 'lg' | 'md' | 'sm' | 'xl';

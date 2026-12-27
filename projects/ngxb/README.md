@@ -22,6 +22,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/datepicker`     | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
 | `@whiteink/ngxb/datetime`       | `BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with nothing but `Intl` |
 | `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |
+| `@whiteink/ngxb/directives`     | Click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadows, lazy pictures       |
 | `@whiteink/ngxb/drawer`         | Panels from a side of the window, also for a navbar that collapses                                                          |
 | `@whiteink/ngxb/empty-state`    | `bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show                                    |
 | `@whiteink/ngxb/fab`            | `[bsFab]` and `bs-fab-menu`: a round button that floats over the page, by itself or with a menu of actions                  |

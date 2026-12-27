@@ -61,6 +61,7 @@
     "./datepicker": "./src/lib/datepicker/public-api.ts",
     "./datetime": "./src/lib/datetime/public-api.ts",
     "./dialog": "./src/lib/dialog/public-api.ts",
+    "./directives": "./src/lib/directives/public-api.ts",
     "./drawer": "./src/lib/drawer/public-api.ts",
     "./empty-state": "./src/lib/empty-state/public-api.ts",
     "./fab": "./src/lib/fab/public-api.ts",
