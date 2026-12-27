@@ -59,7 +59,7 @@ afterEach(() => {
 
 describe('bs-search-input', () => {
   it('tells what someone searches for once they stop', async () => {
-    const page = await Page.open(Host, (host) => host.debounce.set(300));
+    const page = await Page.open(Host, (host) => host.debounce.set(1000));
     await page.click('#field');
     await page.press('por');
     expect(page.host.value()).toBe('por');
@@ -142,13 +142,13 @@ describe('bs-search-input', () => {
   });
 
   it('tells nothing any more once it is gone', async () => {
-    const page = await Page.open(Host, (host) => host.debounce.set(50));
+    const page = await Page.open(Host, (host) => host.debounce.set(1000));
     await page.click('#field');
     await page.press('a');
     // Angular warns of an output that is used too late.
     const warn = vi.spyOn(console, 'warn');
     page.fixture.destroy();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
     expect(page.host.log).toEqual([]);
     expect(warn).not.toHaveBeenCalled();
   });
@@ -252,8 +252,11 @@ describe('bs-search-input', () => {
     });
     expect(clear()!.ariaLabel).toBe('پاک کردن');
     await page.click('#field');
+    const later = vi.spyOn(window, 'setTimeout');
     await page.press('b');
-    await vi.waitFor(() => expect(page.host.log).toHaveLength(1), { timeout: 200 });
+    expect(later).toHaveBeenCalledWith(expect.any(Function), 10);
+    later.mockRestore();
+    await vi.waitFor(() => expect(page.host.log).toHaveLength(1));
   });
 
   it('shows its value again after a form has been reset', async () => {

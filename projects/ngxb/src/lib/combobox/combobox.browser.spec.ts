@@ -131,7 +131,7 @@ describe('bs-combobox as a button', () => {
     expect(isOpen()).toBe(false);
     expect(document.activeElement).toBe(control());
     await vi.waitFor(() => expect(menu().matches(':popover-open')).toBe(false));
-    expect(document.querySelector('[role=option]')).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector('[role=option]')).toBeNull());
   });
 
   it('closes with a second click', async () => {

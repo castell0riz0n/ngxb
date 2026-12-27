@@ -303,7 +303,7 @@ describe('bs-data-grid', () => {
     });
 
     it('waits until someone stops typing', async () => {
-      const page = await Page.open(Host, (host) => host.debounce.set(100));
+      const page = await Page.open(Host, (host) => host.debounce.set(1000));
       await userEvent.type(filterCell(1).querySelector('input')!, 'ya');
       expect(page.host.filters()).toEqual({});
       await vi.waitFor(() => expect(page.host.filters()).toEqual({ to: 'ya' }));

@@ -98,7 +98,7 @@ const marked = () =>
   [...document.querySelectorAll('.carousel-indicators button')].findIndex(
     (button) => button.ariaCurrent === 'true',
   );
-const until = (check: () => void) => vi.waitFor(check, { timeout: 4000 });
+const until = (check: () => void) => vi.waitFor(check);
 const isPlaying = () => root().classList.contains('carousel-playing');
 
 afterEach(() => {

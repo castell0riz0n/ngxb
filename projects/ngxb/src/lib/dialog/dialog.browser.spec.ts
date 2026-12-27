@@ -291,16 +291,36 @@ describe('dialog[bsDialog]', () => {
     expect(isLocked()).toBe(true);
   });
 
+  /** So that a busy browser is not done before the test has looked. */
+  const fadeSlowly = () => (dialog().style.transitionDuration = '10s');
+
   it('has the focus again when it is opened again while it closes', async () => {
     const page = await start();
     await shown(page);
     el('#pick').focus();
+    fadeSlowly();
     page.host.open.set(false);
     await page.settle();
     // The browser takes the focus away only when it draws.
     await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
     page.host.open.set(true);
     await page.settle();
+    expect(document.activeElement).toBe(el('#pick'));
+  });
+
+  it('has the focus again when it is opened again as it has just faded out', async () => {
+    const page = await start();
+    await shown(page);
+    el('#pick').focus();
+    fadeSlowly();
+    page.host.open.set(false);
+    await page.settle();
+    await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
+    // All in one go, before the dialog can tell that the fade is over.
+    for (const animation of dialog().getAnimations()) animation.finish();
+    page.host.open.set(true);
+    TestBed.tick();
+    expect(dialog().open).toBe(true);
     expect(document.activeElement).toBe(el('#pick'));
   });
 

@@ -291,7 +291,6 @@ export class BsContextMenuService {
     const destroy = () => {
       if (isGone) return;
       isGone = true;
-      document.removeEventListener('scroll', onScroll, true);
       component.destroy();
       component.location.nativeElement.remove();
     };
@@ -328,6 +327,8 @@ export class BsContextMenuService {
       if (!isSheet && !element.contains(target as Node)) menu.open.set(false);
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    // Also when the app goes while it is open.
+    component.onDestroy(() => document.removeEventListener('scroll', onScroll, true));
     menu.openAt('first');
     this.closeCurrent = destroy;
     return { close: () => menu.open.set(false) };
