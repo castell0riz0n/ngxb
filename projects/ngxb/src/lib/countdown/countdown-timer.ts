@@ -9,12 +9,10 @@ import {
   BsCountdownUntil,
   durationToMs,
   Mark,
-  roundUp,
-  SECOND,
   toMarks,
-  toParts,
   untilToMs,
 } from './countdown-math';
+import { ɵroundUp as roundUp, ɵSECOND as SECOND, ɵtoParts as toParts } from '@whiteink/ngxb';
 
 export type BsCountdownStatus = 'idle' | 'running' | 'paused' | 'completed';
 

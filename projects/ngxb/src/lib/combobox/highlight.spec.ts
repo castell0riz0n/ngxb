@@ -1,5 +1,4 @@
-import { split } from './highlight';
-import { ɵnormalize as normalize } from '@whiteink/ngxb';
+import { ɵnormalize as normalize, ɵsplitMatches as split } from '@whiteink/ngxb';
 
 const marked = (text: string, query: string) =>
   split(text, normalize(query))

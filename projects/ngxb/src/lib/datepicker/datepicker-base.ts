@@ -9,7 +9,6 @@ import {
   input,
   isDevMode,
   linkedSignal,
-  LOCALE_ID,
   model,
   numberAttribute,
   Provider,
@@ -26,7 +25,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
+import { ɵinjectLocale, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
@@ -94,7 +93,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
 
   protected readonly config = ɵinjectBsConfig().datepicker ?? {};
   private readonly adapter = inject<BsDateAdapter<D>>(BsDateAdapter);
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
 
   /** @internal */
   readonly labels: BsDatepickerLabels = { ...DEFAULT_LABELS, ...this.config.labels };

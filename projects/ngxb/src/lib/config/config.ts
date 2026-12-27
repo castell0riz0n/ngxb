@@ -18,6 +18,11 @@ export type BsDirection = 'ltr' | 'rtl';
 export interface BsConfig {
   /** Written to `<html dir>` once at startup. Only read at the app root. */
   direction?: BsDirection;
+  /**
+   * How numbers and dates are written, unless a section says something else: such as `'de-DE'`, or
+   * `'fa-u-nu-latn'` for Persian with the digits 0 to 9. Default is Angular's `LOCALE_ID`.
+   */
+  locale?: string;
   mobileSheet?: BsMobileSheetConfig;
   /** For all that has one, unless its own section says something else. Default `'default'`. */
   appearance?: BsAppearance;

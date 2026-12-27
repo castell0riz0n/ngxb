@@ -19,7 +19,7 @@ export interface BsCountdownConfig extends Pick<
   layout?: BsCountdownLayout;
   /** Default `'auto'`. */
   format?: string;
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   numerals?: BsCountdownNumerals;
   itemClass?: string;

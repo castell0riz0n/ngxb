@@ -1,8 +1,8 @@
-import { computed, Directive, inject, input, LOCALE_ID, numberAttribute } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { computed, Directive, inject, input, numberAttribute } from '@angular/core';
+import { ɵinjectLocale, ɵinjectBsConfig } from '@whiteink/ngxb';
 
 export interface BsProgressConfig {
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
 }
 
@@ -31,7 +31,7 @@ export abstract class BsProgressBase {
   readonly locale = input<string>();
 
   private readonly config = ɵinjectBsConfig().progress;
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly percentFormat = computed(
     () =>
       new Intl.NumberFormat(this.locale() ?? this.config?.locale ?? this.appLocale, {

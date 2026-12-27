@@ -55,7 +55,7 @@ export interface BsGridLabels {
 }
 
 export interface BsGridConfig {
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   labels?: Partial<BsGridLabels>;
   /** Default `'default'`. */

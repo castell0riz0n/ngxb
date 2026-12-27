@@ -1,15 +1,13 @@
+import { durationToMs, toMarks, untilToMs } from './countdown-math';
 import {
-  DAY,
-  durationToMs,
-  formatTokens,
-  formatWords,
-  HOUR,
-  MINUTE,
-  SECOND,
-  toMarks,
-  toParts,
-  untilToMs,
-} from './countdown-math';
+  ɵDAY as DAY,
+  ɵformatTokens as formatTokens,
+  ɵformatWords as formatWords,
+  ɵHOUR as HOUR,
+  ɵMINUTE as MINUTE,
+  ɵSECOND as SECOND,
+  ɵtoParts as toParts,
+} from '@whiteink/ngxb';
 
 const iso = (...args: Parameters<typeof untilToMs>) => new Date(untilToMs(...args)).toISOString();
 const plain = (value: number, digits: number) => `${value}`.padStart(digits, '0');

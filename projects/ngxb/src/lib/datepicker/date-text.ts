@@ -1,5 +1,5 @@
-import { inject, LOCALE_ID } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { inject } from '@angular/core';
+import { ɵinjectLocale, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { resolveCalendar } from './calendars/calendar';
@@ -19,7 +19,7 @@ export interface ɵDateText {
 export function ɵinjectDateText(): ɵDateText {
   const adapter = inject<BsDateAdapter<unknown>>(BsDateAdapter);
   const formatter = inject(BsDateParserFormatter);
-  const appLocale = inject(LOCALE_ID);
+  const appLocale = ɵinjectLocale();
   const { calendar, locale, numerals, format } = ɵinjectBsConfig().datepicker ?? {};
   const ctx = {
     calendar: resolveCalendar(calendar ?? BsCalendarGregorian),

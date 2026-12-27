@@ -15,7 +15,6 @@ import {
   Injector,
   input,
   isDevMode,
-  LOCALE_ID,
   model,
   numberAttribute,
   output,
@@ -31,11 +30,18 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵBsInnerField, ɵActiveTemplate, ɵinjectBsConfig, ɵvalidateOnChange } from '@whiteink/ngxb';
+import {
+  ɵinjectLocale,
+  ɵBsInnerField,
+  ɵActiveTemplate,
+  ɵinjectBsConfig,
+  ɵvalidateOnChange,
+  ɵformatSize,
+} from '@whiteink/ngxb';
 import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsCircularProgress, BsCircularProgressStatus } from '@whiteink/ngxb/progress';
 import { Subscription } from 'rxjs';
-import { formatSize, Found, matchesAccept, readDropped } from './files';
+import { Found, matchesAccept, readDropped } from './files';
 import { LABELS } from './labels';
 import { send, sendWithHttp } from './sending';
 import { BsUploadDropzone, BsUploadIcon, BsUploadItem, BsUploadItemContext } from './slots';
@@ -180,7 +186,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly config = ɵinjectBsConfig().fileUpload ?? {};
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   protected readonly currentLocale = computed(
     () => this.locale() ?? this.config.locale ?? this.appLocale,
   );
@@ -247,7 +253,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   );
   private readonly limit = computed(() => (this.multiple() ? (this.maxFiles() ?? Infinity) : 1));
   protected readonly messages = computed(() => {
-    const max = formatSize(this.maxFileSize() ?? 0, this.currentLocale());
+    const max = ɵformatSize(this.maxFileSize() ?? 0, this.currentLocale());
     const texts = this.refused().map(({ file, reason }) => {
       if (reason === 'count') return this.labels.tooMany(this.limit());
       return reason === 'size'
@@ -432,7 +438,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   }
 
   protected sizeOf({ size }: BsUploadFile): string {
-    return formatSize(size, this.currentLocale());
+    return ɵformatSize(size, this.currentLocale());
   }
 
   protected extensionOf({ name }: BsUploadFile): string {

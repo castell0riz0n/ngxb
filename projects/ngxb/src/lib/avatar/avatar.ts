@@ -8,7 +8,7 @@ import {
   linkedSignal,
   numberAttribute,
 } from '@angular/core';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinitials, ɵinjectBsConfig } from '@whiteink/ngxb';
 
 export type BsAvatarSize = 'xs' | 'sm' | 'lg' | 'xl';
 export type BsAvatarStatus = 'online' | 'offline' | 'busy' | 'away';
@@ -37,17 +37,6 @@ const injectLabels = (): BsAvatarLabels => ({
   more: (count) => `${count} more`,
   ...ɵinjectBsConfig().avatar?.labels,
 });
-
-/** The first letters of the first and the last name. */
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter((word) => /[\p{L}\d]/u.test(word));
-  const letters = (words.length > 1 ? [words[0], words.at(-1)!] : words).map(
-    // With the marks that belong to a letter.
-    (word) => word.match(/[\p{L}\d]\p{M}*/u)![0],
-  );
-  // Keeps the letters of Persian and Arabic from joining into a word.
-  return letters.join('\u200c');
-}
 
 /** The picture of someone, or the first letters of their name. */
 @Component({
@@ -103,7 +92,7 @@ export class BsAvatar {
   /** Bootstrap's size of a group misses those in a link. */
   protected readonly shownSize = computed(() => this.size() ?? this.group?.size());
   protected readonly labels = injectLabels();
-  protected readonly initials = computed(() => initials(this.name()));
+  protected readonly initials = computed(() => ɵinitials(this.name()));
   /** Until it turns out that there is none. */
   protected readonly isPictureShown = linkedSignal(() => !!this.src());
   protected readonly isLeftOut = computed(() => !!this.group?.leftOut().includes(this));

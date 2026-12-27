@@ -13,7 +13,6 @@ import {
   Injector,
   input,
   linkedSignal,
-  LOCALE_ID,
   model,
   numberAttribute,
   output,
@@ -22,7 +21,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { BsDirectionality, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
+import { ɵinjectLocale, BsDirectionality, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
 import {
   BsContextMenu,
   BsContextMenuContent,
@@ -790,7 +789,7 @@ function isDayOf(date: Date, calendar: string, { day }: BsDateStruct): boolean {
 })
 export class BsTimeline<T = unknown> {
   private readonly config = ɵinjectBsConfig().timeline ?? {};
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly document = inject(DOCUMENT);
   private readonly i18n = inject(BsDatepickerI18n);
   private readonly injector = inject(Injector);
