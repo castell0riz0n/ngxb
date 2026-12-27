@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
+## Unreleased
+
+- New: `@whiteink/ngxb/services`, sixteen services for what nearly every app needs from the browser: storage with an expiry, light and dark, clipboard, breakpoints, network, full screen, title and meta tags, keyboard shortcuts, scrolling, idle people, page visibility, downloads and CSV, printing, numbers, logs, messages between tabs, and an event bus.
+- New: `@whiteink/ngxb/datetime` with `BsDateTimeService`: dates and times between UTC, time zones and the Gregorian, Jalali, Hijri and Hebrew calendars, also in the nights when clocks change.
+- New: `@whiteink/ngxb/pipes`, fourteen pipes for dates, durations, numbers, money, sizes, digits, texts, lists and plurals.
+- New: `@whiteink/ngxb/directives`, ten small directives: click outside, autofocus, double clicks, long press, trim, digits only, in view, size, scroll shadow and lazy pictures.
+- New: `locale` in `provideBsConfig`, how numbers and dates are written, unless a section has its own `locale`. Without it, `LOCALE_ID` counts.
+- Fixed: the fields inside comboboxes, uploads, amounts, ranges and other components have an `id`, so Chrome and Edge no longer write that they need one.
+- Fixed: the initials of Latin names in an avatar no longer have a hidden character between them, which came along when they were copied.
+- Demo: the four are in the new group Toolkit. Its pages no longer write warnings into the console.
+
 ## 1.1.0, 2026-12-26
 
 - New: `@whiteink/ngxb/command`, a palette of commands: people press Control+K, type a few letters and press Enter. The search of this site, the school and the harbour use it.
