@@ -35,6 +35,8 @@ export type BsRichEditorTool =
   | 'codeBlock'
   | 'rule'
   | 'link'
+  | 'image'
+  | 'attachment'
   | 'table'
   | 'dirLtr'
   | 'dirRtl'
@@ -82,6 +84,18 @@ export interface BsRichEditorLanguage {
   value: string;
 }
 
+/** Something that the app has already, such as in a library of media. */
+export interface BsRichEditorAsset {
+  url: string;
+  /** A file becomes a link with its name. */
+  kind?: 'image' | 'file';
+  name?: string;
+  /** For those who cannot see the picture. */
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
 /** The text as data: a node of a tree. */
 export interface BsRichEditorNode {
   type: string;
@@ -119,6 +133,14 @@ export interface BsRichEditorLabels {
   remove: string;
   /** Not every address may be a link. */
   wrongAddress: string;
+  chooseFile: string;
+  /** What is in a picture, for those who cannot see it. */
+  alt: string;
+  caption: string;
+  pictureLink: string;
+  width: string;
+  removePicture: string;
+  wrongPicture: string;
   /** Numbers are written out, in the language of the app. */
   words: (count: string) => string;
   characters: (count: string, max: string | null) => string;

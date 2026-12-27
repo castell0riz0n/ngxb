@@ -12,8 +12,15 @@ import {
 import { redo, undo } from 'prosemirror-history';
 import { Attrs, Mark, MarkType, Node, NodeType, ResolvedPos } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
-import { Command, EditorState, Selection, TextSelection, Transaction } from 'prosemirror-state';
-import { liftTarget } from 'prosemirror-transform';
+import {
+  Command,
+  EditorState,
+  NodeSelection,
+  Selection,
+  TextSelection,
+  Transaction,
+} from 'prosemirror-state';
+import { insertPoint, liftTarget } from 'prosemirror-transform';
 import { ownsDir } from './html';
 import { isTable, nextCellOrRow, previousCell, tableCommand } from './tables';
 import type { Align, MarkName, NodeName } from './schema';
@@ -252,15 +259,59 @@ const clear: Command = (state, dispatch) => {
   return true;
 };
 
+/** So that people can write on. */
+const putCaretBehind = (tr: Transaction, pos: number): Transaction => {
+  const { paragraph } = tr.doc.type.schema.nodes;
+  if (!tr.doc.resolve(pos).nodeAfter) tr.insert(pos, paragraph.create());
+  return tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView();
+};
+
 const insertRule: Command = (state, dispatch) => {
   const { tr } = state;
   tr.replaceSelectionWith(nodeOf(state, 'horizontal_rule').create());
-  const { to } = tr.selection;
-  if (!tr.doc.resolve(to).nodeAfter) tr.insert(to, nodeOf(state, 'paragraph').create());
-  tr.setSelection(Selection.near(tr.doc.resolve(to)));
-  dispatch?.(tr.scrollIntoView());
+  dispatch?.(putCaretBehind(tr, tr.selection.to));
   return tr.docChanged;
 };
+
+export function imageAt({ selection }: EditorState): { node: Node; pos: number } | null {
+  return selection instanceof NodeSelection && selection.node.type.name === 'image'
+    ? { node: selection.node, pos: selection.from }
+    : null;
+}
+
+/** A picture is a block. It stands beside the paragraph that somebody writes in. */
+export function placeForImage({ doc, schema, selection: { $to } }: EditorState): number {
+  return insertPoint(doc, $to.pos, schema.nodes['image']) ?? $to.after();
+}
+
+/** Changes the one that is selected, or puts a new one in. `null` takes it away. */
+export const setImage =
+  (attrs: Attrs | null): Command =>
+  (state, dispatch) => {
+    const { tr } = state;
+    const old = imageAt(state);
+    if (!attrs) tr.deleteSelection();
+    else if (old) {
+      tr.setNodeMarkup(old.pos, null, { ...old.node.attrs, ...attrs });
+      tr.setSelection(NodeSelection.create(tr.doc, old.pos));
+    } else {
+      const pos = placeForImage(state);
+      const image = nodeOf(state, 'image').create(attrs);
+      putCaretBehind(tr.insert(pos, image), pos + image.nodeSize);
+    }
+    dispatch?.(tr);
+    return true;
+  };
+
+/** A link to a file, with its name. */
+export const insertFile =
+  (href: string, name: string): Command =>
+  (state, dispatch) => {
+    const link = markOf(state, 'link').create({ href, isFile: true });
+    const { tr, schema } = state;
+    dispatch?.(tr.replaceSelectionWith(schema.text(name, [link]), false).scrollIntoView());
+    return true;
+  };
 
 const insertText =
   (text: string): Command =>
@@ -309,6 +360,9 @@ export function commandOf(tool: BsRichEditorTool, value?: ToolValue): Command {
       return tableCommand(value);
     case 'rule':
       return insertRule;
+    case 'image':
+      return (state) => !!state.selection.$to.depth || !!imageAt(state);
+    case 'attachment':
     case 'link':
       return (state) => toggleMark(markOf(state, 'link'))(state);
     case 'insertMark':
@@ -343,6 +397,8 @@ export function activeValue(state: EditorState, tool: BsRichEditorTool): ToolVal
     }
     case 'link':
       return !!linkAt(state);
+    case 'image':
+      return !!imageAt(state);
     case 'table':
       return isTable(state);
     case 'quote':

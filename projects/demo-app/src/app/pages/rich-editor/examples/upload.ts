@@ -1,11 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsUploadFn } from '@whiteink/ngxb/file-upload';
-import { BsRichEditor } from '@whiteink/ngxb/rich-editor';
+import { BsRichEditor, BsRichEditorMedia } from '@whiteink/ngxb/rich-editor';
 
 @Component({
   selector: 'app-rich-editor-upload-example',
-  imports: [BsRichEditor, ReactiveFormsModule],
+  imports: [BsRichEditor, BsRichEditorMedia, ReactiveFormsModule],
   template: `
     <label class="form-label" for="trip">Trip report</label>
     <bs-rich-editor
@@ -15,7 +15,18 @@ import { BsRichEditor } from '@whiteink/ngxb/rich-editor';
       [formControl]="trip"
       [uploadFn]="send"
       [maxFileSize]="5_000_000"
-    />
+    >
+      <!-- What the app has already. It stands in the form for a new picture. -->
+      <ng-template bsRichEditorMedia let-insert="insert" let-close="close">
+        <button
+          type="button"
+          class="btn-outline theme-secondary btn-sm"
+          (click)="insert({ url: 'sign.svg', alt: 'Our logo', width: 120 }); close()"
+        >
+          Use our logo
+        </button>
+      </ng-template>
+    </bs-rich-editor>
     <button class="btn-solid theme-primary mt-3" [disabled]="trip.invalid" (click)="save()">
       Save
     </button>

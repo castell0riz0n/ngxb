@@ -2,7 +2,18 @@ import { afterRenderEffect, Directive, ElementRef, inject, input, output } from 
 import { BsOverlayStackService, BsPlacement, ɵopenPopup } from '@whiteink/ngxb';
 
 /** Something small beside the selection, over everything else. */
-@Directive({ selector: '[bsFloat]', host: { popover: 'manual', class: 'popover' } })
+@Directive({
+  selector: '[bsFloat]',
+  host: {
+    popover: 'manual',
+    class: 'popover',
+    // Bootstrap lays out a closed one too, only transparent.
+    // The things in it say how wide it is.
+    '[style.--bs-popover-max-width]': "'none'",
+    '[class.show]': '!!anchor()',
+    '[style.display]': "anchor() ? null : 'none'",
+  },
+})
 export class Float {
   /** What it stands beside, while it is open. */
   readonly anchor = input.required<HTMLElement | null>({ alias: 'bsFloat' });

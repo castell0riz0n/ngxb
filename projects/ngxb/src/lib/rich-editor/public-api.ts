@@ -1,3 +1,3 @@
 export * from './types';
 export { BsRichEditor } from './editor';
-export { BsRichEditorTools } from './slots';
+export { BsRichEditorMedia, BsRichEditorTools } from './slots';

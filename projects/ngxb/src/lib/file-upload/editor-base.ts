@@ -222,11 +222,11 @@ export abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
   }
 
   /** Lets people choose files. */
-  protected browse(): void {
+  protected browse(accept = this.accept()): void {
     const picker = (this.picker = this.document.createElement('input'));
     picker.type = 'file';
     picker.multiple = true;
-    picker.accept = this.accept();
+    picker.accept = accept;
     picker.onchange = () => this.upload([...picker.files!]);
     picker.click();
   }

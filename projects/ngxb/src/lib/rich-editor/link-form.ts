@@ -77,22 +77,7 @@ export function completeLink(text: string): string {
       }
     </div>
   `,
-  styles: `
-    :host {
-      display: grid;
-      gap: 0.5rem;
-      inline-size: min(18rem, 100vw - 4rem);
-    }
-    .check-line {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .buttons {
-      display: flex;
-      gap: 0.5rem;
-    }
-  `,
+  styleUrl: './form.css',
 })
 export class LinkForm {
   /** The one that is there already. */

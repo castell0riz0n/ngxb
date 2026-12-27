@@ -15242,11 +15242,24 @@
           ]
         },
         {
+          "name": "BsRichEditorMedia",
+          "kind": "directive",
+          "description": "What the app has to choose a picture from, such as a library of media. It stands in the form for a new picture, and gets two functions: `let-insert=\"insert\"` and `let-close=\"close\"`.",
+          "selector": "ng-template[bsRichEditorMedia]",
+          "context": "MediaContext"
+        },
+        {
           "name": "BsRichEditorTools",
           "kind": "directive",
           "description": "What stands at the end of the toolbar. It gets the editor: `let-editor`.",
           "selector": "ng-template[bsRichEditorTools]",
           "context": "{ $implicit: BsRichEditor<any>; }"
+        },
+        {
+          "name": "BsRichEditorAsset",
+          "kind": "interface",
+          "description": "Something that the app has already, such as in a library of media.",
+          "code": "interface BsRichEditorAsset {\n    url: string;\n    /** A file becomes a link with its name. */\n    kind?: 'file' | 'image';\n    name?: string;\n    /** For those who cannot see the picture. */\n    alt?: string;\n    width?: number;\n    height?: number;\n}"
         },
         {
           "name": "BsRichEditorColor",
@@ -15262,7 +15275,7 @@
         {
           "name": "BsRichEditorLabels",
           "kind": "interface",
-          "code": "interface BsRichEditorLabels {\n    toolbar: string;\n    tools: Record<BsRichEditorTool, string>;\n    /** 0 is a paragraph. */\n    heading: (level: number) => string;\n    modes: Record<BsRichEditorMode, string>;\n    dirs: Record<BsRichEditorDir, string>;\n    /** Shows the preview as wide as a phone. */\n    phone: string;\n    /** Code without a language. */\n    plainCode: string;\n    noColor: string;\n    plainHighlight: string;\n    /** Signs that cannot be seen: the half-space of Persian, and two that set a direction. */\n    marks: Record<'lrm' | 'rlm' | 'zwnj', string>;\n    /** What can be done with a table. */\n    table: Record<BsRichEditorTableAction, string>;\n    rows: string;\n    columns: string;\n    insert: string;\n    /** For screen readers, after a change of a table. */\n    tableSize: (rows: string, columns: string) => string;\n    address: string;\n    newTab: string;\n    apply: string;\n    remove: string;\n    /** Not every address may be a link. */\n    wrongAddress: string;\n    /** Numbers are written out, in the language of the app. */\n    words: (count: string) => string;\n    characters: (count: string, max: null | string) => string;\n    /** The keys of the text, for screen readers. */\n    keys: string;\n}"
+          "code": "interface BsRichEditorLabels {\n    toolbar: string;\n    tools: Record<BsRichEditorTool, string>;\n    /** 0 is a paragraph. */\n    heading: (level: number) => string;\n    modes: Record<BsRichEditorMode, string>;\n    dirs: Record<BsRichEditorDir, string>;\n    /** Shows the preview as wide as a phone. */\n    phone: string;\n    /** Code without a language. */\n    plainCode: string;\n    noColor: string;\n    plainHighlight: string;\n    /** Signs that cannot be seen: the half-space of Persian, and two that set a direction. */\n    marks: Record<'lrm' | 'rlm' | 'zwnj', string>;\n    /** What can be done with a table. */\n    table: Record<BsRichEditorTableAction, string>;\n    rows: string;\n    columns: string;\n    insert: string;\n    /** For screen readers, after a change of a table. */\n    tableSize: (rows: string, columns: string) => string;\n    address: string;\n    newTab: string;\n    apply: string;\n    remove: string;\n    /** Not every address may be a link. */\n    wrongAddress: string;\n    chooseFile: string;\n    /** What is in a picture, for those who cannot see it. */\n    alt: string;\n    caption: string;\n    pictureLink: string;\n    width: string;\n    removePicture: string;\n    wrongPicture: string;\n    /** Numbers are written out, in the language of the app. */\n    words: (count: string) => string;\n    characters: (count: string, max: null | string) => string;\n    /** The keys of the text, for screen readers. */\n    keys: string;\n}"
         },
         {
           "name": "BsRichEditorLanguage",
@@ -15303,7 +15316,7 @@
           "name": "BsRichEditorTool",
           "kind": "type",
           "description": "A button of the editor. `dirLtr`, `dirRtl` and `dirAuto` are for whole paragraphs, lists and quotes; `inlineLtr`, `inlineRtl` and `bdi` for a few words in a line. `mode` is a choice.",
-          "code": "type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'table' | 'taskList' | 'underline' | 'undo';"
+          "code": "type BsRichEditorTool = 'alignCenter' | 'alignEnd' | 'alignJustify' | 'alignStart' | 'attachment' | 'bdi' | 'bold' | 'bulletList' | 'clear' | 'code' | 'codeBlock' | 'color' | 'dirAuto' | 'dirLtr' | 'dirRtl' | 'fullscreen' | 'heading' | 'highlight' | 'image' | 'indent' | 'inlineLtr' | 'inlineRtl' | 'insertMark' | 'italic' | 'link' | 'mode' | 'orderedList' | 'outdent' | 'quote' | 'redo' | 'rule' | 'strike' | 'sub' | 'sup' | 'table' | 'taskList' | 'underline' | 'undo';"
         },
         {
           "name": "BsRichEditorToolbar",
@@ -15399,7 +15412,7 @@
               "uploadFn",
               "BsUploadFn<R>",
               "none",
-              "Sends a file that is dropped or pasted, as in bs-file-upload. Without it, the editor takes no files."
+              "Sends a file that is chosen, dropped or pasted, as in bs-file-upload. Without it, the editor takes no files."
             ],
             [
               "uploadUrl",
@@ -15496,6 +15509,12 @@
               "$implicit: BsRichEditor",
               "",
               "Your own buttons at the end of the toolbar."
+            ],
+            [
+              "ng-template[bsRichEditorMedia]",
+              "insert, close",
+              "",
+              "A library of your own in the form for a new picture. insert() takes a BsRichEditorAsset: url, kind, name, alt, width and height."
             ]
           ]
         },
@@ -15541,6 +15560,14 @@
             [
               "quote, codeBlock, rule, link",
               "Code always runs from left to right."
+            ],
+            [
+              "image",
+              "A form for a new picture, or for the one that is selected: description, caption, link and width."
+            ],
+            [
+              "attachment",
+              "Chooses files. It is only there with an uploadFn."
             ],
             [
               "table",
@@ -15729,7 +15756,7 @@
           "id": "upload",
           "title": "Pictures and files",
           "text": "Drop files or paste a picture. A picture stands behind the paragraph, and another file becomes a link. The form cannot be sent before all have arrived. Here, every second one fails, so that you can try it again.",
-          "source": "import { Component, signal } from '@angular/core';\nimport { FormControl, ReactiveFormsModule } from '@angular/forms';\nimport { BsUploadFn } from '@whiteink/ngxb/file-upload';\nimport { BsRichEditor } from '@whiteink/ngxb/rich-editor';\n\n@Component({\n  selector: 'app-rich-editor-upload-example',\n  imports: [BsRichEditor, ReactiveFormsModule],\n  template: `\n    <label class=\"form-label\" for=\"trip\">Trip report</label>\n    <bs-rich-editor\n      inputId=\"trip\"\n      accept=\"image/*,.pdf\"\n      maxHeight=\"24rem\"\n      [formControl]=\"trip\"\n      [uploadFn]=\"send\"\n      [maxFileSize]=\"5_000_000\"\n    />\n    <button class=\"btn-solid theme-primary mt-3\" [disabled]=\"trip.invalid\" (click)=\"save()\">\n      Save\n    </button>\n    <p class=\"mt-3 mb-0\" aria-live=\"polite\">{{ saved() }}</p>\n  `,\n})\nexport class UploadExample {\n  protected readonly trip = new FormControl('<p dir=\"auto\">Drop a picture here.</p>', {\n    nonNullable: true,\n  });\n  protected readonly saved = signal('');\n\n  /** Pretends to be a server, for two seconds. Every second try fails. */\n  protected readonly send: BsUploadFn<string> = async (file, { signal, progress }) => {\n    const hasFailed = this.tries++ % 2 === 1;\n    for (let part = 1; part <= 10; part++) {\n      await new Promise((resolve) => setTimeout(resolve, 200));\n      signal.throwIfAborted();\n      progress(part, 10);\n    }\n    if (hasFailed) throw new Error('No connection');\n    return file.type.startsWith('image/') ? URL.createObjectURL(file) : `files/${file.name}`;\n  };\n  private tries = 0;\n\n  protected save(): void {\n    this.saved.set(`Saved ${this.trip.value.length} characters of HTML.`);\n  }\n}\n"
+          "source": "import { Component, signal } from '@angular/core';\nimport { FormControl, ReactiveFormsModule } from '@angular/forms';\nimport { BsUploadFn } from '@whiteink/ngxb/file-upload';\nimport { BsRichEditor, BsRichEditorMedia } from '@whiteink/ngxb/rich-editor';\n\n@Component({\n  selector: 'app-rich-editor-upload-example',\n  imports: [BsRichEditor, BsRichEditorMedia, ReactiveFormsModule],\n  template: `\n    <label class=\"form-label\" for=\"trip\">Trip report</label>\n    <bs-rich-editor\n      inputId=\"trip\"\n      accept=\"image/*,.pdf\"\n      maxHeight=\"24rem\"\n      [formControl]=\"trip\"\n      [uploadFn]=\"send\"\n      [maxFileSize]=\"5_000_000\"\n    >\n      <!-- What the app has already. It stands in the form for a new picture. -->\n      <ng-template bsRichEditorMedia let-insert=\"insert\" let-close=\"close\">\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary btn-sm\"\n          (click)=\"insert({ url: 'sign.svg', alt: 'Our logo', width: 120 }); close()\"\n        >\n          Use our logo\n        </button>\n      </ng-template>\n    </bs-rich-editor>\n    <button class=\"btn-solid theme-primary mt-3\" [disabled]=\"trip.invalid\" (click)=\"save()\">\n      Save\n    </button>\n    <p class=\"mt-3 mb-0\" aria-live=\"polite\">{{ saved() }}</p>\n  `,\n})\nexport class UploadExample {\n  protected readonly trip = new FormControl('<p dir=\"auto\">Drop a picture here.</p>', {\n    nonNullable: true,\n  });\n  protected readonly saved = signal('');\n\n  /** Pretends to be a server, for two seconds. Every second try fails. */\n  protected readonly send: BsUploadFn<string> = async (file, { signal, progress }) => {\n    const hasFailed = this.tries++ % 2 === 1;\n    for (let part = 1; part <= 10; part++) {\n      await new Promise((resolve) => setTimeout(resolve, 200));\n      signal.throwIfAborted();\n      progress(part, 10);\n    }\n    if (hasFailed) throw new Error('No connection');\n    return file.type.startsWith('image/') ? URL.createObjectURL(file) : `files/${file.name}`;\n  };\n  private tries = 0;\n\n  protected save(): void {\n    this.saved.set(`Saved ${this.trip.value.length} characters of HTML.`);\n  }\n}\n"
         }
       ]
     },

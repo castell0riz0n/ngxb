@@ -41,12 +41,26 @@ In a line that goes the other way, a number, a code or a bracket can move to the
 
 - Add `node_modules/@whiteink/ngxb/themes/content.css` after Bootstrap's CSS where the text is shown. It draws task lists, pictures and justified text.
 - The HTML has no `style`, no `id` and no script, so Angular's sanitizer leaves it as it is. Never use `bypassSecurityTrustHtml` for it.
-- The editor is no protection for a server: anybody can send other HTML to it. Clean it there, too. Allow the attributes `dir`, `class`, `href`, `src`, `alt`, `width`, `target`, `rel`, `download`, `start`, `colspan` and `rowspan`.
+- The editor is no protection for a server: anybody can send other HTML to it. Clean it there, too. Allow the attributes `dir`, `class`, `href`, `src`, `alt`, `width`, `height`, `scope`, `target`, `rel`, `download`, `start`, `colspan` and `rowspan`.
 - The editor changes a value only when people write. HTML from elsewhere stays as it is until then, and what the editor does not know, such as `style`, goes with the first change.
 
 ## Pictures and files
 
-`[uploadFn]` is the same function as in `ngxb-file-upload`. People drop files or paste pictures. A picture becomes a `<figure>`, and another file a link. While one is on its way, the control has the error `bsUploading`, and the value has nothing of it. One that failed gives `bsUploadFailed: { count }`. So check `control.valid` before you save.
+`[uploadFn]` is the same function as in `ngxb-file-upload`. People choose or drop files, or paste pictures. A picture becomes a `<figure>`, and another file a link. While one is on its way, the control has the error `bsUploading`, and the value has nothing of it. One that failed gives `bsUploadFailed: { count }`. So check `control.valid` before you save.
+
+Without `uploadFn`, people can only name the address of a picture. For a selected picture, the same button changes its description, caption, link and width, and two handles change its size.
+
+A library of the app stands in the form for a new picture:
+
+```html
+<ng-template bsRichEditorMedia let-insert="insert" let-close="close">
+  @for (item of library(); track item.url) {
+    <button type="button" (click)="insert({ url: item.url, alt: item.title }); close()">{{ item.title }}</button>
+  }
+</ng-template>
+```
+
+With `kind: 'file'`, it is a link with a `name`. Import `BsRichEditorMedia`.
 
 ## Settings
 
