@@ -222,8 +222,12 @@ export abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
   }
 
   /** Escape goes back to the text. In a menu, it only closes the menu. */
-  protected leaveTools({ target }: Event): void {
-    if (!(target as Element).closest('[popover], [aria-expanded="true"]')) this.focus();
+  protected leaveTools(event: Event): void {
+    const menu = (event.target as Element).closest('[popover], [aria-expanded="true"]');
+    if (menu && (event.currentTarget as Element).contains(menu)) return;
+    // Else it would leave the full screen as well.
+    event.preventDefault();
+    this.focus();
   }
 
   /** Lets people choose files. */

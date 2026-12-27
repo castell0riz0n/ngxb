@@ -4,7 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { provideBsConfig } from '@whiteink/ngxb';
 import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
-import { clipboardEvent, el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, enter, Page } from '../../../testing/dom';
 import {
   BsRichEditor,
   BsRichEditorConfig,
@@ -24,7 +24,7 @@ import {
         inputId="text"
         placeholder="Write …"
         maxHeight="20rem"
-        [bubbleMenu]="false"
+        [bubbleMenu]="menu"
         [formControl]="control"
         [(mode)]="mode"
         [(fullscreen)]="fullscreen"
@@ -44,6 +44,8 @@ import {
   `,
 })
 class Host {
+  /** It has the same buttons, and in Firefox it comes in the middle of a test. */
+  readonly menu = false;
   readonly control = new FormControl('');
   readonly page = signal<'ltr' | 'rtl'>('ltr');
   readonly mode = signal<BsRichEditorMode>('wysiwyg');
@@ -71,7 +73,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Selects from the beginning of one text to the end of another one. */
 async function select(page: Page<Host>, from: string, to = from): Promise<void> {
-  text().focus();
+  await enter(text());
   const find = (wanted: string) => {
     const walker = document.createTreeWalker(text(), NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -82,7 +84,8 @@ async function select(page: Page<Host>, from: string, to = from): Promise<void> 
   };
   const [start, end] = [find(from), find(to)];
   getSelection()!.setBaseAndExtent(start.node, start.at, end.node, end.at + to.length);
-  await wait(0);
+  // Firefox tells of it only later.
+  await wait(30);
   await page.settle();
 }
 /** Behind a text. */
@@ -293,6 +296,15 @@ describe('BsRichEditor', () => {
     expect(document.activeElement).toBe(button('Heading'));
     await page.press('{Escape}');
     expect(document.activeElement).toBe(text());
+    // Also there, one key does one thing.
+    page.host.fullscreen.set(true);
+    await page.settle();
+    button('Bold').focus();
+    await page.press('{Escape}');
+    expect(document.activeElement).toBe(text());
+    expect(page.host.fullscreen()).toBe(true);
+    await page.press('{Escape}');
+    expect(page.host.fullscreen()).toBe(false);
   });
 
   it('moves items with Tab, and lets people leave', async () => {

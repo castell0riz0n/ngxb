@@ -35,6 +35,15 @@ export function clipboardEvent(type: 'cut' | 'paste', clipboardData: DataTransfe
   return event;
 }
 
+/**
+ * Focuses an editor of ProseMirror. In the 20 ms after that, it puts the caret back to where it was
+ * before, which would undo what a test selects at once. Nobody is that fast.
+ */
+export async function enter(editor: HTMLElement): Promise<void> {
+  editor.focus();
+  await new Promise((resolve) => setTimeout(resolve, 40));
+}
+
 /** What a test does to a component, waiting each time until everything is drawn. */
 export class Page<T> {
   readonly host: T;

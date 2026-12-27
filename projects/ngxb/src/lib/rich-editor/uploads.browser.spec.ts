@@ -2,7 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsUploadContext, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { expectAccessible } from '../../../testing/a11y';
-import { clipboardEvent, el, Page } from '../../../testing/dom';
+import { clipboardEvent, el, enter, Page } from '../../../testing/dom';
 import { BsRichEditor } from './public-api';
 
 interface Upload {
@@ -42,11 +42,11 @@ const places = () => [...text().querySelectorAll<HTMLElement>('.ngxb-upload')];
 const picture = () => new File(['x'], 'a.png', { type: 'image/png' });
 const paper = () => new File(['x'], 'b.pdf', { type: 'application/pdf' });
 const end = async (page: Page<Host>, element = text().lastElementChild!) => {
-  text().focus();
+  await enter(text());
   getSelection()!.selectAllChildren(element);
   getSelection()!.collapseToEnd();
-  // ProseMirror reads the caret 20 ms after it gets the focus. Nobody pastes sooner.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // Firefox tells of it only later.
+  await new Promise((resolve) => setTimeout(resolve, 30));
   await page.settle();
 };
 

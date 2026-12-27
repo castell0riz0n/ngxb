@@ -2,7 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { page as browser } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
-import { el, Page } from '../../../testing/dom';
+import { el, enter, Page } from '../../../testing/dom';
 import { BsRichEditor, BsRichEditorTableAction } from './public-api';
 
 @Component({
@@ -34,12 +34,13 @@ const table = () =>
       .join('|'),
   );
 const settle = async (page: Page<Host>) => {
-  await new Promise((resolve) => setTimeout(resolve));
+  // Firefox tells of a selection only later.
+  await new Promise((resolve) => setTimeout(resolve, 30));
   await page.settle();
 };
 /** Puts the caret behind the letters of a cell. */
 async function put(page: Page<Host>, letters: string): Promise<void> {
-  text().focus();
+  await enter(text());
   const cell = [...text().querySelectorAll('td, th')].find((it) => it.textContent === letters)!;
   getSelection()!.collapse(cell.querySelector('p')!.firstChild, letters.length);
   await settle(page);
@@ -92,7 +93,7 @@ describe('Tables of BsRichEditor', () => {
 
   it('goes the way of the text around it', async () => {
     const { page, editor } = await open('<p dir="auto">سلام</p>');
-    text().focus();
+    await enter(text());
     getSelection()!.selectAllChildren(text().querySelector('p')!);
     getSelection()!.collapseToEnd();
     await settle(page);
