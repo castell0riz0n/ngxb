@@ -6180,6 +6180,7 @@ export interface ɵSheetOptions {
 export type BsDirection = 'ltr' | 'rtl';
 export interface BsConfig {
     direction?: BsDirection;
+    locale?: string;
     mobileSheet?: BsMobileSheetConfig;
     appearance?: BsAppearance;
 }
@@ -6470,5 +6471,37 @@ export interface ɵShortcut {
 }
 export declare class ɵBsInnerField {
     static ɵdir: i0.ɵɵDirectiveDeclaration<ɵBsInnerField, "[bsInnerField]", never, {}, {}, never, never, true, never>;
+}
+export interface ɵTimeParts {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    milliseconds: number;
+}
+declare const NAMES: readonly [
+    readonly [
+        "day",
+        number
+    ],
+    readonly [
+        "hour",
+        number
+    ],
+    readonly [
+        "minute",
+        number
+    ],
+    readonly [
+        "second",
+        1000
+    ]
+];
+export declare class ɵBsBrowser {
+    readonly document: Document;
+    readonly window: (Window & typeof globalThis) | null;
+    constructor();
+    watch<T>(onServer: T, read: (window: Window) => T, listen: (update: () => void, window: Window) => (() => void) | void, equal?: (a: T, b: T) => boolean): Signal<T>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export {};

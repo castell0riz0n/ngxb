@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ɵbuttonType, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
+import { ɵbuttonType, ɵcopyText, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
 
 export interface BsCopyButtonLabels {
   /** Names a `bs-copy-button`. */
@@ -66,7 +66,7 @@ export class BsCopy {
   async copy(): Promise<void> {
     const text = this.text();
     try {
-      await this.write(text);
+      await ɵcopyText(this.document, text, this.element);
     } catch (error) {
       if (!this.isGone) this.copyError.emit(error);
       return;
@@ -81,31 +81,5 @@ export class BsCopy {
   private show(isCopied: boolean): void {
     this.isCopied.set(isCopied);
     this.say(isCopied ? this.label : '');
-  }
-
-  private async write(text: string): Promise<void> {
-    try {
-      // Missing on a page without https.
-      await this.document.defaultView!.navigator.clipboard.writeText(text);
-    } catch (error) {
-      if (!this.writeOldWay(text)) throw error;
-    }
-  }
-
-  private writeOldWay(text: string): boolean {
-    const { activeElement } = this.document;
-    const area = this.document.createElement('textarea');
-    area.value = text;
-    area.readOnly = true;
-    area.style.cssText = 'position: fixed; inset: 0 auto auto 0; opacity: 0';
-    // Beside the button, because a dialog would keep it from being selected elsewhere.
-    this.element.after(area);
-    area.select();
-    try {
-      return this.document.execCommand('copy');
-    } finally {
-      area.remove();
-      (activeElement as HTMLElement | null)?.focus({ preventScroll: true });
-    }
   }
 }

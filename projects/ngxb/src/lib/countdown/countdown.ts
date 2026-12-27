@@ -11,7 +11,6 @@ import {
   effect,
   inject,
   input,
-  LOCALE_ID,
   numberAttribute,
   output,
   PLATFORM_ID,
@@ -19,7 +18,13 @@ import {
   TemplateRef,
   untracked,
 } from '@angular/core';
-import { BsAppearance, injectBsAppearance, ɵinjectBsConfig, ɵinjectStatus } from '@whiteink/ngxb';
+import {
+  ɵinjectLocale,
+  BsAppearance,
+  injectBsAppearance,
+  ɵinjectBsConfig,
+  ɵinjectStatus,
+} from '@whiteink/ngxb';
 import { BsCircularProgress, BsProgress } from '@whiteink/ngxb/progress';
 import { BsCountdownLayout, BsCountdownNumerals, timerDefaults } from './countdown-config';
 import {
@@ -27,11 +32,13 @@ import {
   BsCountdownParser,
   BsCountdownThresholds,
   BsCountdownUntil,
-  DAY,
-  formatTokens,
-  formatWords,
-  HOUR,
 } from './countdown-math';
+import {
+  ɵDAY as DAY,
+  ɵformatTokens as formatTokens,
+  ɵformatWords as formatWords,
+  ɵHOUR as HOUR,
+} from '@whiteink/ngxb';
 import {
   BsCountdownEvent,
   BsCountdownMark,
@@ -213,7 +220,7 @@ export class BsCountdown {
   readonly layout = input<BsCountdownLayout>(this.config.layout ?? 'inline');
   /** `auto`, `compact` as in `2d 4h 15m`, or tokens such as `DD:HH:mm:ss` and `mm:ss.S`. */
   readonly format = input(this.config.format ?? 'auto');
-  readonly locale = input<string>(this.config.locale ?? inject(LOCALE_ID));
+  readonly locale = input<string>(this.config.locale ?? ɵinjectLocale());
   readonly numerals = input<BsCountdownNumerals | undefined>(this.config.numerals);
   /** In pixels. */
   readonly ringSize = input(96, { transform: (value: unknown) => numberAttribute(value, 96) });

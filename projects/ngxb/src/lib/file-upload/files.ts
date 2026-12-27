@@ -13,24 +13,6 @@ export function matchesAccept({ name, type }: File, accept: string): boolean {
   });
 }
 
-/** Such as `1.5 MB`. A megabyte has 1024 kilobytes, as in most systems. */
-export function formatSize(bytes: number, locale: string): string {
-  const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
-  let size = bytes;
-  let unit = 0;
-  // From 1023.95, it would be written as 1,024.
-  while (size >= 1023.95 && unit < units.length - 1) {
-    size /= 1024;
-    unit++;
-  }
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: units[unit],
-    unitDisplay: unit ? 'short' : 'long',
-    maximumFractionDigits: 1,
-  }).format(size);
-}
-
 /** A file, and where it was in its folder. */
 export interface Found {
   file: File;

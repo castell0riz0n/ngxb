@@ -73,7 +73,7 @@ export interface BsFileUploadLabels {
 }
 
 export interface BsFileUploadConfig {
-  /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** For sizes, such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   labels?: Partial<BsFileUploadLabels>;
   /** Classes of an icon font, such as `'bi bi-trash'`. */

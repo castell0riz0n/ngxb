@@ -8,7 +8,6 @@ import {
   forwardRef,
   inject,
   input,
-  LOCALE_ID,
   model,
   Pipe,
   PipeTransform,
@@ -24,7 +23,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ɵBsInnerField, ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
+import { ɵinjectLocale, ɵBsInnerField, ɵinjectBsConfig, ɵonFormReset } from '@whiteink/ngxb';
 import {
   BsNumberField,
   BsNumberInput,
@@ -114,7 +113,7 @@ export class BsMoneyInput extends BsNumberInput {
 @Pipe({ name: 'bsCurrencySymbol' })
 export class BsCurrencySymbol implements PipeTransform {
   private readonly getCurrency = injectCurrencies();
-  private readonly locale = ɵinjectBsConfig().numberInput?.locale ?? inject(LOCALE_ID);
+  private readonly locale = ɵinjectBsConfig().numberInput?.locale ?? ɵinjectLocale();
 
   transform(currency: string, locale = this.locale): string {
     return this.getCurrency(currency, locale).symbol;
@@ -160,7 +159,7 @@ export class BsMoneyField<
 
   private readonly config = ɵinjectBsConfig();
   protected readonly labels = { currency: 'Currency', ...this.config.moneyInput?.labels };
-  private readonly appLocale = this.config.numberInput?.locale ?? inject(LOCALE_ID);
+  private readonly appLocale = this.config.numberInput?.locale ?? ɵinjectLocale();
   private readonly getCurrency = injectCurrencies();
 
   protected readonly amount = computed(() => this.amountOf(this.value()));

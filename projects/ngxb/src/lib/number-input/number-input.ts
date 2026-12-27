@@ -9,7 +9,6 @@ import {
   forwardRef,
   inject,
   input,
-  LOCALE_ID,
   model,
   numberAttribute,
   Signal,
@@ -25,6 +24,7 @@ import {
   Validator,
 } from '@angular/forms';
 import {
+  ɵinjectLocale,
   ɵdefaultLabel,
   ɵinjectBsConfig,
   ɵalignWithParent,
@@ -43,7 +43,7 @@ export interface BsNumberInputLabels {
 }
 
 export interface BsNumberInputConfig {
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   /** Which digits to write. Default is what the language uses. */
   numerals?: BsNumerals;
@@ -138,7 +138,7 @@ export class BsNumberInput implements ControlValueAccessor, Validator {
   readonly readonly = input(false, { transform: booleanAttribute });
 
   private readonly config = ɵinjectBsConfig().numberInput ?? {};
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
   /** The language it writes in. */

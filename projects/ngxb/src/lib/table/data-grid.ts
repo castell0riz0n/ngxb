@@ -16,7 +16,6 @@ import {
   input,
   isDevMode,
   linkedSignal,
-  LOCALE_ID,
   model,
   numberAttribute,
   output,
@@ -25,11 +24,14 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ɵinjectLocale,
   ɵBsInnerField,
   BsAppearance,
   injectBsAppearance,
   ɵinjectBsConfig,
+  ɵsaveBlob,
   ɵtrackDrag,
+  ɵwriteCsv,
 } from '@whiteink/ngxb';
 import { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';
 import { ɵinjectDateText } from '@whiteink/ngxb/datepicker';
@@ -56,7 +58,6 @@ import {
 import { GridEditor } from './grid-editor';
 import { GridField } from './grid-field';
 import { GridFilter } from './grid-filter';
-import { writeCsv } from './csv';
 import { BsGridDensity, DEFAULT_LABELS } from './labels';
 import {
   aggregate,
@@ -217,7 +218,7 @@ export class BsDataGrid<T = unknown> {
   protected readonly config = ɵinjectBsConfig().grid ?? {};
   protected readonly look = injectBsAppearance(this.appearance, 'grid');
   protected readonly labels = { ...DEFAULT_LABELS, ...this.config.labels };
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly document = inject(DOCUMENT);
   private readonly dates = ɵinjectDateText();
   protected readonly currentLocale = computed(
@@ -595,7 +596,7 @@ export class BsDataGrid<T = unknown> {
     const from = rows === 'page' ? this.rows() : this.sorted();
     const wanted =
       rows === 'selected' ? from.filter((row) => this.chosen().has(this.rowId()(row))) : from;
-    return writeCsv([
+    return ɵwriteCsv([
       columns.map((column) => column.header() || column.field()),
       ...wanted.map((row) => columns.map((column) => this.exported(column, row))),
     ]);
@@ -605,12 +606,7 @@ export class BsDataGrid<T = unknown> {
   exportCsv({ filename = 'export.csv', ...options }: BsCsvOptions = {}): void {
     // Excel needs the mark at the start to see that it is UTF-8.
     const blob = new Blob(['\uFEFF', this.toCsv(options)], { type: 'text/csv;charset=utf-8' });
-    const link = this.document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-    // Not at once: the browser has yet to read it.
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    ɵsaveBlob(this.document, blob, filename);
   }
 
   private exported(column: BsColumn<T>, row: T): unknown {

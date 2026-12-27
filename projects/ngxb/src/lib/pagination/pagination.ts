@@ -4,11 +4,10 @@ import {
   computed,
   inject,
   input,
-  LOCALE_ID,
   model,
   numberAttribute,
 } from '@angular/core';
-import { ɵBsInnerField, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectLocale, ɵBsInnerField, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsNumberInput } from '@whiteink/ngxb/number-input';
 
 export interface BsPaginationLabels {
@@ -29,7 +28,7 @@ export interface BsPaginationLabels {
 }
 
 export interface BsPaginationConfig {
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   labels?: Partial<BsPaginationLabels>;
 }
@@ -223,7 +222,7 @@ export class BsPagination {
 
   private readonly config = ɵinjectBsConfig().pagination ?? {};
   protected readonly labels = { ...LABELS, ...this.config.labels };
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   protected readonly currentLocale = computed(
     () => this.locale() ?? this.config.locale ?? this.appLocale,
   );

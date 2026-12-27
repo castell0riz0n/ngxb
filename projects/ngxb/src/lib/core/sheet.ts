@@ -15,9 +15,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ɵinjectBsConfig } from '../config/config';
+import { BsBreakpoint, ɵbreakpointWidth } from './breakpoint';
 import { ɵlockScroll } from './scroll-lock';
-
-export type BsBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 export interface BsMobileSheetConfig {
   /** Whether menus, comboboxes and datepickers open as a sheet on small windows. Default false. */
@@ -33,8 +32,6 @@ export type BsSheetOnMobile = boolean | 'auto';
 export const ɵsheetAttribute = (value: unknown): BsSheetOnMobile =>
   value == null || value === 'auto' ? 'auto' : booleanAttribute(value);
 
-/** Bootstrap's own, for when its styles are not there yet. */
-const WIDTHS = { sm: '576px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' };
 /** In pixels for each millisecond. */
 const FAST = 0.5;
 
@@ -161,10 +158,8 @@ class Sheets {
     afterNextRender(
       () => {
         const window = this.document.defaultView!;
-        const root = getComputedStyle(this.document.documentElement);
-        const width = root.getPropertyValue(`--bs-breakpoint-${breakpoint}`).trim();
         // Simulated browsers have none.
-        const query = window.matchMedia?.(`(width < ${width || WIDTHS[breakpoint]})`);
+        const query = window.matchMedia?.(`(width < ${ɵbreakpointWidth(window, breakpoint)})`);
         if (!query) return;
         const read = () => isSmall.set(query.matches);
         read();

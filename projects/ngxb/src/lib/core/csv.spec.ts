@@ -1,4 +1,4 @@
-import { writeCsv } from './csv';
+import { ɵwriteCsv as writeCsv } from './csv';
 
 describe('writeCsv', () => {
   it.each<[unknown, string]>([
@@ -34,4 +34,7 @@ describe('writeCsv', () => {
     ).toBe('a,1\r\nb,2');
     expect(writeCsv([])).toBe('');
   });
+
+  it('quotes the delimiter that is in use', () =>
+    expect(writeCsv([['a;b', 'c,d']], ';')).toBe('"a;b";c,d'));
 });

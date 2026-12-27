@@ -8,7 +8,6 @@ import {
   inject,
   input,
   linkedSignal,
-  LOCALE_ID,
   model,
   numberAttribute,
   signal,
@@ -22,7 +21,13 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵalignWithParent, ɵinjectBsConfig, ɵonFormReset, ɵvalidateOnChange } from '@whiteink/ngxb';
+import {
+  ɵinjectLocale,
+  ɵalignWithParent,
+  ɵinjectBsConfig,
+  ɵonFormReset,
+  ɵvalidateOnChange,
+} from '@whiteink/ngxb';
 import { BsHourCycle, LAST_MINUTE, TimeText, toMinutes, toValue } from './time-text';
 
 export type { BsHourCycle } from './time-text';
@@ -33,7 +38,7 @@ export interface BsTimeInputLabels {
 }
 
 export interface BsTimeInputConfig {
-  /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */
+  /** Such as `'de-DE'`. Default is the `locale` of the app. */
   locale?: string;
   /** Default is what the language uses. */
   hourCycle?: BsHourCycle;
@@ -108,7 +113,7 @@ export class BsTimeInput implements ControlValueAccessor, Validator {
   readonly readonly = input(false, { transform: booleanAttribute });
 
   private readonly config = ɵinjectBsConfig().timeInput ?? {};
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
   private readonly format = computed(

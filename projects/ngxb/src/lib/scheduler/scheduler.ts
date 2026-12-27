@@ -15,7 +15,6 @@ import {
   Injector,
   input,
   linkedSignal,
-  LOCALE_ID,
   model,
   numberAttribute,
   output,
@@ -25,6 +24,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ɵinjectLocale,
   BsOverlayStackService,
   ɵinjectBsConfig,
   ɵinjectClock,
@@ -255,7 +255,7 @@ export class BsScheduler<T = unknown, D = unknown> {
   protected readonly labels = { ...DEFAULT_LABELS, ...this.config.scheduler?.labels };
   private readonly adapter = inject<BsDateAdapter<D>>(BsDateAdapter);
   private readonly i18n = inject(BsDatepickerI18n);
-  private readonly appLocale = inject(LOCALE_ID);
+  private readonly appLocale = ɵinjectLocale();
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly stack = inject(BsOverlayStackService);

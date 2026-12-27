@@ -3887,7 +3887,7 @@
         {
           "name": "BsCountdownConfig",
           "kind": "interface",
-          "code": "interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {\n    /** Default `'inline'`. */\n    layout?: BsCountdownLayout;\n    /** Default `'auto'`. */\n    format?: string;\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    numerals?: BsCountdownNumerals;\n    itemClass?: string;\n    labelClass?: string;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    labels?: Partial<BsCountdownLabels>;\n}"
+          "code": "interface BsCountdownConfig extends Pick<BsCountdownOptions, 'interval' | 'parse' | 'storage' | 'timezone'> {\n    /** Default `'inline'`. */\n    layout?: BsCountdownLayout;\n    /** Default `'auto'`. */\n    format?: string;\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    numerals?: BsCountdownNumerals;\n    itemClass?: string;\n    labelClass?: string;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    labels?: Partial<BsCountdownLabels>;\n}"
         },
         {
           "name": "BsCountdownContext",
@@ -7756,7 +7756,7 @@
         {
           "name": "BsFileUploadConfig",
           "kind": "interface",
-          "code": "interface BsFileUploadConfig {\n    /** For sizes, such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsFileUploadLabels>;\n    /** Classes of an icon font, such as `'bi bi-trash'`. */\n    icons?: Partial<Record<BsUploadIconName, string>>;\n    /** The same for files, by `'.pdf'`, `'application/pdf'` or `'image/*'`. The first that fits. */\n    fileIcons?: Record<string, string>;\n}"
+          "code": "interface BsFileUploadConfig {\n    /** For sizes, such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    labels?: Partial<BsFileUploadLabels>;\n    /** Classes of an icon font, such as `'bi bi-trash'`. */\n    icons?: Partial<Record<BsUploadIconName, string>>;\n    /** The same for files, by `'.pdf'`, `'application/pdf'` or `'image/*'`. The first that fits. */\n    fileIcons?: Record<string, string>;\n}"
         },
         {
           "name": "BsFileUploadLabels",
@@ -10793,7 +10793,7 @@
         {
           "name": "BsNumberInputConfig",
           "kind": "interface",
-          "code": "interface BsNumberInputConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    /** Which digits to write. Default is what the language uses. */\n    numerals?: BsNumerals;\n    labels?: Partial<BsNumberInputLabels>;\n}"
+          "code": "interface BsNumberInputConfig {\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    /** Which digits to write. Default is what the language uses. */\n    numerals?: BsNumerals;\n    labels?: Partial<BsNumberInputLabels>;\n}"
         },
         {
           "name": "BsNumberInputLabels",
@@ -11232,7 +11232,7 @@
         {
           "name": "BsPaginationConfig",
           "kind": "interface",
-          "code": "interface BsPaginationConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsPaginationLabels>;\n}"
+          "code": "interface BsPaginationConfig {\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    labels?: Partial<BsPaginationLabels>;\n}"
         },
         {
           "name": "BsPaginationLabels",
@@ -11977,7 +11977,7 @@
         {
           "name": "BsProgressConfig",
           "kind": "interface",
-          "code": "interface BsProgressConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n}"
+          "code": "interface BsProgressConfig {\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n}"
         },
         {
           "name": "BsCircularProgressStatus",
@@ -16180,7 +16180,7 @@
         {
           "name": "BsGridConfig",
           "kind": "interface",
-          "code": "interface BsGridConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    labels?: Partial<BsGridLabels>;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    tableClass?: string;\n    headerClass?: string;\n    footerClass?: string;\n    toolbarClass?: string;\n    rowClass?: string;\n}"
+          "code": "interface BsGridConfig {\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    labels?: Partial<BsGridLabels>;\n    /** Default `'default'`. */\n    appearance?: BsAppearance;\n    tableClass?: string;\n    headerClass?: string;\n    footerClass?: string;\n    toolbarClass?: string;\n    rowClass?: string;\n}"
         },
         {
           "name": "BsGridErrorContext",
@@ -17402,7 +17402,7 @@
         {
           "name": "BsTimeInputConfig",
           "kind": "interface",
-          "code": "interface BsTimeInputConfig {\n    /** Such as `'de-DE'`. Default is Angular's `LOCALE_ID`. */\n    locale?: string;\n    /** Default is what the language uses. */\n    hourCycle?: BsHourCycle;\n    /** In minutes. Default 15. */\n    step?: number;\n    /** Classes for the list that opens, and for each time in it. */\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsTimeInputLabels>;\n}"
+          "code": "interface BsTimeInputConfig {\n    /** Such as `'de-DE'`. Default is the `locale` of the app. */\n    locale?: string;\n    /** Default is what the language uses. */\n    hourCycle?: BsHourCycle;\n    /** In minutes. Default 15. */\n    step?: number;\n    /** Classes for the list that opens, and for each time in it. */\n    panelClass?: string;\n    itemClass?: string;\n    labels?: Partial<BsTimeInputLabels>;\n}"
         },
         {
           "name": "BsTimeInputLabels",
@@ -19446,7 +19446,7 @@
           "name": "BsConfig",
           "kind": "interface",
           "description": "App-wide settings. Each entry point adds its own section with `declare module`.",
-          "code": "interface BsConfig {\n    /** Written to `<html dir>` once at startup. Only read at the app root. */\n    direction?: BsDirection;\n    mobileSheet?: BsMobileSheetConfig;\n    /** For all that has one, unless its own section says something else. Default `'default'`. */\n    appearance?: BsAppearance;\n}"
+          "code": "interface BsConfig {\n    /** Written to `<html dir>` once at startup. Only read at the app root. */\n    direction?: BsDirection;\n    /**\n     * How numbers and dates are written, unless a section says something else: such as `'de-DE'`, or\n     * `'fa-u-nu-latn'` for Persian with the digits 0 to 9. Default is Angular's `LOCALE_ID`.\n     */\n    locale?: string;\n    mobileSheet?: BsMobileSheetConfig;\n    /** For all that has one, unless its own section says something else. Default `'default'`. */\n    appearance?: BsAppearance;\n}"
         },
         {
           "name": "BsDialogBehavior",

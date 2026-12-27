@@ -1,4 +1,5 @@
-import { formatSize, matchesAccept, readDropped } from './files';
+import { ɵformatSize as formatSize } from '@whiteink/ngxb';
+import { matchesAccept, readDropped } from './files';
 
 const file = (name: string, type = '') => new File(['x'], name, { type });
 

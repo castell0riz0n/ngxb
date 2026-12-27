@@ -2,9 +2,11 @@ import {
   createEnvironmentInjector,
   EnvironmentInjector,
   Injector,
+  LOCALE_ID,
   runInInjectionContext,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ɵinjectLocale } from '../core/locale';
 import { ɵinjectBsConfig, provideBsConfig, provideBsScopedConfig } from './config';
 
 declare module '@whiteink/ngxb' {
@@ -69,5 +71,17 @@ describe('configuration', () => {
       TestBed.inject(EnvironmentInjector),
     );
     expect(document.documentElement.dir).toBe('');
+  });
+});
+
+describe('the locale of the app', () => {
+  const locale = () => TestBed.runInInjectionContext(ɵinjectLocale);
+
+  it('is that of the settings, or Angular’s', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'de' }] });
+    expect(locale()).toBe('de');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideBsConfig({ locale: 'fa' })] });
+    expect(locale()).toBe('fa');
   });
 });
