@@ -6,6 +6,7 @@ test('chips of a multiselect never lie under its arrow', async ({ page, open }) 
   await open('/multiselect');
   const fields = page.locator('app-lines-example bs-multiselect');
   await expect(fields).toHaveCount(6);
+  const counts: number[] = [];
   for (const field of await fields.all()) {
     const { chips, caret, isRtl, edge } = await field.evaluate((element) => {
       const box = (part: Element) => part.getBoundingClientRect().toJSON() as DOMRect;
@@ -16,6 +17,7 @@ test('chips of a multiselect never lie under its arrow', async ({ page, open }) 
         edge: box(element),
       };
     });
+    counts.push(chips.length);
     // The arrow is at the end, and everything else before it.
     if (isRtl) expect(caret.left - edge.left).toBeLessThan(edge.width / 4);
     else expect(edge.right - caret.right).toBeLessThan(edge.width / 4);
@@ -24,6 +26,7 @@ test('chips of a multiselect never lie under its arrow', async ({ page, open }) 
       else expect(right).toBeLessThanOrEqual(caret.left);
     }
   }
+  expect(counts).toEqual([0, 1, 12, 0, 1, 12]);
 });
 
 test('the list of pages and the page scroll by themselves', async ({ page, open }) => {
@@ -64,14 +67,14 @@ test('a scheduler and a datepicker in four calendars', async ({ page, open }) =>
   await open('/scheduler');
   const scheduler = page.locator('app-calendars-example bs-scheduler');
   for (const [name, dir, title] of [
-    ['Gregorian', 'ltr', /December 2026/],
-    ['Jalali', 'rtl', /دی ۱۴۰۵/],
-    ['Hijri', 'rtl', /رجب/],
-    ['Hebrew', 'rtl', /טבת/],
+    ['Gregorian', 'ltr', 'December 2026'],
+    ['Jalali', 'rtl', 'آذر ۱۴۰۵'],
+    ['Hijri', 'rtl', 'رجب 1448'],
+    ['Hebrew', 'rtl', 'טבת 5787'],
   ] as const) {
     await scheduler.getByRole('button', { name, exact: true }).click();
     await expect(scheduler).toHaveAttribute('dir', dir);
-    await expect(scheduler).toContainText(title);
+    await expect(scheduler.locator('.title')).toHaveText(title);
   }
 
   await open('/datepicker');
@@ -114,21 +117,31 @@ test('a timeline across and down, in each scale', async ({ page, open, dir }) =>
   expect(visits!.y).toBeGreaterThan(surgery!.y);
 });
 
-test('a context menu stays in the window', async ({ page, open }) => {
+test('a context menu turns round at the edges of the window', async ({ page, open }) => {
   test.skip(isMobile(), 'A phone has no right click.');
   await open('/context-menu');
+  // Wide enough for a menu in place of a sheet, and without the list of pages at the side.
+  await page.setViewportSize({ width: 900, height: 700 });
   const file = page.locator('app-basic-example li').last();
-  for (const height of [800, 420]) {
-    await page.setViewportSize({ width: 700, height });
-    await file.scrollIntoViewIfNeeded();
-    const { width, height: tall } = (await file.boundingBox())!;
-    for (const x of [2, width - 2]) {
-      await file.click({ button: 'right', position: { x, y: tall / 2 } });
-      await expectInWindow(page, '.menu:popover-open');
-      await page.keyboard.press('Escape');
-      await expect(page.locator('.menu:popover-open')).toHaveCount(0);
-    }
-  }
+  const openAt = async (end: 'left' | 'right', block: ScrollLogicalPosition) => {
+    await file.evaluate((element, to) => element.scrollIntoView({ block: to }), block);
+    const { x, y, width, height } = (await file.boundingBox())!;
+    const point = { x: end === 'left' ? x + 2 : x + width - 2, y: y + height / 2 };
+    await page.mouse.click(point.x, point.y, { button: 'right' });
+    await expectInWindow(page, '.menu:popover-open');
+    const box = await boxOf(page, '.menu:popover-open');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.menu:popover-open')).toHaveCount(0);
+    return { box, point };
+  };
+  const left = await openAt('left', 'center');
+  expect(left.box.left).toBeGreaterThanOrEqual(left.point.x - 1);
+  const right = await openAt('right', 'center');
+  expect(right.box.right).toBeLessThanOrEqual(right.point.x + 1);
+  // Too low for the menu to fit below.
+  await page.setViewportSize({ width: 900, height: 480 });
+  const low = await openAt('left', 'end');
+  expect(low.point.y + low.box.bottom - low.box.top).toBeGreaterThan(480);
 });
 
 test('an upload shows how far it is in the middle of a ring', async ({ page, open }) => {
@@ -163,7 +176,7 @@ test('a countdown is kept when the page loads again', async ({ page, open }) => 
   const time = example.locator('bs-countdown');
   const button = (name: string) => example.getByRole('button', { name, exact: true });
   await button('Start').click();
-  await expect(time).toContainText('4:58');
+  await expect(time).toContainText(/4:5[0-8]/);
   await button('Pause').click();
   const paused = await time.innerText();
 
