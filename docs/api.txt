@@ -2858,6 +2858,106 @@ export declare class ɵUploadQueue<R> {
     dropPreview(file: BsUploadFile<R>): void;
     startNext(): void;
 }
+export declare abstract class ɵEditorBase<R> extends ɵFieldBase<string> {
+    readonly fullscreen: import("@angular/core").ModelSignal<boolean>;
+    readonly statusBar: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly spellcheck: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly minHeight: import("@angular/core").InputSignal<string>;
+    readonly maxHeight: import("@angular/core").InputSignal<string>;
+    readonly maxLength: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly uploadFn: import("@angular/core").InputSignal<BsUploadFn<R> | undefined>;
+    readonly uploadUrl: import("@angular/core").InputSignal<((response: R, file: BsUploadFile<R>) => string) | undefined>;
+    abstract readonly accept: () => string;
+    readonly maxFileSize: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly uploadStart: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadSuccess: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadError: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly uploadCancel: import("@angular/core").OutputEmitterRef<BsUploadFile<R>>;
+    readonly fileRejected: import("@angular/core").OutputEmitterRef<BsUploadRejection>;
+    readonly uploads: Signal<readonly BsUploadFile<R>[]>;
+    constructor();
+    abstract focus(): void;
+    registerOnValidatorChange(fn: () => void): void;
+    validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
+    upload(files: readonly File[]): void;
+    cancelUpload(id: string): void;
+    retryUpload(id: string): void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵEditorBase<any>, never, never, {
+        "fullscreen": {
+            "alias": "fullscreen";
+            "required": false;
+            "isSignal": true;
+        };
+        "statusBar": {
+            "alias": "statusBar";
+            "required": false;
+            "isSignal": true;
+        };
+        "spellcheck": {
+            "alias": "spellcheck";
+            "required": false;
+            "isSignal": true;
+        };
+        "minHeight": {
+            "alias": "minHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxHeight": {
+            "alias": "maxHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxLength": {
+            "alias": "maxLength";
+            "required": false;
+            "isSignal": true;
+        };
+        "uploadFn": {
+            "alias": "uploadFn";
+            "required": false;
+            "isSignal": true;
+        };
+        "uploadUrl": {
+            "alias": "uploadUrl";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxFileSize": {
+            "alias": "maxFileSize";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "fullscreen": "fullscreenChange";
+        "uploadStart": "uploadStart";
+        "uploadSuccess": "uploadSuccess";
+        "uploadError": "uploadError";
+        "uploadCancel": "uploadCancel";
+        "fileRejected": "fileRejected";
+    }, never, never, true, never>;
+}
+export declare class ɵBsUploadRows {
+    readonly files: import("@angular/core").InputSignal<readonly BsUploadFile<unknown>[]>;
+    readonly messages: import("@angular/core").InputSignal<readonly string[]>;
+    readonly retry: import("@angular/core").OutputEmitterRef<string>;
+    readonly leave: import("@angular/core").OutputEmitterRef<string>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ɵBsUploadRows, "bs-upload-rows", never, {
+        "files": {
+            "alias": "files";
+            "required": true;
+            "isSignal": true;
+        };
+        "messages": {
+            "alias": "messages";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "retry": "retry";
+        "leave": "leave";
+    }, never, never, true, never>;
+}
 export type { ɵUploadQueueOptions };
 
 // whiteink-ngxb-grid
@@ -3200,36 +3300,29 @@ interface FormatOptions {
 }
 export declare class BsMarkdownTools {
     readonly template: TemplateRef<{
-        $implicit: BsMarkdownEditor;
+        $implicit: BsMarkdownEditor<any>;
     }>;
     static ngTemplateContextGuard(_: BsMarkdownTools, context: unknown): context is {
-        $implicit: BsMarkdownEditor;
+        $implicit: BsMarkdownEditor<any>;
     };
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsMarkdownTools, "ng-template[bsMarkdownTools]", never, {}, {}, never, never, true, never>;
 }
-export declare class BsMarkdownEditor extends ɵFieldBase<string> {
+export declare class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     readonly value: import("@angular/core").ModelSignal<string>;
     readonly mode: import("@angular/core").ModelSignal<BsMarkdownMode>;
-    readonly fullscreen: import("@angular/core").ModelSignal<boolean>;
     readonly dir: import("@angular/core").ModelSignal<BsMarkdownDir>;
     readonly toolbar: import("@angular/core").InputSignal<BsMarkdownToolbar | false>;
-    readonly statusBar: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly syncScroll: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly spellcheck: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly autoResize: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly minHeight: import("@angular/core").InputSignal<string>;
-    readonly maxHeight: import("@angular/core").InputSignal<string>;
-    readonly maxLength: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
     readonly html: import("@angular/core").InputSignal<BsMarkdownHtml>;
+    readonly accept: import("@angular/core").InputSignal<string>;
     constructor();
-    registerOnValidatorChange(validate: () => void): void;
-    validate({ value }: AbstractControl<null | string>): ValidationErrors | null;
     focus(): void;
     run(tool: Exclude<BsMarkdownTool, 'dir' | 'mode'>, options?: FormatOptions): void;
     undo(): void;
     redo(): void;
     insert(added: string): void;
-    static ɵcmp: i0.ɵɵComponentDeclaration<BsMarkdownEditor, "bs-markdown-editor", [
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsMarkdownEditor<any>, "bs-markdown-editor", [
         "bsMarkdownEditor"
     ], {
         "value": {
@@ -3239,11 +3332,6 @@ export declare class BsMarkdownEditor extends ɵFieldBase<string> {
         };
         "mode": {
             "alias": "mode";
-            "required": false;
-            "isSignal": true;
-        };
-        "fullscreen": {
-            "alias": "fullscreen";
             "required": false;
             "isSignal": true;
         };
@@ -3257,18 +3345,8 @@ export declare class BsMarkdownEditor extends ɵFieldBase<string> {
             "required": false;
             "isSignal": true;
         };
-        "statusBar": {
-            "alias": "statusBar";
-            "required": false;
-            "isSignal": true;
-        };
         "syncScroll": {
             "alias": "syncScroll";
-            "required": false;
-            "isSignal": true;
-        };
-        "spellcheck": {
-            "alias": "spellcheck";
             "required": false;
             "isSignal": true;
         };
@@ -3277,30 +3355,19 @@ export declare class BsMarkdownEditor extends ɵFieldBase<string> {
             "required": false;
             "isSignal": true;
         };
-        "minHeight": {
-            "alias": "minHeight";
-            "required": false;
-            "isSignal": true;
-        };
-        "maxHeight": {
-            "alias": "maxHeight";
-            "required": false;
-            "isSignal": true;
-        };
-        "maxLength": {
-            "alias": "maxLength";
-            "required": false;
-            "isSignal": true;
-        };
         "html": {
             "alias": "html";
+            "required": false;
+            "isSignal": true;
+        };
+        "accept": {
+            "alias": "accept";
             "required": false;
             "isSignal": true;
         };
     }, {
         "value": "valueChange";
         "mode": "modeChange";
-        "fullscreen": "fullscreenChange";
         "dir": "dirChange";
     }, [
         "tools"

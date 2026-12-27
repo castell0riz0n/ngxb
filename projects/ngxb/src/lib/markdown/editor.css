@@ -8,6 +8,10 @@
   padding: 0;
   block-size: 100%;
 }
+:host(.is-dragging) .frame {
+  outline: 2px dashed var(--bs-primary-border);
+  outline-offset: 2px;
+}
 .tools {
   display: flex;
   flex-wrap: wrap;

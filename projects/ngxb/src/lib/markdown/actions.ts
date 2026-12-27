@@ -46,7 +46,7 @@ interface Change {
 }
 
 /** Makes changes, given in their order, and moves the selection with them. */
-function change({ text, start, end }: TextState, changes: Change[]): TextState {
+export function change({ text, start, end }: TextState, changes: Change[]): TextState {
   const move = (position: number) => {
     let moved = position;
     for (const { from, to, text: added, isBefore } of changes) {

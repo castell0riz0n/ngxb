@@ -5,12 +5,12 @@ import type { BsMarkdownEditor } from './editor';
 @Directive({ selector: 'ng-template[bsMarkdownTools]' })
 export class BsMarkdownTools {
   /** @internal */
-  readonly template = inject<TemplateRef<{ $implicit: BsMarkdownEditor }>>(TemplateRef);
+  readonly template = inject<TemplateRef<{ $implicit: BsMarkdownEditor<any> }>>(TemplateRef);
 
   static ngTemplateContextGuard(
     _: BsMarkdownTools,
     context: unknown,
-  ): context is { $implicit: BsMarkdownEditor } {
+  ): context is { $implicit: BsMarkdownEditor<any> } {
     return true;
   }
 }

@@ -6,15 +6,15 @@ import {
   computed,
   contentChild,
   DestroyRef,
-  DOCUMENT,
   ElementRef,
   forwardRef,
+  effect,
   inject,
   input,
   linkedSignal,
   model,
-  numberAttribute,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {
@@ -24,30 +24,24 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import {
-  BsOverlayStackService,
   ɵBsTablePicker,
   ɵBsToolIcon,
   ɵBsTools,
   ɵcountCharacters,
   ɵcountText,
-  ɵDirectionKeys,
-  ɵFieldBase,
   ɵfitsShortcut,
   ɵinjectBsConfig,
-  ɵinjectLocale,
   ɵisApple,
   ɵlisten,
-  ɵmaximize,
-  ɵnumberFormat,
   ɵonFormReset,
   ɵreadShortcut,
   ɵTOOL_ICONS,
-  ɵvalidateOnChange,
   ɵwriteShortcut,
 } from '@whiteink/ngxb';
+import { BsUploadFile, ɵBsUploadRows, ɵEditorBase } from '@whiteink/ngxb/file-upload';
 import { BsMenu, BsMenuRadio, BsMenuRadioGroup, BsMenuToggle } from '@whiteink/ngxb/menu';
 import { BsPopover } from '@whiteink/ngxb/popover';
-import { continueList, format, FormatOptions, indent, linkTo, TextState } from './actions';
+import { change, continueList, format, FormatOptions, indent, linkTo, TextState } from './actions';
 import { TextHistory } from './history';
 import { EDITOR_LABELS } from './labels';
 import { BsMarkdown } from './markdown';
@@ -90,6 +84,12 @@ let count = 0;
 /** As a `<textarea>` gives it back. */
 const normalize = (text: string | null) => (text ?? '').replace(/\r\n?/g, '\n');
 
+/** Stands in the text as the address of a file that is on its way. */
+const addressOf = (id: string) => new RegExp(`${id}(?!\\d)`);
+/** The same with the link or picture around it. */
+const signOf = (id: string) =>
+  new RegExp(`(?:!?\\[(?:\\\\.|[^\\]\\\\\\n])*\\]\\()?${id}(?!\\d)\\)?`);
+
 /**
  * A field to write Markdown in, with a toolbar and a preview. Its value is the text. Works in every
  * kind of form.
@@ -108,6 +108,7 @@ const normalize = (text: string | null) => (text ?? '').replace(/\r\n?/g, '\n');
     ɵBsTablePicker,
     ɵBsToolIcon,
     ɵBsTools,
+    ɵBsUploadRows,
   ],
   templateUrl: './editor.html',
   styleUrl: './editor.css',
@@ -116,33 +117,23 @@ const normalize = (text: string | null) => (text ?? '').replace(/\r\n?/g, '\n');
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => BsMarkdownEditor), multi: true },
   ],
 })
-export class BsMarkdownEditor extends ɵFieldBase<string> {
+export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
   readonly value = model('');
   /** In a narrow place, `'split'` shows only one of the two, with buttons for both. */
   readonly mode = model<BsMarkdownMode>('write');
-  /** Fills the window. */
-  readonly fullscreen = model(false);
   /** Of the text, and of the preview. */
   readonly dir = model<BsMarkdownDir>('auto');
 
   protected readonly config = ɵinjectBsConfig().markdown?.editor ?? {};
   readonly toolbar = input<BsMarkdownToolbar | false>(this.config.toolbar ?? 'full');
-  /** Words, characters, where the caret is, the direction and the view. */
-  readonly statusBar = input(true, { transform: booleanAttribute });
   /** Side by side, the two scroll together. */
   readonly syncScroll = input(true, { transform: booleanAttribute });
-  readonly spellcheck = input(true, { transform: booleanAttribute });
   /** Grows with the text, up to `maxHeight`. */
   readonly autoResize = input(false, { transform: booleanAttribute });
-  /** Such as `'20rem'`. */
-  readonly minHeight = input('12rem');
-  readonly maxHeight = input('');
-  /** Longer texts are an error, `maxlength`. A letter with its marks counts as one. */
-  readonly maxLength = input(undefined, {
-    transform: (value: unknown) => (value == null ? undefined : numberAttribute(value)),
-  });
   /** For the preview: what happens to HTML in the text. */
   readonly html = input<BsMarkdownHtml>('escape');
+  /** As the attribute of an input: `image/*`, `.pdf`. What is no picture becomes a link. */
+  readonly accept = input('image/*');
 
   protected readonly labels: BsMarkdownEditorLabels = {
     ...EDITOR_LABELS,
@@ -170,20 +161,18 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
   private readonly previewPane = viewChild<ElementRef<HTMLElement>>('preview');
   private readonly bar = viewChild(ɵBsTools);
   protected readonly preview = computed(() => this.previewPane()?.nativeElement);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly stack = inject(BsOverlayStackService);
-  private readonly document = inject(DOCUMENT);
-
-  /** What stands in the field. */
-  protected readonly text = linkedSignal(() => normalize(this.value()));
+  /** What stands in the field. In place of a file that is on its way, it has a sign. */
+  protected readonly text = linkedSignal<string, string>({
+    source: () => normalize(this.value()),
+    computation: (value, last) =>
+      last && this.withoutSigns(last.value) === value ? last.value : value,
+  });
   private readonly history = new TextHistory({ text: '', start: 0, end: 0 });
   /** While somebody types, the preview and the numbers wait, and this is the text that they show. */
   private readonly held = signal<string | null>(null);
-  protected readonly settled = computed(() => this.held() ?? this.text());
+  protected readonly settled = computed(() => this.withoutSigns(this.held() ?? this.text()));
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly locale = ɵinjectLocale();
-  private readonly numbers = ɵnumberFormat(this.locale);
   protected readonly counts = computed(() => ɵcountText(this.settled(), this.locale));
   protected readonly isOver = computed(
     () => this.counts().characters > (this.maxLength() ?? Infinity),
@@ -218,19 +207,17 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
   );
   /** While the editor fills the window, a `<label>` outside of it names nothing. */
   protected readonly labelText = signal<string | null>(null);
-  private readonly directionKeys = new ɵDirectionKeys();
   /** After Escape, Tab leaves the field also in a list. */
   private isLeaving = false;
+  private isComposing = false;
+  /** Waits until a method of input is done. */
+  private readonly afterComposing: (() => void)[] = [];
   /** The pane that the other one follows. */
   private leader: Element | null = null;
 
   constructor() {
     super();
     ɵonFormReset(() => (this.field().nativeElement.value = this.text()));
-    ɵvalidateOnChange(
-      () => this.maxLength(),
-      () => this.validateAgain(),
-    );
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
 
     afterRenderEffect((onCleanup) => {
@@ -252,11 +239,13 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
       this.labelText.set(
         [...labels].map(({ textContent }) => textContent.trim()).join(' ') || null,
       );
-      const restore = ɵmaximize(this.host, this.stack, () => this.fullscreen.set(false));
-      onCleanup(() => {
-        restore();
-        this.labelText.set(null);
-      });
+      onCleanup(() => this.labelText.set(null));
+    });
+    // Whoever takes the sign of a file out of the text wants no file.
+    effect(() => {
+      const text = this.text();
+      for (const { id } of untracked(this.uploads))
+        if (!signOf(id).test(text)) untracked(() => this.cancelUpload(id));
     });
     // Not every browser has `field-sizing`.
     afterRenderEffect(() => {
@@ -269,17 +258,8 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
     });
   }
 
-  private validateAgain: () => void = () => {};
-
-  registerOnValidatorChange(validate: () => void): void {
-    this.validateAgain = validate;
-  }
-
-  validate({ value }: AbstractControl<string | null>): ValidationErrors | null {
-    const requiredLength = this.maxLength();
-    if (requiredLength === undefined || !value) return null;
-    const actualLength = ɵcountCharacters(value);
-    return actualLength > requiredLength ? { maxlength: { requiredLength, actualLength } } : null;
+  protected lengthOf(value: string): number {
+    return ɵcountCharacters(value);
   }
 
   focus(): void {
@@ -292,6 +272,7 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
     if (tool === 'fullscreen') return this.fullscreen.update((isOn) => !isOn);
     if (tool === 'undo') return this.undo();
     if (tool === 'redo') return this.redo();
+    if (tool === 'image' && this.uploadFn()) return this.browse();
     this.apply(format(this.read(), tool, options));
   }
 
@@ -332,10 +313,6 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
   protected keysOf(tool: BsMarkdownTool): string | null {
     const keys = this.keys().find((shortcut) => shortcut.tool === tool)?.shortcuts[0];
     return keys?.join('+') ?? null;
-  }
-
-  protected numeral(value: number): string {
-    return this.numbers.format(value);
   }
 
   protected onBeforeInput(event: Event): void {
@@ -397,6 +374,12 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
 
   protected onPaste(event: ClipboardEvent): void {
     if (!this.canWrite()) return;
+    const files = this.uploadFn() ? this.copiedFiles(event.clipboardData) : [];
+    if (files.length) {
+      event.preventDefault();
+      this.upload(files);
+      return;
+    }
     const state = linkTo(this.read(), event.clipboardData?.getData('text/plain') ?? '');
     if (!state) return;
     event.preventDefault();
@@ -431,6 +414,64 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
     if (this.document.activeElement === field) this.caret.set(field.selectionEnd);
   }
 
+  protected hold(files: readonly BsUploadFile<R>[]): void {
+    this.insert(
+      files
+        .map(({ id, name, type }) => {
+          const label = name.replace(/[\\[\]]/g, '\\$&');
+          return `${type.startsWith('image/') ? '!' : ''}[${label}](${id})`;
+        })
+        .join('\n'),
+    );
+  }
+
+  protected finish({ id }: BsUploadFile<R>, url: string): void {
+    // These would end the address, or the link.
+    const address = url.replace(/[\s()<>]/g, (sign) => `%${sign.charCodeAt(0).toString(16)}`);
+    this.amend(addressOf(id), address);
+  }
+
+  protected letGo({ id }: BsUploadFile<R>): void {
+    this.amend(signOf(id), '');
+  }
+
+  /** Changes what the editor itself has written, in every step that can be undone, too. */
+  private amend(what: RegExp, by: string): void {
+    const swap = (state: TextState) => {
+      const found = what.exec(state.text);
+      if (!found) return state;
+      const [{ length }] = found;
+      return change(state, [{ from: found.index, to: found.index + length, text: by }]);
+    };
+    this.history.change(swap);
+    const { nativeElement: field } = this.field();
+    // A text from the app is on its way into the field.
+    if (field.value !== this.text()) return;
+    const state = swap(this.read());
+    if (state.text === field.value) return;
+    const { scrollTop } = field;
+    field.value = state.text;
+    // Safari would move the focus.
+    if (this.document.activeElement === field) field.setSelectionRange(state.start, state.end);
+    field.scrollTop = scrollTop;
+    this.setText(state.text);
+  }
+
+  /** What a form gets: nothing of files that are not there yet. */
+  private withoutSigns(text: string): string {
+    return untracked(this.uploads).reduce((left, { id }) => left.replace(signOf(id), ''), text);
+  }
+
+  protected override whenIdle(run: () => void): void {
+    if (this.isComposing) this.afterComposing.push(run);
+    else run();
+  }
+
+  protected onCompose(isComposing: boolean): void {
+    this.isComposing = isComposing;
+    if (!isComposing) for (const run of this.afterComposing.splice(0)) run();
+  }
+
   /** A change that is not from typing. */
   private apply(state: TextState): void {
     this.history.see(this.read());
@@ -451,6 +492,7 @@ export class BsMarkdownEditor extends ɵFieldBase<string> {
   private setText(text: string): void {
     if (text === this.text()) return;
     this.text.set(text);
-    this.write(text);
+    const value = this.withoutSigns(text);
+    if (value !== normalize(this.value())) this.write(value);
   }
 }

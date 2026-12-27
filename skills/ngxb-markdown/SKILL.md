@@ -63,6 +63,8 @@ provideBsConfig({
 - `mode`, `dir` and `fullscreen` can be bound in both directions. In a place under 640 pixels, `mode="split"` shows one of the two, so do not switch it yourself for phones.
 - Your own buttons stand in `<ng-template bsMarkdownTools let-editor>`, and call `editor.insert(text)` or `editor.run('bold')`.
 - Give it a `<label for>` with `inputId`, or an `aria-label`.
+- `[uploadFn]` lets people drop, paste and choose pictures. It is the same function as in `ngxb-file-upload`. When it answers with something other than a string or `{ url }`, give `[uploadUrl]="(answer) => answer.path"`. With `accept="image/*,.pdf"`, other files become links.
+- While a file is on its way, the control has the error `bsUploading`, and the value has nothing of the file. One that failed gives `bsUploadFailed: { count }`. So check `control.valid` before you save.
 - Its texts are in `markdown.editor.labels` of the settings, and classes of an icon font in `markdown.editor.icons`.
 
 ## Table of contents

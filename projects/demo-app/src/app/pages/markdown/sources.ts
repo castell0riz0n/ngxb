@@ -5,6 +5,7 @@ import commentSource from './examples/comment.ts' with { loader: 'text' };
 import contentsSource from './examples/contents.ts' with { loader: 'text' };
 import directionsSource from './examples/directions.ts' with { loader: 'text' };
 import editorSource from './examples/editor.ts' with { loader: 'text' };
+import uploadSource from './examples/upload.ts' with { loader: 'text' };
 
 /** The files of the examples that run on the page, as text. */
 export const SOURCES: Record<string, string> = {
@@ -14,4 +15,5 @@ export const SOURCES: Record<string, string> = {
   contents: contentsSource,
   directions: directionsSource,
   editor: editorSource,
+  upload: uploadSource,
 };

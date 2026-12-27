@@ -5,6 +5,7 @@ import { CommentExample } from './examples/comment';
 import { ContentsExample } from './examples/contents';
 import { DirectionsExample } from './examples/directions';
 import { EditorExample } from './examples/editor';
+import { UploadExample } from './examples/upload';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
@@ -42,6 +43,13 @@ export const EXAMPLES: Example[] = [
     text: 'The value is the text, as Markdown. Where there is no room for both, one of the two is shown. Alt+F10 moves to the toolbar, and in a list Tab moves an item. The last button is one of the app.',
     component: EditorExample,
     source: SOURCES['editor'],
+  },
+  {
+    id: 'upload',
+    title: 'Pictures and files',
+    text: 'Drop files, paste a picture or press the button for one. People can go on writing, and the form cannot be sent before all files have arrived. Here, every second one fails, so that you can try it again.',
+    component: UploadExample,
+    source: SOURCES['upload'],
   },
   {
     id: 'comment',

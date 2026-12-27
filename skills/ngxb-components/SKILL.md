@@ -299,7 +299,7 @@ Settings: `provideBsConfig({ markdown: … })`, a `BsMarkdownConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsMarkdown` | `bs-markdown` | `value` `dir` `html` `sanitizer` `copyCode` `languageBadge` `anchors` `zoomImages` `breaks` `idPrefix` `linkTarget` | `tocChange` |
-| `BsMarkdownEditor` | `bs-markdown-editor` | `value↔` `mode↔` `fullscreen↔` `dir↔` `toolbar` `statusBar` `syncScroll` `spellcheck` `autoResize` `minHeight` `maxHeight` `maxLength` `html` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` |  |
+| `BsMarkdownEditor` | `bs-markdown-editor` | `value↔` `mode↔` `dir↔` `toolbar` `syncScroll` `autoResize` `html` `accept` `fullscreen↔` `statusBar` `spellcheck` `minHeight` `maxHeight` `maxLength` `uploadFn` `uploadUrl` `maxFileSize` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `uploadStart` `uploadSuccess` `uploadError` `uploadCancel` `fileRejected` |
 | `BsMarkdownTools` | `ng-template[bsMarkdownTools]` |  |  |
 
 ## @whiteink/ngxb/mask
