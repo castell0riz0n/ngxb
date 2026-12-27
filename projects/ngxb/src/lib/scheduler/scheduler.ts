@@ -341,6 +341,7 @@ export class BsScheduler<T = unknown, D = unknown> {
         ...column,
         name: resource && this.view() === 'day' ? resource.title : name,
         label: this.writeDay(column.jdn),
+        heading: this.writeDates(column.jdn),
         text: this.i18n.getDayNumerals(day, this.ctx()),
         secondary: this.writeSecond(column.jdn),
       };
@@ -411,7 +412,7 @@ export class BsScheduler<T = unknown, D = unknown> {
           isOutside: date.month !== month,
           text: this.i18n.getDayNumerals(date, this.ctx()),
           secondary: this.writeSecond(jdn),
-          label: [this.writeDay(jdn), ...rows[i].map(({ item }) => item.event.title)].join(', '),
+          label: [this.writeDates(jdn), ...rows[i].map(({ item }) => item.event.title)].join(', '),
         })),
         bars: bars.filter(isShown).map((bar) => this.styleBar(bar)),
         more: week.flatMap(({ jdn }, i) => {
@@ -594,8 +595,13 @@ export class BsScheduler<T = unknown, D = unknown> {
 
   // ---- Texts ----
 
-  private writeDay(jdn: number): string {
-    const ctx = this.ctx();
+  /** The day in both calendars. */
+  private writeDates(jdn: number): string {
+    const second = this.second();
+    return [this.writeDay(jdn), ...(second ? [this.writeDay(jdn, second)] : [])].join(', ');
+  }
+
+  private writeDay(jdn: number, ctx = this.ctx()): string {
     const date = ctx.calendar.fromJulianDay(jdn);
     return [
       this.i18n.getWeekdayLabel((jdn % 7) + 1, 'long', ctx),

@@ -76,10 +76,13 @@ npm run check:api
 npm run check:ai
 npm run test:schematics
 npm run test:smoke
+npm run build:demo
+npm run test:e2e
 ```
 
 - `check:api` fails when a public type changed. If that was the point, run `npm run check:api -- --update` and commit the file.
 - `check:ai` fails when `ngxb-manifest.json` is out of date. Run `npm run generate:ai-manifest` and commit what it writes.
+- GitHub also compares screenshots, in `e2e/screens`. If something should look different, run `npm run test:e2e:update`, look at the new pictures and commit them. It needs Docker. Without it, say so in the pull request, and we do it.
 
 ## Licence
 

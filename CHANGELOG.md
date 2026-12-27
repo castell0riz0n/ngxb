@@ -15,6 +15,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `ng update @whiteink/ngxb` can change an app when something gets another name. Nothing has so far.
 - The package brings `CHANGELOG.md` and `ngxb-manifest.json`, which describes every part for AI agents.
 - Fixed: the initials of Latin names in an avatar no longer have a hidden character between them, which came along when they were copied.
+- Fixed: the days of the scheduler say the date of the second calendar to screen readers, too, as those of the datepicker do.
 - Demo: the four are in the new group Toolkit. Its pages no longer write warnings into the console.
 
 ## 1.1.0, 2026-12-26

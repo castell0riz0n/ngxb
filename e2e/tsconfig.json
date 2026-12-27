@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"]
+  },
+  "files": ["../playwright.config.ts"],
+  "include": ["*.ts"],
+  "references": []
+}

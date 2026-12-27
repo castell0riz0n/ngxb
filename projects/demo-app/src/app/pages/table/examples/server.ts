@@ -63,7 +63,7 @@ async function fetchStations(query: BsGridQueryState, fails: boolean) {
       </ng-template>
     </bs-data-grid>
     <p class="mt-3 mb-1">The last <code>BsGridQueryState</code>:</p>
-    <pre class="mb-0">{{ query() | json }}</pre>
+    <pre class="mb-0" tabindex="0">{{ query() | json }}</pre>
   `,
 })
 export class ServerExample {

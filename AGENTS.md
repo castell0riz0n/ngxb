@@ -46,6 +46,7 @@ Read the one that fits before you use the library in an app or an example.
 | `npm run test:browser` | Always. One file: `-- --include "**/toast/*.browser.spec.ts"`. Never two at once |
 | `npm run build:lib` | Before all of the following. The demo uses the built library |
 | `npm run test:demo` | After a change of the demo or a public name |
+| `npm run test:e2e` | After a change of what people see. Needs `npm run build:demo`. Screenshots: `test:e2e:container`, and on purpose `test:e2e:update`. Both need Docker |
 | `npm run check:api` | After a change of a public type. On purpose: `-- --update` |
 | `npm run generate:ai-manifest` | After a change of a public type, an example or an API table. Commit what it writes |
 | `npm run check:ai` | The manifest is up to date, the skills are true, and the MCP server answers |

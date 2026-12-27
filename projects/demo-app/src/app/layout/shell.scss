@@ -99,6 +99,10 @@ footer {
     margin: 0.75rem 0 0;
     color: var(--bs-fg-2);
   }
+  // Bootstrap's blue is too light for small text on this background.
+  p a {
+    color: inherit;
+  }
   ul {
     display: grid;
     align-content: start;
