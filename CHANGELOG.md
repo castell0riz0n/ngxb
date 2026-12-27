@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Unreleased
+## 1.2.1, 2026-12-27
 
 - Fixed: in a data grid whose head stays in view, a row that gets focus as soon as the grid is there is no longer hidden under the head.
 

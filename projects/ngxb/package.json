@@ -1,6 +1,6 @@
 {
   "name": "@whiteink/ngxb",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Native Angular components for Bootstrap 6, with none of its JavaScript. Left to right and right to left, with a datepicker for four calendars.",
   "keywords": [
     "angular",
