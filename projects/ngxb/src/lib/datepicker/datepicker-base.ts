@@ -25,13 +25,13 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵinjectLocale, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
+import { ɵinjectLocale, ɵwithNumerals, ɵinjectBsConfig, ɵinjectClock } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendar, BsCalendarInput, BsDateStruct, resolveCalendar } from './calendars/calendar';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsDatepickerLabels, DEFAULT_LABELS } from './config';
 import type { BsCalendarFooterContext, BsDayContext } from './day-template';
-import { BsI18nContext, withNumerals } from './i18n';
+import { BsI18nContext } from './i18n';
 import { BsDatepickerMode, choose, Selection } from './selection';
 
 export interface BsDateRange<D> {
@@ -104,7 +104,7 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** @internal */
   readonly i18nContext = computed<BsI18nContext>(() => {
     const locale = this.locale() ?? this.config.locale ?? this.appLocale;
-    return { calendar: this.cal(), locale: withNumerals(locale, this.config.numerals) };
+    return { calendar: this.cal(), locale: ɵwithNumerals(locale, this.config.numerals) };
   });
   /** @internal */
   readonly secondaryContext = computed<BsI18nContext | null>(() => {

@@ -19,6 +19,7 @@ import { BsPagination } from '@whiteink/ngxb/pagination';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsSearchField } from '@whiteink/ngxb/search-input';
 import { BsSelect } from '@whiteink/ngxb/select';
+import { BsDownloadService } from '@whiteink/ngxb/services';
 import { BsCell, BsColumn, BsDataGrid, BsGridToolbar } from '@whiteink/ngxb/table';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { average, CLUBS, GROUPS, Student } from '../data';
@@ -52,6 +53,7 @@ import { StudentDetails } from './student-details';
 })
 export class Students {
   private readonly dialogs = inject(BsDialogService);
+  private readonly files = inject(BsDownloadService);
   private readonly toasts = inject(BsToastService);
   protected readonly school = inject(School);
   protected readonly groups = GROUPS;
@@ -119,6 +121,12 @@ export class Students {
     this.group.set(null);
     this.clubs.set([]);
     this.fees.set(null);
+  }
+
+  protected save(): void {
+    this.files.downloadCsv(this.found(), 'students.csv', {
+      headers: { number: 'Number', name: 'Name', group: 'Class', fees: 'Fees' },
+    });
   }
 
   protected remind(): void {

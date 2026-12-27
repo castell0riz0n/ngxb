@@ -7,7 +7,8 @@ export * from './calendars/hebrew';
 export * from './adapters/date-adapters';
 export type { BsDatepickerConfig, BsDatepickerLabels } from './config';
 export { BsDatepickerI18n, BsDatepickerI18nIntl } from './i18n';
-export type { BsI18nContext, BsNumerals } from './i18n';
+export type { BsI18nContext } from './i18n';
+export type { BsNumerals } from '@whiteink/ngxb';
 export * from './parser-formatter';
 export type { BsDatepickerMode } from './selection';
 export * from './datepicker';
@@ -22,4 +23,5 @@ export {
   julianDayToDate as ɵjulianDayToDate,
 } from './calendars/calendar';
 export { buildMonth as ɵbuildMonth } from './month-grid';
-export { formatNumber as ɵformatNumber, withNumerals as ɵwithNumerals } from './i18n';
+export { formatNumber as ɵformatNumber } from './i18n';
+export { ɵwithNumerals } from '@whiteink/ngxb';

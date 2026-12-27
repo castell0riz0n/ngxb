@@ -5350,7 +5350,7 @@
         {
           "name": "BsDatepickerConfig",
           "kind": "interface",
-          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** For the calendar that opens under a field. */\n    panelClass?: string;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    labels?: Partial<BsDatepickerLabels>;\n}"
+          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals$1;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** For the calendar that opens under a field. */\n    panelClass?: string;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    labels?: Partial<BsDatepickerLabels>;\n}"
         },
         {
           "name": "BsDatepickerLabels",
@@ -14078,6 +14078,1315 @@
       ]
     },
     {
+      "name": "services",
+      "import": "@whiteink/ngxb/services",
+      "description": "Services for the browser and the app: storage, theme, clipboard, breakpoints, network, full screen, title and meta, shortcuts, scrolling, idle, visibility, downloads, print, numbers, logs, other tabs and events",
+      "config": {
+        "key": "services",
+        "type": "BsServicesConfig"
+      },
+      "exports": [
+        {
+          "name": "BsBreakpointService",
+          "kind": "service",
+          "description": "How large the window is, and what people prefer, as signals. A server knows none of it: there, the window is the smallest. What CSS can do alone is better done with CSS.",
+          "members": [
+            {
+              "name": "up",
+              "type": "Readonly<Record<BsBreakpoint, Signal<boolean>>>",
+              "description": "Whether the window is at least so wide, such as `up.md()`. The widths are Bootstrap’s."
+            },
+            {
+              "name": "currentBreakpoint",
+              "type": "Signal<\"xs\" | BsBreakpoint>"
+            },
+            {
+              "name": "isMobile",
+              "type": "Signal<boolean>",
+              "description": "Below `md`."
+            },
+            {
+              "name": "isTablet",
+              "type": "Signal<boolean>",
+              "description": "From `md` to below `lg`."
+            },
+            {
+              "name": "isDesktop",
+              "type": "Signal<boolean>",
+              "description": "From `lg` on."
+            },
+            {
+              "name": "prefersReducedMotion",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "prefersColorScheme",
+              "type": "Signal<\"dark\" | \"light\">"
+            },
+            {
+              "name": "viewportSize",
+              "type": "Signal<{ width: number; height: number; }>",
+              "description": "Without the scrollbar, in pixels."
+            },
+            {
+              "name": "scrollPosition",
+              "type": "Signal<{ x: number; y: number; }>",
+              "description": "Of the page itself. From right to left, `x` is negative."
+            },
+            {
+              "name": "matches",
+              "type": "(query: string) => Signal<boolean>",
+              "description": "Any media query, such as `(orientation: portrait)`."
+            }
+          ]
+        },
+        {
+          "name": "BsBroadcastService",
+          "kind": "service",
+          "description": "Messages between the tabs of an app. The tab that sends one does not get it. Any page of the same origin can send, so check what comes in where it matters.",
+          "members": [
+            {
+              "name": "send",
+              "type": "<T>(channel: string, payload: T) => void",
+              "description": "`payload` is copied, so it can hold data but no functions."
+            },
+            {
+              "name": "on",
+              "type": "<T>(channel: string) => Observable<T>",
+              "description": "Ends with the app. In a component, end it with `takeUntilDestroyed()`, or take `toSignal`."
+            },
+            {
+              "name": "toSignal",
+              "type": "<T>(channel: string, initialValue: T) => Signal<T>",
+              "description": "The last message. In an injection context, it listens as long as the component is there."
+            }
+          ]
+        },
+        {
+          "name": "BsClipboardService",
+          "kind": "service",
+          "description": "Writes and reads the clipboard. For a button alone, `[bsCopy]` is less work.",
+          "members": [
+            {
+              "name": "isSupported",
+              "type": "Signal<boolean>",
+              "description": "Whether the browser can write to it at all, if only in the older way."
+            },
+            {
+              "name": "lastCopied",
+              "type": "Signal<null | string>"
+            },
+            {
+              "name": "isCopied",
+              "type": "Signal<boolean>",
+              "description": "True for a moment after a text was copied, to say so."
+            },
+            {
+              "name": "writeText",
+              "type": "(text: string, { resetAfterMs }?: undefined | { resetAfterMs?: number | undefined; }) => Promise<BsClipboardResult>",
+              "description": "Never fails: it says in `ok` whether it worked. `resetAfterMs` is for `isCopied`."
+            },
+            {
+              "name": "readText",
+              "type": "() => Promise<BsClipboardText>",
+              "description": "The browser may ask people first. There is no older way to read."
+            }
+          ]
+        },
+        {
+          "name": "BsDownloadService",
+          "kind": "service",
+          "description": "Saves what the app made as a file. On a server, nothing happens.",
+          "members": [
+            {
+              "name": "downloadBlob",
+              "type": "(blob: Blob, filename: string) => void"
+            },
+            {
+              "name": "downloadUrl",
+              "type": "(url: string, filename?: string | undefined) => void",
+              "description": "From another origin, the browser decides about the name, and may open it instead."
+            },
+            {
+              "name": "downloadJson",
+              "type": "(data: unknown, filename: string, pretty?: boolean | undefined) => void"
+            },
+            {
+              "name": "downloadText",
+              "type": "(content: string, filename: string, mimeType?: string | undefined) => void"
+            },
+            {
+              "name": "downloadCsv",
+              "type": "(rows: readonly (object | readonly unknown[])[], filename: string, { bom, ...options }?: BsCsvFileOptions | undefined) => void",
+              "description": "A text that a spreadsheet would run as a formula gets a `'` in front."
+            }
+          ]
+        },
+        {
+          "name": "BsEventBusService",
+          "kind": "service",
+          "description": "Tells parts of an app about something, without that they know each other.",
+          "members": [
+            {
+              "name": "emit",
+              "type": "<K extends keyof BsEventMap>(key: K, payload: BsEventMap[K]) => void"
+            },
+            {
+              "name": "on",
+              "type": "<K extends keyof BsEventMap>(key: K, destroyRef?: DestroyRef | null | undefined) => Observable<BsEventMap[K]>",
+              "description": "Only what comes from now on. In an injection context, or with a `destroyRef`, it ends with the component."
+            },
+            {
+              "name": "once",
+              "type": "<K extends keyof BsEventMap>(key: K, destroyRef?: DestroyRef | null | undefined) => Observable<BsEventMap[K]>",
+              "description": "The next one, and then no more."
+            }
+          ]
+        },
+        {
+          "name": "BsFullscreenService",
+          "kind": "service",
+          "description": "Lets an element, or the whole page, fill the screen.",
+          "members": [
+            {
+              "name": "isSupported",
+              "type": "Signal<boolean>",
+              "description": "An iPhone has it only for videos."
+            },
+            {
+              "name": "activeElement",
+              "type": "Signal<Element | null>"
+            },
+            {
+              "name": "isFullscreen",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "enter",
+              "type": "(element?: HTMLElement | undefined) => Promise<boolean>",
+              "description": "Gives `false` when the browser refuses. It only allows it in answer to a click or a key."
+            },
+            {
+              "name": "exit",
+              "type": "() => Promise<void>"
+            },
+            {
+              "name": "toggle",
+              "type": "(element?: HTMLElement | undefined) => Promise<boolean>"
+            }
+          ]
+        },
+        {
+          "name": "BsHotkeysService",
+          "kind": "service",
+          "description": "Shortcuts for the keyboard. Of several for the same keys, the last one counts.",
+          "members": [
+            {
+              "name": "shortcuts",
+              "type": "Signal<readonly BsRegisteredHotkey[]>"
+            },
+            {
+              "name": "register",
+              "type": "(hotkey: BsHotkey, run: (event: KeyboardEvent) => void, destroyRef?: DestroyRef | null | undefined) => () => void",
+              "description": "Gives back the function that ends it. In an injection context, or with a `destroyRef`, it also ends by itself with the component."
+            },
+            {
+              "name": "getRegisteredShortcuts",
+              "type": "() => readonly BsRegisteredHotkey[]",
+              "description": "The same as `shortcuts()`."
+            }
+          ]
+        },
+        {
+          "name": "BsIdleService",
+          "kind": "service",
+          "description": "Whether people have done nothing for some time. It only looks between `start` and `stop`.",
+          "members": [
+            {
+              "name": "isIdle",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "isRunning",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "lastActiveAt",
+              "type": "Signal<Date>"
+            },
+            {
+              "name": "idleDurationMs",
+              "type": "Signal<number>",
+              "description": "Since when nothing happened. 0 until `isIdle`, and then new each second."
+            },
+            {
+              "name": "start",
+              "type": "({ timeoutMs, syncTabs }?: BsIdleOptions | undefined) => void",
+              "description": "Starts from the beginning."
+            },
+            {
+              "name": "stop",
+              "type": "() => void"
+            },
+            {
+              "name": "reset",
+              "type": "() => void",
+              "description": "As if someone had just done something."
+            }
+          ]
+        },
+        {
+          "name": "BsLoggerService",
+          "kind": "service",
+          "description": "Logs from a level on, to the console and wherever else it should go.",
+          "members": [
+            {
+              "name": "level",
+              "type": "WritableSignal<\"off\" | BsLogLevel>",
+              "description": "The least that is logged."
+            },
+            {
+              "name": "debug",
+              "type": "(message: string, ...data: unknown[]) => void"
+            },
+            {
+              "name": "info",
+              "type": "(message: string, ...data: unknown[]) => void"
+            },
+            {
+              "name": "warn",
+              "type": "(message: string, ...data: unknown[]) => void"
+            },
+            {
+              "name": "error",
+              "type": "(message: string, ...data: unknown[]) => void"
+            },
+            {
+              "name": "scope",
+              "type": "(name: string) => BsLogger",
+              "description": "A logger for one part of the app, whose name stands before its messages."
+            },
+            {
+              "name": "addSink",
+              "type": "(sink: BsLogSink) => () => void",
+              "description": "Gives back the function that takes it away again."
+            }
+          ]
+        },
+        {
+          "name": "BsNetworkService",
+          "kind": "service",
+          "description": "Whether there is a network. That it is online does not mean that a server can be reached. What the browser does not tell is `null`.",
+          "members": [
+            {
+              "name": "isOnline",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "effectiveType",
+              "type": "Signal<null | string>",
+              "description": "Such as `'4g'`."
+            },
+            {
+              "name": "downlink",
+              "type": "Signal<null | number>",
+              "description": "In megabits per second."
+            },
+            {
+              "name": "rtt",
+              "type": "Signal<null | number>",
+              "description": "How long an answer takes, in milliseconds."
+            },
+            {
+              "name": "saveData",
+              "type": "Signal<boolean | null>",
+              "description": "Whether people asked for less data."
+            }
+          ]
+        },
+        {
+          "name": "BsNumberFormatService",
+          "kind": "service",
+          "description": "Writes numbers as people of a language do.",
+          "members": [
+            {
+              "name": "formatNumber",
+              "type": "(value: BsNumberValue, options?: BsNumberFormatOptions | undefined) => string"
+            },
+            {
+              "name": "formatCurrency",
+              "type": "(value: BsNumberValue, currency: string, options?: BsNumberFormatOptions | undefined) => string",
+              "description": "`currency` is a code such as `'EUR'`."
+            },
+            {
+              "name": "formatPercent",
+              "type": "(value: BsNumberValue, options?: BsNumberFormatOptions | undefined) => string",
+              "description": "0.25 is 25 %."
+            },
+            {
+              "name": "formatCompact",
+              "type": "(value: BsNumberValue, options?: BsNumberFormatOptions | undefined) => string",
+              "description": "Such as `1.2K`."
+            },
+            {
+              "name": "formatBytes",
+              "type": "(bytes: null | number | undefined, { locale, numerals, base, digits }?: BsBytesFormatOptions | undefined) => string",
+              "description": "Such as `1.5 kB`."
+            },
+            {
+              "name": "convertDigits",
+              "type": "(text: string, numerals: BsNumerals) => string",
+              "description": "Changes the digits in a text, of whatever script they are. The rest stays as it is."
+            }
+          ]
+        },
+        {
+          "name": "BsPageVisibilityService",
+          "kind": "service",
+          "description": "Whether people see the page, or have another tab in front of it.",
+          "members": [
+            {
+              "name": "state",
+              "type": "Signal<DocumentVisibilityState>"
+            },
+            {
+              "name": "isVisible",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "lastHiddenAt",
+              "type": "Signal<Date | null>",
+              "description": "`null` until it happens for the first time."
+            },
+            {
+              "name": "lastVisibleAt",
+              "type": "Signal<Date | null>",
+              "description": "When people came back. `null` until then."
+            },
+            {
+              "name": "hiddenDurationMs",
+              "type": "Signal<number>",
+              "description": "How long it was hidden the last time, once people are back."
+            }
+          ]
+        },
+        {
+          "name": "BsPrintService",
+          "kind": "service",
+          "description": "Prints a part of the page, and leaves the page as it is.",
+          "members": [
+            {
+              "name": "print",
+              "type": "(content: Element | TemplateRef<unknown> | string, { title, dir, styles }?: BsPrintOptions | undefined) => Promise<void>",
+              "description": "Prints an element, a template or HTML with the styles of the page, in light colours. Scripts in the HTML do not run. Done once the dialog of the browser is open or gone."
+            }
+          ]
+        },
+        {
+          "name": "BsScrollService",
+          "kind": "service",
+          "description": "Scrolls, and keeps the page from scrolling.",
+          "members": [
+            {
+              "name": "isLocked",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "scrollToTop",
+              "type": "(behavior?: ScrollBehavior | undefined, container?: HTMLElement | undefined) => void"
+            },
+            {
+              "name": "scrollToElement",
+              "type": "(target: Element | string, { offset, behavior, container }?: BsScrollOptions | undefined) => boolean",
+              "description": "`target` is an element, or a selector. Gives `false` when there is none."
+            },
+            {
+              "name": "lock",
+              "type": "(key?: string | undefined) => void",
+              "description": "Keeps the page from scrolling until each `lock` has had its `unlock`, as open dialogs do. The space of the scrollbar is filled, so that nothing moves."
+            },
+            {
+              "name": "unlock",
+              "type": "(key?: string | undefined) => void",
+              "description": "Takes back one `lock` with the same key."
+            }
+          ]
+        },
+        {
+          "name": "BsStorageService",
+          "kind": "service",
+          "description": "`localStorage`, which stays, and as `session` the `sessionStorage` of a tab.",
+          "members": [
+            {
+              "name": "session",
+              "type": "BsStorageArea"
+            },
+            {
+              "name": "get",
+              "type": "{ <T>(key: string): T | null; <T>(key: string, fallback: T): T; }",
+              "description": "What was kept, or the fallback: also when its time is over or it cannot be read."
+            },
+            {
+              "name": "set",
+              "type": "<T>(key: string, value: T, { ttlMs }?: BsStorageOptions | undefined) => boolean",
+              "description": "Gives `false` when the browser refuses, mostly because the storage is full."
+            },
+            {
+              "name": "has",
+              "type": "(key: string) => boolean"
+            },
+            {
+              "name": "remove",
+              "type": "(key: string) => void"
+            },
+            {
+              "name": "clear",
+              "type": "(prefix?: string | undefined) => void",
+              "description": "Removes what begins with `prefix`, or all of it. What others keep there stays."
+            },
+            {
+              "name": "watch",
+              "type": "<T>(key: string, fallback: T) => Signal<T>",
+              "description": "The value as a signal. It follows changes of this tab and, except for a session, of others."
+            }
+          ]
+        },
+        {
+          "name": "BsThemeService",
+          "kind": "service",
+          "description": "Light or dark: writes `<html data-bs-theme>`, remembers the choice, and tells the other tabs.",
+          "members": [
+            {
+              "name": "mode",
+              "type": "WritableSignal<BsColorMode>",
+              "description": "What people chose. Set it to change it."
+            },
+            {
+              "name": "current",
+              "type": "Signal<\"dark\" | \"light\">",
+              "description": "What that comes to."
+            }
+          ]
+        },
+        {
+          "name": "BsTitleMetaService",
+          "kind": "service",
+          "description": "What the page says about itself, also on a server. The `title` of a route writes the title again at each navigation, so take one or the other.",
+          "members": [
+            {
+              "name": "set",
+              "type": "(page: BsPageMeta) => void"
+            },
+            {
+              "name": "setLang",
+              "type": "(lang: string, dir?: BsDirection | undefined) => void",
+              "description": "Writes `<html lang>`, and with a direction also `<html dir>`."
+            }
+          ]
+        },
+        {
+          "name": "BsStorageArea",
+          "kind": "class",
+          "description": "Keeps values as JSON under a prefix. Where the browser has no storage or refuses it, and on a server, they are only kept in memory.",
+          "members": [
+            {
+              "name": "get",
+              "type": "{ <T>(key: string): T | null; <T>(key: string, fallback: T): T; }",
+              "description": "What was kept, or the fallback: also when its time is over or it cannot be read."
+            },
+            {
+              "name": "set",
+              "type": "<T>(key: string, value: T, { ttlMs }?: BsStorageOptions | undefined) => boolean",
+              "description": "Gives `false` when the browser refuses, mostly because the storage is full."
+            },
+            {
+              "name": "has",
+              "type": "(key: string) => boolean"
+            },
+            {
+              "name": "remove",
+              "type": "(key: string) => void"
+            },
+            {
+              "name": "clear",
+              "type": "(prefix?: string | undefined) => void",
+              "description": "Removes what begins with `prefix`, or all of it. What others keep there stays."
+            },
+            {
+              "name": "watch",
+              "type": "<T>(key: string, fallback: T) => Signal<T>",
+              "description": "The value as a signal. It follows changes of this tab and, except for a session, of others."
+            }
+          ]
+        },
+        {
+          "name": "bsConsoleSink",
+          "kind": "const",
+          "description": "Writes to the console. For your own list of sinks.",
+          "code": "const bsConsoleSink: BsLogSink;"
+        },
+        {
+          "name": "BsBytesFormatOptions",
+          "kind": "interface",
+          "code": "interface BsBytesFormatOptions extends Pick<BsNumberFormatOptions, 'locale' | 'numerals'> {\n    /** How many bytes a kilobyte has: 1024 as in most systems, or 1000. Default 1024. */\n    base?: 1000 | 1024;\n    /** Places after the point, at most. Default 1. */\n    digits?: number;\n}"
+        },
+        {
+          "name": "BsClipboardResult",
+          "kind": "interface",
+          "code": "interface BsClipboardResult {\n    ok: boolean;\n    /** What the browser said when it refused. */\n    error?: unknown;\n}"
+        },
+        {
+          "name": "BsClipboardText",
+          "kind": "interface",
+          "code": "interface BsClipboardText extends BsClipboardResult {\n    /** Empty when it was refused. */\n    text: string;\n}"
+        },
+        {
+          "name": "BsCsvFileOptions",
+          "kind": "interface",
+          "code": "interface BsCsvFileOptions {\n    /** Excel expects `;` where numbers have a comma. Default `','`. */\n    delimiter?: string;\n    /** The mark without which Excel does not read Persian, Arabic or Hebrew. Default true. */\n    bom?: boolean;\n    /**\n     * The first line. For rows that are objects, their keys in this order, or `{ key: title }`.\n     * Without it, these are all keys that they have.\n     */\n    headers?: Readonly<Record<string, string>> | readonly string[];\n}"
+        },
+        {
+          "name": "BsEventMap",
+          "kind": "interface",
+          "description": "The events of your app and what each carries. Add yours with `declare module '@whiteink/ngxb/services' { interface BsEventMap { 'cart.added': { id: string } } }`.",
+          "code": "interface BsEventMap {\n}"
+        },
+        {
+          "name": "BsHotkey",
+          "kind": "interface",
+          "code": "interface BsHotkey {\n    /**\n     * Such as `Control+K` or `mod+k`, which are ⌘K on a Mac, `esc`, `shift+?`, or a sequence such as\n     * `g i`.\n     */\n    keys: string;\n    /** What it does, for a list of the shortcuts. */\n    description?: string;\n    /** Under which title it stands in such a list. */\n    group?: string;\n    /** Also while someone writes in a field. Default false. */\n    allowInInputs?: boolean;\n    /** Keeps the browser from doing what it does with these keys. Default true. */\n    preventDefault?: boolean;\n    /** Only while the focus is in this element. Without it, the whole page counts. */\n    within?: Element | ElementRef<Element>;\n}"
+        },
+        {
+          "name": "BsIdleOptions",
+          "kind": "interface",
+          "code": "interface BsIdleOptions {\n    /** Default 5 minutes. */\n    timeoutMs?: number;\n    /** Whether what people do in another tab of the app counts, too. Default false. */\n    syncTabs?: boolean;\n}"
+        },
+        {
+          "name": "BsLogEntry",
+          "kind": "interface",
+          "code": "interface BsLogEntry {\n    level: BsLogLevel;\n    /** From `scope`, such as `Grid` or `Grid/Filter`. Empty for the logger itself. */\n    scope: string;\n    message: string;\n    /** What was given after the message. */\n    data: readonly unknown[];\n    time: Date;\n}"
+        },
+        {
+          "name": "BsLogger",
+          "kind": "interface",
+          "code": "interface BsLogger {\n    debug(message: string, ...data: unknown[]): void;\n    info(message: string, ...data: unknown[]): void;\n    warn(message: string, ...data: unknown[]): void;\n    error(message: string, ...data: unknown[]): void;\n    /** A logger for one part of the app, whose name stands before its messages. */\n    scope(name: string): BsLogger;\n}"
+        },
+        {
+          "name": "BsNumberFormatOptions",
+          "kind": "interface",
+          "code": "interface BsNumberFormatOptions extends Intl.NumberFormatOptions {\n    /** Default is the `locale` of the app. */\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals;\n}"
+        },
+        {
+          "name": "BsPageMeta",
+          "kind": "interface",
+          "description": "What is left out stays as it is, and `null` takes it away.",
+          "code": "interface BsPageMeta {\n    title?: string;\n    /** For this page only. `null` for the title alone. */\n    titleTemplate?: null | string;\n    description?: null | string;\n    keywords?: null | readonly string[] | string;\n    ogTitle?: null | string;\n    ogDescription?: null | string;\n    /** With `https://` and all: others do not know where your page is. */\n    ogImage?: null | string;\n    /** The address that counts, when several lead to the same page. */\n    canonical?: null | string;\n    /** Such as `'noindex, nofollow'`. */\n    robots?: null | string;\n}"
+        },
+        {
+          "name": "BsPrintOptions",
+          "kind": "interface",
+          "code": "interface BsPrintOptions {\n    /** At the top of the paper, and the name of a PDF. Default is the title of the page. */\n    title?: string;\n    /** Default is the direction around the element, or that of the page. */\n    dir?: 'ltr' | 'rtl';\n    /** More CSS, such as `@page { size: A5 }`. */\n    styles?: string;\n}"
+        },
+        {
+          "name": "BsRegisteredHotkey",
+          "kind": "interface",
+          "code": "interface BsRegisteredHotkey extends BsHotkey {\n    /** For a `<kbd>`, such as `Ctrl+K`, `⌘K` or `g i`. */\n    label: string;\n}"
+        },
+        {
+          "name": "BsScrollOptions",
+          "kind": "interface",
+          "code": "interface BsScrollOptions {\n    /** How much stays free above it, in pixels, such as for a header that stays. Default 0. */\n    offset?: number;\n    /** Default `'smooth'`, or at once for people who asked for less motion. */\n    behavior?: ScrollBehavior;\n    /** What scrolls, if it is not the page itself. */\n    container?: HTMLElement;\n}"
+        },
+        {
+          "name": "BsServicesConfig",
+          "kind": "interface",
+          "code": "interface BsServicesConfig {\n    /** Before every key of `BsStorageService`. Default `'ngxb:'`. */\n    storagePrefix?: string;\n    /** What `BsTitleMetaService` makes of a title, such as `'{title} | MyApp'`. */\n    titleTemplate?: string;\n    /** The least that is logged. Default `'debug'` while you develop, and `'warn'` in production. */\n    logLevel?: 'off' | BsLogLevel;\n    /** Where logs go. Default is the console. */\n    logSinks?: readonly BsLogSink[];\n}"
+        },
+        {
+          "name": "BsStorageOptions",
+          "kind": "interface",
+          "code": "interface BsStorageOptions {\n    /** How long it counts, in milliseconds. After that it is as if it had never been there. */\n    ttlMs?: number;\n}"
+        },
+        {
+          "name": "BsColorMode",
+          "kind": "type",
+          "description": "`auto` is what the system of the person says.",
+          "code": "type BsColorMode = 'auto' | 'dark' | 'light';"
+        },
+        {
+          "name": "BsLogLevel",
+          "kind": "type",
+          "code": "type BsLogLevel = 'debug' | 'error' | 'info' | 'warn';"
+        },
+        {
+          "name": "BsLogSink",
+          "kind": "type",
+          "description": "Gets every entry that is logged, to write it or to send it somewhere.",
+          "code": "type BsLogSink = (entry: BsLogEntry) => void;"
+        },
+        {
+          "name": "BsNumberValue",
+          "kind": "type",
+          "description": "What a number can be. Nothing is written for `null` and `undefined`.",
+          "code": "type BsNumberValue = bigint | null | number | undefined;"
+        }
+      ],
+      "docs": [
+        {
+          "title": "BsStorageService",
+          "text": "Where the browser has no storage or refuses it, values are kept in memory.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "get",
+              "(key, fallback?) => T",
+              "The fallback also when its time is over or it is broken."
+            ],
+            [
+              "set",
+              "(key, value, { ttlMs }?) => boolean",
+              "false when the browser refuses."
+            ],
+            [
+              "has, remove",
+              "(key) => boolean, (key) => void",
+              ""
+            ],
+            [
+              "clear",
+              "(prefix?) => void",
+              "Only what this service kept. The rest stays."
+            ],
+            [
+              "watch",
+              "(key, fallback) => Signal<T>",
+              "Follows changes, also those of other tabs."
+            ],
+            [
+              "session",
+              "BsStorageArea",
+              "The same methods, for this tab and only until it is closed."
+            ]
+          ]
+        },
+        {
+          "title": "BsThemeService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "mode",
+              "WritableSignal<'light' | 'dark' | 'auto'>",
+              "What people chose. Set it to change it."
+            ],
+            [
+              "current",
+              "Signal<'light' | 'dark'>",
+              "What that comes to."
+            ]
+          ]
+        },
+        {
+          "title": "BsClipboardService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "writeText",
+              "(text, { resetAfterMs }?) => Promise<{ ok, error? }>",
+              "Never fails."
+            ],
+            [
+              "readText",
+              "() => Promise<{ ok, text, error? }>",
+              "The browser may ask people first."
+            ],
+            [
+              "isCopied",
+              "Signal<boolean>",
+              "True for resetAfterMs after a text was copied, 2000 by default."
+            ],
+            [
+              "lastCopied",
+              "Signal<string | null>",
+              ""
+            ],
+            [
+              "isSupported",
+              "Signal<boolean>",
+              "Also true if there is only the older way."
+            ]
+          ]
+        },
+        {
+          "title": "BsBreakpointService",
+          "text": "On a server, everything is as on a phone, and the page changes once it is alive.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "currentBreakpoint",
+              "Signal<'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'>",
+              ""
+            ],
+            [
+              "up.sm to up[\"2xl\"]",
+              "Signal<boolean>",
+              "Whether it is at least so wide."
+            ],
+            [
+              "isMobile, isTablet, isDesktop",
+              "Signal<boolean>",
+              "Below md, below lg, and from lg on."
+            ],
+            [
+              "viewportSize",
+              "Signal<{ width, height }>",
+              "Without the scrollbar."
+            ],
+            [
+              "scrollPosition",
+              "Signal<{ x, y }>",
+              "Of the page."
+            ],
+            [
+              "prefersReducedMotion",
+              "Signal<boolean>",
+              ""
+            ],
+            [
+              "prefersColorScheme",
+              "Signal<'light' | 'dark'>",
+              ""
+            ],
+            [
+              "matches",
+              "(query) => Signal<boolean>",
+              "Any media query."
+            ]
+          ]
+        },
+        {
+          "title": "BsNetworkService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "isOnline",
+              "Signal<boolean>",
+              "Whether there is a network at all, not whether your server answers."
+            ],
+            [
+              "effectiveType, downlink, rtt",
+              "Signal<string | null>, Signal<number | null>",
+              "Only in Chrome and Edge. Mbit/s and milliseconds."
+            ],
+            [
+              "saveData",
+              "Signal<boolean | null>",
+              "Whether people asked for less data."
+            ]
+          ]
+        },
+        {
+          "title": "BsFullscreenService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "enter, toggle",
+              "(element?) => Promise<boolean>",
+              "false when the browser refuses. Only in answer to a click or a key."
+            ],
+            [
+              "exit",
+              "() => Promise<void>",
+              ""
+            ],
+            [
+              "isFullscreen, isSupported",
+              "Signal<boolean>",
+              "An iPhone has it only for videos."
+            ],
+            [
+              "activeElement",
+              "Signal<Element | null>",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "BsTitleMetaService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "set",
+              "({ title, titleTemplate, description, keywords, ogTitle, ogDescription, ogImage, canonical, robots }) => void",
+              "What you leave out stays, and null takes it away."
+            ],
+            [
+              "setLang",
+              "(lang, dir?) => void",
+              "Writes lang and dir of the page."
+            ]
+          ]
+        },
+        {
+          "title": "BsHotkeysService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "register",
+              "(hotkey, run, destroyRef?) => () => void",
+              "Gives back what ends it. In a constructor or an initializer, it also ends with the component."
+            ],
+            [
+              "hotkey.keys",
+              "string",
+              "Such as Control+K, mod+k for the key of the system, esc, or g i for two keys in turn."
+            ],
+            [
+              "hotkey.description, hotkey.group",
+              "string",
+              "For a list of the shortcuts."
+            ],
+            [
+              "hotkey.allowInInputs",
+              "boolean",
+              "Also while someone writes in a field. Default false."
+            ],
+            [
+              "hotkey.preventDefault",
+              "boolean",
+              "Default true."
+            ],
+            [
+              "hotkey.within",
+              "Element | ElementRef",
+              "Only while the focus is in it."
+            ],
+            [
+              "shortcuts, getRegisteredShortcuts()",
+              "Signal<BsRegisteredHotkey[]>",
+              "With a label for a kbd."
+            ]
+          ]
+        },
+        {
+          "title": "BsScrollService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "scrollToTop",
+              "(behavior?, container?) => void",
+              ""
+            ],
+            [
+              "scrollToElement",
+              "(target, { offset, behavior, container }?) => boolean",
+              "target is an element or a selector. false when there is none."
+            ],
+            [
+              "lock, unlock",
+              "(key?) => void",
+              "Each lock needs its unlock. Open dialogs count as well."
+            ],
+            [
+              "isLocked",
+              "Signal<boolean>",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "BsIdleService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "start",
+              "({ timeoutMs, syncTabs }?) => void",
+              "Five minutes by default."
+            ],
+            [
+              "stop, reset",
+              "() => void",
+              "reset is as if someone had just done something."
+            ],
+            [
+              "isIdle, isRunning",
+              "Signal<boolean>",
+              ""
+            ],
+            [
+              "lastActiveAt",
+              "Signal<Date>",
+              ""
+            ],
+            [
+              "idleDurationMs",
+              "Signal<number>",
+              "0 until isIdle, and then new each second."
+            ]
+          ]
+        },
+        {
+          "title": "BsPageVisibilityService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "isVisible, state",
+              "Signal<boolean>, Signal<DocumentVisibilityState>",
+              ""
+            ],
+            [
+              "lastHiddenAt, lastVisibleAt",
+              "Signal<Date | null>",
+              "null until it happens."
+            ],
+            [
+              "hiddenDurationMs",
+              "Signal<number>",
+              "How long people were away the last time."
+            ]
+          ]
+        },
+        {
+          "title": "BsDownloadService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "downloadCsv",
+              "(rows, filename, { headers, delimiter, bom }?) => void",
+              "Rows are objects or lists. Excel expects a ; where numbers have a comma."
+            ],
+            [
+              "downloadJson",
+              "(data, filename, pretty = true) => void",
+              ""
+            ],
+            [
+              "downloadText",
+              "(content, filename, mimeType?) => void",
+              ""
+            ],
+            [
+              "downloadBlob",
+              "(blob, filename) => void",
+              ""
+            ],
+            [
+              "downloadUrl",
+              "(url, filename?) => void",
+              "From another origin, the browser may open it instead."
+            ]
+          ]
+        },
+        {
+          "title": "BsPrintService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "print",
+              "(content, { title, dir, styles }?) => Promise<void>",
+              "An element, a template or HTML. Scripts in the HTML do not run."
+            ]
+          ]
+        },
+        {
+          "title": "BsNumberFormatService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "formatNumber, formatPercent, formatCompact",
+              "(value, options?) => string",
+              "The options are those of Intl.NumberFormat, with locale and numerals. Nothing gives an empty text."
+            ],
+            [
+              "formatCurrency",
+              "(value, 'EUR', options?) => string",
+              ""
+            ],
+            [
+              "formatBytes",
+              "(bytes, { base, digits, locale, numerals }?) => string",
+              "A kilobyte has 1024 bytes, or with base 1000."
+            ],
+            [
+              "convertDigits",
+              "(text, 'latn' | 'arab' | 'arabext') => string",
+              "Only the digits change."
+            ]
+          ]
+        },
+        {
+          "title": "BsLoggerService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "debug, info, warn, error",
+              "(message, ...data) => void",
+              ""
+            ],
+            [
+              "scope",
+              "(name) => BsLogger",
+              "With a name before its messages."
+            ],
+            [
+              "level",
+              "WritableSignal<BsLogLevel | 'off'>",
+              "The least that is logged."
+            ],
+            [
+              "addSink",
+              "(sink) => () => void",
+              "Gives back what takes it away."
+            ],
+            [
+              "bsConsoleSink",
+              "BsLogSink",
+              "The one that is there by default."
+            ]
+          ]
+        },
+        {
+          "title": "BsBroadcastService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "send",
+              "(channel, payload) => void",
+              "To the other tabs of the same origin. The payload is data, without functions."
+            ],
+            [
+              "on",
+              "(channel) => Observable<T>",
+              ""
+            ],
+            [
+              "toSignal",
+              "(channel, initialValue) => Signal<T>",
+              "The last message."
+            ]
+          ]
+        },
+        {
+          "title": "BsEventBusService",
+          "text": "Name your events with declare module '@whiteink/ngxb/services' { interface BsEventMap { 'cart.added': { id: string } } }.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "emit",
+              "(key, payload) => void",
+              ""
+            ],
+            [
+              "on, once",
+              "(key, destroyRef?) => Observable<T>",
+              "Ends with the component. Only what comes from now on."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ services })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "storagePrefix",
+              "string",
+              "Before every key. Default 'ngxb:'."
+            ],
+            [
+              "titleTemplate",
+              "string",
+              "Such as '{title} | MyApp'."
+            ],
+            [
+              "logLevel",
+              "BsLogLevel | 'off'",
+              "Default 'debug' while you develop, and 'warn' in production."
+            ],
+            [
+              "logSinks",
+              "BsLogSink[]",
+              "Where logs go. Default is the console."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "storage",
+          "title": "Keep something in the browser",
+          "text": "Values are kept as JSON under a prefix, for as long as you say. As a signal, a value follows every change, also one in another tab. Open this page twice to see it.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsStorageService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-storage-example',\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"add()\">Add one</button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (click)=\"storage.remove('demo-cart')\"\n      >\n        Empty it\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"keep()\">\n        Keep a code for five seconds\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\" role=\"status\">\n      In the cart: {{ cart().count }}. Code: {{ code() ?? 'none' }}\n    </p>\n  `,\n})\nexport class StorageExample {\n  protected readonly storage = inject(BsStorageService);\n  protected readonly cart = this.storage.watch('demo-cart', { count: 0 });\n  protected readonly code = this.storage.watch<string | null>('demo-code', null);\n\n  protected add(): void {\n    this.storage.set('demo-cart', { count: this.cart().count + 1 });\n  }\n\n  protected keep(): void {\n    this.storage.set('demo-code', 'K7-204', { ttlMs: 5000 });\n  }\n}\n"
+        },
+        {
+          "id": "theme",
+          "title": "Light, dark, or as the system",
+          "text": "It writes data-bs-theme on the page, remembers the choice, and tells the other tabs. This demo uses it for the menu in the header, so both change together.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsThemeService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-theme-example',\n  template: `\n    <div class=\"btn-group\" role=\"group\" aria-label=\"Colours\">\n      @for (mode of modes; track mode) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary\"\n          [class.active]=\"theme.mode() === mode\"\n          [attr.aria-pressed]=\"theme.mode() === mode\"\n          (click)=\"theme.mode.set(mode)\"\n        >\n          {{ mode }}\n        </button>\n      }\n    </div>\n    <p class=\"mt-3 mb-0\">Now it is {{ theme.current() }}.</p>\n  `,\n})\nexport class ThemeExample {\n  protected readonly theme = inject(BsThemeService);\n  protected readonly modes = ['light', 'dark', 'auto'] as const;\n}\n"
+        },
+        {
+          "id": "clipboard",
+          "title": "Copy and paste",
+          "text": "Neither method fails. They say in ok whether the browser allowed it, and isCopied is true for a moment.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsClipboardService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-clipboard-example',\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-3\">\n      <button\n        type=\"button\"\n        class=\"btn-solid theme-primary\"\n        (click)=\"clipboard.writeText('DE89 3704')\"\n      >\n        {{ clipboard.isCopied() ? 'Copied' : 'Copy DE89 3704' }}\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"paste()\">\n        Read what is copied\n      </button>\n    </div>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ answer() }}</p>\n  `,\n})\nexport class ClipboardExample {\n  protected readonly clipboard = inject(BsClipboardService);\n  protected readonly answer = signal('');\n\n  protected async paste(): Promise<void> {\n    const { ok, text } = await this.clipboard.readText();\n    this.answer.set(ok ? `There is: ${text}` : 'The browser did not allow it.');\n  }\n}\n"
+        },
+        {
+          "id": "breakpoint",
+          "title": "How large the window is",
+          "text": "Signals for the breakpoints of Bootstrap and for any media query. Make the window smaller to see them change. On a server, everything is as on a phone.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsBreakpointService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-breakpoint-example',\n  template: `\n    <dl class=\"row mb-0\">\n      <dt class=\"col-6\">currentBreakpoint</dt>\n      <dd class=\"col-6\">{{ size.currentBreakpoint() }}</dd>\n      <dt class=\"col-6\">Kind</dt>\n      <dd class=\"col-6\">\n        {{ size.isMobile() ? 'mobile' : size.isTablet() ? 'tablet' : 'desktop' }}\n      </dd>\n      <dt class=\"col-6\">viewportSize</dt>\n      <dd class=\"col-6\">{{ size.viewportSize().width }} × {{ size.viewportSize().height }}</dd>\n      <dt class=\"col-6\">Upright</dt>\n      <dd class=\"col-6 mb-0\">{{ isUpright() ? 'yes' : 'no' }}</dd>\n    </dl>\n  `,\n})\nexport class BreakpointExample {\n  protected readonly size = inject(BsBreakpointService);\n  protected readonly isUpright = this.size.matches('(orientation: portrait)');\n}\n"
+        },
+        {
+          "id": "network",
+          "title": "Online or not",
+          "text": "Switch off your connection to see it. How fast it is, only Chrome and Edge say, and elsewhere these are null.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsNetworkService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-network-example',\n  template: `\n    @if (network.isOnline()) {\n      <span class=\"badge theme-success\">Online</span>\n    } @else {\n      <span class=\"badge theme-danger\">Offline</span>\n    }\n    <p class=\"mt-3 mb-0\">\n      @if (network.effectiveType(); as type) {\n        As fast as {{ type }}, {{ network.downlink() }} Mbit/s, and answers take\n        {{ network.rtt() }} ms.\n      } @else {\n        This browser does not say how fast it is.\n      }\n    </p>\n  `,\n})\nexport class NetworkExample {\n  protected readonly network = inject(BsNetworkService);\n}\n"
+        },
+        {
+          "id": "fullscreen",
+          "title": "Fill the screen",
+          "text": "With an element, only that. The browser allows it in answer to a click or a key.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsFullscreenService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-fullscreen-example',\n  template: `\n    <div #card class=\"card\">\n      <div class=\"card-body\">\n        <p>{{ screen.isFullscreen() ? 'Press Escape to go back.' : 'A map would stand here.' }}</p>\n        <button\n          type=\"button\"\n          class=\"btn-solid theme-primary\"\n          [disabled]=\"!screen.isSupported()\"\n          (click)=\"screen.toggle(card)\"\n        >\n          {{ screen.isFullscreen() ? 'Smaller' : 'Fill the screen' }}\n        </button>\n      </div>\n    </div>\n  `,\n})\nexport class FullscreenExample {\n  protected readonly screen = inject(BsFullscreenService);\n}\n"
+        },
+        {
+          "id": "title-meta",
+          "title": "The title and what others see of the page",
+          "text": "Writes the title, the description, what is shown when someone shares the address, and the address that counts. What you leave out stays, and null takes it away.",
+          "source": "import { Component, DestroyRef, inject, signal } from '@angular/core';\nimport { BsTitleMetaService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-title-meta-example',\n  template: `\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"write()\">Name this page</button>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ answer() }}</p>\n  `,\n})\nexport class TitleMetaExample {\n  private readonly page = inject(BsTitleMetaService);\n  protected readonly answer = signal('');\n\n  constructor() {\n    inject(DestroyRef).onDestroy(() => this.page.set({ description: null, ogTitle: null }));\n  }\n\n  protected write(): void {\n    this.page.set({\n      title: 'Order 4711',\n      titleTemplate: '{title} | Harbour',\n      description: 'Three crates of oranges, due on Friday.',\n      ogTitle: 'Order 4711',\n    });\n    this.answer.set('Look at the tab of the browser: Order 4711 | Harbour');\n  }\n}\n"
+        },
+        {
+          "id": "hotkeys",
+          "title": "Shortcuts, also of several keys",
+          "text": "Control+K, one key, or one after the other. They wait while someone writes in a field, end with the component, and can be listed. Press them now.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsHotkeysService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-hotkeys-example',\n  template: `\n    <table class=\"table\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Keys</th>\n          <th scope=\"col\">What they do</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (shortcut of hotkeys.shortcuts(); track shortcut) {\n          <tr>\n            <td>\n              <kbd>{{ shortcut.label }}</kbd>\n            </td>\n            <td>{{ shortcut.description }}</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n    <p class=\"mb-0\" role=\"status\">{{ last() }}</p>\n  `,\n})\nexport class HotkeysExample {\n  protected readonly hotkeys = inject(BsHotkeysService);\n  protected readonly last = signal('Nothing yet');\n\n  constructor() {\n    const add = (keys: string, description: string) =>\n      this.hotkeys.register({ keys, description, group: 'Orders' }, () =>\n        this.last.set(description),\n      );\n    add('g o', 'Go to the orders');\n    add('mod+shift+U', 'Send the order');\n    add('shift+?', 'Show the shortcuts');\n  }\n}\n"
+        },
+        {
+          "id": "scroll",
+          "title": "Scroll, or keep the page still",
+          "text": "To the top or to an element, below a header that stays, and at once for people who asked for less motion. A lock counts: two locks need two unlocks. You see it on a phone or in the phone preview, since in a wide window only a part of this demo scrolls.",
+          "source": "import { Component, DestroyRef, inject } from '@angular/core';\nimport { BsScrollService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-scroll-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (click)=\"scroll.scrollToTop(undefined, box)\"\n      >\n        To the top\n      </button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (click)=\"scroll.scrollToElement(target, { container: box, offset: 8 })\"\n      >\n        To Friday\n      </button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        [attr.aria-pressed]=\"scroll.isLocked()\"\n        (click)=\"toggle()\"\n      >\n        {{ scroll.isLocked() ? 'Let the page scroll' : 'Keep the page still' }}\n      </button>\n    </div>\n    <div #box class=\"days border rounded p-3 mt-3\" tabindex=\"0\" role=\"region\" aria-label=\"Days\">\n      <p>Monday</p>\n      <p>Tuesday</p>\n      <p>Wednesday</p>\n      <p>Thursday</p>\n      <p #target class=\"fw-bold\">Friday</p>\n      <p>Saturday</p>\n      <p class=\"mb-0\">Sunday</p>\n    </div>\n  `,\n  styles: `\n    .days {\n      position: relative;\n      block-size: 8rem;\n      overflow: auto;\n    }\n  `,\n})\nexport class ScrollExample {\n  protected readonly scroll = inject(BsScrollService);\n\n  constructor() {\n    // Whoever leaves the page can scroll the next one.\n    inject(DestroyRef).onDestroy(() => this.scroll.isLocked() && this.scroll.unlock('demo'));\n  }\n\n  protected toggle(): void {\n    if (this.scroll.isLocked()) this.scroll.unlock('demo');\n    else this.scroll.lock('demo');\n  }\n}\n"
+        },
+        {
+          "id": "idle",
+          "title": "Nobody is there",
+          "text": "Mouse, keys, touch and scrolling count, and with syncTabs also those in the other tabs. It also sees that the time was over while the device slept.",
+          "source": "import { Component, DestroyRef, inject } from '@angular/core';\nimport { BsIdleService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-idle-example',\n  template: `\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"toggle()\">\n      {{ idle.isRunning() ? 'Stop' : 'Wait for three quiet seconds' }}\n    </button>\n    <p class=\"mt-3 mb-0\">\n      @if (idle.isIdle()) {\n        Nothing for {{ (idle.idleDurationMs() / 1000).toFixed() }} seconds. Are you still there?\n      } @else if (idle.isRunning()) {\n        Keep your hands off the mouse.\n      }\n    </p>\n  `,\n})\nexport class IdleExample {\n  protected readonly idle = inject(BsIdleService);\n\n  constructor() {\n    inject(DestroyRef).onDestroy(() => this.idle.stop());\n  }\n\n  protected toggle(): void {\n    if (this.idle.isRunning()) this.idle.stop();\n    else this.idle.start({ timeoutMs: 3000 });\n  }\n}\n"
+        },
+        {
+          "id": "page-visibility",
+          "title": "Whether people see the page",
+          "text": "Go to another tab and come back. Use it to stop what costs power while nobody looks.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsPageVisibilityService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-page-visibility-example',\n  template: `\n    <p class=\"mb-0\" role=\"status\">\n      @if (page.lastVisibleAt()) {\n        You were away for {{ (page.hiddenDurationMs() / 1000).toFixed(1) }} seconds.\n      } @else {\n        You have been here all the time.\n      }\n    </p>\n  `,\n})\nexport class PageVisibilityExample {\n  protected readonly page = inject(BsPageVisibilityService);\n}\n"
+        },
+        {
+          "id": "download",
+          "title": "Save a file",
+          "text": "Texts, JSON, blobs and tables. Excel reads the CSV also in Persian, Arabic and Hebrew, and a text that it would run as a formula stays a text.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsDownloadService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-download-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"saveCsv()\">CSV</button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (click)=\"files.downloadJson(rows, 'guests.json')\"\n      >\n        JSON\n      </button>\n      <button\n        type=\"button\"\n        class=\"btn-outline theme-secondary\"\n        (click)=\"files.downloadText('Bring the keys.', 'note.txt')\"\n      >\n        Text\n      </button>\n    </div>\n  `,\n})\nexport class DownloadExample {\n  protected readonly files = inject(BsDownloadService);\n  protected readonly rows = [\n    { name: 'Sara Ahmadi', city: 'تهران', nights: 3 },\n    { name: 'Jonas Weber', city: 'Kiel', nights: 1 },\n  ];\n\n  protected saveCsv(): void {\n    const headers = { name: 'Name', city: 'City', nights: 'Nights' };\n    this.files.downloadCsv(this.rows, 'guests.csv', { headers });\n  }\n}\n"
+        },
+        {
+          "id": "print",
+          "title": "Print a part of the page",
+          "text": "Only the invoice comes on the paper, with the styles of the page and in light colours. What people typed is there, too.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsPrintService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-print-example',\n  template: `\n    <div #invoice class=\"card mb-3\">\n      <div class=\"card-body\">\n        <h3 class=\"h5\">Invoice 2026-118</h3>\n        <p>Two nights with breakfast</p>\n        <label class=\"form-label\" for=\"services-print-note\">Note</label>\n        <input class=\"form-control\" id=\"services-print-note\" value=\"Paid in cash\" />\n      </div>\n    </div>\n    <button\n      type=\"button\"\n      class=\"btn-solid theme-primary\"\n      (click)=\"printer.print(invoice, { title: 'Invoice 2026-118' })\"\n    >\n      Print the invoice\n    </button>\n  `,\n})\nexport class PrintExample {\n  protected readonly printer = inject(BsPrintService);\n}\n"
+        },
+        {
+          "id": "number-format",
+          "title": "Numbers in every language",
+          "text": "With the locale of the app or one that you name, and with the digits that you want.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsNumberFormatService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-number-format-example',\n  template: `\n    <table class=\"table mb-0\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Locale</th>\n          <th scope=\"col\">Number</th>\n          <th scope=\"col\">Money</th>\n          <th scope=\"col\">Short</th>\n          <th scope=\"col\">Size</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (locale of locales; track locale) {\n          <tr>\n            <td>{{ locale }}</td>\n            <td>\n              <bdi>{{ numbers.formatNumber(1234567.89, { locale }) }}</bdi>\n            </td>\n            <td>\n              <bdi>{{ numbers.formatCurrency(1250, 'EUR', { locale }) }}</bdi>\n            </td>\n            <td>\n              <bdi>{{ numbers.formatCompact(1234567, { locale }) }}</bdi>\n            </td>\n            <td>\n              <bdi>{{ numbers.formatBytes(1536, { locale }) }}</bdi>\n            </td>\n          </tr>\n        }\n      </tbody>\n    </table>\n    <p class=\"mt-3 mb-0\">\n      AB-2026 with other digits: <bdi>{{ numbers.convertDigits('AB-2026', 'arabext') }}</bdi>\n    </p>\n  `,\n})\nexport class NumberFormatExample {\n  protected readonly numbers = inject(BsNumberFormatService);\n  protected readonly locales = ['en', 'de', 'fa', 'ar-EG', 'he'];\n}\n"
+        },
+        {
+          "id": "logger",
+          "title": "Logs with a level and a place to go",
+          "text": "Every part of the app can have its own name. A sink takes what is logged, to show it or to send it to a server. While you develop, everything is logged, and in production only warnings and errors.",
+          "source": "import { Component, DestroyRef, inject, signal } from '@angular/core';\nimport { BsLoggerService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-logger-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"log.info('Loaded', 24)\">\n        Info\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-warning\" (click)=\"log.warn('Slow answer')\">\n        Warning\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-danger\" (click)=\"log.error('No answer')\">\n        Error\n      </button>\n    </div>\n    <ul class=\"mt-3 mb-0\" aria-live=\"polite\">\n      @for (line of lines(); track $index) {\n        <li>{{ line }}</li>\n      } @empty {\n        <li>Nothing yet</li>\n      }\n    </ul>\n  `,\n})\nexport class LoggerExample {\n  private readonly logger = inject(BsLoggerService);\n  protected readonly log = this.logger.scope('Orders');\n  protected readonly lines = signal<string[]>([]);\n\n  constructor() {\n    const end = this.logger.addSink(({ level, scope, message }) =>\n      this.lines.update((lines) => [...lines, `${level}, ${scope}: ${message}`].slice(-4)),\n    );\n    inject(DestroyRef).onDestroy(end);\n  }\n}\n"
+        },
+        {
+          "id": "broadcast",
+          "title": "Talk to the other tabs",
+          "text": "Open this page in a second tab and send something. Your own tab does not hear itself.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsBroadcastService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-broadcast-example',\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      @for (word of ['Hello', 'Goodbye']; track word) {\n        <button\n          type=\"button\"\n          class=\"btn-outline theme-secondary\"\n          (click)=\"tabs.send('demo-chat', word)\"\n        >\n          Send {{ word }}\n        </button>\n      }\n    </div>\n    <p class=\"mt-3 mb-0\" role=\"status\">From another tab: {{ last() }}</p>\n  `,\n})\nexport class BroadcastExample {\n  protected readonly tabs = inject(BsBroadcastService);\n  protected readonly last = this.tabs.toSignal('demo-chat', 'nothing yet');\n}\n"
+        },
+        {
+          "id": "event-bus",
+          "title": "Events between parts that do not know each other",
+          "text": "Name your events once with what they carry, and TypeScript checks both ends. Who listens in a component stops with it.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsEventBusService } from '@whiteink/ngxb/services';\n\ndeclare module '@whiteink/ngxb/services' {\n  interface BsEventMap {\n    'demo.cart.added': { name: string; count: number };\n  }\n}\n\n@Component({\n  selector: 'app-event-bus-example',\n  template: `\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"add()\">Add to the cart</button>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ last() }}</p>\n  `,\n})\nexport class EventBusExample {\n  private readonly bus = inject(BsEventBusService);\n  protected readonly last = signal('The cart is empty.');\n  private count = 0;\n\n  constructor() {\n    this.bus\n      .on('demo.cart.added')\n      .subscribe(({ name, count }) => this.last.set(`${count} × ${name}`));\n  }\n\n  protected add(): void {\n    this.bus.emit('demo.cart.added', { name: 'Orange', count: ++this.count });\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "import": "@whiteink/ngxb/skeleton",
       "description": "`bs-skeleton` and rows for tables: gray shapes that stand where something is still loading",
@@ -19516,6 +20825,11 @@
           "kind": "type",
           "description": "The signal inputs of a component, by the names of its properties. `any` only matches: Angular's type takes nothing else for the type that is read.",
           "code": "type BsInputs<C> = {\n    [K in keyof C as C[K] extends InputSignalWithTransform<any, infer _> ? K : never]?: C[K] extends InputSignalWithTransform<any, infer W> ? W : never;\n};"
+        },
+        {
+          "name": "BsNumerals",
+          "kind": "type",
+          "code": "type BsNumerals = 'arab' | 'arabext' | 'latn';"
         },
         {
           "name": "BsPlacement",

@@ -69,7 +69,11 @@ for (const path of globSync('skills/*/SKILL.md')) {
       if (!entries.some((it) => it.import === from) && !themes.includes(from)) wrong(from);
     for (const [, tag] of part.matchAll(/<(bs-[\w-]+)/g)) if (!tags.has(tag)) wrong(`<${tag}>`);
     for (const [name] of part.matchAll(/(?<![\w-])bs[A-Z]\w*/g))
-      if (!inputs.has(name) && !/^(bsDate[A-Z]\w*|bsUploading|bsUploadFailed)$/.test(name))
+      if (
+        !inputs.has(name) &&
+        !names.has(name) &&
+        !/^(bsDate[A-Z]\w*|bsUploading|bsUploadFailed)$/.test(name)
+      )
         wrong(name);
     for (const [name] of part.matchAll(/\bBs[A-Z]\w*/g)) if (!names.has(name)) wrong(name);
     for (const element of part.matchAll(/<([a-z][\w-]*)\s((?:"[^"]*"|[^">])*?)\/?>/g))

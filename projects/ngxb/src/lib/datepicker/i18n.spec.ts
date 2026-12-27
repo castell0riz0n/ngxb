@@ -4,7 +4,8 @@ import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsCalendarHebrew } from './calendars/hebrew';
 import { BsCalendarHijri } from './calendars/hijri';
 import { BsCalendarJalali } from './calendars/jalali';
-import { BsDatepickerI18n, withNumerals } from './i18n';
+import { ɵwithNumerals as withNumerals } from '@whiteink/ngxb';
+import { BsDatepickerI18n } from './i18n';
 
 class Unnamed extends BsCalendarGregorian {
   override readonly intlId = null;

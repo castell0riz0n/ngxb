@@ -1,6 +1,7 @@
-import { ɵtoPlainDigits } from '@whiteink/ngxb';
+import type { BsNumerals } from '@whiteink/ngxb';
 
-export type BsNumerals = 'latn' | 'arab' | 'arabext';
+export type { BsNumerals };
+import { ɵtoPlainDigits } from '@whiteink/ngxb';
 
 /** Marks that only tell the direction. */
 const DIRECTION = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;

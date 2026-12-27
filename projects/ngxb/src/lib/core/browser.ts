@@ -64,3 +64,12 @@ export function ɵlisten(
     for (const type of types) target.removeEventListener(type, run, options);
   };
 }
+
+/** What ends with the caller, where there is one: outside of an injection context, there is none. */
+export function ɵcallerDestroyRef(): DestroyRef | null {
+  try {
+    return inject(DestroyRef);
+  } catch {
+    return null;
+  }
+}

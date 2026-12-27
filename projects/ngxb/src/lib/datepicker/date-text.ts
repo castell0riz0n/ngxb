@@ -1,9 +1,8 @@
 import { inject } from '@angular/core';
-import { ɵinjectLocale, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵinjectLocale, ɵwithNumerals } from '@whiteink/ngxb';
 import { BsDateAdapter } from './adapters/date-adapters';
 import { BsCalendarGregorian } from './calendars/gregorian';
 import { resolveCalendar } from './calendars/calendar';
-import { withNumerals } from './i18n';
 import { BsDateParserFormatter } from './parser-formatter';
 
 export interface ɵDateText {
@@ -23,7 +22,7 @@ export function ɵinjectDateText(): ɵDateText {
   const { calendar, locale, numerals, format } = ɵinjectBsConfig().datepicker ?? {};
   const ctx = {
     calendar: resolveCalendar(calendar ?? BsCalendarGregorian),
-    locale: withNumerals(locale ?? appLocale, numerals),
+    locale: ɵwithNumerals(locale ?? appLocale, numerals),
   };
   const toDay = (value: unknown) => adapter.fromModel(value ?? null);
   const iso = { calendar: resolveCalendar(BsCalendarGregorian), locale: 'en' };

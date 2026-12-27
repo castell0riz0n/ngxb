@@ -37,6 +37,9 @@
   <button type="button" class="btn-outline theme-secondary" [bsCollapseToggle]="more">
     More filters
   </button>
+  <button type="button" class="btn-outline theme-secondary" (click)="save()">
+    <i class="bi bi-download" aria-hidden="true"></i> Save as CSV
+  </button>
 </div>
 <div bsCollapse #more="bsCollapse">
   <div class="filters">

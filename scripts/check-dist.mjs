@@ -21,4 +21,15 @@ if (/@whiteink\/ngxb\/(?:table|datepicker)/.test(grid)) {
   console.error('The light grid must not import the data grid or the datepicker.');
   process.exit(1);
 }
+// Calendars are large, and these are for every app.
+for (const name of ['services']) {
+  if (
+    /@whiteink\/ngxb\/datepicker/.test(
+      readFileSync(`${DIST}/fesm2022/whiteink-ngxb-${name}.mjs`, 'utf8'),
+    )
+  ) {
+    console.error(`${name} must not import the datepicker.`);
+    process.exit(1);
+  }
+}
 console.log(`Checked ${files.length} files: no forbidden imports.`);

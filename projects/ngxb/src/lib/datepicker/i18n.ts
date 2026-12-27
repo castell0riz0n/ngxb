@@ -6,8 +6,6 @@ export interface BsI18nContext {
   locale: string;
 }
 
-export type BsNumerals = 'latn' | 'arab' | 'arabext';
-
 /** Names and digits shown by the datepicker. The default takes them from the browser's `Intl`. */
 @Service({ factory: () => new BsDatepickerI18nIntl() })
 export abstract class BsDatepickerI18n {
@@ -91,9 +89,4 @@ export function formatNumber(value: number, locale: string, minimumDigits = 1): 
     numberFormats.set(key, format);
   }
   return format.format(value);
-}
-
-/** The same locale, writing numbers with the given digits. */
-export function withNumerals(locale: string, numerals: BsNumerals | undefined): string {
-  return numerals ? new Intl.Locale(locale, { numberingSystem: numerals }).toString() : locale;
 }
