@@ -61,7 +61,9 @@ describe('ɵtrackPosition', () => {
     popup.style.height = '5000px';
     await vi.waitFor(() => expect(popup.style.overflow).toBe('auto'));
     popup.style.height = '100px';
-    await vi.waitFor(() => expect(popup.style.overflow).toBe('visible'));
+    // WebKit on Linux draws no frame for an empty box that shrinks, until something asks for one.
+    await frames(3);
+    expect(popup.style.overflow).toBe('visible');
   });
 
   it('places again when the popup grows', async () => {
