@@ -2835,6 +2835,30 @@ export declare class BsFileUpload<R = unknown, V = BsUploadFile<R>> implements C
         "iconSlots"
     ], never, true, never>;
 }
+interface ɵUploadQueueOptions<R> {
+    sender: () => BsUploadFn<R>;
+    concurrency: () => number;
+    onStart: (file: BsUploadFile<R>) => void;
+    onProgress: (file: BsUploadFile<R>) => void;
+    onEnd: (file: BsUploadFile<R>) => void;
+    onCancel: (file: BsUploadFile<R>) => void;
+}
+export declare class ɵUploadQueue<R> {
+    readonly files: import("@angular/core").Signal<readonly BsUploadFile<R>[]>;
+    readonly isPending: import("@angular/core").Signal<boolean>;
+    readonly failedCount: import("@angular/core").Signal<number>;
+    constructor(options: ɵUploadQueueOptions<R>);
+    add(files: readonly BsUploadFile<R>[]): void;
+    remove(files: readonly BsUploadFile<R>[]): void;
+    enqueue(ids: readonly string[]): void;
+    retry(id: string): void;
+    cancel(ids: readonly string[]): void;
+    isSent({ id, status }: BsUploadFile): boolean;
+    idsOf(status: BsUploadFile['status']): string[];
+    dropPreview(file: BsUploadFile<R>): void;
+    startNext(): void;
+}
+export type { ɵUploadQueueOptions };
 
 // whiteink-ngxb-grid
 export declare class BsGrid {
