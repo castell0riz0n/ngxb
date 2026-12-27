@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { BsAvatar } from '@whiteink/ngxb/avatar';
 import { BsCopyButton } from '@whiteink/ngxb/copy-button';
 import { BsActiveDialog, BsDialogDismiss } from '@whiteink/ngxb/dialog';
+import { BsJoinPipe } from '@whiteink/ngxb/pipes';
 import { BsProgress } from '@whiteink/ngxb/progress';
 import { BsRating } from '@whiteink/ngxb/rating';
 import { BsTab, BsTabContent, BsTabList, BsTabPanel } from '@whiteink/ngxb/tab';
@@ -14,6 +15,7 @@ import { School } from '../store';
     BsAvatar,
     BsCopyButton,
     BsDialogDismiss,
+    BsJoinPipe,
     BsProgress,
     BsRating,
     BsTab,
@@ -49,7 +51,7 @@ import { School } from '../store';
               <a [href]="'mailto:' + student().email">{{ student().email }}</a>
             </dd>
             <dt>Clubs</dt>
-            <dd>{{ student().clubs.join(', ') || 'None' }}</dd>
+            <dd>{{ (student().clubs | bsJoin) || 'None' }}</dd>
             <dt id="takes-part">Takes part in lessons</dt>
             <dd>
               <bs-rating

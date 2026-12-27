@@ -385,6 +385,27 @@ Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
 | `BsPasswordInput` | `input[bsPasswordInput]` | `visible↔` |  |
 | `BsPasswordToggle` | `button[bsPasswordToggle]` | `bsPasswordToggle*` |  |
 
+## @whiteink/ngxb/pipes
+
+Pipes for templates: dates, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCurrencyPipe` | `bsCurrency` |  |  |
+| `BsDateTimePipe` | `bsDateTime` |  |  |
+| `BsDigitsPipe` | `bsDigits` |  |  |
+| `BsDurationPipe` | `bsDuration` |  |  |
+| `BsFileSizePipe` | `bsFileSize` |  |  |
+| `BsHighlightPipe` | `bsHighlight` |  |  |
+| `BsInitialsPipe` | `bsInitials` |  |  |
+| `BsJoinPipe` | `bsJoin` |  |  |
+| `BsMaskPipe` | `bsMask` |  |  |
+| `BsNumberFormatPipe` | `bsNumber` |  |  |
+| `BsPluralPipe` | `bsPlural` |  |  |
+| `BsSafeHtmlPipe` | `bsSafeHtml` |  |  |
+| `BsTimeAgoPipe` | `bsTimeAgo` |  |  |
+| `BsTruncatePipe` | `bsTruncate` |  |  |
+
 ## @whiteink/ngxb/popover
 
 More about an element, beside it, after a click.

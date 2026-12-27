@@ -11908,6 +11908,343 @@
       ]
     },
     {
+      "name": "pipes",
+      "import": "@whiteink/ngxb/pipes",
+      "description": "Pipes for templates: dates, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals",
+      "exports": [
+        {
+          "name": "BsCurrencyPipe",
+          "kind": "pipe",
+          "description": "Money, such as `{{ price | bsCurrency: 'EUR' }}`. In a table, `.font-tabular-nums` keeps the digits in line.",
+          "selector": "bsCurrency",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: BsNumberValue, currency: string, options?: BsNumberFormatOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsDateTimePipe",
+          "kind": "pipe",
+          "description": "A date and a time in any calendar and time zone, such as `{{ order.at | bsDateTime: { dateStyle: 'long', timeZone: 'Asia/Tehran' } }}`. What is no date gives an empty text.",
+          "selector": "bsDateTime",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: BsDateTimeInput | null | undefined, options?: BsDateTimeFormatOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsDigitsPipe",
+          "kind": "pipe",
+          "description": "Only changes the digits of a text, such as a number plate: `{{ 'AB-12' | bsDigits: 'arabext' }}`.",
+          "selector": "bsDigits",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | number | string | undefined, numerals: BsNumerals) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsDurationPipe",
+          "kind": "pipe",
+          "description": "A length of time: `short` is `1h 24m`, `long` is `1 hour 24 minutes`, and anything else is made of tokens, such as `HH:mm:ss` for `01:24:05`. The largest unit takes what is above it.",
+          "selector": "bsDuration",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | number | undefined, format?: \"long\" | \"short\" | (string & {}) | undefined, { unit, units, locale }?: BsDurationOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsFileSizePipe",
+          "kind": "pipe",
+          "description": "The size of a file, such as `1.5 kB`. A kilobyte has 1024 bytes, or 1000 with `{ base: 1000 }`.",
+          "selector": "bsFileSize",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(bytes: null | number | undefined, options?: BsBytesFormatOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsHighlightPipe",
+          "kind": "pipe",
+          "description": "Marks what people searched for: `<span [innerHTML]=\"name | bsHighlight: query\"></span>`. It finds it as the lists of this library do, without regard to case, accents or the script of digits. HTML in the text is shown and not run, and Angular checks the result as always.",
+          "selector": "bsHighlight",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(text: null | string | undefined, query: null | string | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsInitialsPipe",
+          "kind": "pipe",
+          "description": "The first letters of the first and the last name: `Ada Lovelace` is `AL`.",
+          "selector": "bsInitials",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(name: null | string | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsJoinPipe",
+          "kind": "pipe",
+          "description": "Joins a list, without what is empty. `and` and `or` do it as in a sentence: `a, b, and c`. Of objects, name the property: `{{ people | bsJoin: 'and' : 'name' }}`.",
+          "selector": "bsJoin",
+          "members": [
+            {
+              "name": "transform",
+              "type": "<T>(items: null | readonly T[] | undefined, separator?: \"and\" | \"or\" | (string & {}) | undefined, of?: ((item: T) => unknown) | keyof T | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsMaskPipe",
+          "kind": "pipe",
+          "description": "Writes a text into a pattern, as `bsMask` does in a field: `0` is a digit, `A` a letter and `*` either. Such as `{{ '1234567890' | bsMask: '(000) 000-0000' }}`. What does not fit is left out.",
+          "selector": "bsMask",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | number | string | undefined, pattern: string) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsNumberFormatPipe",
+          "kind": "pipe",
+          "description": "A number as people write it, such as `{{ 1234567 | bsNumber: { notation: 'compact' } }}` for `1.2M`.",
+          "selector": "bsNumber",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: BsNumberValue, options?: BsNumberFormatOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsPluralPipe",
+          "kind": "pipe",
+          "description": "The right form for a number, by the rules of the language. `#` is the number: `{{ 3 | bsPlural: { '=0': 'No files', one: '# file', other: '# files' } }}`.",
+          "selector": "bsPlural",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(count: null | number | undefined, forms: BsPluralForms, { locale, type }?: BsPluralOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsSafeHtmlPipe",
+          "kind": "pipe",
+          "description": "**Dangerous.** Lets Angular show HTML without checking it, so scripts in it run with all that the person may do. Only for HTML that you wrote yourself, or that your server has cleaned. Never for what people typed, and not needed for plain formatting: `[innerHTML]` alone shows that safely.",
+          "selector": "bsSafeHtml",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(html: null | string | undefined) => SafeHtml"
+            }
+          ]
+        },
+        {
+          "name": "BsTimeAgoPipe",
+          "kind": "pipe",
+          "description": "Such as `5 minutes ago`, or `in 2 days`. A pipe only runs again when what it gets changes, so give it the signal of the service, to stay true: `{{ comment.at | bsTimeAgo: dates.now() }}`.",
+          "selector": "bsTimeAgo",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: BsDateTimeInput | null | undefined, now?: BsDateTimeInput | undefined, { locale, ...options }?: BsTimeAgoOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsTruncatePipe",
+          "kind": "pipe",
+          "description": "The beginning of a text, with `…` after it. An emoji or a letter with its marks is one character, and is not cut. To fit a text into a box, Bootstrap’s `.text-truncate` is better.",
+          "selector": "bsTruncate",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(text: null | string | undefined, length?: number | undefined, { by, ellipsis }?: BsTruncateOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsDurationOptions",
+          "kind": "interface",
+          "code": "interface BsDurationOptions {\n    /** What the number counts. Default `'ms'`. */\n    unit?: 'ms' | 's';\n    /** Of `short` and `long`, how many units at most. Default 2. */\n    units?: number;\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
+        },
+        {
+          "name": "BsPluralOptions",
+          "kind": "interface",
+          "code": "interface BsPluralOptions {\n    /** Default is the `locale` of the app. */\n    locale?: string;\n    /** `ordinal` is for 1st, 2nd and 3rd. */\n    type?: Intl.PluralRuleType;\n}"
+        },
+        {
+          "name": "BsTimeAgoOptions",
+          "kind": "interface",
+          "code": "interface BsTimeAgoOptions extends Intl.RelativeTimeFormatOptions {\n    /** Default is the `locale` of the app. */\n    locale?: string;\n}"
+        },
+        {
+          "name": "BsTruncateOptions",
+          "kind": "interface",
+          "code": "interface BsTruncateOptions {\n    /** Where it may be cut. Default `'character'`. */\n    by?: 'character' | 'word';\n    /** What stands in place of the rest. Default `'…'`. */\n    ellipsis?: string;\n}"
+        },
+        {
+          "name": "BsPluralForms",
+          "kind": "type",
+          "description": "`other` is for all that the rest does not name. `=0` and the like are for exactly that number.",
+          "code": "type BsPluralForms = Partial<Record<Intl.LDMLPluralRule | `=${number}`, string>> & {\n    other: string;\n};"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Pipes",
+          "text": "All are pure: they run again when what they get changes. The locale is that of the app, from provideBsConfig({ locale: 'fa' }) or LOCALE_ID.",
+          "columns": [
+            "Name",
+            "After the value",
+            "Class",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsDateTime",
+              "{ calendar, locale, timeZone, useUtc, dateStyle, … }",
+              "BsDateTimePipe",
+              "A date and a time, in any calendar and zone. The options are those of BsDateTimeService.format()."
+            ],
+            [
+              "bsTimeAgo",
+              "now, { locale, numeric, style }",
+              "BsTimeAgoPipe",
+              "5 minutes ago. Give it the now of BsDateTimeService, so that it goes on."
+            ],
+            [
+              "bsDuration",
+              "'short' | 'long' | 'HH:mm:ss', { unit, units, locale }",
+              "BsDurationPipe",
+              "1h 24m, 1 hour 24 minutes, or 01:24:05. The number is in milliseconds, or with unit: 's' in seconds."
+            ],
+            [
+              "bsNumber",
+              "{ locale, numerals, notation, … }",
+              "BsNumberFormatPipe",
+              "The options are those of Intl.NumberFormat."
+            ],
+            [
+              "bsCurrency",
+              "'EUR', options",
+              "BsCurrencyPipe",
+              ""
+            ],
+            [
+              "bsFileSize",
+              "{ base, digits, locale, numerals }",
+              "BsFileSizePipe",
+              "1.5 kB."
+            ],
+            [
+              "bsDigits",
+              "'latn' | 'arab' | 'arabext'",
+              "BsDigitsPipe",
+              "Only the digits change."
+            ],
+            [
+              "bsTruncate",
+              "length = 100, { by: 'character' | 'word', ellipsis }",
+              "BsTruncatePipe",
+              "The beginning of a text."
+            ],
+            [
+              "bsHighlight",
+              "query",
+              "BsHighlightPipe",
+              "HTML for [innerHTML], with a mark around what was found. The rest is escaped."
+            ],
+            [
+              "bsInitials",
+              "",
+              "BsInitialsPipe",
+              "Of the first and the last name."
+            ],
+            [
+              "bsMask",
+              "'(000) 000-0000'",
+              "BsMaskPipe",
+              "0 is a digit, A a letter, * either, and \\ takes the next sign as it is."
+            ],
+            [
+              "bsJoin",
+              "separator = ', ' | 'and' | 'or', property?",
+              "BsJoinPipe",
+              "Leaves out what is empty. The property is a name or a function."
+            ],
+            [
+              "bsPlural",
+              "{ '=0', zero, one, two, few, many, other }, { locale, type }",
+              "BsPluralPipe",
+              "# is the number. type: 'ordinal' is for 1st, 2nd and 3rd."
+            ],
+            [
+              "bsSafeHtml",
+              "",
+              "BsSafeHtmlPipe",
+              "Dangerous: Angular no longer checks this HTML. Never for what people typed."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "dates",
+          "title": "Dates, and how long something takes",
+          "text": "bsDateTime takes the options of the service for date and time. bsTimeAgo only stays true with a time that goes on, so give it now.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\nimport { BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-dates-example',\n  imports: [BsDateTimePipe, BsDurationPipe, BsTimeAgoPipe],\n  template: `\n    <table class=\"table\">\n      <tbody>\n        <tr>\n          <th scope=\"row\">bsDateTime</th>\n          <td>{{ order | bsDateTime }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">in Tehran</th>\n          <td>\n            <bdi>{{\n              order\n                | bsDateTime\n                  : {\n                      locale: 'fa',\n                      dateStyle: 'long',\n                      timeStyle: 'short',\n                      timeZone: 'Asia/Tehran',\n                    }\n            }}</bdi>\n          </td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsTimeAgo</th>\n          <td>{{ start | bsTimeAgo: dates.now() }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsDuration</th>\n          <td>\n            {{ seconds() | bsDuration: 'short' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'long' : { unit: 's' } }}, or\n            {{ seconds() | bsDuration: 'HH:mm:ss' : { unit: 's' } }}\n          </td>\n        </tr>\n      </tbody>\n    </table>\n    <label class=\"form-label\" for=\"dates-seconds\">Seconds</label>\n    <input\n      class=\"form-control\"\n      type=\"number\"\n      id=\"dates-seconds\"\n      [value]=\"seconds()\"\n      (input)=\"seconds.set($any($event.target).valueAsNumber)\"\n    />\n  `,\n})\nexport class DatesExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly order = '2026-12-27T05:24:00Z';\n  protected readonly start = this.dates.add(new Date(), -5, 'minute');\n  protected readonly seconds = signal(5045);\n}\n"
+        },
+        {
+          "id": "numbers",
+          "title": "Numbers, money and sizes",
+          "text": "In the language of the app, or in one that you name. bsDigits changes nothing but the digits.",
+          "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsCurrencyPipe,\n  BsDigitsPipe,\n  BsFileSizePipe,\n  BsNumberFormatPipe,\n} from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-numbers-example',\n  imports: [BsCurrencyPipe, BsDigitsPipe, BsFileSizePipe, BsNumberFormatPipe],\n  template: `\n    <label class=\"form-label\" for=\"numbers-value\">Number</label>\n    <input\n      class=\"form-control mb-3\"\n      type=\"number\"\n      id=\"numbers-value\"\n      [value]=\"value()\"\n      (input)=\"value.set($any($event.target).valueAsNumber || 0)\"\n    />\n    <table class=\"table font-tabular-nums mb-0\">\n      <tbody>\n        <tr>\n          <th scope=\"row\">bsNumber</th>\n          <td>{{ value() | bsNumber }}</td>\n          <td>{{ value() | bsNumber: { notation: 'compact' } }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsCurrency</th>\n          <td>{{ value() | bsCurrency: 'EUR' }}</td>\n          <td>\n            <bdi>{{ value() | bsCurrency: 'IRR' : { locale: 'fa' } }}</bdi>\n          </td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsFileSize</th>\n          <td>{{ value() | bsFileSize }}</td>\n          <td>{{ value() | bsFileSize: { base: 1000 } }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsDigits</th>\n          <td>{{ value() | bsDigits: 'arabext' }}</td>\n          <td>{{ value() | bsDigits: 'arab' }}</td>\n        </tr>\n      </tbody>\n    </table>\n  `,\n})\nexport class NumbersExample {\n  protected readonly value = signal(2_516_582);\n}\n"
+        },
+        {
+          "id": "texts",
+          "title": "Shorter, and in a pattern",
+          "text": "bsTruncate never cuts an emoji or a letter with its marks. bsMask writes a text as the field of the same name does.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsInitialsPipe, BsMaskPipe, BsTruncatePipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-texts-example',\n  imports: [BsInitialsPipe, BsMaskPipe, BsTruncatePipe],\n  template: `\n    <label class=\"form-label\" for=\"texts-length\">Characters: {{ length() }}</label>\n    <input\n      class=\"form-range mb-3\"\n      type=\"range\"\n      id=\"texts-length\"\n      min=\"5\"\n      max=\"70\"\n      [value]=\"length()\"\n      (input)=\"length.set($any($event.target).valueAsNumber)\"\n    />\n    <table class=\"table mb-0\">\n      <tbody>\n        <tr>\n          <th scope=\"row\">bsTruncate</th>\n          <td>{{ text | bsTruncate: length() }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">between words</th>\n          <td>{{ text | bsTruncate: length() : { by: 'word' } }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsInitials</th>\n          <td>{{ 'Ada Lovelace' | bsInitials }}, {{ 'سارا احمدی' | bsInitials }}</td>\n        </tr>\n        <tr>\n          <th scope=\"row\">bsMask</th>\n          <td>\n            {{ '1234567890' | bsMask: '(000) 000-0000' }},\n            {{ 'DE89370400440532013000' | bsMask: 'AA00 0000 0000 0000 0000 00' }}\n          </td>\n        </tr>\n      </tbody>\n    </table>\n  `,\n})\nexport class TextsExample {\n  protected readonly text = 'The ferry to the islands leaves at nine, in summer also at noon.';\n  protected readonly length = signal(26);\n}\n"
+        },
+        {
+          "id": "highlight",
+          "title": "Mark what was found",
+          "text": "Accents, capital letters and the script of digits do not matter: try zoe, or 123. HTML in the text is shown, and not run.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsHighlightPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-highlight-example',\n  imports: [BsHighlightPipe],\n  template: `\n    <label class=\"form-label\" for=\"highlight-query\">Find</label>\n    <input\n      class=\"form-control mb-3\"\n      id=\"highlight-query\"\n      autocomplete=\"off\"\n      [value]=\"query()\"\n      (input)=\"query.set($any($event.target).value)\"\n    />\n    <ul class=\"mb-0\">\n      @for (text of texts; track text) {\n        <li [innerHTML]=\"text | bsHighlight: query()\"></li>\n      }\n    </ul>\n  `,\n})\nexport class HighlightExample {\n  protected readonly query = signal('zoe');\n  protected readonly texts = ['Zoë Müller', 'Zoey Smith <zoey@example.com>', 'کتاب ۱۲۳'];\n}\n"
+        },
+        {
+          "id": "lists",
+          "title": "Lists, and one or many",
+          "text": "bsJoin with and or or writes a list as a sentence does. bsPlural knows the rules of each language, such as the six forms in Arabic.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsJoinPipe, BsPluralPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-lists-example',\n  imports: [BsJoinPipe, BsPluralPipe],\n  template: `\n    <div class=\"d-flex flex-wrap gap-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"add()\">Add a guest</button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"guests.set([])\">\n        Remove all\n      </button>\n    </div>\n    <p class=\"mt-3\" role=\"status\">\n      {{\n        guests().length | bsPlural: { '=0': 'Nobody comes', one: '# guest:', other: '# guests:' }\n      }}\n      {{ guests() | bsJoin: 'and' : 'name' }}\n    </p>\n    <p class=\"mb-0\">\n      You would be the\n      {{\n        guests().length + 1\n          | bsPlural: { one: '#st', two: '#nd', few: '#rd', other: '#th' } : { type: 'ordinal' }\n      }}\n    </p>\n  `,\n})\nexport class ListsExample {\n  private readonly names = ['Sara', 'Tom', 'Noor', 'Ada', 'Jonas'];\n  protected readonly guests = signal([{ name: 'Sara' }, { name: 'Tom' }]);\n\n  protected add(): void {\n    this.guests.update((all) => [...all, { name: this.names[all.length % this.names.length] }]);\n  }\n}\n"
+        },
+        {
+          "id": "safe-html",
+          "title": "HTML that you trust",
+          "text": "With [innerHTML] alone, Angular takes out what could be dangerous, and this drawing would be gone. bsSafeHtml switches that off. Use it only for HTML that you wrote yourself, and never for what people typed: a script in it could do all that they may do.",
+          "source": "import { Component } from '@angular/core';\nimport { BsSafeHtmlPipe } from '@whiteink/ngxb/pipes';\n\n@Component({\n  selector: 'app-safe-html-example',\n  imports: [BsSafeHtmlPipe],\n  template: ` <div [innerHTML]=\"drawing | bsSafeHtml\"></div> `,\n})\nexport class SafeHtmlExample {\n  /** Written here, so nobody else can put a script into it. */\n  protected readonly drawing =\n    'A sail: <svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M15 2v22H4zM18 8l9 16h-9zM3 27h26l-3 4H6z\"/></svg>';\n}\n"
+        }
+      ]
+    },
+    {
       "name": "popover",
       "import": "@whiteink/ngxb/popover",
       "description": "More about an element, beside it, after a click",

@@ -6,5 +6,5 @@ export function ɵinitials(name: string): string {
     (word) => word.match(/[\p{L}\d]\p{M}*/u)![0],
   );
   // Keeps the letters of Persian and Arabic from joining into a word.
-  return letters.join('\u200c');
+  return letters.join(/\p{Script=Arabic}/u.test(letters[0]) ? '\u200c' : '');
 }
