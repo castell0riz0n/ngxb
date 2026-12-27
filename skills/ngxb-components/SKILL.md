@@ -292,13 +292,15 @@ A list in the page to choose from.
 
 ## @whiteink/ngxb/markdown
 
-`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction.
+`<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction. `<bs-markdown-editor>`: a field to write it.
 
 Settings: `provideBsConfig({ markdown: … })`, a `BsMarkdownConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsMarkdown` | `bs-markdown` | `value` `dir` `html` `sanitizer` `copyCode` `languageBadge` `anchors` `zoomImages` `breaks` `idPrefix` `linkTarget` | `tocChange` |
+| `BsMarkdownEditor` | `bs-markdown-editor` | `value↔` `mode↔` `fullscreen↔` `dir↔` `toolbar` `statusBar` `syncScroll` `spellcheck` `autoResize` `minHeight` `maxHeight` `maxLength` `html` `disabled` `readonly` `showInvalid` `size` `placeholder` `inputId` `aria-label` `aria-labelledby` `aria-describedby` |  |
+| `BsMarkdownTools` | `ng-template[bsMarkdownTools]` |  |  |
 
 ## @whiteink/ngxb/mask
 

@@ -5,6 +5,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 ## Unreleased
 
 - New: `@whiteink/ngxb/markdown` with `<bs-markdown>`. It draws Markdown with tables, tasks, callouts and code, and each paragraph, list and table finds its own direction. HTML in a text is shown as text unless you ask for it. It needs the package `marked`, an optional peer: `npm install marked`, or `ng add @whiteink/ngxb --markdown`.
+- New: `<bs-markdown-editor>` in the same place, a field to write Markdown in. It has a toolbar, a preview beside the text, undo that knows the buttons, lists that go on by themselves, counts in the language of the app, and a view that fills the window. Its direction follows the text.
 
 ## 1.2.1, 2026-12-27
 

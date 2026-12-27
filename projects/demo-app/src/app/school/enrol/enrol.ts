@@ -4,6 +4,7 @@ import {
   form,
   FormField,
   max,
+  maxLength,
   min,
   pattern,
   required,
@@ -16,6 +17,7 @@ import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsTrim } from '@whiteink/ngxb/directives';
 import { BsFileUpload, BsUploadEvent, BsUploadFile, BsUploadFn } from '@whiteink/ngxb/file-upload';
+import { BsMarkdownEditor } from '@whiteink/ngxb/markdown';
 import { BsMask } from '@whiteink/ngxb/mask';
 import { BsMoney, BsMoneyField } from '@whiteink/ngxb/money-input';
 import { BsNumberField } from '@whiteink/ngxb/number-input';
@@ -48,6 +50,7 @@ const CODE = '123456';
     BsCombobox,
     BsFileUpload,
     BsInputDatepicker,
+    BsMarkdownEditor,
     BsMask,
     BsMoneyField,
     BsNumberField,
@@ -103,6 +106,7 @@ export class Enrol {
       city: null as string | null,
       previous: '',
       allergies: [] as string[],
+      note: '',
     },
     guardian: { name: '', phone: '', email: '', call: '16:30' as string | null },
     fees: {
@@ -116,6 +120,7 @@ export class Enrol {
     required(child.name, { message: 'Enter the name of the child.' });
     required(child.born, { message: 'Enter the date of birth.' });
     required(child.city, { message: 'Choose a city.' });
+    maxLength(child.note, 500, { message: 'Write 500 characters at most.' });
     required(guardian.name, { message: 'Enter your name.' });
     required(guardian.phone, { message: 'Enter a telephone number.' });
     // The mask keeps only the digits.

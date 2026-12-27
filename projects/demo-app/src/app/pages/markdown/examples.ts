@@ -1,8 +1,10 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { CodeExample } from './examples/code';
+import { CommentExample } from './examples/comment';
 import { ContentsExample } from './examples/contents';
 import { DirectionsExample } from './examples/directions';
+import { EditorExample } from './examples/editor';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
@@ -33,5 +35,19 @@ export const EXAMPLES: Example[] = [
     text: 'toc has the headings. With html="sanitize", the text may have HTML, as far as Angular thinks it harmless.',
     component: ContentsExample,
     source: SOURCES['contents'],
+  },
+  {
+    id: 'editor',
+    title: 'An editor',
+    text: 'The value is the text, as Markdown. Where there is no room for both, one of the two is shown. Alt+F10 moves to the toolbar, and in a list Tab moves an item. The last button is one of the app.',
+    component: EditorExample,
+    source: SOURCES['editor'],
+  },
+  {
+    id: 'comment',
+    title: 'A small editor in a form',
+    text: 'It grows with the text. Paste an address over a selected word to make it a link.',
+    component: CommentExample,
+    source: SOURCES['comment'],
   },
 ];

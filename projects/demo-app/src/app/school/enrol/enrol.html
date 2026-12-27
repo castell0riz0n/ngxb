@@ -94,6 +94,22 @@
         />
       </div>
       <div>
+        <label class="form-label" for="note">What else we should know, in any language</label>
+        <bs-markdown-editor
+          inputId="note"
+          toolbar="minimal"
+          autoResize
+          minHeight="6rem"
+          maxHeight="16rem"
+          aria-describedby="note-error"
+          [showInvalid]="!!problem(fields.child.note)"
+          [formField]="fields.child.note"
+        />
+        <div class="invalid-feedback" id="note-error" [class.d-block]="problem(fields.child.note)">
+          {{ problem(fields.child.note) }}
+        </div>
+      </div>
+      <div>
         <p class="form-label" id="clubs">Clubs, the best one first</p>
         <ol class="list-group" aria-labelledby="clubs" [(bsSortable)]="clubs">
           @for (club of clubs(); track club) {
