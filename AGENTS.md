@@ -49,6 +49,7 @@ Read the one that fits before you use the library in an app or an example.
 | `npm run check:api` | After a change of a public type. On purpose: `-- --update` |
 | `npm run generate:ai-manifest` | After a change of a public type, an example or an API table. Commit what it writes |
 | `npm run check:ai` | The manifest is up to date, the skills are true, and the MCP server answers |
-| `npm run check:package`, `npm run check:server` | Before a release, or after a change of imports or of what runs on a server |
+| `npm run test:schematics` | After a change in `projects/ngxb/schematics`: `ng add`, `ng generate`, `ng update` |
+| `npm run test:smoke`, `npm run check:server` | Before a release, or after a change of imports, of the schematics or of what runs on a server |
 
 Format code with Prettier. Leave Markdown as it is.

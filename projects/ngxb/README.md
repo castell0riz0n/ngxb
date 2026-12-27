@@ -71,6 +71,18 @@ Chips and togglers need no directive. The demo has a page about them.
 ## Install
 
 ```bash
+ng add @whiteink/ngxb
+```
+
+It installs Bootstrap, adds its CSS to your app, and asks for the direction, the calendar and the theme. All of these are also options, such as `ng add @whiteink/ngxb --direction rtl --calendar jalali --locale fa --theme signal --aria`. It can run again: nothing is added twice, and settings that are there stay.
+
+Bootstrap's CSS has 422 kB before it is compressed, and 39 kB after. A new app warns from 500 kB on, so raise `budgets` in `angular.json`.
+
+`ng generate @whiteink/ngxb:form booking` makes a component with a form to start from: a text, a select, a date, their errors, and a button that is busy while it sends.
+
+### By hand
+
+```bash
 npm install @whiteink/ngxb bootstrap@6.0.0-alpha.2
 ```
 

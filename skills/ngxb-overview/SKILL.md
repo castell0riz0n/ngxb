@@ -18,6 +18,8 @@ Native Angular components for Bootstrap 6. They use Bootstrap's CSS and none of 
 
 ## Set it up
 
+`ng add @whiteink/ngxb` does all of this. It asks nothing when its options are given: `--direction rtl --calendar jalali --locale fa --theme signal --aria --defaults`. `--aria` also installs what the grids, listbox, menubar, toolbar and tree need. `ng generate @whiteink/ngxb:form booking` makes a form to start from. By hand:
+
 Put `node_modules/bootstrap/dist/css/bootstrap.min.css` into the `styles` of `angular.json`. Settings are optional:
 
 ```ts

@@ -30,7 +30,8 @@ jobs:
       - run: npm run build:lib
       - run: npm run check:api
       - run: npm run check:ai
-      - run: npm run check:package
+      - run: npm run test:schematics
+      - run: npm run test:smoke
 
   demo:
     # Free in a public repository. In a private one it would cost, so it does not run there.

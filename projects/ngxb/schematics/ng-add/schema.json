@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "NgxbNgAdd",
+  "title": "Options of ng add @whiteink/ngxb",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The app to add it to.",
+      "$default": { "$source": "projectName" }
+    },
+    "direction": {
+      "type": "string",
+      "description": "The direction of the app.",
+      "enum": ["ltr", "rtl"],
+      "default": "ltr",
+      "x-prompt": {
+        "message": "Which direction does the app have?",
+        "type": "list",
+        "items": [
+          { "value": "ltr", "label": "Left to right" },
+          { "value": "rtl", "label": "Right to left" }
+        ]
+      }
+    },
+    "calendar": {
+      "type": "string",
+      "description": "The calendar of the datepickers.",
+      "enum": ["gregorian", "jalali", "hijri", "hebrew"],
+      "default": "gregorian",
+      "x-prompt": {
+        "message": "Which calendar do the datepickers show?",
+        "type": "list",
+        "items": [
+          { "value": "gregorian", "label": "Gregorian" },
+          { "value": "jalali", "label": "Jalali (Shamsi)" },
+          { "value": "hijri", "label": "Hijri (Ghamari)" },
+          { "value": "hebrew", "label": "Hebrew" }
+        ]
+      }
+    },
+    "theme": {
+      "type": "string",
+      "description": "The look: Bootstrap's own, or a theme of the library.",
+      "enum": ["default", "slate-indigo", "signal"],
+      "default": "default",
+      "x-prompt": {
+        "message": "Which theme?",
+        "type": "list",
+        "items": [
+          { "value": "default", "label": "Bootstrap's own colours" },
+          { "value": "slate-indigo", "label": "Slate and indigo" },
+          { "value": "signal", "label": "Signal: concrete, ink and cobalt" }
+        ]
+      }
+    },
+    "aria": {
+      "type": "boolean",
+      "description": "Also installs @angular/aria and @angular/cdk. Only grid, listbox, menubar, table, toolbar and tree need them.",
+      "default": false,
+      "x-prompt": "Install @angular/aria and @angular/cdk too? Only the grids, listbox, menubar, toolbar and tree need them."
+    },
+    "locale": {
+      "type": "string",
+      "description": "The language of the page, of numbers and of dates, such as fa or de-DE."
+    }
+  }
+}

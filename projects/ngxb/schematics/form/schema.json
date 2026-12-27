@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "NgxbForm",
+  "title": "Options of ng generate @whiteink/ngxb:form",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the component, such as booking or trips/booking.",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "What is the name of the form?"
+    },
+    "path": {
+      "type": "string",
+      "format": "path",
+      "description": "The folder for it. Default is that of the app.",
+      "$default": { "$source": "workingDirectory" },
+      "visible": false
+    },
+    "project": {
+      "type": "string",
+      "description": "The app it is for.",
+      "$default": { "$source": "projectName" }
+    }
+  },
+  "required": ["name"]
+}

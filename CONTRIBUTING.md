@@ -47,6 +47,21 @@ Before you write something large, open an issue, so that we agree on it first.
 
 [AGENTS.md](AGENTS.md) says the same in short, for people who work with an AI agent. That is welcome, as long as you have read and understood what you send.
 
+### When something gets another name
+
+Only a new major version, or one for another version of Bootstrap, may do that. `ng update` then changes the apps of people:
+
+1. Write a rule in `projects/ngxb/schematics/migrations/update-<version>.ts` with `renameCssVariables` and `renameImports` from `../utility/rename`. [The example of the tests](projects/ngxb/schematics/test/fixture/update-2.js) shows how.
+2. List it in `projects/ngxb/schematics/migrations.json` with its `version`, a `description` that people see, and its `factory`.
+3. Test it in `projects/ngxb/schematics/test`: an app before and after, and that a second run changes nothing.
+
+For a new version of Bootstrap, from alpha to beta to the final one, also:
+
+1. Read its changelog and its migration guide, and compare the CSS variables and classes of its `bootstrap.css` with those of the old one.
+2. Set the version in `package.json`, in `peerDependencies` of `projects/ngxb/package.json`, and in the READMEs and skills that name it.
+3. Give the CSS variables of Bootstrap that have a new name to `renameCssVariables`. The names of classes have to be changed by hand: say which in the changelog.
+4. Run all checks. The screenshots show what looks different.
+
 ### Checks
 
 GitHub runs all of these for a pull request. Here you need only those that fit your change:
@@ -59,6 +74,8 @@ npm run build:lib
 npm run test:demo
 npm run check:api
 npm run check:ai
+npm run test:schematics
+npm run test:smoke
 ```
 
 - `check:api` fails when a public type changed. If that was the point, run `npm run check:api -- --update` and commit the file.

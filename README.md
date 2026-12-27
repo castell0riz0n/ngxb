@@ -44,7 +44,8 @@ Then open `http://localhost:4200/`. After building the library again, restart th
 | `npm run test:demo` | The demo: its settings, that every page is complete, and how its frame scrolls. Needs the built library and Chromium |
 | `npm run build:lib` | Builds the library and checks that it imports no Bootstrap JavaScript, Floating UI or Vanilla Calendar Pro |
 | `npm run check:api` | Compares the public types with `docs/api.txt`. After a change on purpose, add `-- --update` and commit the file with it. Needs the built library |
-| `npm run check:package` | Installs the packed library into a new app outside this folder and builds that, with and without Angular Aria. Needs the built library and the internet |
+| `npm run test:schematics` | `ng add`, `ng generate` and what `ng update` is made of, on invented apps. Needs the built library |
+| `npm run test:smoke` | Installs the packed library into a new app outside this folder with `ng add`, and builds that, with and without Angular Aria. Takes 2 minutes. Needs the built library and the internet |
 | `npm run check:server` | Draws every page of the demo on a server, and two with everything open, then lets the app take them over in Chromium, as wide as a computer and as a phone. Needs the built library and Chromium |
 | `npm run check:ai` | That `ngxb-manifest.json` is up to date, that every name in the skills exists, that every example compiles, and that the MCP server answers. Needs the built library |
 

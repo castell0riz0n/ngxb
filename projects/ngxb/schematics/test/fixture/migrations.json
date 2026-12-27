@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "update-2": {
+      "version": "2.0.0",
+      "description": "An example of a migration.",
+      "factory": "./update-2"
+    }
+  }
+}

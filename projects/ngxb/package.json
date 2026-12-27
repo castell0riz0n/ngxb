@@ -44,6 +44,10 @@
   "sideEffects": [
     "*.css"
   ],
+  "schematics": "./schematics/collection.json",
+  "ng-update": {
+    "migrations": "./schematics/migrations.json"
+  },
   "exports": {
     ".": "./src/public-api.ts",
     "./accordion": "./src/lib/accordion/public-api.ts",

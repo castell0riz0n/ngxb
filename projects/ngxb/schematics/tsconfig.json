@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "target": "ES2022",
+    "module": "node20",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": "../../../dist/whiteink/ngxb/schematics"
+  },
+  "include": ["**/*.ts"]
+}
