@@ -7,11 +7,12 @@ import {
   inject,
   input,
   output,
+  SecurityContext,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import type { SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { ɵActiveTemplate, ɵBsInnerField, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsActiveDialog, BsDialogService } from '@whiteink/ngxb/dialog';
 import { Kind, MarkdownCode, MarkdownKind, MarkdownMath } from './drawn';
@@ -26,6 +27,9 @@ import type {
 } from './types';
 
 let count = 0;
+
+/** What Angular's sanitizer leaves of a harmful address. It writes a quote in a text as `&#34;`. */
+const BLOCKED = / (?:(?:xlink:)?href|src|poster|background)="unsafe:[^"]*"/g;
 
 const decode = (text: string): string => {
   try {
@@ -72,6 +76,7 @@ export class BsMarkdown {
   /** Before the `id` of each heading, so that a text cannot take one of the page. */
   readonly idPrefix = input('');
 
+  private readonly dom = inject(DomSanitizer);
   protected readonly config = ɵinjectBsConfig().markdown ?? {};
   /** `'_blank'` opens links to other sites in a new tab. */
   readonly linkTarget = input<'_blank' | undefined>(this.config.linkTarget);
@@ -137,8 +142,11 @@ export class BsMarkdown {
     return this.auto() && isMixed ? '' : null;
   }
 
+  /** Without an address there is nothing to click, as with a harmful link of Markdown. */
   protected clean(html: string): string | SafeHtml {
-    return this.sanitizer()?.(html) ?? html;
+    const cleaned = this.sanitizer()?.(html) ?? html;
+    if (typeof cleaned !== 'string') return cleaned;
+    return (this.dom.sanitize(SecurityContext.HTML, cleaned) ?? '').replace(BLOCKED, '');
   }
 
   protected addressOf(href: string): string {

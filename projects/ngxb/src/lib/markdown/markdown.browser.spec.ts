@@ -237,6 +237,8 @@ describe('what people should not write into bs-markdown', () => {
       const attributes = drawn.flatMap((e) => [...e.attributes]);
       expect(attributes.filter(({ name }) => name.startsWith('on'))).toEqual([]);
       expect(attributes.filter(({ value }) => /^\s*java\s*script:/i.test(value))).toEqual([]);
+      // Angular leaves such a link with this before its address. A click would still go somewhere.
+      expect(attributes.filter(({ value }) => value.startsWith('unsafe:'))).toEqual([]);
       vi.restoreAllMocks();
     },
   );
