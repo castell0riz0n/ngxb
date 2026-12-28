@@ -38,11 +38,11 @@ const settle = async (page: Page<Host>) => {
   await new Promise((resolve) => setTimeout(resolve, 30));
   await page.settle();
 };
-/** Puts the caret behind the letters of a cell. */
-async function put(page: Page<Host>, letters: string): Promise<void> {
+/** Puts the caret into a cell, behind its letters if nothing else is said. */
+async function put(page: Page<Host>, letters: string, at = letters.length): Promise<void> {
   await enter(text());
   const cell = [...text().querySelectorAll('td, th')].find((it) => it.textContent === letters)!;
-  getSelection()!.collapse(cell.querySelector('p')!.firstChild, letters.length);
+  getSelection()!.collapse(cell.querySelector('p')!.firstChild, at);
   await settle(page);
 }
 const cellAtCaret = () => {
@@ -219,6 +219,9 @@ describe('Tables of BsRichEditor', () => {
         await page.press(`{Shift>}{${key}}{/Shift}`);
       expect(selected()).toBe(count);
     };
+    // At the edge on that side. Before it, Firefox on Linux selects backwards with the left arrow, in
+    // Persian too, and on Windows to the left.
+    await put(page, c, (dir === 'rtl') === c > 'z' ? 1 : 0);
     await select(on, 2);
     await select('ArrowUp', 4);
     await select(back, 2);
