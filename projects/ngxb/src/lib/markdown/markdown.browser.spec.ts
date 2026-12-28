@@ -3,7 +3,6 @@ import { Component, input, signal, Type, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { provideBsConfig } from '@whiteink/ngxb';
-import { userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
 import { BsMarkdown, BsMarkdownConfig, BsMarkdownHeading, BsMarkdownHtml } from './public-api';
@@ -81,7 +80,6 @@ const open = (value: string, setup: (host: Host) => void = () => {}) =>
 const configure = (markdown: BsMarkdownConfig) =>
   TestBed.configureTestingModule({ providers: [provideBsConfig({ markdown })] });
 const prose = () => el('.prose');
-const probed: string[] = [];
 const directionOf = (selector: string) => getComputedStyle(el(selector)).direction;
 const left = (selector: string) => {
   const range = document.createRange();
@@ -225,30 +223,7 @@ describe('what people should not write into bs-markdown', () => {
     async (html, value) => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       await open(value, (host) => host.html.set(html));
-      // Temporary: after which link does Chromium on GitHub hear no clicks any more?
-      const links = [...document.querySelectorAll<HTMLElement>('a:not(.anchor)')];
-      const hrefs = links.map((link) => link.getAttribute('href') ?? link.outerHTML);
-      if (links.length) {
-        const hears = async () => {
-          const button = document.createElement('button');
-          button.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 9999';
-          button.textContent = 'probe';
-          let heard = false;
-          button.onclick = () => (heard = true);
-          document.body.append(button);
-          await userEvent.click(button, { force: true, timeout: 5_000 }).catch(() => {});
-          button.remove();
-          return heard;
-        };
-        const before = await hears();
-        const frame = location.href;
-        for (const link of links) link.click();
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        const after = await hears();
-        probed.push(
-          `PROBE ${JSON.stringify({ html, value, hrefs, before, after, stays: frame === location.href, focus: document.hasFocus() })}`,
-        );
-      }
+      for (const link of document.querySelectorAll<HTMLElement>('a:not(.anchor)')) link.click();
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect((window as { pwned?: number }).pwned).toBeUndefined();
       const drawn = [...prose().querySelectorAll('*')];
@@ -262,13 +237,11 @@ describe('what people should not write into bs-markdown', () => {
       const attributes = drawn.flatMap((e) => [...e.attributes]);
       expect(attributes.filter(({ name }) => name.startsWith('on'))).toEqual([]);
       expect(attributes.filter(({ value }) => /^\s*java\s*script:/i.test(value))).toEqual([]);
+      // Angular leaves such a link with this before its address. A click would still go somewhere.
+      expect(attributes.filter(({ value }) => value.startsWith('unsafe:'))).toEqual([]);
       vi.restoreAllMocks();
     },
   );
-
-  it('tells what the probe found', () => {
-    expect.fail(`\n${probed.join('\n')}`);
-  });
 
   it('can be drawn as far as it is harmless, or as the app says', async () => {
     const page = await open('a <u>b</u>', (host) => host.html.set('sanitize'));
