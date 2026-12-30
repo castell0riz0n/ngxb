@@ -18,8 +18,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-- It takes the place of `provideBsConfig` and takes the same settings. Never use both side by side, as only the last one counts.
+- It takes the place of `provideBsConfig` and takes the same settings. Never use both side by side, as only the last one counts. Use it once, at the root: in a route or a component, `provideBsConfig` and `provideBsScopedConfig` change single settings, and a second `providePersian` would set all of them again.
 - It sets the direction, the locale `fa`, the Jalali calendar, and the texts of all components, also those for screen readers. Do not translate `labels` by hand. Change single ones: `providePersian({ dialog: { labels: { cancel: 'نه' } } })`.
+- Another `datepicker.calendar` is also that of the scheduler and the timeline. `datetime` follows the locale, so set `datetime.calendar`, too.
 - `{ locale: 'fa-u-nu-latn' }` writes the digits 0 to 9 everywhere.
 - Write `<html lang="fa" dir="rtl">` in `index.html` yourself, so that it is right before the app starts. `ng add @whiteink/ngxb --direction rtl --calendar jalali --locale fa` does all of this.
 - For a part of an app: `provideBsScopedConfig(bsPersianConfig())` in the `providers` of a component, with `dir="rtl"` and `lang="fa"` on an element around it.

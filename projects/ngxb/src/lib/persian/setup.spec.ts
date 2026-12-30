@@ -1,9 +1,10 @@
 import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BsConfig, ɵinjectBsConfig } from '@whiteink/ngxb';
+import { BsConfig, provideBsConfig, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsCalendarGregorian, BsCalendarJalali } from '@whiteink/ngxb/datepicker';
 import type { BsMarkdownEditorLabels } from '@whiteink/ngxb/markdown';
 import '../../../testing/all-settings';
+import { COLORS, HIGHLIGHTS } from '../rich-editor/labels';
 import { persianTexts } from './labels';
 import { bsNormalizePersian, bsPersianConfig, providePersian } from './public-api';
 
@@ -40,6 +41,13 @@ describe('Persian texts of the components', () => {
     expect(menubar?.backLabel).toBe('بازگشت');
     expect(navOverflow?.moreText).toBe('بیشتر');
     expect(contextMenu?.ariaLabel).toBe('منوی زمینه');
+  });
+
+  it('has the colours of the editor, only with other names', () => {
+    const { colors, highlights } = persianTexts('fa').richEditor;
+    const classes = (all: readonly { class: string }[]) => all.map((one) => one.class);
+    expect(classes(colors)).toEqual(classes(COLORS));
+    expect(classes(highlights)).toEqual(classes(HIGHLIGHTS));
   });
 
   it('is in Persian, with its letters and half-spaces', () => {
@@ -93,13 +101,26 @@ describe('providePersian', () => {
     expect(config.avatar?.labels?.more?.(3)).toBe('3 نفر دیگر');
   });
 
-  it('merges over the settings of the parent', () => {
-    TestBed.configureTestingModule({ providers: [providePersian()] });
+  it('has one calendar in all components, unless one has its own', () => {
+    const calendar = BsCalendarGregorian;
+    expect(bsPersianConfig({ datepicker: { calendar } }).timeline?.calendar).toBe(calendar);
+    const own = bsPersianConfig({ timeline: { calendar } });
+    expect([own.datepicker?.calendar, own.timeline?.calendar]).toEqual([
+      BsCalendarJalali,
+      calendar,
+    ]);
+  });
+
+  it('stays below the settings of a route', () => {
+    const root = { locale: 'fa-u-nu-latn', datepicker: { labels: { nextMonth: 'ماه آینده' } } };
+    TestBed.configureTestingModule({ providers: [providePersian(root)] });
     const route = createEnvironmentInjector(
-      [providePersian({ dialog: { labels: { cancel: 'نه' } } })],
+      [provideBsConfig({ dialog: { labels: { cancel: 'نه' } } })],
       TestBed.inject(EnvironmentInjector),
     );
-    const { dialog } = route.runInContext(ɵinjectBsConfig);
+    const { locale, dialog, datepicker } = route.runInContext(ɵinjectBsConfig);
+    expect(locale).toBe('fa-u-nu-latn');
     expect(dialog?.labels).toEqual({ confirm: 'تأیید', cancel: 'نه' });
+    expect(datepicker?.labels?.nextMonth).toBe('ماه آینده');
   });
 });

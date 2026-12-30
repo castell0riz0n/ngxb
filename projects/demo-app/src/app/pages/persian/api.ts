@@ -11,7 +11,7 @@ const functions = (title: string, text: string, rows: string[][]): ApiTable => (
 export const API: ApiTable[] = [
   functions(
     'Setup',
-    'Both take what provideBsConfig takes, and your own settings count more. Two of these providers side by side do not add up: the last one counts.',
+    'Both take what provideBsConfig takes, and your own settings count more. Use them once. Below them, provideBsConfig and provideBsScopedConfig change single settings.',
     [
       [
         'providePersian(config?)',

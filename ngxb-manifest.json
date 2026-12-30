@@ -14624,7 +14624,7 @@
         {
           "name": "providePersian",
           "kind": "const",
-          "description": "Sets up an app in Persian, in place of `provideBsConfig`. Takes the same settings.",
+          "description": "Sets up an app in Persian, in place of `provideBsConfig`. Takes the same settings. Only once, at the root: below it, `provideBsConfig` changes single ones, and this would set all of them again.",
           "code": "const providePersian: (config?: BsConfig) => EnvironmentProviders;"
         },
         {
@@ -14641,7 +14641,7 @@
       "docs": [
         {
           "title": "Setup",
-          "text": "Both take what provideBsConfig takes, and your own settings count more. Two of these providers side by side do not add up: the last one counts.",
+          "text": "Both take what provideBsConfig takes, and your own settings count more. Use them once. Below them, provideBsConfig and provideBsScopedConfig change single settings.",
           "columns": [
             "Function",
             "Gives",
