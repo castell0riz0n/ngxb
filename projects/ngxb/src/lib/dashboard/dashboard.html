@@ -1,0 +1,121 @@
+@if (showToolbar()) {
+  <div class="toolbar">
+    <ng-content select="[bsDashboardActions]" />
+    <span class="state" [class.done]="service.saveState() === 'saved'">
+      @switch (service.saveState()) {
+        @case ('saving') {
+          {{ labels.saving }}
+        }
+        @case ('saved') {
+          {{ labels.saved }}
+        }
+      }
+    </span>
+    @if (service.saveState() === 'error') {
+      <span class="problem">
+        <span role="alert">{{ labels.saveFailed }}</span>
+        <button
+          type="button"
+          class="btn-outline theme-danger btn-sm"
+          (click)="service.retrySave(); customize.focus()"
+        >
+          {{ labels.retry }}
+        </button>
+      </span>
+    }
+    @if (service.isEditing()) {
+      <button type="button" class="btn-outline theme-secondary btn-sm" (click)="openPicker()">
+        <bs-tool-icon [path]="icons.add" />
+        {{ labels.add }}
+      </button>
+      <div class="btn-group" role="group" [attr.aria-label]="labels.undo + ', ' + labels.redo">
+        <!-- With 'disabled' they would lose the focus after the last step, and the keys with it. -->
+        <button
+          type="button"
+          class="btn-outline theme-secondary btn-sm"
+          [class.disabled]="!service.canUndo()"
+          [attr.aria-disabled]="!service.canUndo()"
+          [attr.aria-label]="labels.undo"
+          (click)="undo()"
+        >
+          <bs-tool-icon class="sideways" [path]="icons.undo" />
+        </button>
+        <button
+          type="button"
+          class="btn-outline theme-secondary btn-sm"
+          [class.disabled]="!service.canRedo()"
+          [attr.aria-disabled]="!service.canRedo()"
+          [attr.aria-label]="labels.redo"
+          (click)="redo()"
+        >
+          <bs-tool-icon class="sideways" [path]="icons.redo" />
+        </button>
+      </div>
+      <button type="button" class="btn-outline theme-secondary btn-sm" (click)="askReset()">
+        <bs-tool-icon [path]="icons.reset" />
+        {{ labels.reset }}
+      </button>
+    }
+    <button
+      #customize
+      type="button"
+      class="btn-sm"
+      [class]="service.isEditing() ? 'btn-solid theme-primary' : 'btn-outline theme-secondary'"
+      [class.disabled]="service.isLoading() || service.loadFailed()"
+      [attr.aria-disabled]="service.isLoading() || service.loadFailed()"
+      (click)="toggle()"
+    >
+      {{ service.isEditing() ? labels.done : labels.customize }}
+    </button>
+  </div>
+}
+@if (service.loadFailed()) {
+  <div class="alert theme-warning fg-body" role="alert">
+    <div>{{ labels.loadFailed }}</div>
+    <button type="button" class="btn-outline theme-secondary btn-sm" (click)="service.reload()">
+      {{ labels.retry }}
+    </button>
+  </div>
+}
+<span hidden [id]="instructionsId">{{ labels.instructions }}</span>
+<div
+  #board
+  class="board"
+  tabindex="-1"
+  [class.editing]="service.isEditing()"
+  [class.held]="drag()"
+  [attr.aria-busy]="service.isLoading()"
+  [style.--columns]="service.rules().columns"
+  [style.--gap]="gap() + 'px'"
+  [style.--row]="rowSize()"
+  [style.--stacked-row]="rowHeight() === 'auto' ? '80px' : rowSize()"
+>
+  @if (service.isLoading()) {
+    @for (item of service.gridItems(); track item.id) {
+      <bs-skeleton
+        class="place"
+        shape="rect"
+        height="100%"
+        [style.--x]="item.x"
+        [style.--y]="item.y"
+        [style.--w]="item.cols"
+        [style.--h]="item.collapsed ? 1 : item.rows"
+        [style.--i]="$index"
+      />
+    }
+  } @else {
+    @if (target(); as place) {
+      <div
+        class="place ghost"
+        [style.--x]="place.x"
+        [style.--y]="place.y"
+        [style.--w]="place.cols"
+        [style.--h]="place.collapsed ? 1 : place.rows"
+      ></div>
+    }
+    @for (id of drawn(); track id) {
+      <bs-dashboard-widget [widgetId]="id" />
+    }
+  }
+  <ng-content />
+</div>

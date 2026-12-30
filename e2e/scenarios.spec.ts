@@ -195,6 +195,38 @@ test('a countdown is kept when the page loads again', async ({ page, open }) => 
   await expect(time).not.toHaveText(paused, { useInnerText: true });
 });
 
+test('a dashboard is kept when the page loads again', async ({ page, open }) => {
+  test.skip(isMobile(), 'A phone has buttons instead of handles.');
+  await open('/school/desk');
+  const widget = 'bs-dashboard-widget[aria-label=Fees]';
+  const before = await boxOf(page, widget);
+  const { left } = await boxOf(page, 'bs-dashboard');
+  await page.getByRole('button', { name: 'Customize' }).click();
+  const handle = await boxOf(page, '[aria-label="Move Fees"]');
+  const [x, y] = [handle.left + 8, handle.top + 8];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y + 5);
+  await page.mouse.move(x - (before.left - left), y + 5);
+  await page.mouse.up();
+  await expect(page.locator('bs-dashboard')).toContainText('Saved');
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  await page.reload();
+  await expect.poll(async () => (await boxOf(page, widget)).left).toBeCloseTo(left, 0);
+  await expect(page.locator('[aria-label="Move Fees"]')).toHaveCount(0);
+});
+
+test('a chart does not make its widget taller on a phone', async ({ page, open }) => {
+  test.skip(!isMobile(), 'Only where widgets stand in one column.');
+  for (const address of ['/dashboard', '/school/desk']) {
+    await open(address);
+    await expect(page.locator('bs-dashboard-widget bs-sparkline').first()).toBeVisible();
+    const { top, bottom } = await boxOf(page, 'bs-dashboard-widget:has(bs-sparkline)');
+    expect(bottom - top, address).toBeLessThan(260);
+  }
+});
+
 test('the actions of a floating button stay in the window', async ({ page, open }) => {
   await open('/fab');
   const example = page.locator('app-menu-example');

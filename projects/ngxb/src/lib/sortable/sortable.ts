@@ -15,7 +15,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ɵinjectBsConfig, ɵinjectStatus, ɵtrackDrag } from '@whiteink/ngxb';
+import { ɵedgeScroll, ɵinjectBsConfig, ɵinjectStatus, ɵtrackDrag } from '@whiteink/ngxb';
 import { ɵinjectSortableStyles } from './sortable-styles';
 
 export interface BsSortableLabels {
@@ -59,9 +59,6 @@ export interface BsSortableMove<T> {
   /** Puts it back, for one when the server refuses. */
   revert: () => void;
 }
-
-/** How near the pointer is to the end of what scrolls before it scrolls, in pixels. */
-const EDGE = 48;
 
 let lastId = 0;
 
@@ -283,15 +280,11 @@ export class BsSortable<T = unknown> {
     const room = own.end - own.start + gap;
     const axis = isAcross ? 'X' : 'Y';
     const positionOf = (event: PointerEvent) => (isAcross ? event.clientX : event.clientY);
-    const box = this.scrollBox(isAcross);
-    const scrolled = () => (isAcross ? box.scrollLeft : box.scrollTop);
-    const scrolledFirst = scrolled();
     let to = from;
     let position = positionOf(down);
-    let frame = 0;
 
     const place = () => {
-      const pulled = (position - positionOf(down) + scrolled() - scrolledFirst) * sign;
+      const pulled = (position - positionOf(down) + scroll.by()) * sign;
       // Outside of the list it would make what scrolls longer and longer.
       const by = Math.min(
         Math.max(pulled, spans[0].start - own.start),
@@ -315,21 +308,7 @@ export class BsSortable<T = unknown> {
         element.style.transform = shift ? `translate${axis}(${shift * sign}px)` : '';
       });
     };
-    const scroll = () => {
-      frame = 0;
-      const { left, right, top, bottom } =
-        box === this.document.scrollingElement
-          ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight }
-          : box.getBoundingClientRect();
-      const [first, last] = isAcross ? [left, right] : [top, bottom];
-      const speed =
-        Math.min(0, position - first - EDGE) / 4 + Math.max(0, position - last + EDGE) / 4;
-      const before = scrolled();
-      if (speed) box.scrollBy(isAcross ? speed : 0, isAcross ? 0 : speed);
-      if (scrolled() === before) return;
-      place();
-      frame = requestAnimationFrame(scroll);
-    };
+    const scroll = ɵedgeScroll(this.element, place, isAcross);
 
     this.stopDrag = ɵtrackDrag(down, {
       onMove: (event) => {
@@ -341,10 +320,10 @@ export class BsSortable<T = unknown> {
         }
         position = positionOf(event);
         place();
-        frame ||= requestAnimationFrame(scroll);
+        scroll.follow(position);
       },
       onEnd: (isDone) => {
-        cancelAnimationFrame(frame);
+        scroll.stop();
         // The list has gone away with the item in someone's hand.
         if (this.destroyRef.destroyed) return;
         if (isDone) this.move(item, to);
@@ -358,17 +337,5 @@ export class BsSortable<T = unknown> {
         if (isDone) this.finish(item, from);
       },
     });
-  }
-
-  /** The nearest part of the page that scrolls along the list. */
-  private scrollBox(isAcross: boolean): Element {
-    for (let box = this.element as Element | null; box; box = box.parentElement) {
-      const style = getComputedStyle(box);
-      const canScroll = isAcross
-        ? box.scrollWidth > box.clientWidth
-        : box.scrollHeight > box.clientHeight;
-      if (canScroll && /auto|scroll/.test(isAcross ? style.overflowX : style.overflowY)) return box;
-    }
-    return this.document.scrollingElement ?? this.document.documentElement;
   }
 }

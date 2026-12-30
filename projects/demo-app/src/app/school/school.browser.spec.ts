@@ -290,6 +290,23 @@ describe('The school', () => {
     });
   });
 
+  describe('My desk', () => {
+    const names = () => all('bs-dashboard-widget').map((widget) => widget.ariaLabel);
+
+    it('is only for reading until she changes it, and then keeps it', async () => {
+      await open('school/desk');
+      await expect.poll(names).toHaveLength(5);
+      expect(all('button[aria-label^=Move]')).toEqual([]);
+      await press('Customize');
+      await press('Actions for Fees');
+      await userEvent.click(page.getByRole('button', { name: 'Remove', exact: true }));
+      await press('Done');
+      await expect
+        .poll(() => Object.values(localStorage).join())
+        .toMatch(/"id":"fees"[^}]*"hidden":true/);
+    });
+  });
+
   describe('Handbook', () => {
     it('goes to a part, and marks its link', async () => {
       await open('school/handbook');

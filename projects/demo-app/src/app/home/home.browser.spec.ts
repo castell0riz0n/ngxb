@@ -49,7 +49,7 @@ describe('Home', () => {
     const home = await open(1280);
     const links = [...home.querySelectorAll('[aria-labelledby=school] dt a')];
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      ['', '/students', '/timetable', '/calendar', '/enrol', '/letters', '/handbook'].map(
+      ['', '/desk', '/students', '/timetable', '/calendar', '/enrol', '/letters', '/handbook'].map(
         (path) => `/school${path}`,
       ),
     );

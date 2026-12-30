@@ -166,6 +166,22 @@ Settings: `provideBsConfig({ countdown: … })`, a `BsCountdownConfig`.
 
 Also: `BsCountdownService`, `BsCountdownTimer`, `timerDefaults`.
 
+## @whiteink/ngxb/dashboard
+
+`<bs-dashboard>`: widgets that people move, resize, add and set up, in a layout that is kept in the browser or on a server.
+
+Settings: `provideBsConfig({ dashboard: … })`, a `BsDashboardConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsDashboard` | `bs-dashboard` | `layout↔` `editable↔` `defaultLayout*` `dashboardId` `adapter` `columns` `rowHeight` `gap` `compact` `collision` `autoSave` `autoSaveDebounceMs` `rollbackOnError` `showToolbar` | `widgetResize` `layoutSaveRequested` `saveError` |
+| `BsDashboardWidget` | `bs-dashboard-widget` | `widgetId*` `title` `icon` `maximizable` |  |
+| `BsDashboardWidgetHeader` | `bs-dashboard-widget-header` |  |  |
+| `BsDashboardDragHandle` | `button[bsDashboardDragHandle]` |  |  |
+| `BsDashboardWidgetSettings` | `ng-template[bsDashboardWidgetSettings]` |  |  |
+
+Also: `BsDashboardService`, `BsLocalStorageDashboardAdapter`, `BsHttpDashboardAdapter`, `injectWidgets`, `provideBsDashboardWidgets`.
+
 ## @whiteink/ngxb/datepicker
 
 A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several.

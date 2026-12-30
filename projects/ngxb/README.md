@@ -19,6 +19,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/context-menu`   | `[bsContextMenu]` and `BsContextMenuService`: a menu at the mouse after a right click, or after a long press of a finger    |
 | `@whiteink/ngxb/copy-button`    | `[bsCopy]` and `bs-copy-button`: copy a text to the clipboard, and say that it is copied                                    |
 | `@whiteink/ngxb/countdown`      | `<bs-countdown>` and `BsCountdownService`: time that runs out, in any time zone, also after the page is loaded again        |
+| `@whiteink/ngxb/dashboard`      | `<bs-dashboard>`: widgets that people move, resize, add and set up, in a layout that is kept in the browser or on a server  |
 | `@whiteink/ngxb/datepicker`     | A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several |
 | `@whiteink/ngxb/datetime`       | `BsDateTimeService`: dates and times between time zones and calendars, written, added to and compared, with weeks, weekdays, quarters and leap years, with nothing but `Intl` |
 | `@whiteink/ngxb/dialog`         | Dialogs in a template, or opened from code with a typed result                                                              |

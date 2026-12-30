@@ -6,6 +6,7 @@ export const WORDS: Record<string, string[]> = {
   datepicker: ['calendar', 'date', 'range', 'jalali', 'persian', 'shamsi', 'hijri', 'hebrew'],
   scheduler: ['calendar', 'events', 'agenda', 'appointments', 'week', 'month', 'drag'],
   timeline: ['gantt', 'plan', 'resources', 'dependencies', 'drag', 'zoom'],
+  dashboard: ['widgets', 'layout', 'drag', 'resize', 'customize', 'tiles', 'kpi'],
   countdown: ['timer', 'clock', 'deadline', 'pause'],
   command: ['palette', 'spotlight', 'shortcut', 'search', 'quick'],
   toolbar: ['buttons', 'editor'],

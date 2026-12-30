@@ -4337,6 +4337,906 @@
       ]
     },
     {
+      "name": "dashboard",
+      "import": "@whiteink/ngxb/dashboard",
+      "description": "`<bs-dashboard>`: widgets that people move, resize, add and set up, in a layout that is kept in the browser or on a server",
+      "config": {
+        "key": "dashboard",
+        "type": "BsDashboardConfig"
+      },
+      "exports": [
+        {
+          "name": "BsDashboard",
+          "kind": "component",
+          "description": "Widgets in a grid that people arrange as they like. Where there is no room for a grid, they stand one above the other. Whatever happens to it can also be done with the `BsDashboardService`.",
+          "selector": "bs-dashboard",
+          "exportAs": "bsDashboard",
+          "inputs": [
+            {
+              "name": "layout",
+              "type": "BsDashboardLayout | undefined",
+              "model": true,
+              "description": "Where everything is. Without one, it is what the `adapter` has, or else the default."
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "default": "false",
+              "model": true,
+              "description": "Whether people can move, resize, add and remove widgets now."
+            },
+            {
+              "name": "defaultLayout",
+              "type": "BsDashboardLayout",
+              "required": true,
+              "description": "What there is at first, and after a reset."
+            },
+            {
+              "name": "dashboardId",
+              "type": "string | undefined",
+              "description": "The name under which the `adapter` keeps it."
+            },
+            {
+              "name": "adapter",
+              "type": "BsDashboardPersistenceAdapter | undefined",
+              "description": "Loads and saves it."
+            },
+            {
+              "name": "columns",
+              "type": "number",
+              "default": "12"
+            },
+            {
+              "name": "rowHeight",
+              "type": "\"auto\" | number",
+              "default": "80",
+              "description": "In pixels. `'auto'` makes a place as high as it is wide."
+            },
+            {
+              "name": "gap",
+              "type": "number",
+              "default": "16",
+              "description": "Between the widgets, in pixels."
+            },
+            {
+              "name": "compact",
+              "type": "BsDashboardCompact",
+              "default": "'vertical'",
+              "description": "Where widgets go when there is room: up, to where the line begins, or nowhere."
+            },
+            {
+              "name": "collision",
+              "type": "BsDashboardCollision",
+              "default": "'push'",
+              "description": "Whether a widget that another one is dropped on goes out of the way, or changes places with it."
+            },
+            {
+              "name": "autoSave",
+              "type": "boolean",
+              "default": "true",
+              "description": "Whether each change is saved by itself. Otherwise, the button for done does it, or `save()`."
+            },
+            {
+              "name": "autoSaveDebounceMs",
+              "type": "number",
+              "default": "400",
+              "description": "How long it waits for more changes, in milliseconds."
+            },
+            {
+              "name": "rollbackOnError",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether it goes back to what was saved last when saving fails."
+            },
+            {
+              "name": "showToolbar",
+              "type": "boolean",
+              "default": "false",
+              "description": "Customize, Add widget, Undo, Redo and Reset, and how the saving goes."
+            }
+          ],
+          "outputs": [
+            {
+              "name": "widgetResize",
+              "type": "BsDashboardResize",
+              "description": "While a widget gets another size, once for each, and at the end. For charts to draw again."
+            },
+            {
+              "name": "layoutSaveRequested",
+              "type": "BsDashboardLayout",
+              "description": "What is to be saved now, for an app without an `adapter`."
+            },
+            {
+              "name": "saveError",
+              "type": "unknown",
+              "description": "Loading or saving has failed."
+            }
+          ],
+          "members": [
+            {
+              "name": "service",
+              "type": "BsDashboardService",
+              "description": "Everything that can be done to it from code."
+            },
+            {
+              "name": "openPicker",
+              "type": "() => void",
+              "description": "Shows what can be added."
+            }
+          ],
+          "content": [
+            "[bsDashboardActions]"
+          ]
+        },
+        {
+          "name": "BsDashboardWidget",
+          "kind": "component",
+          "description": "One widget. Write it into a `<bs-dashboard>` with an item of the same id in the layout, or let the dashboard draw it from `provideBsDashboardWidgets`. What is in it can inject it.",
+          "selector": "bs-dashboard-widget",
+          "exportAs": "bsDashboardWidget",
+          "inputs": [
+            {
+              "name": "widgetId",
+              "type": "string",
+              "required": true,
+              "description": "The `id` of its item in the layout."
+            },
+            {
+              "name": "title",
+              "type": "string | undefined",
+              "description": "Shown in its header. Without one, there is only a header while people edit."
+            },
+            {
+              "name": "icon",
+              "type": "string | undefined",
+              "description": "Classes of an icon font, such as `bi bi-graph-up`."
+            },
+            {
+              "name": "maximizable",
+              "type": "boolean",
+              "default": "false",
+              "description": "Whether it has a button to fill the window."
+            }
+          ],
+          "members": [
+            {
+              "name": "item",
+              "type": "Signal<BsDashboardWidgetItem>"
+            },
+            {
+              "name": "config",
+              "type": "Signal<Record<string, unknown>>",
+              "description": "What people have set in it."
+            },
+            {
+              "name": "heading",
+              "type": "Signal<string>",
+              "description": "Its name, also when people have given it another one."
+            },
+            {
+              "name": "maximized",
+              "type": "WritableSignal<boolean>",
+              "description": "Whether it fills the window."
+            },
+            {
+              "name": "updateConfig",
+              "type": "(change: Record<string, unknown>) => void",
+              "description": "Changes some of its settings, and keeps the others."
+            },
+            {
+              "name": "remove",
+              "type": "() => void",
+              "description": "Takes it from the dashboard."
+            }
+          ],
+          "content": [
+            "[bsDashboardWidgetActions]"
+          ]
+        },
+        {
+          "name": "BsDashboardWidgetHeader",
+          "kind": "component",
+          "description": "The top of a widget, with its title and buttons. A widget with a `title` has one by itself. Write your own into a `<bs-dashboard-widget>` to have more in it.",
+          "selector": "bs-dashboard-widget-header"
+        },
+        {
+          "name": "BsDashboardDragHandle",
+          "kind": "directive",
+          "description": "The button that moves a widget: with the mouse, a finger or the arrow keys. Only while editing.",
+          "selector": "button[bsDashboardDragHandle]"
+        },
+        {
+          "name": "BsDashboardWidgetSettings",
+          "kind": "directive",
+          "description": "A form for the settings of the widget around it, shown in a drawer.",
+          "selector": "ng-template[bsDashboardWidgetSettings]",
+          "context": "BsDashboardWidgetSettingsContext"
+        },
+        {
+          "name": "BsDashboardService",
+          "kind": "service",
+          "description": "The state of one dashboard, and everything that can be done to it. Each `<bs-dashboard>` has its own. To reach it from code, put it into the `providers` of the component around the dashboard.",
+          "members": [
+            {
+              "name": "layout",
+              "type": "Signal<BsDashboardLayout>"
+            },
+            {
+              "name": "isLoading",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "loadFailed",
+              "type": "Signal<boolean>",
+              "description": "The saved layout could not be loaded. Until it is, nothing can be changed or saved."
+            },
+            {
+              "name": "saveState",
+              "type": "Signal<BsDashboardSaveState>"
+            },
+            {
+              "name": "isEditing",
+              "type": "Signal<boolean>",
+              "description": "Whether people can change it now."
+            },
+            {
+              "name": "isStacked",
+              "type": "Signal<boolean>",
+              "description": "One widget above the other, as there is no room for a grid."
+            },
+            {
+              "name": "items",
+              "type": "Signal<readonly BsDashboardWidgetItem[]>",
+              "description": "The widgets that are shown now, with their places."
+            },
+            {
+              "name": "catalog",
+              "type": "Signal<readonly BsDashboardCatalogEntry[]>",
+              "description": "What people can add, or bring back."
+            },
+            {
+              "name": "canUndo",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "canRedo",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "setEditable",
+              "type": "(editable: boolean) => void"
+            },
+            {
+              "name": "setLayout",
+              "type": "(layout: BsDashboardLayout) => void",
+              "description": "Shows another layout. It is not saved, and cannot be undone."
+            },
+            {
+              "name": "moveWidget",
+              "type": "(id: string, x: number, y: number) => boolean",
+              "description": "Puts a widget at a place of the grid. `false` when it cannot go there."
+            },
+            {
+              "name": "resizeWidget",
+              "type": "(id: string, cols: number, rows: number) => boolean",
+              "description": "`false` when it cannot be that large, or already is."
+            },
+            {
+              "name": "addWidget",
+              "type": "(type: string, config?: Record<string, unknown> | undefined) => null | string",
+              "description": "Adds a widget of a kind in the first free place, and gives its id. `null` when the kind is not known, or is there already and can only be there once."
+            },
+            {
+              "name": "showWidget",
+              "type": "(id: string) => void",
+              "description": "Brings back a widget that was hidden, to where it was."
+            },
+            {
+              "name": "removeWidget",
+              "type": "(id: string) => void",
+              "description": "One of the default layout is only hidden, so that it is not taken for a new one later."
+            },
+            {
+              "name": "setCollapsed",
+              "type": "(id: string, collapsed: boolean) => void",
+              "description": "The others come closer, and make room again when it opens."
+            },
+            {
+              "name": "updateConfig",
+              "type": "(id: string, change: Record<string, unknown>) => void",
+              "description": "Changes some of the settings of a widget, also while nothing can be moved."
+            },
+            {
+              "name": "undo",
+              "type": "() => void"
+            },
+            {
+              "name": "redo",
+              "type": "() => void"
+            },
+            {
+              "name": "reset",
+              "type": "() => void",
+              "description": "Goes back to the default layout, at once and without a question. It can be undone."
+            },
+            {
+              "name": "reload",
+              "type": "() => Promise<void>",
+              "description": "Loads the saved layout, or tries it again."
+            },
+            {
+              "name": "save",
+              "type": "() => Promise<void>",
+              "description": "Saves now. Of several during one that takes long, only the last one is sent."
+            },
+            {
+              "name": "retrySave",
+              "type": "() => Promise<void>",
+              "description": "The same as `save()`, for after an error."
+            }
+          ]
+        },
+        {
+          "name": "BsLocalStorageDashboardAdapter",
+          "kind": "service",
+          "description": "Keeps layouts in this browser, with `BsStorageService`.",
+          "members": [
+            {
+              "name": "load",
+              "type": "(dashboardId: string) => Promise<BsDashboardLayout | null>",
+              "description": "`null` when nothing was saved. When it fails, nothing is saved over what may be there."
+            },
+            {
+              "name": "save",
+              "type": "(dashboardId: string, layout: BsDashboardLayout) => Promise<void>"
+            },
+            {
+              "name": "reset",
+              "type": "(dashboardId: string) => Promise<void>",
+              "description": "Forgets it. Without this, a reset saves the default."
+            }
+          ]
+        },
+        {
+          "name": "BsHttpDashboardAdapter",
+          "kind": "class",
+          "description": "Keeps layouts on a server, with `HttpClient`. Make it where you can call `inject()`.",
+          "members": [
+            {
+              "name": "load",
+              "type": "(dashboardId: string) => Observable<BsDashboardLayout | null>",
+              "description": "A 404 means that nothing was saved."
+            },
+            {
+              "name": "save",
+              "type": "(dashboardId: string, layout: BsDashboardLayout) => Observable<void>"
+            }
+          ]
+        },
+        {
+          "name": "injectWidgets",
+          "kind": "function",
+          "description": "Call in an injection context.",
+          "code": "function injectWidgets(): ReadonlyMap<string, BsDashboardWidgetDef>;"
+        },
+        {
+          "name": "provideBsDashboardWidgets",
+          "kind": "function",
+          "description": "What dashboards can draw by themselves: for the app, a route or one component.",
+          "code": "function provideBsDashboardWidgets(widgets: BsDashboardWidgets): Provider;"
+        },
+        {
+          "name": "BsDashboardCatalogEntry",
+          "kind": "interface",
+          "description": "What people can add.",
+          "code": "interface BsDashboardCatalogEntry {\n    title: string;\n    icon?: string;\n    /** Of a new widget. */\n    type?: string;\n    /** Of a hidden one that comes back. */\n    id?: string;\n}"
+        },
+        {
+          "name": "BsDashboardConfig",
+          "kind": "interface",
+          "code": "interface BsDashboardConfig {\n    labels?: Partial<BsDashboardLabels>;\n}"
+        },
+        {
+          "name": "BsDashboardLabels",
+          "kind": "interface",
+          "description": "All texts of a dashboard. Columns and rows count from 1.",
+          "code": "interface BsDashboardLabels {\n    customize: string;\n    done: string;\n    add: string;\n    undo: string;\n    redo: string;\n    reset: string;\n    /** What is asked before all is as it was at first. */\n    resetTitle: string;\n    resetMessage: string;\n    saving: string;\n    saved: string;\n    saveFailed: string;\n    retry: string;\n    loadFailed: string;\n    /** The names of a widget's buttons. */\n    move: (title: string) => string;\n    actions: (title: string) => string;\n    maximize: (title: string) => string;\n    restore: (title: string) => string;\n    settings: (title: string) => string;\n    /** How to use the button that moves a widget, read after its name. */\n    instructions: string;\n    /** The menu of a widget, and the buttons that move it without dragging. */\n    moveOrResize: string;\n    openSettings: string;\n    collapse: string;\n    expand: string;\n    remove: string;\n    up: string;\n    down: string;\n    start: string;\n    end: string;\n    wider: string;\n    narrower: string;\n    taller: string;\n    shorter: string;\n    close: string;\n    /** What can be added. */\n    picker: string;\n    pickerEmpty: string;\n    /** Read out after something has happened. */\n    moved: (title: string, column: number, row: number) => string;\n    resized: (title: string, cols: number, rows: number) => string;\n    ordered: (title: string, place: number, total: number) => string;\n    blocked: (title: string) => string;\n    cancelled: (title: string) => string;\n    added: (title: string) => string;\n    removed: (title: string) => string;\n}"
+        },
+        {
+          "name": "BsDashboardLayout",
+          "kind": "interface",
+          "code": "interface BsDashboardLayout {\n    version: number;\n    /** When it was saved, in UTC. */\n    updatedAt?: string;\n    items: BsDashboardWidgetItem[];\n    /** Other places for some widths. Only `x`, `y`, `cols` and `rows` count here. */\n    breakpoints?: Partial<Record<BsDashboardBreakpoint, BsDashboardWidgetItem[]>>;\n}"
+        },
+        {
+          "name": "BsDashboardPersistenceAdapter",
+          "kind": "interface",
+          "description": "Where layouts are kept. A plain object will do.",
+          "code": "interface BsDashboardPersistenceAdapter {\n    /** `null` when nothing was saved. When it fails, nothing is saved over what may be there. */\n    load(dashboardId: string): Observable<BsDashboardLayout | null> | Promise<BsDashboardLayout | null>;\n    save(dashboardId: string, layout: BsDashboardLayout): Observable<void> | Promise<void>;\n    /** Forgets it. Without this, a reset saves the default. */\n    reset?(dashboardId: string): Observable<void> | Promise<void>;\n}"
+        },
+        {
+          "name": "BsDashboardResize",
+          "kind": "interface",
+          "description": "A widget is being resized, or was.",
+          "code": "interface BsDashboardResize {\n    item: BsDashboardWidgetItem;\n    /** In pixels. */\n    width: number;\n    height: number;\n}"
+        },
+        {
+          "name": "BsDashboardWidgetDef",
+          "kind": "interface",
+          "description": "A kind of widget that a dashboard can draw by itself.",
+          "code": "interface BsDashboardWidgetDef {\n    /** It injects `BsDashboardWidget` for its settings. */\n    component: Type<unknown>;\n    /** Without one, people cannot add it. */\n    title?: string;\n    /** Classes of an icon font, such as `bi bi-graph-up`. */\n    icon?: string;\n    /** Of a new one. Default 4 columns and 2 rows. */\n    cols?: number;\n    rows?: number;\n    minCols?: number;\n    maxCols?: number;\n    minRows?: number;\n    maxRows?: number;\n    /** Whether there can be more than one. Default false. */\n    multiple?: boolean;\n    /** Whether it has a button to fill the window. Default false. */\n    maximizable?: boolean;\n    /** Of a new one. */\n    config?: Record<string, unknown>;\n    /** A form for its settings, shown in a drawer. It injects `BsDashboardWidget`, too. */\n    settings?: Type<unknown>;\n}"
+        },
+        {
+          "name": "BsDashboardWidgetItem",
+          "kind": "interface",
+          "description": "Where a widget is, and what people have set in it. All of it survives JSON.",
+          "code": "interface BsDashboardWidgetItem {\n    /** Must not change, and belong to this widget only. */\n    id: string;\n    /** The name in `provideBsDashboardWidgets` of what is drawn. */\n    type?: string;\n    /** The first column, from 0, counted from where people begin to read. */\n    x: number;\n    /** The first row, from 0. */\n    y: number;\n    cols: number;\n    /** Also of one that is collapsed: so tall it is when it opens again. */\n    rows: number;\n    minCols?: number;\n    maxCols?: number;\n    minRows?: number;\n    maxRows?: number;\n    /** Stays where it is, whatever happens around it. */\n    locked?: boolean;\n    /** Not shown, but its place and settings are kept. */\n    hidden?: boolean;\n    /** Only its header is shown, in one row. */\n    collapsed?: boolean;\n    /** What people have set in this widget. A `title` takes the place of the usual one. */\n    config?: Record<string, unknown>;\n}"
+        },
+        {
+          "name": "BsHttpDashboardOptions",
+          "kind": "interface",
+          "code": "interface BsHttpDashboardOptions {\n    /** `:id` in it becomes the id of the dashboard, such as `/api/dashboards/:id`. */\n    loadUrl: string;\n    /** Gets the layout as JSON, with `PUT`. Default: the `loadUrl`. */\n    saveUrl?: string;\n    headers?: Record<string, string>;\n}"
+        },
+        {
+          "name": "BsDashboardBreakpoint",
+          "kind": "type",
+          "code": "type BsDashboardBreakpoint = 'lg' | 'md' | 'sm' | 'xl' | 'xs';"
+        },
+        {
+          "name": "BsDashboardCollision",
+          "kind": "type",
+          "description": "What happens to a widget that another one is dropped on.",
+          "code": "type BsDashboardCollision = 'push' | 'swap';"
+        },
+        {
+          "name": "BsDashboardCompact",
+          "kind": "type",
+          "description": "Where widgets go when there is room: up, to where the line begins, or nowhere.",
+          "code": "type BsDashboardCompact = 'horizontal' | 'none' | 'vertical';"
+        },
+        {
+          "name": "BsDashboardSaveState",
+          "kind": "type",
+          "code": "type BsDashboardSaveState = 'error' | 'idle' | 'saved' | 'saving';"
+        },
+        {
+          "name": "BsDashboardWidgets",
+          "kind": "type",
+          "description": "The kinds of widgets by their names, which are the `type` of an item.",
+          "code": "type BsDashboardWidgets = Record<string, BsDashboardWidgetDef | Type<unknown>>;"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-dashboard",
+          "text": "As #d=\"bsDashboard\", it has openPicker() and service, the BsDashboardService. Elements with bsDashboardActions stand in its toolbar.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "defaultLayout",
+              "BsDashboardLayout",
+              "required",
+              "What there is at first, and after a reset."
+            ],
+            [
+              "[(layout)]",
+              "BsDashboardLayout",
+              "",
+              "Where everything is. Without one, it is what the adapter has, or else the default. Each change is a new object."
+            ],
+            [
+              "[(editable)]",
+              "boolean",
+              "false",
+              "Whether people can change it now. Otherwise, there are no handles and no buttons for that."
+            ],
+            [
+              "dashboardId",
+              "string",
+              "",
+              "The name under which the adapter keeps it."
+            ],
+            [
+              "adapter",
+              "BsDashboardPersistenceAdapter",
+              "",
+              "Loads and saves it."
+            ],
+            [
+              "columns",
+              "number",
+              "12",
+              ""
+            ],
+            [
+              "rowHeight",
+              "number | 'auto'",
+              "80",
+              "In pixels. 'auto' makes each place a square."
+            ],
+            [
+              "gap",
+              "number",
+              "16",
+              "In pixels."
+            ],
+            [
+              "compact",
+              "'vertical' | 'horizontal' | 'none'",
+              "'vertical'",
+              "Where widgets go when there is room: up, to where the line begins, or nowhere."
+            ],
+            [
+              "collision",
+              "'push' | 'swap'",
+              "'push'",
+              "Whether a widget that another one is dropped on goes out of the way, or changes places with it."
+            ],
+            [
+              "autoSave",
+              "boolean",
+              "true",
+              "Saves each change by itself. Otherwise, Done does it, or save()."
+            ],
+            [
+              "autoSaveDebounceMs",
+              "number",
+              "400",
+              "How long it waits for more changes."
+            ],
+            [
+              "rollbackOnError",
+              "boolean",
+              "false",
+              "Whether it goes back to what was saved last when saving fails."
+            ],
+            [
+              "showToolbar",
+              "boolean",
+              "false",
+              "Customize, Add widget, Undo, Redo and Reset, and how the saving goes."
+            ],
+            [
+              "(widgetResize)",
+              "{ item, width, height }",
+              "",
+              "Once for each size while people pull, and at the end. In pixels."
+            ],
+            [
+              "(layoutSaveRequested)",
+              "BsDashboardLayout",
+              "",
+              "What is to be saved now, also without an adapter."
+            ],
+            [
+              "(saveError)",
+              "unknown",
+              "",
+              "Loading or saving has failed."
+            ]
+          ]
+        },
+        {
+          "title": "bs-dashboard-widget",
+          "text": "As #w=\"bsDashboardWidget\" or injected into what is in it, it has item(), config(), heading(), maximized, updateConfig() and remove(). In it: elements with bsDashboardWidgetActions for the header, a bs-dashboard-widget-header of your own, and ng-template[bsDashboardWidgetSettings] with a form for its settings.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "widgetId",
+              "string",
+              "required",
+              "The id of its item in the layout."
+            ],
+            [
+              "title",
+              "string",
+              "",
+              "Without one, it only has a header while people edit."
+            ],
+            [
+              "icon",
+              "string",
+              "",
+              "Classes of an icon font, such as bi bi-graph-up."
+            ],
+            [
+              "maximizable",
+              "boolean",
+              "false",
+              "Whether it has a button to fill the window."
+            ]
+          ]
+        },
+        {
+          "title": "BsDashboardLayout",
+          "text": "All of it survives JSON. Widgets that are newer than a saved layout are added to it, and items that nothing is known of are kept, but not shown.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "version",
+              "number",
+              ""
+            ],
+            [
+              "updatedAt",
+              "string",
+              "When it was saved, in UTC."
+            ],
+            [
+              "items[].id, x, y, cols, rows",
+              "string, number",
+              "x counts from where people begin to read, so the same layout does for both directions. Both count from 0."
+            ],
+            [
+              "items[].type",
+              "string",
+              "The name in provideBsDashboardWidgets of what is drawn."
+            ],
+            [
+              "items[].minCols, maxCols, minRows, maxRows",
+              "number",
+              ""
+            ],
+            [
+              "items[].locked",
+              "boolean",
+              "Stays where it is, whatever happens around it."
+            ],
+            [
+              "items[].hidden, collapsed",
+              "boolean",
+              "Not shown, or only its header is."
+            ],
+            [
+              "items[].config",
+              "Record<string, unknown>",
+              "What people have set in it. A title in it is its name."
+            ],
+            [
+              "breakpoints",
+              "{ xl, lg, md, sm, xs: { id, x, y, cols, rows }[] }",
+              "Other places for some widths of the dashboard. Below 768 pixels, widgets stand one above the other, and people order them with buttons."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsDashboardWidgets({ name: … })",
+          "text": "Kinds of widgets that the dashboard draws by itself, and that people can add. For the app, a route or one component.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "component",
+              "Type",
+              "Injects BsDashboardWidget."
+            ],
+            [
+              "title, icon",
+              "string",
+              "Without a title, people cannot add it."
+            ],
+            [
+              "cols, rows, minCols, maxCols, minRows, maxRows",
+              "number",
+              "Of a new one: 4 by 2."
+            ],
+            [
+              "multiple",
+              "boolean",
+              "Whether there can be more than one."
+            ],
+            [
+              "maximizable",
+              "boolean",
+              ""
+            ],
+            [
+              "config",
+              "Record<string, unknown>",
+              "Of a new one."
+            ],
+            [
+              "settings",
+              "Type",
+              "A form for its settings, in a drawer. Injects BsDashboardWidget."
+            ]
+          ]
+        },
+        {
+          "title": "BsDashboardPersistenceAdapter",
+          "text": "A plain object will do. BsLocalStorageDashboardAdapter keeps layouts in the browser, and BsHttpDashboardAdapter({ loadUrl, saveUrl, headers }) on a server.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "load",
+              "(dashboardId) => Promise | Observable of a layout or null",
+              "null when nothing was saved. When it fails, nothing is saved until reload() has worked."
+            ],
+            [
+              "save",
+              "(dashboardId, layout) => Promise | Observable",
+              "Never two at once."
+            ],
+            [
+              "reset",
+              "(dashboardId) => Promise | Observable",
+              "Optional. Forgets it."
+            ]
+          ]
+        },
+        {
+          "title": "BsDashboardService",
+          "text": "Injected by what is in the dashboard. Provide it in a component to have it beside the dashboard, too.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "layout, items, catalog",
+              "Signal",
+              "All of it, what is shown, and what people can add."
+            ],
+            [
+              "isEditing, isStacked, isLoading, loadFailed",
+              "Signal<boolean>",
+              ""
+            ],
+            [
+              "saveState",
+              "Signal<'idle' | 'saving' | 'saved' | 'error'>",
+              ""
+            ],
+            [
+              "canUndo, canRedo",
+              "Signal<boolean>",
+              "For the last 20 steps of this editing."
+            ],
+            [
+              "setEditable, setLayout",
+              "(value) => void",
+              "setLayout saves nothing."
+            ],
+            [
+              "moveWidget, resizeWidget",
+              "(id, x, y), (id, cols, rows) => boolean",
+              "false when it cannot go there."
+            ],
+            [
+              "addWidget",
+              "(type, config?) => string | null",
+              "Gives the id of the new one, where there is room."
+            ],
+            [
+              "showWidget, removeWidget, setCollapsed",
+              "(id, …) => void",
+              ""
+            ],
+            [
+              "updateConfig",
+              "(id, change) => void",
+              "Keeps the other settings."
+            ],
+            [
+              "undo, redo",
+              "() => void",
+              ""
+            ],
+            [
+              "reset",
+              "() => void",
+              "Back to the default. The button of the toolbar asks first."
+            ],
+            [
+              "save, retrySave, reload",
+              "() => Promise<void>",
+              ""
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ dashboard })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "labels",
+              "Partial<BsDashboardLabels>",
+              "All texts, also those that are read out."
+            ]
+          ]
+        },
+        {
+          "title": "CSS variables",
+          "columns": [
+            "Name",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "--ngxb-dashboard-widget-bg",
+              "var(--bs-bg-body)",
+              ""
+            ],
+            [
+              "--ngxb-dashboard-widget-border",
+              "var(--bs-border-width) solid var(--bs-border-color)",
+              ""
+            ],
+            [
+              "--ngxb-dashboard-widget-radius",
+              "var(--bs-radius-7)",
+              ""
+            ],
+            [
+              "--ngxb-dashboard-widget-padding",
+              "0.75rem",
+              "Around what is in it."
+            ],
+            [
+              "--ngxb-dashboard-widget-shadow, --ngxb-dashboard-widget-editing-shadow",
+              "none, var(--bs-box-shadow-sm)",
+              ""
+            ],
+            [
+              "--ngxb-dashboard-header-color",
+              "var(--bs-fg-2)",
+              ""
+            ],
+            [
+              "--ngxb-dashboard-placeholder-bg, --ngxb-dashboard-placeholder-color",
+              "a light primary, var(--bs-primary-base)",
+              "Where the widget will be."
+            ],
+            [
+              "--ngxb-dashboard-dot-color",
+              "var(--bs-border-color)",
+              "Behind the widgets while editing."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "analytics",
+          "title": "Everything together: a tea shop",
+          "text": "Press Customize, then drag, resize, add and remove widgets, change the period of the sales, undo it with Ctrl or Cmd and Z, or go back to the first layout. Each change is saved by itself on a slow server. When that is out of order, nothing is lost: people can try again.",
+          "source": "import { Component, computed, inject, Service, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport {\n  BsDashboard,\n  BsDashboardLayout,\n  BsDashboardPersistenceAdapter,\n  BsDashboardWidget,\n  provideBsDashboardWidgets,\n} from '@whiteink/ngxb/dashboard';\nimport { BsNumberFormatPipe } from '@whiteink/ngxb/pipes';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\nimport { BsCell, BsColumn, BsDataGrid } from '@whiteink/ngxb/table';\n\n/** Stands in for a server: slow, and out of order when you want that. */\n@Service()\nclass Server implements BsDashboardPersistenceAdapter {\n  readonly isBroken = signal(false);\n  readonly saves = signal(0);\n  private readonly kept = new Map<string, string>();\n\n  async load(id: string): Promise<BsDashboardLayout | null> {\n    await this.answer();\n    return JSON.parse(this.kept.get(id) ?? 'null');\n  }\n\n  async save(id: string, layout: BsDashboardLayout): Promise<void> {\n    await this.answer();\n    this.kept.set(id, JSON.stringify(layout));\n    this.saves.update((count) => count + 1);\n  }\n\n  private async answer(): Promise<void> {\n    await new Promise((resolve) => setTimeout(resolve, 700));\n    if (this.isBroken()) throw new Error('The server is out of order.');\n  }\n}\n\n/** One number, how it changed, and how it went on. One component is all four of them. */\n@Component({\n  selector: 'app-kpi',\n  imports: [BsNumberFormatPipe, BsSparkline],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-2\">\n      <strong class=\"font-tabular-nums\">{{ kpi().value | bsNumber: kpi().format }}</strong>\n      <span class=\"badge\" [class]=\"kpi().isGood ? 'theme-success' : 'theme-danger'\">\n        <i\n          [class]=\"kpi().change < 0 ? 'bi bi-arrow-down' : 'bi bi-arrow-up'\"\n          aria-hidden=\"true\"\n        ></i>\n        <bdi class=\"font-tabular-nums\" dir=\"ltr\">{{ kpi().change | bsNumber: percent }}</bdi>\n      </span>\n    </div>\n    <bs-sparkline aria-label=\"The last eight weeks\" [values]=\"kpi().weeks\" />\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      gap: 0.5rem;\n      min-block-size: 0;\n    }\n    strong {\n      font-size: 1.5rem;\n      line-height: 1.2;\n    }\n    bs-sparkline {\n      flex: 1;\n      inline-size: 100%;\n      min-block-size: 2.5rem;\n      /* It fills the widget, and does not make it taller on a phone. */\n      contain: size;\n    }\n  `,\n})\nclass Kpi {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly percent = { style: 'percent', signDisplay: 'exceptZero' } as const;\n  protected readonly kpi = computed(() => KPIS[this.widget.item().type!]);\n}\n\ninterface Numbers {\n  value: number;\n  change: number;\n  isGood: boolean;\n  weeks: number[];\n  format: Intl.NumberFormatOptions;\n}\nconst KPIS: Record<string, Numbers> = {\n  revenue: {\n    value: 48250,\n    change: 0.12,\n    isGood: true,\n    weeks: [31, 34, 33, 38, 37, 41, 43, 48],\n    format: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 },\n  },\n  orders: {\n    value: 1284,\n    change: 0.08,\n    isGood: true,\n    weeks: [9, 10, 9, 11, 11, 12, 11, 13],\n    format: {},\n  },\n  visitors: {\n    value: 32910,\n    change: -0.03,\n    isGood: false,\n    weeks: [30, 33, 35, 34, 36, 35, 34, 33],\n    format: {},\n  },\n  returns: {\n    value: 0.021,\n    change: -0.01,\n    isGood: true,\n    weeks: [4, 4, 3, 3, 3, 2, 2, 2],\n    format: { style: 'percent', maximumFractionDigits: 1 },\n  },\n};\n\nconst SALES: Record<string, { label: string; value: number }[]> = {\n  week: [5200, 6100, 5800, 7400, 8900, 9600, 5250].map((value, i) => ({\n    label: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],\n    value,\n  })),\n  year: [31, 28, 34, 36, 33, 39, 41, 38, 43, 47, 58, 72].map((value, i) => ({\n    label: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i],\n    value: value * 1000,\n  })),\n};\n\n/** Bars that fill the widget, however large people make it. */\n@Component({\n  selector: 'app-sales',\n  imports: [BsNumberFormatPipe],\n  template: `\n    <p>Tea sold, in euros, {{ period() === 'year' ? 'by month' : 'this week' }}</p>\n    <ul>\n      @for (bar of bars(); track bar.label) {\n        <li>\n          <span class=\"bar\" [style.block-size.%]=\"(100 * bar.value) / most()\">\n            <span class=\"font-tabular-nums\">{{ bar.value | bsNumber: short }}</span>\n          </span>\n          <span class=\"label\">{{ bar.label }}</span>\n        </li>\n      }\n    </ul>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      min-block-size: 0;\n    }\n    p {\n      margin-block-end: 0.5rem;\n      font-size: 0.875rem;\n      color: var(--bs-fg-2);\n    }\n    ul {\n      display: flex;\n      flex: 1;\n      gap: 2px;\n      min-block-size: 7rem;\n      padding: 1.25rem 0 0;\n      margin: 0;\n      list-style: none;\n    }\n    li {\n      display: grid;\n      flex: 1;\n      grid-template-rows: minmax(0, 1fr) auto;\n      align-items: end;\n      justify-items: center;\n      min-inline-size: 0;\n      font-size: 0.75rem;\n      color: var(--bs-fg-2);\n    }\n    .bar {\n      inline-size: 60%;\n      max-inline-size: 2.5rem;\n      background: var(--bs-primary-base);\n      border-radius: 4px 4px 0 0;\n    }\n    .bar span {\n      display: grid;\n      place-content: end center;\n      margin-block-start: -1.25rem;\n    }\n    li:hover {\n      font-weight: 600;\n      color: var(--bs-fg-body);\n    }\n    .label {\n      inline-size: 100%;\n      padding-block-start: 0.25rem;\n      text-align: center;\n      border-block-start: 1px solid var(--bs-border-color);\n    }\n  `,\n})\nclass Sales {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly short = { notation: 'compact' } as const;\n  protected readonly period = computed(() => String(this.widget.config()['period']));\n  protected readonly bars = computed(() => SALES[this.period()] ?? SALES['week']);\n  protected readonly most = computed(() => Math.max(...this.bars().map(({ value }) => value)));\n}\n\n/** In the drawer. What it changes is seen at once, and saved with the layout. */\n@Component({\n  selector: 'app-sales-settings',\n  imports: [FormsModule],\n  template: `\n    <label class=\"d-block mb-3\">\n      Name\n      <input\n        name=\"title\"\n        class=\"form-control\"\n        [ngModel]=\"widget.heading()\"\n        (ngModelChange)=\"widget.updateConfig({ title: $event || undefined })\"\n      />\n    </label>\n    <label class=\"d-block\">\n      Period\n      <select\n        name=\"period\"\n        class=\"form-control\"\n        [ngModel]=\"widget.config()['period']\"\n        (ngModelChange)=\"widget.updateConfig({ period: $event })\"\n      >\n        <option value=\"week\">This week</option>\n        <option value=\"year\">This year</option>\n      </select>\n    </label>\n  `,\n})\nclass SalesSettings {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\n@Component({\n  selector: 'app-latest-orders',\n  imports: [BsCell, BsColumn, BsDataGrid, BsNumberFormatPipe],\n  template: `\n    <bs-data-grid\n      aria-label=\"Latest orders\"\n      density=\"compact\"\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [paginate]=\"false\"\n    >\n      <ng-container bsColumn=\"id\" header=\"Order\" sortable />\n      <ng-container bsColumn=\"tea\" header=\"Tea\" sortable />\n      <ng-container bsColumn=\"total\" header=\"Total\" type=\"number\" sortable>\n        <ng-template [bsCell]=\"orders\" let-order>\n          {{ order.total | bsNumber: euros }}\n        </ng-template>\n      </ng-container>\n    </bs-data-grid>\n  `,\n})\nclass LatestOrders {\n  protected readonly euros = { style: 'currency', currency: 'EUR' } as const;\n  protected readonly orders = [\n    { id: 'T-1284', tea: 'Earl Grey, 250 g', total: 18.5 },\n    { id: 'T-1283', tea: 'Sencha, 100 g', total: 12 },\n    { id: 'T-1282', tea: 'Assam, 500 g', total: 27.9 },\n    { id: 'T-1281', tea: 'Rooibos, 250 g', total: 9.75 },\n    { id: 'T-1280', tea: 'Oolong, 100 g', total: 21 },\n  ];\n  protected readonly byId = (order: { id: string }) => order.id;\n}\n\n@Component({\n  selector: 'app-sale-ends',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      class=\"fs-2xl\"\n      aria-label=\"Until the winter sale ends\"\n      [duration]=\"{ hours: 5, minutes: 30 }\"\n    />\n    <p class=\"fg-2 mb-0\">Until the winter sale ends</p>\n  `,\n})\nclass SaleEnds {}\n\n@Component({\n  selector: 'app-activity',\n  template: `\n    <ul class=\"list-unstyled mb-0\">\n      @for (entry of entries; track entry.text) {\n        <li class=\"d-flex gap-2 mb-3\">\n          <i [class]=\"entry.icon\" aria-hidden=\"true\"></i>\n          <div>\n            {{ entry.text }}\n            <div class=\"fg-2 small\">{{ entry.time }}</div>\n          </div>\n        </li>\n      }\n    </ul>\n  `,\n})\nclass Activity {\n  protected readonly entries = [\n    { icon: 'bi bi-bag', text: 'Mina bought three teas', time: '2 minutes ago' },\n    { icon: 'bi bi-star', text: 'Tom gave the Sencha five stars', time: '14 minutes ago' },\n    { icon: 'bi bi-truck', text: '32 parcels left the shop', time: 'An hour ago' },\n    { icon: 'bi bi-box', text: 'New Assam has arrived', time: 'This morning' },\n  ];\n}\n\n@Component({\n  selector: 'app-notice',\n  template: `<p class=\"mb-0\">We count the stock on Friday, so no parcels leave after noon.</p>`,\n})\nclass Notice {}\n\n@Component({\n  selector: 'app-note',\n  imports: [FormsModule],\n  template: `\n    <textarea\n      name=\"text\"\n      class=\"form-control flex-fill\"\n      placeholder=\"Write something down\"\n      [attr.aria-label]=\"widget.heading()\"\n      [ngModel]=\"widget.config()['text']\"\n      (ngModelChange)=\"widget.updateConfig({ text: $event })\"\n    ></textarea>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n    }\n    textarea {\n      resize: none;\n    }\n  `,\n})\nclass Note {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\nconst LAYOUT: BsDashboardLayout = {\n  version: 1,\n  items: [\n    { id: 'notice', type: 'notice', x: 0, y: 0, cols: 12, rows: 1, locked: true },\n    { id: 'revenue', type: 'revenue', x: 0, y: 1, cols: 3, rows: 2 },\n    { id: 'orders', type: 'orders', x: 3, y: 1, cols: 3, rows: 2 },\n    { id: 'visitors', type: 'visitors', x: 6, y: 1, cols: 3, rows: 2 },\n    { id: 'returns', type: 'returns', x: 9, y: 1, cols: 3, rows: 2 },\n    { id: 'sales', type: 'sales', x: 0, y: 3, cols: 8, rows: 4, config: { period: 'week' } },\n    { id: 'sale', type: 'sale', x: 8, y: 3, cols: 4, rows: 2 },\n    { id: 'activity', type: 'activity', x: 8, y: 5, cols: 4, rows: 5 },\n    { id: 'latest', type: 'latest', x: 0, y: 7, cols: 8, rows: 3 },\n  ],\n};\n\nconst small = { component: Kpi, cols: 3, rows: 2, minCols: 2, minRows: 2 };\n\n@Component({\n  selector: 'app-analytics-example',\n  imports: [BsDashboard, FormsModule],\n  template: `\n    <bs-dashboard\n      dashboardId=\"tea-shop\"\n      showToolbar\n      [adapter]=\"server\"\n      [defaultLayout]=\"layout\"\n      [rollbackOnError]=\"goesBack()\"\n      [(editable)]=\"editable\"\n    >\n      <div bsDashboardActions class=\"d-flex flex-wrap gap-4 me-auto\">\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"editable\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"editable\"\n          /></span>\n          Edit\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"broken\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"server.isBroken\"\n          /></span>\n          The server is out of order\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"back\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"goesBack\"\n          /></span>\n          Go back when saving fails\n        </label>\n      </div>\n    </bs-dashboard>\n    <p class=\"mt-3 mb-0 fg-2\">Saves on the server: {{ server.saves() }}</p>\n  `,\n  providers: [\n    provideBsDashboardWidgets({\n      revenue: { ...small, title: 'Revenue', icon: 'bi bi-cash-coin' },\n      orders: { ...small, title: 'Orders', icon: 'bi bi-bag' },\n      visitors: { ...small, title: 'Visitors', icon: 'bi bi-people' },\n      returns: { ...small, title: 'Sent back', icon: 'bi bi-arrow-return-left' },\n      sales: {\n        component: Sales,\n        settings: SalesSettings,\n        title: 'Sales',\n        icon: 'bi bi-bar-chart',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        minRows: 3,\n        maximizable: true,\n        config: { period: 'week' },\n      },\n      latest: {\n        component: LatestOrders,\n        title: 'Latest orders',\n        icon: 'bi bi-table',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        maximizable: true,\n      },\n      activity: { component: Activity, title: 'Activity', icon: 'bi bi-activity', rows: 4 },\n      sale: { component: SaleEnds, title: 'Winter sale', icon: 'bi bi-clock' },\n      notice: { component: Notice, title: 'From the office', icon: 'bi bi-megaphone' },\n      note: { component: Note, title: 'Note', icon: 'bi bi-sticky', cols: 3, multiple: true },\n    }),\n  ],\n})\nexport class AnalyticsExample {\n  protected readonly server = inject(Server);\n  protected readonly layout = LAYOUT;\n  protected readonly editable = signal(false);\n  protected readonly goesBack = signal(false);\n}\n"
+        },
+        {
+          "id": "inspector",
+          "title": "The layout as JSON",
+          "text": "Widgets written in a template, and the layout beside them as it changes. Without an adapter, the app hears when there is something to save.",
+          "source": "import { JsonPipe } from '@angular/common';\nimport { Component, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport {\n  BsDashboard,\n  BsDashboardCollision,\n  BsDashboardCompact,\n  BsDashboardLayout,\n  BsDashboardWidget,\n  BsDashboardWidgetHeader,\n} from '@whiteink/ngxb/dashboard';\n\n@Component({\n  selector: 'app-inspector-example',\n  imports: [BsDashboard, BsDashboardWidget, BsDashboardWidgetHeader, FormsModule, JsonPipe],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-end gap-3 mb-3\">\n      <label>\n        Compact\n        <select name=\"compact\" class=\"form-control\" [(ngModel)]=\"compact\">\n          <option>vertical</option>\n          <option>horizontal</option>\n          <option>none</option>\n        </select>\n      </label>\n      <label>\n        Collision\n        <select name=\"collision\" class=\"form-control\" [(ngModel)]=\"collision\">\n          <option>push</option>\n          <option>swap</option>\n        </select>\n      </label>\n      <label class=\"d-flex align-items-center gap-2 mb-2\">\n        <span class=\"switch\"\n          ><input name=\"editable\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"editable\"\n        /></span>\n        Edit\n      </label>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"layout.set(start)\">\n        Write the first layout\n      </button>\n    </div>\n    <bs-dashboard\n      [defaultLayout]=\"start\"\n      [rowHeight]=\"56\"\n      [compact]=\"compact()\"\n      [collision]=\"collision()\"\n      [(editable)]=\"editable\"\n      [(layout)]=\"layout\"\n      (widgetResize)=\"\n        log($event.item.id + ' is ' + $event.width.toFixed() + ' by ' + $event.height.toFixed())\n      \"\n      (layoutSaveRequested)=\"log('To be saved now, at ' + $event.updatedAt)\"\n    >\n      <bs-dashboard-widget widgetId=\"crew\" title=\"Crew\" icon=\"bi bi-people\">\n        Between 2 and 6 columns wide\n      </bs-dashboard-widget>\n      <bs-dashboard-widget widgetId=\"cargo\" title=\"Cargo\" icon=\"bi bi-box-seam\" maximizable>\n        Can fill the window\n      </bs-dashboard-widget>\n      <bs-dashboard-widget widgetId=\"weather\" title=\"Weather\" icon=\"bi bi-cloud-sun\">\n        <bs-dashboard-widget-header>\n          <span class=\"badge theme-info\">Rain</span>\n        </bs-dashboard-widget-header>\n        With a header of its own\n      </bs-dashboard-widget>\n      <bs-dashboard-widget widgetId=\"tide\" title=\"Tide\" icon=\"bi bi-water\">\n        Locked: it stays where it is\n      </bs-dashboard-widget>\n    </bs-dashboard>\n    <div class=\"texts mt-3\">\n      <pre tabindex=\"0\" role=\"group\" aria-label=\"The layout\" dir=\"ltr\">{{ layout() | json }}</pre>\n      <ol class=\"list-unstyled small\" aria-label=\"What happened, the latest first\">\n        @for (entry of entries(); track $index) {\n          <li>{{ entry }}</li>\n        } @empty {\n          <li>Move or resize a widget</li>\n        }\n      </ol>\n    </div>\n  `,\n  styles: `\n    .texts {\n      display: grid;\n      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n      gap: 1rem;\n    }\n    pre {\n      max-block-size: 18rem;\n      padding: 0.75rem;\n      margin: 0;\n      overflow: auto;\n      background: var(--bs-bg-1);\n      border-radius: 0.5rem;\n    }\n  `,\n})\nexport class InspectorExample {\n  protected readonly start: BsDashboardLayout = {\n    version: 1,\n    items: [\n      { id: 'crew', x: 0, y: 0, cols: 4, rows: 2, minCols: 2, maxCols: 6 },\n      { id: 'cargo', x: 4, y: 0, cols: 5, rows: 3 },\n      { id: 'weather', x: 0, y: 2, cols: 4, rows: 2 },\n      { id: 'tide', x: 9, y: 0, cols: 3, rows: 2, locked: true },\n    ],\n  };\n  protected readonly layout = signal<BsDashboardLayout | undefined>(this.start);\n  protected readonly editable = signal(true);\n  protected readonly compact = signal<BsDashboardCompact>('vertical');\n  protected readonly collision = signal<BsDashboardCollision>('push');\n  protected readonly entries = signal<string[]>([]);\n\n  protected log(entry: string): void {\n    this.entries.update((entries) => [entry, ...entries].slice(0, 8));\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "datepicker",
       "import": "@whiteink/ngxb/datepicker",
       "description": "A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several",

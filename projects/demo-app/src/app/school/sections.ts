@@ -16,6 +16,12 @@ export const SECTIONS: Section[] = [
     load: () => import('./overview/overview').then((module) => module.Overview),
   },
   {
+    id: 'school/desk',
+    title: 'My desk',
+    description: 'What the head of school wants to see first, in widgets to move and resize.',
+    load: () => import('./desk/desk').then((module) => module.Desk),
+  },
+  {
     id: 'school/students',
     title: 'Students',
     description: 'Search, filter and sort the students, as a table or as cards.',
