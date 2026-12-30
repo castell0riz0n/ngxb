@@ -14449,6 +14449,438 @@
       ]
     },
     {
+      "name": "persian",
+      "import": "@whiteink/ngxb/persian",
+      "description": "Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran",
+      "exports": [
+        {
+          "name": "BsPersianText",
+          "kind": "directive",
+          "description": "Changes the letters that some keyboards write into the Persian ones, while people type or paste, and the digits if you want. Works with all kinds of forms, and with `bsNumericOnly`.",
+          "selector": "input[bsPersianText], textarea[bsPersianText]",
+          "inputs": [
+            {
+              "name": "digits",
+              "type": "\"arabext\" | \"latn\" | undefined",
+              "description": "`latn` for 0 to 9, `arabext` for ۰ to ۹. Without it, digits stay as they were typed."
+            }
+          ]
+        },
+        {
+          "name": "BsBankNumberPipe",
+          "kind": "pipe",
+          "description": "A bank card or a Sheba in groups of four. Put it into `<bdi dir=\"ltr\">`.",
+          "selector": "bsBankNumber",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | string | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsPersianWordsPipe",
+          "kind": "pipe",
+          "description": "A whole number in words, such as `{{ total | bsPersianWords }} تومان`.",
+          "selector": "bsPersianWords",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | number | undefined, options?: BsPersianWordsOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsPersianValidators",
+          "kind": "class",
+          "description": "For reactive forms. An empty field is right, as `Validators.required` tells of that."
+        },
+        {
+          "name": "bsFakeBankCard",
+          "kind": "function",
+          "description": "A card that passes the check. It begins with six zeros, as no card of a bank does.",
+          "code": "function bsFakeBankCard(seed: number): string;"
+        },
+        {
+          "name": "bsFakeNationalId",
+          "kind": "function",
+          "description": "A national ID that passes the check, for tests and examples. The same `seed` gives the same one.",
+          "code": "function bsFakeNationalId(seed: number): string;"
+        },
+        {
+          "name": "bsFakeSheba",
+          "kind": "function",
+          "description": "A Sheba that passes the check, of the bank 000, which there is not.",
+          "code": "function bsFakeSheba(seed: number): string;"
+        },
+        {
+          "name": "bsFixHalfSpaces",
+          "kind": "function",
+          "description": "Joins می, نمی, ها, تر and ترین to their word with a half-space. It goes by the letters and not by the meaning, so it is sometimes wrong: offer it to people, and do not change what they type.",
+          "code": "function bsFixHalfSpaces(text: string): string;"
+        },
+        {
+          "name": "bsFixKeyboardLayout",
+          "kind": "function",
+          "description": "What a text would have been on the other keyboard, for people who forgot to switch: `sghl` is سلام. Ask them whether that is what they meant.",
+          "code": "function bsFixKeyboardLayout(text: string, to: 'en' | 'fa'): string;"
+        },
+        {
+          "name": "bsIsBankCard",
+          "kind": "function",
+          "description": "The 16 digits of a bank card.",
+          "code": "function bsIsBankCard(text: string): boolean;"
+        },
+        {
+          "name": "bsIsLegalId",
+          "kind": "function",
+          "description": "The national ID of a company or another legal entity, شناسه ملی.",
+          "code": "function bsIsLegalId(text: string): boolean;"
+        },
+        {
+          "name": "bsIsNationalId",
+          "kind": "function",
+          "description": "The national ID of a person, کد ملی. Like all of these, it takes digits of any script, and spaces and dashes between them. It tells whether a number can be right, not whether somebody has it.",
+          "code": "function bsIsNationalId(text: string): boolean;"
+        },
+        {
+          "name": "bsIsSheba",
+          "kind": "function",
+          "description": "The number of a bank account in Iran, شبا, with its `IR`.",
+          "code": "function bsIsSheba(text: string): boolean;"
+        },
+        {
+          "name": "bsNormalizePersian",
+          "kind": "function",
+          "description": "A text as it should be stored: with the Persian ی and ک in place of the Arabic ones, and without the line that makes words longer. Half-spaces stay.",
+          "code": "function bsNormalizePersian(text: string, { digits }?: BsPersianTextOptions): string;"
+        },
+        {
+          "name": "bsNumberToPersianWords",
+          "kind": "function",
+          "description": "A whole number in words, such as for a cheque. Nothing for any other, as it could not be exact.",
+          "code": "function bsNumberToPersianWords(value: null | number | undefined, { ordinal }?: BsPersianWordsOptions): string;"
+        },
+        {
+          "name": "bsPersianSearchKey",
+          "kind": "function",
+          "description": "The same for all texts that people take for the same, whatever letters, marks, half-spaces and digits they are written with. To search and compare, not to show or to store in place of the text.",
+          "code": "function bsPersianSearchKey(text: string): string;"
+        },
+        {
+          "name": "bsPersianSlug",
+          "kind": "function",
+          "description": "The part of an address that names a page. Persian letters stay, which browsers and search engines can read.",
+          "code": "function bsPersianSlug(text: string): string;"
+        },
+        {
+          "name": "bsPersianWordsToNumber",
+          "kind": "function",
+          "description": "Reads a whole number in words, also with digits in it, such as `۲۵ هزار`. `null` if it is none.",
+          "code": "function bsPersianWordsToNumber(text: string): null | number;"
+        },
+        {
+          "name": "bsToIranMobile",
+          "kind": "function",
+          "description": "Writes a mobile number in one way, to store or to call it: `09121234567`, or `+989121234567`.",
+          "code": "function bsToIranMobile(text: string, form?: 'e164' | 'national'): null | string;"
+        },
+        {
+          "name": "bsBidiIsolate",
+          "kind": "const",
+          "description": "Keeps a text together inside of one in the other direction, where there can be no `<bdi>`: in a `title`, an `aria-label` or a file. It adds two signs that nobody sees, so do not store it.",
+          "code": "const bsBidiIsolate: (text: string) => string;"
+        },
+        {
+          "name": "bsFormatBankNumber",
+          "kind": "const",
+          "description": "A bank card or a Sheba in groups of four. In a page from right to left, put it into `<bdi dir=\"ltr\">`, or the groups change places.",
+          "code": "const bsFormatBankNumber: (text: string) => string;"
+        },
+        {
+          "name": "bsIsIranLandline",
+          "kind": "const",
+          "description": "A telephone number that is no mobile one, with the code of its area.",
+          "code": "const bsIsIranLandline: (text: string) => boolean;"
+        },
+        {
+          "name": "bsIsIranMobile",
+          "kind": "const",
+          "description": "A mobile number of Iran, with 0, `+98`, `0098` or nothing before it.",
+          "code": "const bsIsIranMobile: (text: string) => boolean;"
+        },
+        {
+          "name": "bsIsIranPostalCode",
+          "kind": "const",
+          "description": "Ten digits. Whether there is such a place, only the post knows.",
+          "code": "const bsIsIranPostalCode: (text: string) => boolean;"
+        },
+        {
+          "name": "BsPersianTextOptions",
+          "kind": "interface",
+          "code": "interface BsPersianTextOptions {\n    /** `latn` for 0 to 9, `arabext` for ۰ to ۹. Without it, digits stay as they are. */\n    digits?: 'arabext' | 'latn';\n}"
+        },
+        {
+          "name": "BsPersianWordsOptions",
+          "kind": "interface",
+          "code": "interface BsPersianWordsOptions {\n    /** `بیست و سوم` in place of `بیست و سه`. */\n    ordinal?: boolean;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Texts",
+          "text": "Store what bsNormalizePersian gives, and search with bsPersianSearchKey.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsNormalizePersian(text, { digits? })",
+              "string",
+              "Persian ی and ک in place of the Arabic ones. digits is latn or arabext; without it they stay."
+            ],
+            [
+              "bsPersianSearchKey(text)",
+              "string",
+              "The same for texts that differ only in letters, marks, half-spaces or digits."
+            ],
+            [
+              "bsFixHalfSpaces(text)",
+              "string",
+              "Joins می, نمی, ها, تر and ترین to their word. Sometimes wrong, so only offer it."
+            ],
+            [
+              "bsFixKeyboardLayout(text, to)",
+              "string",
+              "What it would have been on the other keyboard. to is fa or en."
+            ],
+            [
+              "bsPersianSlug(text)",
+              "string",
+              "A part of an address, with Persian letters."
+            ],
+            [
+              "bsBidiIsolate(text)",
+              "string",
+              "Keeps its direction in a title, an aria-label or a file. In a page, use <bdi>."
+            ]
+          ]
+        },
+        {
+          "title": "Numbers in words",
+          "text": "Whole numbers, as far as JavaScript can count exactly.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsNumberToPersianWords(value, { ordinal? })",
+              "string",
+              "Empty for what is no whole number."
+            ],
+            [
+              "bsPersianWordsToNumber(text)",
+              "number | null",
+              "Also with digits in it, such as ۲۵ هزار."
+            ]
+          ]
+        },
+        {
+          "title": "Checks",
+          "text": "For Signal Forms and for a server. They take digits of any script, spaces and dashes.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsIsNationalId(text)",
+              "boolean",
+              "کد ملی, ten digits."
+            ],
+            [
+              "bsIsLegalId(text)",
+              "boolean",
+              "شناسه ملی of a company, eleven digits."
+            ],
+            [
+              "bsIsBankCard(text)",
+              "boolean",
+              "16 digits."
+            ],
+            [
+              "bsIsSheba(text)",
+              "boolean",
+              "IR and 24 digits."
+            ],
+            [
+              "bsIsIranMobile(text)",
+              "boolean",
+              "With 0, +98, 0098 or nothing before it."
+            ],
+            [
+              "bsIsIranLandline(text)",
+              "boolean",
+              "With the code of its area."
+            ],
+            [
+              "bsIsIranPostalCode(text)",
+              "boolean",
+              "Only that there are ten digits."
+            ],
+            [
+              "bsToIranMobile(text, form)",
+              "string | null",
+              "In one way, to store it: national or e164."
+            ],
+            [
+              "bsFormatBankNumber(text)",
+              "string",
+              "A card or a Sheba in groups of four. Put it into <bdi dir=\"ltr\">."
+            ]
+          ]
+        },
+        {
+          "title": "BsPersianValidators",
+          "text": "For reactive forms. An empty field is right.",
+          "columns": [
+            "Name",
+            "Error"
+          ],
+          "rows": [
+            [
+              "nationalId",
+              "bsNationalId"
+            ],
+            [
+              "legalId",
+              "bsLegalId"
+            ],
+            [
+              "bankCard",
+              "bsBankCard"
+            ],
+            [
+              "sheba",
+              "bsSheba"
+            ],
+            [
+              "mobile",
+              "bsIranMobile"
+            ],
+            [
+              "landline",
+              "bsIranLandline"
+            ],
+            [
+              "postalCode",
+              "bsIranPostalCode"
+            ]
+          ]
+        },
+        {
+          "title": "input[bsPersianText], textarea[bsPersianText]",
+          "text": "Changes the letters while people type or paste. Not for texts in Arabic.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "digits",
+              "'latn' | 'arabext'",
+              "",
+              "Without it, digits stay as they were typed."
+            ]
+          ]
+        },
+        {
+          "title": "Pipes",
+          "columns": [
+            "In a template",
+            "Gives"
+          ],
+          "rows": [
+            [
+              "12 | bsPersianWords",
+              "دوازده"
+            ],
+            [
+              "3 | bsPersianWords: { ordinal: true }",
+              "سوم"
+            ],
+            [
+              "card | bsBankNumber",
+              "6037 7016 8909 5443"
+            ],
+            [
+              "sheba | bsBankNumber",
+              "IR82 0540 1026 8002 0817 9090 02"
+            ]
+          ]
+        },
+        {
+          "title": "For tests",
+          "text": "They pass the checks, and the same seed gives the same one.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsFakeNationalId(seed)",
+              "string",
+              "Somebody may have it, so do not show it as a real one."
+            ],
+            [
+              "bsFakeBankCard(seed)",
+              "string",
+              "Begins with six zeros."
+            ],
+            [
+              "bsFakeSheba(seed)",
+              "string",
+              "Of the bank 000, which there is not."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "checks",
+          "title": "Is that number right?",
+          "text": "Digits of any script count, and spaces and dashes do not matter. A check finds typing mistakes. It cannot tell whether a number belongs to somebody. The numbers here are made up.",
+          "source": "import { Component } from '@angular/core';\nimport { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';\nimport {\n  bsFakeBankCard,\n  bsFakeNationalId,\n  bsFakeSheba,\n  BsPersianText,\n  BsPersianValidators,\n} from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-checks-example',\n  imports: [BsPersianText, ReactiveFormsModule],\n  template: `\n    <form class=\"d-grid gap-3\" novalidate [formGroup]=\"form\">\n      @for (field of fields; track field.name) {\n        <div>\n          <label class=\"form-label\" [for]=\"'checks-' + field.name\">{{ field.label }}</label>\n          <input\n            class=\"form-control\"\n            dir=\"ltr\"\n            autocomplete=\"off\"\n            bsPersianText\n            digits=\"latn\"\n            [id]=\"'checks-' + field.name\"\n            [attr.aria-describedby]=\"'checks-' + field.name + '-error'\"\n            [attr.aria-invalid]=\"form.controls[field.name].invalid\"\n            [class.is-invalid]=\"form.controls[field.name].invalid\"\n            [formControlName]=\"field.name\"\n          />\n          <div class=\"invalid-feedback\" [id]=\"'checks-' + field.name + '-error'\">\n            @if (form.controls[field.name].invalid) {\n              {{ field.error }}\n            }\n          </div>\n        </div>\n      }\n    </form>\n  `,\n})\nexport class ChecksExample {\n  protected readonly form = new FormGroup({\n    person: new FormControl(bsFakeNationalId(123456), BsPersianValidators.nationalId),\n    card: new FormControl(bsFakeBankCard(123456), BsPersianValidators.bankCard),\n    sheba: new FormControl(bsFakeSheba(123456), BsPersianValidators.sheba),\n    mobile: new FormControl('0912 000', BsPersianValidators.mobile),\n  });\n  protected readonly fields = [\n    { name: 'person', label: 'National ID', error: 'One of the ten digits is not right.' },\n    { name: 'card', label: 'Bank card', error: 'One of the 16 digits is not right.' },\n    { name: 'sheba', label: 'Sheba', error: 'IR and 24 digits. One of them is not right.' },\n    { name: 'mobile', label: 'Mobile number', error: 'Such as 0912 000 0000.' },\n  ] as const;\n}\n"
+        },
+        {
+          "id": "texts",
+          "title": "What people type, store and find",
+          "text": "bsPersianText changes the Arabic ي and ك while people type. The search finds a name however its letters and half-spaces are written.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { bsFixHalfSpaces, bsPersianSearchKey, BsPersianText } from '@whiteink/ngxb/persian';\n\nconst BOOKS = ['کتاب‌های کودکان', 'آشپزی ایرانی', 'يك فنجان چاي', 'فاطمه و گربه‌ها', 'سال ۱۴۰۵'];\n\n@Component({\n  selector: 'app-texts-example',\n  imports: [BsPersianText, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"texts-note\"\n      >Type or paste <bdi>علي</bdi> or <bdi>كتاب ها</bdi></label\n    >\n    <input\n      class=\"form-control\"\n      id=\"texts-note\"\n      name=\"note\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      bsPersianText\n      [(ngModel)]=\"note\"\n    />\n    @if (better() !== note()) {\n      <button\n        type=\"button\"\n        class=\"d-block btn-outline btn-sm theme-primary mt-2\"\n        (click)=\"note.set(better())\"\n      >\n        With half-spaces:&nbsp;<bdi lang=\"fa\">{{ better() }}</bdi>\n      </button>\n    }\n    <label class=\"form-label mt-4\" for=\"texts-search\"\n      >Search, such as <bdi>كتابها</bdi>, <bdi>اشپزی</bdi> or 1405</label\n    >\n    <input\n      class=\"form-control\"\n      id=\"texts-search\"\n      type=\"search\"\n      name=\"search\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"query\"\n    />\n    <ul class=\"mt-3 mb-0\" lang=\"fa\" dir=\"rtl\" aria-label=\"Books\">\n      @for (book of found(); track book) {\n        <li>{{ book }}</li>\n      }\n    </ul>\n    <p class=\"mb-0\" role=\"status\">{{ found().length }} of {{ all }} books</p>\n  `,\n})\nexport class TextsExample {\n  protected readonly note = signal('كتاب های من');\n  protected readonly better = computed(() => bsFixHalfSpaces(this.note()));\n  protected readonly query = signal('');\n  protected readonly all = BOOKS.length;\n  protected readonly found = computed(() => {\n    const key = bsPersianSearchKey(this.query());\n    return BOOKS.filter((book) => bsPersianSearchKey(book).includes(key));\n  });\n}\n"
+        },
+        {
+          "id": "words",
+          "title": "Numbers in words, and back",
+          "text": "For a cheque or a contract, and to read what people have written.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsNumberField } from '@whiteink/ngxb/number-input';\nimport { BsPersianWordsPipe, bsPersianWordsToNumber } from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-words-example',\n  imports: [BsNumberField, BsPersianWordsPipe, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"words-amount\">Amount in Toman</label>\n    <bs-number-input\n      inputId=\"words-amount\"\n      name=\"amount\"\n      [allowDecimal]=\"false\"\n      [(ngModel)]=\"amount\"\n    />\n    <p class=\"mt-2\" lang=\"fa\" dir=\"rtl\">{{ amount() | bsPersianWords }} تومان</p>\n    <p lang=\"fa\" dir=\"rtl\">قسط {{ 3 | bsPersianWords: { ordinal: true } }}</p>\n    <label class=\"form-label\" for=\"words-text\">In words</label>\n    <input\n      class=\"form-control\"\n      id=\"words-text\"\n      name=\"text\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"text\"\n    />\n    <p class=\"mt-2 mb-0\" role=\"status\">{{ number() ?? 'That is no number.' }}</p>\n  `,\n})\nexport class WordsExample {\n  protected readonly amount = signal<number | null>(48_250_000);\n  protected readonly text = signal('۲۵ هزار و سیصد');\n  protected readonly number = computed(() => bsPersianWordsToNumber(this.text()));\n}\n"
+        },
+        {
+          "id": "keyboard",
+          "title": "The wrong keyboard",
+          "text": "People forget to switch. Offer what they may have meant, and let them decide.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { bsFixKeyboardLayout } from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-keyboard-example',\n  imports: [FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"keyboard-search\">Search</label>\n    <input\n      class=\"form-control\"\n      id=\"keyboard-search\"\n      type=\"search\"\n      name=\"search\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"query\"\n    />\n    @if (meant(); as text) {\n      <p class=\"mt-2 mb-0\">\n        Did you mean\n        <button type=\"button\" class=\"btn-link\" (click)=\"query.set(text)\">\n          <bdi>{{ text }}</bdi></button\n        >?\n      </p>\n    }\n  `,\n})\nexport class KeyboardExample {\n  protected readonly query = signal('sghl');\n  protected readonly meant = computed(() => {\n    const query = this.query().trim();\n    if (!query) return '';\n    return bsFixKeyboardLayout(query, /[a-z]/i.test(query) ? 'fa' : 'en');\n  });\n}\n"
+        }
+      ]
+    },
+    {
       "name": "pipes",
       "import": "@whiteink/ngxb/pipes",
       "description": "Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals",

@@ -41,6 +41,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/number-input`   | `<bs-number-input>` and `input[bsNumberInput]`: a number with the groups, signs and digits of a language, and steps         |
 | `@whiteink/ngxb/otp-input`      | A field for a code, with a box for each character                                                                           |
 | `@whiteink/ngxb/password-input` | `input[bsPasswordInput]`, a button to show the password, and `<bs-password-rules>`                                          |
+| `@whiteink/ngxb/persian`        | Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran |
 | `@whiteink/ngxb/pipes`          | Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals |
 | `@whiteink/ngxb/popover`        | More about an element, beside it, after a click                                                                             |
 | `@whiteink/ngxb/progress`       | A bar, several in one bar, and a ring that tell how much is done                                                            |

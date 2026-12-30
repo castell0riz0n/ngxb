@@ -20,6 +20,9 @@ const outputs = new Set([...members('outputs'), ...models.map(({ name }) => `${n
 const names = new Set(
   exports.flatMap(({ name, exportAs }) => [name, ...(exportAs?.split(', ') ?? [])]),
 );
+/** What the errors of a form are called. */
+const ERRORS =
+  /^bs(Date[A-Z]\w*|Uploading|UploadFailed|NationalId|LegalId|BankCard|Sheba|Iran(Mobile|Landline|PostalCode))$/;
 /** Of Angular and HTML. */
 const OTHERS = [
   'innerHTML',
@@ -81,12 +84,7 @@ for (const path of globSync('skills/*/SKILL.md')) {
       if (!entries.some((it) => it.import === from) && !themes.includes(from)) wrong(from);
     for (const [, tag] of part.matchAll(/<(bs-[\w-]+)/g)) if (!tags.has(tag)) wrong(`<${tag}>`);
     for (const [name] of part.matchAll(/(?<![\w-])bs[A-Z]\w*/g))
-      if (
-        !inputs.has(name) &&
-        !names.has(name) &&
-        !/^(bsDate[A-Z]\w*|bsUploading|bsUploadFailed)$/.test(name)
-      )
-        wrong(name);
+      if (!inputs.has(name) && !names.has(name) && !ERRORS.test(name)) wrong(name);
     for (const [name] of part.matchAll(/\bBs[A-Z]\w*/g)) if (!names.has(name)) wrong(name);
     for (const element of part.matchAll(/<([a-z][\w-]*)\s((?:"[^"]*"|[^">])*?)\/?>/g))
       for (const name of strangers(element)) wrong(name);

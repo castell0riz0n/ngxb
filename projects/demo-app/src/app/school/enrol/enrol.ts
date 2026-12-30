@@ -16,6 +16,7 @@ import { BsAutocomplete } from '@whiteink/ngxb/autocomplete';
 import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsTrim } from '@whiteink/ngxb/directives';
+import { BsBankNumberPipe, bsFakeSheba, bsIsSheba, BsPersianText } from '@whiteink/ngxb/persian';
 import { BsFileUpload, BsUploadEvent, BsUploadFile, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { BsMarkdownEditor } from '@whiteink/ngxb/markdown';
 import { BsMask } from '@whiteink/ngxb/mask';
@@ -47,6 +48,7 @@ const CODE = '123456';
   imports: [
     BsCountdown,
     BsAutocomplete,
+    BsBankNumberPipe,
     BsCombobox,
     BsFileUpload,
     BsInputDatepicker,
@@ -58,6 +60,7 @@ const CODE = '123456';
     BsPasswordInput,
     BsPasswordRules,
     BsPasswordToggle,
+    BsPersianText,
     BsSortable,
     BsSortableHandle,
     BsSortableItem,
@@ -90,6 +93,7 @@ export class Enrol {
     'St Clare’s',
     'Taught at home',
   ];
+  protected readonly exampleSheba = bsFakeSheba(1405);
   protected readonly allergies = ['Eggs', 'Milk', 'Nuts', 'Pollen', 'Wheat'];
   protected readonly rules: BsPasswordRule[] = [
     { label: 'At least 12 characters', test: (password) => password.length >= 12 },
@@ -112,6 +116,7 @@ export class Enrol {
     fees: {
       siblings: 0 as number | null,
       gift: { amount: 20, currency: 'EUR' } as BsMoney | number | null,
+      sheba: '',
       papers: [] as BsUploadFile[],
     },
     account: { password: '', code: '' },
@@ -132,6 +137,11 @@ export class Enrol {
     required(fees.siblings, { message: 'Enter a number, or 0.' });
     min(fees.siblings, 0);
     max(fees.siblings, 9, { message: 'Enter at most 9.' });
+    validate(fees.sheba, ({ value }) =>
+      !value() || bsIsSheba(value())
+        ? null
+        : { kind: 'sheba', message: 'One of the signs is not right.' },
+    );
     validate(account.password, ({ value }) =>
       this.rules.every(({ test }) => test(value()))
         ? null

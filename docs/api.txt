@@ -4611,6 +4611,62 @@ export declare class BsPasswordRules {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-persian
+export interface BsPersianTextOptions {
+    digits?: 'arabext' | 'latn';
+}
+export declare function bsNormalizePersian(text: string, { digits }?: BsPersianTextOptions): string;
+export declare function bsPersianSearchKey(text: string): string;
+export declare function bsFixHalfSpaces(text: string): string;
+export declare function bsPersianSlug(text: string): string;
+export declare function bsFixKeyboardLayout(text: string, to: 'en' | 'fa'): string;
+export declare const bsBidiIsolate: (text: string) => string;
+export interface BsPersianWordsOptions {
+    ordinal?: boolean;
+}
+export declare function bsNumberToPersianWords(value: null | number | undefined, { ordinal }?: BsPersianWordsOptions): string;
+export declare function bsPersianWordsToNumber(text: string): null | number;
+export declare function bsIsNationalId(text: string): boolean;
+export declare function bsIsLegalId(text: string): boolean;
+export declare function bsIsBankCard(text: string): boolean;
+export declare function bsIsSheba(text: string): boolean;
+export declare const bsIsIranMobile: (text: string) => boolean;
+export declare function bsToIranMobile(text: string, form?: 'e164' | 'national'): null | string;
+export declare const bsIsIranLandline: (text: string) => boolean;
+export declare const bsIsIranPostalCode: (text: string) => boolean;
+export declare const bsFormatBankNumber: (text: string) => string;
+export declare class BsPersianValidators {
+    static readonly nationalId: ValidatorFn;
+    static readonly legalId: ValidatorFn;
+    static readonly bankCard: ValidatorFn;
+    static readonly sheba: ValidatorFn;
+    static readonly mobile: ValidatorFn;
+    static readonly landline: ValidatorFn;
+    static readonly postalCode: ValidatorFn;
+}
+export declare function bsFakeNationalId(seed: number): string;
+export declare function bsFakeBankCard(seed: number): string;
+export declare function bsFakeSheba(seed: number): string;
+export declare class BsPersianText {
+    readonly digits: import("@angular/core").InputSignal<"arabext" | "latn" | undefined>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsPersianText, "input[bsPersianText], textarea[bsPersianText]", never, {
+        "digits": {
+            "alias": "digits";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsPersianWordsPipe implements PipeTransform {
+    transform(value: null | number | undefined, options?: BsPersianWordsOptions): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsPersianWordsPipe, "bsPersianWords", true>;
+}
+export declare class BsBankNumberPipe implements PipeTransform {
+    transform(value: null | string | undefined): string;
+    static ɵpipe: i0.ɵɵPipeDeclaration<BsBankNumberPipe, "bsBankNumber", true>;
+}
+
 // whiteink-ngxb-pipes
 export declare class BsDateTimePipe implements PipeTransform {
     transform(value: BsDateTimeInput | null | undefined, options?: BsDateTimeFormatOptions): string;

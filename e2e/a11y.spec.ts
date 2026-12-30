@@ -17,7 +17,7 @@ const PAGES = [
   ...['money-input', 'select', 'combobox', 'multiselect', 'datepicker', 'table', 'scheduler'],
   ...['timeline', 'dialog', 'bottom-sheet', 'toast', 'fab', 'countdown', 'file-upload'],
   ...['markdown', 'rich-editor', 'dashboard'],
-  ...['services', 'services/datetime', 'services/pipes', 'services/directives'],
+  ...['services', 'services/datetime', 'services/pipes', 'services/directives', 'services/persian'],
 ];
 
 for (const theme of ['light', 'dark'] as const) {

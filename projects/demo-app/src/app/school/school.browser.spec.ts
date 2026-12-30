@@ -270,6 +270,10 @@ describe('The school', () => {
       await press('Next');
       await fill('siblings', '2');
       await expect.element(page.getByText('You pay 10 % less.')).toBeVisible();
+      await fill('sheba', 'IR12 ۳');
+      await press('Next');
+      await expect.element(page.getByText('One of the signs is not right.')).toBeVisible();
+      await fill('sheba', all('#sheba-help bdi')[0].textContent!);
       await check();
       await press('Next');
       await fill('password', 'a long password 1');
