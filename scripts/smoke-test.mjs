@@ -52,7 +52,7 @@ try {
 
   run(`npx ng add "${pack}" ${ADD} --skip-confirmation`);
   const added = readAdded();
-  if (!added.config.includes('calendar: BsCalendarJalali')) fail(`No settings:\n${added.config}`);
+  if (!added.config.includes('providePersian()')) fail(`No settings:\n${added.config}`);
   if (!/<html[^>]* dir="rtl"/.test(added.index)) fail(`No direction:\n${added.index}`);
   if (!added.workspace.includes('bootstrap.min.css')) fail(`No styles:\n${added.workspace}`);
   run(`npx ng add ${name} ${ADD} --skip-confirmation`);

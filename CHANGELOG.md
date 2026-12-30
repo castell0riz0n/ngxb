@@ -7,6 +7,8 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `@whiteink/ngxb/dashboard` with `<bs-dashboard>`, a grid of widgets that people arrange as they like. They drag and resize them with the mouse, a finger or the arrow keys, or without dragging at all, and add, remove, collapse, maximize and set them up. Below 768 pixels, the widgets stand one above the other in an order of their own. Undo, redo and a reset are there, and the layout is the same JSON for both directions.
 - The layout is kept in the browser or on a server, with an adapter of the library or your own. Changes are saved together, never two at once, and nothing is lost when that fails. `provideBsDashboardWidgets` names what people can add, and `BsDashboardService` does all of it from code.
 - New: `@whiteink/ngxb/persian` for apps in Persian. It turns Arabic letters into Persian ones, finds texts however they are written, writes numbers in words and reads them, and checks national and legal IDs, bank cards, Sheba, mobile and landline numbers, as functions, `BsPersianValidators`, pipes and `bsPersianText`.
+- New: `providePersian()` in the same place sets up an app in Persian in one line, with the texts of all components, also those for screen readers. `ng add` writes it for `--direction rtl --calendar jalali --locale fa`.
+- New: the name of a context menu that has none of its own can be set with `provideBsConfig({ contextMenu: { ariaLabel } })`.
 
 ## 1.3.0, 2026-12-28
 

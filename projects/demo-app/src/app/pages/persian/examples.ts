@@ -1,11 +1,19 @@
 import type { Example } from '../../shared/component-page';
 import { ChecksExample } from './examples/checks';
 import { KeyboardExample } from './examples/keyboard';
+import { SetupExample } from './examples/setup';
 import { TextsExample } from './examples/texts';
 import { WordsExample } from './examples/words';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
+  {
+    id: 'setup',
+    title: 'All components in Persian',
+    text: 'providePersian() in app.config.ts sets the direction, the locale, the Jalali calendar and the texts of all components, also those for screen readers. bsPersianConfig() gives the same settings for a part of an app, as here.',
+    component: SetupExample,
+    source: SOURCES['setup'],
+  },
   {
     id: 'checks',
     title: 'Is that number right?',

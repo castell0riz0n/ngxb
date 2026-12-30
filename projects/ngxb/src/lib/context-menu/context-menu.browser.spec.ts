@@ -164,6 +164,9 @@ describe('context menu', () => {
   it('asks for its items once, also when an action takes away what they are about', async () => {
     const rows = signal([{ id: 7, name: 'Budget' }]);
     const seen: number[] = [];
+    TestBed.configureTestingModule({
+      providers: [provideBsConfig({ contextMenu: { ariaLabel: 'Of the row' } })],
+    });
     const service = TestBed.inject(BsContextMenuService);
     const page = await Page.open(Host);
     const remove = (id: number): BsContextMenuItem<number>[] => {
@@ -174,6 +177,7 @@ describe('context menu', () => {
     };
     service.open({ target: el('#items'), clientX: 20, clientY: 20 }, remove, 7);
     await page.settle();
+    expect(el('[role=menu]').ariaLabel).toBe('Of the row');
     itemWith('Delete Budget').click();
     await page.settle();
     expect(rows()).toEqual([]);

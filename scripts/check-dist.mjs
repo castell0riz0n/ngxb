@@ -39,6 +39,16 @@ if (bad.length) {
   console.error(`Forbidden import in:\n${bad.join('\n')}`);
   process.exit(1);
 }
+// The test of the Persian texts compares them with the settings of all components.
+const known = readFileSync('projects/ngxb/testing/all-settings.ts', 'utf8');
+const unknown = files
+  .filter((file) => /declare module ['"]@whiteink\/ngxb['"]/.test(readFileSync(file, 'utf8')))
+  .map((file) => basename(file, '.d.ts').replace('whiteink-ngxb-', '@whiteink/ngxb/'))
+  .filter((id) => !known.includes(`'${id}'`));
+if (unknown.length) {
+  console.error(`Add to projects/ngxb/testing/all-settings.ts: ${unknown.join(', ')}`);
+  process.exit(1);
+}
 // Who only wants the arrow keys in a table does not get the datepicker, too.
 const grid = readFileSync(`${DIST}/fesm2022/whiteink-ngxb-grid.mjs`, 'utf8');
 if (/@whiteink\/ngxb\/(?:table|datepicker)/.test(grid)) {

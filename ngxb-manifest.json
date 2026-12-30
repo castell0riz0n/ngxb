@@ -3067,7 +3067,7 @@
             {
               "name": "bsContextMenuLabel",
               "type": "string | undefined",
-              "description": "The name for screen readers.",
+              "description": "The name for screen readers. The default is in provideBsConfig({ contextMenu: { ariaLabel } }).",
               "default": "'Context menu'"
             },
             {
@@ -3108,7 +3108,7 @@
         {
           "name": "BsContextMenuConfig",
           "kind": "interface",
-          "code": "interface BsContextMenuConfig {\n    /** Classes to add to the menu and to its submenus. */\n    panelClass?: string;\n    /** Classes to add to every item that is not from a template. */\n    itemClass?: string;\n}"
+          "code": "interface BsContextMenuConfig {\n    /** Classes to add to the menu and to its submenus. */\n    panelClass?: string;\n    /** Classes to add to every item that is not from a template. */\n    itemClass?: string;\n    /** The name of a menu that has none of its own. Default `'Context menu'`. */\n    ariaLabel?: string;\n}"
         },
         {
           "name": "BsContextMenuItem",
@@ -3119,7 +3119,7 @@
         {
           "name": "BsContextMenuOptions",
           "kind": "interface",
-          "code": "interface BsContextMenuOptions extends BsContextMenuConfig {\n    /** Default `'Context menu'`. */\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
+          "code": "interface BsContextMenuOptions extends BsContextMenuConfig {\n    ariaLabel?: string;\n    /** Default `'auto'`, as for menus. */\n    sheetOnMobile?: BsSheetOnMobile;\n}"
         },
         {
           "name": "BsContextMenuRef",
@@ -3178,7 +3178,7 @@
               "bsContextMenuLabel",
               "string",
               "'Context menu'",
-              "The name for screen readers."
+              "The name for screen readers. The default is in provideBsConfig({ contextMenu: { ariaLabel } })."
             ],
             [
               "sheetOnMobile",
@@ -14451,7 +14451,7 @@
     {
       "name": "persian",
       "import": "@whiteink/ngxb/persian",
-      "description": "Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran",
+      "description": "`providePersian()` with the texts of all components, Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran",
       "exports": [
         {
           "name": "BsPersianText",
@@ -14562,6 +14562,12 @@
           "code": "function bsNumberToPersianWords(value: null | number | undefined, { ordinal }?: BsPersianWordsOptions): string;"
         },
         {
+          "name": "bsPersianConfig",
+          "kind": "function",
+          "description": "Settings in Persian: from right to left, the locale `fa`, the Jalali calendar, and the texts of all components, with your own settings over them. For `provideBsScopedConfig`, where only a part of the app is in Persian. The locale also writes the numbers in the texts: `fa-u-nu-latn` has 0 to 9.",
+          "code": "function bsPersianConfig(config?: BsConfig): BsConfig;"
+        },
+        {
           "name": "bsPersianSearchKey",
           "kind": "function",
           "description": "The same for all texts that people take for the same, whatever letters, marks, half-spaces and digits they are written with. To search and compare, not to show or to store in place of the text.",
@@ -14616,6 +14622,12 @@
           "code": "const bsIsIranPostalCode: (text: string) => boolean;"
         },
         {
+          "name": "providePersian",
+          "kind": "const",
+          "description": "Sets up an app in Persian, in place of `provideBsConfig`. Takes the same settings.",
+          "code": "const providePersian: (config?: BsConfig) => EnvironmentProviders;"
+        },
+        {
           "name": "BsPersianTextOptions",
           "kind": "interface",
           "code": "interface BsPersianTextOptions {\n    /** `latn` for 0 to 9, `arabext` for ۰ to ۹. Without it, digits stay as they are. */\n    digits?: 'arabext' | 'latn';\n}"
@@ -14627,6 +14639,27 @@
         }
       ],
       "docs": [
+        {
+          "title": "Setup",
+          "text": "Both take what provideBsConfig takes, and your own settings count more. Two of these providers side by side do not add up: the last one counts.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "providePersian(config?)",
+              "EnvironmentProviders",
+              "In place of provideBsConfig: from right to left, the locale fa, the Jalali calendar and the texts of all components."
+            ],
+            [
+              "bsPersianConfig(config?)",
+              "BsConfig",
+              "The same as settings, for provideBsScopedConfig in a part of an app. { locale: \"fa-u-nu-latn\" } writes the digits 0 to 9."
+            ]
+          ]
+        },
         {
           "title": "Texts",
           "text": "Store what bsNormalizePersian gives, and search with bsPersianSearchKey.",
@@ -14854,6 +14887,12 @@
         }
       ],
       "examples": [
+        {
+          "id": "setup",
+          "title": "All components in Persian",
+          "text": "providePersian() in app.config.ts sets the direction, the locale, the Jalali calendar and the texts of all components, also those for screen readers. bsPersianConfig() gives the same settings for a part of an app, as here.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { provideBsScopedConfig } from '@whiteink/ngxb';\nimport { BsCombobox } from '@whiteink/ngxb/combobox';\nimport { BsInputDatepicker } from '@whiteink/ngxb/datepicker';\nimport { BsFileUpload } from '@whiteink/ngxb/file-upload';\nimport { BsPagination } from '@whiteink/ngxb/pagination';\nimport { bsPersianConfig } from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-setup-example',\n  imports: [BsCombobox, BsFileUpload, BsInputDatepicker, BsPagination],\n  // This page is in English. An app in Persian has providePersian() in its app.config.ts instead.\n  providers: [provideBsScopedConfig(bsPersianConfig())],\n  template: `\n    <div class=\"d-flex flex-column gap-3\" dir=\"rtl\" lang=\"fa\">\n      <div>\n        <label class=\"form-label\" for=\"setup-date\">تاریخ سفر</label>\n        <input class=\"form-control\" id=\"setup-date\" bsDatepicker [(value)]=\"date\" />\n      </div>\n      <div>\n        <label class=\"form-label\" for=\"setup-cities\">شهرها</label>\n        <bs-combobox\n          inputId=\"setup-cities\"\n          clearable\n          multiple\n          selectAll\n          [options]=\"cities\"\n          [(value)]=\"chosen\"\n        />\n      </div>\n      <bs-file-upload aria-label=\"مدارک\" multiple [maxFiles]=\"3\" />\n      <bs-pagination summary [pageSizeOptions]=\"[10, 25]\" [total]=\"248\" [(page)]=\"page\" />\n    </div>\n  `,\n})\nexport class SetupExample {\n  protected readonly cities = ['اصفهان', 'تبریز', 'شیراز', 'مشهد', 'یزد'];\n  protected readonly chosen = signal<string[]>(['شیراز']);\n  protected readonly date = signal(null);\n  protected readonly page = signal(3);\n}\n"
+        },
         {
           "id": "checks",
           "title": "Is that number right?",

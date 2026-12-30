@@ -109,17 +109,26 @@ function addSettings(name: string, root: string, options: Options): Rule {
     calendar && `datepicker: { calendar: ${calendar} }`,
   ].filter(Boolean);
   if (!settings.length) return noop();
+  // It sets the three of them, and the texts of the components.
+  const isPersian =
+    options.direction === 'rtl' &&
+    options.calendar === 'jalali' &&
+    /^fa\b/.test(options.locale ?? '');
   return (tree, { logger }) => {
     const existing = filesIn(tree, root, /\.ts$/).find((path) =>
-      /\bprovideBsConfig\(/.test(tree.readText(path)),
+      /\bprovide(BsConfig|Persian)\(/.test(tree.readText(path)),
     );
     if (existing) {
       logger.info(
-        `${existing} has provideBsConfig already and stays as it is. You asked for: { ${settings.join(', ')} }`,
+        `${existing} has settings already and stays as it is. You asked for: { ${settings.join(', ')} }`,
       );
       return;
     }
     return addRootProvider(name, ({ code, external }) => {
+      if (isPersian) {
+        const persian = external('providePersian', '@whiteink/ngxb/persian');
+        return code`${persian}(${options.locale === 'fa' ? '' : `{ ${settings[1]} }`})`;
+      }
       const provide = external('provideBsConfig', '@whiteink/ngxb');
       const others = settings.filter((setting) => !String(setting).startsWith('datepicker'));
       if (!calendar) return code`${provide}({ ${others.join(', ')} })`;
