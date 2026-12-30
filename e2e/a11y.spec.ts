@@ -24,6 +24,8 @@ for (const theme of ['light', 'dark'] as const) {
   for (const address of PAGES) {
     test(`/${address} has no serious problem, ${theme}`, async ({ page, open }) => {
       await open(`/${address}`, theme);
+      // Not the grey boxes that are there until a dashboard has its layout.
+      await expect(page.locator('bs-dashboard bs-skeleton')).toHaveCount(0);
       // On a wide screen the page scrolls in a box, and axe looks only at what can be seen of it.
       const height = await page.evaluate(() => {
         const inner = document.querySelector('.page')?.scrollHeight ?? 0;
