@@ -291,7 +291,7 @@ export class BsDashboard implements Stage, OnDestroy {
 
   protected toggle(): void {
     if (this.service.isLoading() || this.service.loadFailed()) return;
-    if (this.editable() && !this.autoSave()) void this.service.save();
+    if (this.editable() && !this.autoSave() && this.service.hasChanges) void this.service.save();
     this.editable.update((editable) => !editable);
   }
 

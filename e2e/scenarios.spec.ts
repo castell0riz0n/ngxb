@@ -217,6 +217,16 @@ test('a dashboard is kept when the page loads again', async ({ page, open }) => 
   await expect(page.locator('[aria-label="Move Fees"]')).toHaveCount(0);
 });
 
+test('a chart does not make its widget taller on a phone', async ({ page, open }) => {
+  test.skip(!isMobile(), 'Only where widgets stand in one column.');
+  for (const address of ['/dashboard', '/school/desk']) {
+    await open(address);
+    await expect(page.locator('bs-dashboard-widget bs-sparkline').first()).toBeVisible();
+    const { top, bottom } = await boxOf(page, 'bs-dashboard-widget:has(bs-sparkline)');
+    expect(bottom - top, address).toBeLessThan(260);
+  }
+});
+
 test('the actions of a floating button stay in the window', async ({ page, open }) => {
   await open('/fab');
   const example = page.locator('app-menu-example');

@@ -8,9 +8,9 @@ import {
   BsDashboardWidget,
   provideBsDashboardWidgets,
 } from '@whiteink/ngxb/dashboard';
-import { BsGrid, BsGridCell, BsGridRow } from '@whiteink/ngxb/grid';
 import { BsNumberFormatPipe } from '@whiteink/ngxb/pipes';
 import { BsSparkline } from '@whiteink/ngxb/sparkline';
+import { BsCell, BsColumn, BsDataGrid } from '@whiteink/ngxb/table';
 
 /** Stands in for a server: slow, and out of order when you want that. */
 @Service()
@@ -68,7 +68,9 @@ class Server implements BsDashboardPersistenceAdapter {
     bs-sparkline {
       flex: 1;
       inline-size: 100%;
-      min-block-size: 0;
+      min-block-size: 2.5rem;
+      /* It fills the widget, and does not make it taller on a phone. */
+      contain: size;
     }
   `,
 })
@@ -240,28 +242,23 @@ class SalesSettings {
 
 @Component({
   selector: 'app-latest-orders',
-  imports: [BsGrid, BsGridCell, BsGridRow, BsNumberFormatPipe],
+  imports: [BsCell, BsColumn, BsDataGrid, BsNumberFormatPipe],
   template: `
-    <table bsGrid class="align-middle mb-0" aria-label="Latest orders">
-      <thead>
-        <tr bsGridRow>
-          <th bsGridCell scope="col">Order</th>
-          <th bsGridCell scope="col">Tea</th>
-          <th bsGridCell scope="col" class="text-end">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (order of orders; track order.id) {
-          <tr bsGridRow>
-            <th bsGridCell scope="row">{{ order.id }}</th>
-            <td bsGridCell>{{ order.tea }}</td>
-            <td bsGridCell class="text-end font-tabular-nums">
-              {{ order.total | bsNumber: euros }}
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <bs-data-grid
+      aria-label="Latest orders"
+      density="compact"
+      [data]="orders"
+      [rowId]="byId"
+      [paginate]="false"
+    >
+      <ng-container bsColumn="id" header="Order" sortable />
+      <ng-container bsColumn="tea" header="Tea" sortable />
+      <ng-container bsColumn="total" header="Total" type="number" sortable>
+        <ng-template [bsCell]="orders" let-order>
+          {{ order.total | bsNumber: euros }}
+        </ng-template>
+      </ng-container>
+    </bs-data-grid>
   `,
 })
 class LatestOrders {
@@ -273,6 +270,7 @@ class LatestOrders {
     { id: 'T-1281', tea: 'Rooibos, 250 g', total: 9.75 },
     { id: 'T-1280', tea: 'Oolong, 100 g', total: 21 },
   ];
+  protected readonly byId = (order: { id: string }) => order.id;
 }
 
 @Component({

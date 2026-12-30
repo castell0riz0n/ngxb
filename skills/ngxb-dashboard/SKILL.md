@@ -146,5 +146,6 @@ export class Board {
 - Its own width counts, not that of the window. Below 768 pixels, widgets stand one above the other, as tall as what is in them, and people order them with buttons. That order is saved beside the grid, which stays as it was.
 - A widget in a template lives on while it is hidden. Do not let it ask a server again and again. One of the registry is gone.
 - A chart that has to be drawn anew hears it with a `ResizeObserver`, which also works on a phone, or `(widgetResize)` of the dashboard.
+- On a phone a widget is at least as tall as its `rows`, and grows with what is in it. A chart that fills its widget needs `contain: size` and a `min-block-size`, or its own proportions make the widget very tall.
 - Do not write your own handles for the keyboard: the arrow keys move a widget from its handle, Shift and the arrow keys resize it, and the menu has buttons for both.
 - Texts, also those that are read out, are in `provideBsConfig({ dashboard: { labels } })`.

@@ -410,6 +410,8 @@ export class BsDashboardService {
   /** What the server has, as far as we know. */
   private kept?: BsDashboardLayout;
   private isReset = false;
+  /** Whether anything has changed since it was loaded or saved. @internal */
+  hasChanges = false;
   /** Goes up with each loading. What began before it does not count any more. */
   private run = 0;
   private timer?: ReturnType<typeof setTimeout>;
@@ -430,6 +432,7 @@ export class BsDashboardService {
     this.forgetSteps();
     this.kept = undefined;
     this.target = {};
+    this.hasChanges = false;
     this.isReset = false;
     this.state.set(null);
     this.view()?.layout.set(undefined);
@@ -450,6 +453,7 @@ export class BsDashboardService {
   }
 
   private schedule(): void {
+    this.hasChanges = true;
     const view = this.view();
     this.target = { adapter: view?.adapter(), id: view?.dashboardId() };
     if (!view?.autoSave()) return;
@@ -469,6 +473,7 @@ export class BsDashboardService {
     const view = this.view();
     if (!view || this.loading() || this.failed()) return Promise.resolve();
     const { adapter = view.adapter(), id = view.dashboardId() } = this.target;
+    this.hasChanges = false;
     const source = this.layout();
     const layout = { ...source, updatedAt: new Date().toISOString() };
     this.next = { adapter, id, layout, source, isReset: this.isReset, run: this.run };
@@ -508,10 +513,12 @@ export class BsDashboardService {
         this.savedTimer = setTimeout(() => this.saving.set('idle'), SAVED);
         continue;
       }
+      this.hasChanges = true;
       this.view()?.onError(error);
       if (!this.view()?.rollbackOnError() || !this.kept) continue;
       clearTimeout(this.timer);
       this.timer = undefined;
+      this.hasChanges = false;
       this.forgetSteps();
       this.show(this.kept);
     }

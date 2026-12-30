@@ -517,6 +517,8 @@ describe('bs-dashboard', () => {
     text.style.blockSize = '500px';
     body('c').append(text);
     await vi.waitFor(() => expect(body('c').tabIndex).toBe(0));
+    expect(body('c').role).toBe('region');
+    expect(body('c').ariaLabel).toBeTruthy();
     await expectAccessible();
     text.remove();
     await vi.waitFor(() => expect(body('c').hasAttribute('tabindex')).toBe(false));
@@ -630,6 +632,10 @@ describe('bs-dashboard', () => {
     await page.press('{ArrowUp}{ArrowRight}');
     await new Promise((resolve) => setTimeout(resolve, 80));
     expect(page.host.saves).toEqual([]);
+    await page.click(button('Done'));
+    expect(page.host.saves.length).toBe(1);
+    // Nothing is new after that.
+    await page.click(button('Customize'));
     await page.click(button('Done'));
     expect(page.host.saves.length).toBe(1);
   });

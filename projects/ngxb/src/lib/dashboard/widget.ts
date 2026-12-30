@@ -288,7 +288,14 @@ export class BsDashboardWidgetHeader {
         <ng-content select="[bsDashboardWidgetActions]" />
       </bs-dashboard-widget-header>
     }
-    <div #body class="body" [class.closed]="isClosed()" [attr.tabindex]="needsFocus() ? 0 : null">
+    <div
+      #body
+      class="body"
+      [class.closed]="isClosed()"
+      [attr.tabindex]="needsFocus() ? 0 : null"
+      [attr.role]="needsFocus() ? 'region' : null"
+      [attr.aria-label]="needsFocus() ? heading() : null"
+    >
       <ng-content />
       @if (def(); as def) {
         <ng-container [ngComponentOutlet]="def.component" />

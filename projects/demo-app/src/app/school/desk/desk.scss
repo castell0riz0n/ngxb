@@ -15,7 +15,9 @@ td span {
 bs-sparkline {
   flex: 1;
   inline-size: 100%;
-  min-block-size: 0;
+  min-block-size: 2.5rem;
+  // It fills the widget, and does not make it taller on a phone.
+  contain: size;
 }
 
 .people {

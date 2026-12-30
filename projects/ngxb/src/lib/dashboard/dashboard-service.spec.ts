@@ -253,6 +253,21 @@ describe('BsDashboardService', () => {
     expect(service.saveState()).toBe('idle');
   });
 
+  it('knows whether something still has to be saved', async () => {
+    const server = new Server();
+    const { service } = open(server, { autoSave: signal(false) });
+    await service.reload();
+    expect(service.hasChanges).toBe(false);
+    service.moveWidget('chart', 2, 2);
+    expect(service.hasChanges).toBe(true);
+    server.isBroken = true;
+    await service.save();
+    expect(service.hasChanges).toBe(true);
+    server.isBroken = false;
+    await service.save();
+    expect(service.hasChanges).toBe(false);
+  });
+
   it('waits for save() without autoSave', async () => {
     const server = new Server();
     const { service } = open(server, { autoSave: signal(false) });

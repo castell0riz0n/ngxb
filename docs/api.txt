@@ -1605,6 +1605,7 @@ export declare class BsDashboardService {
     undo(): void;
     redo(): void;
     reset(): void;
+    hasChanges: boolean;
     reload(): Promise<void>;
     flush(): void;
     save(): Promise<void>;
