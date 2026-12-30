@@ -7,7 +7,7 @@ import { BsNetworkService } from '@whiteink/ngxb/services';
     @if (network.isOnline()) {
       <span class="badge theme-success">Online</span>
     } @else {
-      <span class="badge theme-danger">Offline</span>
+      <span class="badge badge-subtle fg-body theme-danger">Offline</span>
     }
     <p class="mt-3 mb-0">
       @if (network.effectiveType(); as type) {

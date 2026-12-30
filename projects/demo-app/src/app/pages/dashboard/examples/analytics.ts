@@ -43,7 +43,10 @@ class Server implements BsDashboardPersistenceAdapter {
   template: `
     <div class="d-flex flex-wrap align-items-center gap-2">
       <strong class="font-tabular-nums">{{ kpi().value | bsNumber: kpi().format }}</strong>
-      <span class="badge" [class]="kpi().isGood ? 'theme-success' : 'theme-danger'">
+      <span
+        class="badge badge-subtle fg-body"
+        [class]="kpi().isGood ? 'theme-success' : 'theme-danger'"
+      >
         <i
           [class]="kpi().change < 0 ? 'bi bi-arrow-down' : 'bi bi-arrow-up'"
           aria-hidden="true"

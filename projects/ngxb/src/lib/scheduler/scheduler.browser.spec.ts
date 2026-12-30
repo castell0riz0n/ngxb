@@ -511,6 +511,9 @@ describe('scheduler', () => {
   });
 
   it('takes a toolbar, more in the days, a second calendar and colours of the app', async () => {
+    // The days that it looks at must not be today.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 29, 12) });
+    onTestFinished(() => void vi.useRealTimers());
     const page = await Page.open(SlotsHost);
     const day = (date: number) => cellOf(date).textContent!.replace(/\s+/g, ' ').trim();
     expect(el('h2').textContent).toBe('December 2026');

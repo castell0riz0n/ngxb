@@ -225,6 +225,24 @@
         />
       </div>
       <div>
+        <label class="form-label" for="sheba">Sheba for money back, if your bank is in Iran</label>
+        <input
+          class="form-control"
+          id="sheba"
+          dir="ltr"
+          autocomplete="off"
+          bsPersianText
+          digits="latn"
+          aria-describedby="sheba-help sheba-error"
+          [class.is-invalid]="problem(fields.fees.sheba)"
+          [formField]="fields.fees.sheba"
+        />
+        <div class="invalid-feedback" id="sheba-error">{{ problem(fields.fees.sheba) }}</div>
+        <p class="form-text" id="sheba-help">
+          Such as <bdi dir="ltr">{{ exampleSheba | bsBankNumber }}</bdi>, which is no real one.
+        </p>
+      </div>
+      <div>
         <label class="form-label" for="papers">Last report, up to 5 MB</label>
         <bs-file-upload
           inputId="papers"

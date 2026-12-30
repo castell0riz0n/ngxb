@@ -7,7 +7,7 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
-import { ɵinjectLocale, ɵlisten, ɵtoPlainDigits } from '@whiteink/ngxb';
+import { ɵcleanField, ɵinjectLocale, ɵlisten, ɵtoPlainDigits } from '@whiteink/ngxb';
 
 /**
  * Moves the focus here when the element comes onto the page, or when the condition becomes true.
@@ -84,20 +84,7 @@ export class BsNumericOnly {
 
   constructor() {
     const field = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-    const clean = (event: Event) => {
-      // Some keyboards still work on the text.
-      if ((event as InputEvent).isComposing) return;
-      const { value, selectionStart } = field;
-      const text = this.clean(value);
-      if (text === value) return;
-      const caret = this.clean(value.slice(0, selectionStart ?? value.length)).length;
-      field.value = text;
-      if (field.ownerDocument.activeElement === field) field.setSelectionRange(caret, caret);
-      if (event.type === 'compositionend') tell(field);
-    };
-    // Before the forms hear of it.
-    field.addEventListener('input', clean, true);
-    field.addEventListener('compositionend', clean, true);
+    ɵcleanField(field, (text) => this.clean(text));
   }
 
   protected keyboard(): string | null {

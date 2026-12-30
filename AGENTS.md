@@ -29,6 +29,7 @@ Read the one that fits before you use the library in an app or an example.
 - [ngxb-scheduler](skills/ngxb-scheduler/SKILL.md): the scheduler, the timeline, context menus and themes
 - [ngxb-feedback](skills/ngxb-feedback/SKILL.md): spinners, progress, skeletons, empty states, confirm, copy, rating
 - [ngxb-services](skills/ngxb-services/SKILL.md): services for storage, theme, shortcuts, downloads and more, and dates between zones and calendars
+- [ngxb-persian](skills/ngxb-persian/SKILL.md): Persian texts, and checks of numbers of Iran
 - [ngxb-pipes-directives](skills/ngxb-pipes-directives/SKILL.md): pipes, and small directives such as click outside and long press
 
 ## Rules

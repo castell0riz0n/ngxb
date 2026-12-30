@@ -157,7 +157,7 @@ describe('Shell in a browser', () => {
       const list = el('nav[aria-label=Services]');
       const links = [...list.querySelectorAll('ul a')].map((it) => it.getAttribute('href'));
       expect(links).toEqual(
-        ['', '/datetime', '/pipes', '/directives'].map((it) => `/services${it}`),
+        ['', '/datetime', '/pipes', '/directives', '/persian'].map((it) => `/services${it}`),
       );
       const current = [...list.querySelectorAll('[aria-current=page]')];
       expect(current.map((it) => it.getAttribute('href'))).toEqual([path]);

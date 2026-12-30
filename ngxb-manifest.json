@@ -5226,7 +5226,7 @@
           "id": "analytics",
           "title": "Everything together: a tea shop",
           "text": "Press Customize, then drag, resize, add and remove widgets, change the period of the sales, undo it with Ctrl or Cmd and Z, or go back to the first layout. Each change is saved by itself on a slow server. When that is out of order, nothing is lost: people can try again.",
-          "source": "import { Component, computed, inject, Service, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport {\n  BsDashboard,\n  BsDashboardLayout,\n  BsDashboardPersistenceAdapter,\n  BsDashboardWidget,\n  provideBsDashboardWidgets,\n} from '@whiteink/ngxb/dashboard';\nimport { BsNumberFormatPipe } from '@whiteink/ngxb/pipes';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\nimport { BsCell, BsColumn, BsDataGrid } from '@whiteink/ngxb/table';\n\n/** Stands in for a server: slow, and out of order when you want that. */\n@Service()\nclass Server implements BsDashboardPersistenceAdapter {\n  readonly isBroken = signal(false);\n  readonly saves = signal(0);\n  private readonly kept = new Map<string, string>();\n\n  async load(id: string): Promise<BsDashboardLayout | null> {\n    await this.answer();\n    return JSON.parse(this.kept.get(id) ?? 'null');\n  }\n\n  async save(id: string, layout: BsDashboardLayout): Promise<void> {\n    await this.answer();\n    this.kept.set(id, JSON.stringify(layout));\n    this.saves.update((count) => count + 1);\n  }\n\n  private async answer(): Promise<void> {\n    await new Promise((resolve) => setTimeout(resolve, 700));\n    if (this.isBroken()) throw new Error('The server is out of order.');\n  }\n}\n\n/** One number, how it changed, and how it went on. One component is all four of them. */\n@Component({\n  selector: 'app-kpi',\n  imports: [BsNumberFormatPipe, BsSparkline],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-2\">\n      <strong class=\"font-tabular-nums\">{{ kpi().value | bsNumber: kpi().format }}</strong>\n      <span class=\"badge\" [class]=\"kpi().isGood ? 'theme-success' : 'theme-danger'\">\n        <i\n          [class]=\"kpi().change < 0 ? 'bi bi-arrow-down' : 'bi bi-arrow-up'\"\n          aria-hidden=\"true\"\n        ></i>\n        <bdi class=\"font-tabular-nums\" dir=\"ltr\">{{ kpi().change | bsNumber: percent }}</bdi>\n      </span>\n    </div>\n    <bs-sparkline aria-label=\"The last eight weeks\" [values]=\"kpi().weeks\" />\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      gap: 0.5rem;\n      min-block-size: 0;\n    }\n    strong {\n      font-size: 1.5rem;\n      line-height: 1.2;\n    }\n    bs-sparkline {\n      flex: 1;\n      inline-size: 100%;\n      min-block-size: 2.5rem;\n      /* It fills the widget, and does not make it taller on a phone. */\n      contain: size;\n    }\n  `,\n})\nclass Kpi {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly percent = { style: 'percent', signDisplay: 'exceptZero' } as const;\n  protected readonly kpi = computed(() => KPIS[this.widget.item().type!]);\n}\n\ninterface Numbers {\n  value: number;\n  change: number;\n  isGood: boolean;\n  weeks: number[];\n  format: Intl.NumberFormatOptions;\n}\nconst KPIS: Record<string, Numbers> = {\n  revenue: {\n    value: 48250,\n    change: 0.12,\n    isGood: true,\n    weeks: [31, 34, 33, 38, 37, 41, 43, 48],\n    format: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 },\n  },\n  orders: {\n    value: 1284,\n    change: 0.08,\n    isGood: true,\n    weeks: [9, 10, 9, 11, 11, 12, 11, 13],\n    format: {},\n  },\n  visitors: {\n    value: 32910,\n    change: -0.03,\n    isGood: false,\n    weeks: [30, 33, 35, 34, 36, 35, 34, 33],\n    format: {},\n  },\n  returns: {\n    value: 0.021,\n    change: -0.01,\n    isGood: true,\n    weeks: [4, 4, 3, 3, 3, 2, 2, 2],\n    format: { style: 'percent', maximumFractionDigits: 1 },\n  },\n};\n\nconst SALES: Record<string, { label: string; value: number }[]> = {\n  week: [5200, 6100, 5800, 7400, 8900, 9600, 5250].map((value, i) => ({\n    label: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],\n    value,\n  })),\n  year: [31, 28, 34, 36, 33, 39, 41, 38, 43, 47, 58, 72].map((value, i) => ({\n    label: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i],\n    value: value * 1000,\n  })),\n};\n\n/** Bars that fill the widget, however large people make it. */\n@Component({\n  selector: 'app-sales',\n  imports: [BsNumberFormatPipe],\n  template: `\n    <p>Tea sold, in euros, {{ period() === 'year' ? 'by month' : 'this week' }}</p>\n    <ul>\n      @for (bar of bars(); track bar.label) {\n        <li>\n          <span class=\"bar\" [style.block-size.%]=\"(100 * bar.value) / most()\">\n            <span class=\"font-tabular-nums\">{{ bar.value | bsNumber: short }}</span>\n          </span>\n          <span class=\"label\">{{ bar.label }}</span>\n        </li>\n      }\n    </ul>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      min-block-size: 0;\n    }\n    p {\n      margin-block-end: 0.5rem;\n      font-size: 0.875rem;\n      color: var(--bs-fg-2);\n    }\n    ul {\n      display: flex;\n      flex: 1;\n      gap: 2px;\n      min-block-size: 7rem;\n      padding: 1.25rem 0 0;\n      margin: 0;\n      list-style: none;\n    }\n    li {\n      display: grid;\n      flex: 1;\n      grid-template-rows: minmax(0, 1fr) auto;\n      align-items: end;\n      justify-items: center;\n      min-inline-size: 0;\n      font-size: 0.75rem;\n      color: var(--bs-fg-2);\n    }\n    .bar {\n      inline-size: 60%;\n      max-inline-size: 2.5rem;\n      background: var(--bs-primary-base);\n      border-radius: 4px 4px 0 0;\n    }\n    .bar span {\n      display: grid;\n      place-content: end center;\n      margin-block-start: -1.25rem;\n    }\n    li:hover {\n      font-weight: 600;\n      color: var(--bs-fg-body);\n    }\n    .label {\n      inline-size: 100%;\n      padding-block-start: 0.25rem;\n      text-align: center;\n      border-block-start: 1px solid var(--bs-border-color);\n    }\n  `,\n})\nclass Sales {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly short = { notation: 'compact' } as const;\n  protected readonly period = computed(() => String(this.widget.config()['period']));\n  protected readonly bars = computed(() => SALES[this.period()] ?? SALES['week']);\n  protected readonly most = computed(() => Math.max(...this.bars().map(({ value }) => value)));\n}\n\n/** In the drawer. What it changes is seen at once, and saved with the layout. */\n@Component({\n  selector: 'app-sales-settings',\n  imports: [FormsModule],\n  template: `\n    <label class=\"d-block mb-3\">\n      Name\n      <input\n        name=\"title\"\n        class=\"form-control\"\n        [ngModel]=\"widget.heading()\"\n        (ngModelChange)=\"widget.updateConfig({ title: $event || undefined })\"\n      />\n    </label>\n    <label class=\"d-block\">\n      Period\n      <select\n        name=\"period\"\n        class=\"form-control\"\n        [ngModel]=\"widget.config()['period']\"\n        (ngModelChange)=\"widget.updateConfig({ period: $event })\"\n      >\n        <option value=\"week\">This week</option>\n        <option value=\"year\">This year</option>\n      </select>\n    </label>\n  `,\n})\nclass SalesSettings {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\n@Component({\n  selector: 'app-latest-orders',\n  imports: [BsCell, BsColumn, BsDataGrid, BsNumberFormatPipe],\n  template: `\n    <bs-data-grid\n      aria-label=\"Latest orders\"\n      density=\"compact\"\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [paginate]=\"false\"\n    >\n      <ng-container bsColumn=\"id\" header=\"Order\" sortable />\n      <ng-container bsColumn=\"tea\" header=\"Tea\" sortable />\n      <ng-container bsColumn=\"total\" header=\"Total\" type=\"number\" sortable>\n        <ng-template [bsCell]=\"orders\" let-order>\n          {{ order.total | bsNumber: euros }}\n        </ng-template>\n      </ng-container>\n    </bs-data-grid>\n  `,\n})\nclass LatestOrders {\n  protected readonly euros = { style: 'currency', currency: 'EUR' } as const;\n  protected readonly orders = [\n    { id: 'T-1284', tea: 'Earl Grey, 250 g', total: 18.5 },\n    { id: 'T-1283', tea: 'Sencha, 100 g', total: 12 },\n    { id: 'T-1282', tea: 'Assam, 500 g', total: 27.9 },\n    { id: 'T-1281', tea: 'Rooibos, 250 g', total: 9.75 },\n    { id: 'T-1280', tea: 'Oolong, 100 g', total: 21 },\n  ];\n  protected readonly byId = (order: { id: string }) => order.id;\n}\n\n@Component({\n  selector: 'app-sale-ends',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      class=\"fs-2xl\"\n      aria-label=\"Until the winter sale ends\"\n      [duration]=\"{ hours: 5, minutes: 30 }\"\n    />\n    <p class=\"fg-2 mb-0\">Until the winter sale ends</p>\n  `,\n})\nclass SaleEnds {}\n\n@Component({\n  selector: 'app-activity',\n  template: `\n    <ul class=\"list-unstyled mb-0\">\n      @for (entry of entries; track entry.text) {\n        <li class=\"d-flex gap-2 mb-3\">\n          <i [class]=\"entry.icon\" aria-hidden=\"true\"></i>\n          <div>\n            {{ entry.text }}\n            <div class=\"fg-2 small\">{{ entry.time }}</div>\n          </div>\n        </li>\n      }\n    </ul>\n  `,\n})\nclass Activity {\n  protected readonly entries = [\n    { icon: 'bi bi-bag', text: 'Mina bought three teas', time: '2 minutes ago' },\n    { icon: 'bi bi-star', text: 'Tom gave the Sencha five stars', time: '14 minutes ago' },\n    { icon: 'bi bi-truck', text: '32 parcels left the shop', time: 'An hour ago' },\n    { icon: 'bi bi-box', text: 'New Assam has arrived', time: 'This morning' },\n  ];\n}\n\n@Component({\n  selector: 'app-notice',\n  template: `<p class=\"mb-0\">We count the stock on Friday, so no parcels leave after noon.</p>`,\n})\nclass Notice {}\n\n@Component({\n  selector: 'app-note',\n  imports: [FormsModule],\n  template: `\n    <textarea\n      name=\"text\"\n      class=\"form-control flex-fill\"\n      placeholder=\"Write something down\"\n      [attr.aria-label]=\"widget.heading()\"\n      [ngModel]=\"widget.config()['text']\"\n      (ngModelChange)=\"widget.updateConfig({ text: $event })\"\n    ></textarea>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n    }\n    textarea {\n      resize: none;\n    }\n  `,\n})\nclass Note {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\nconst LAYOUT: BsDashboardLayout = {\n  version: 1,\n  items: [\n    { id: 'notice', type: 'notice', x: 0, y: 0, cols: 12, rows: 1, locked: true },\n    { id: 'revenue', type: 'revenue', x: 0, y: 1, cols: 3, rows: 2 },\n    { id: 'orders', type: 'orders', x: 3, y: 1, cols: 3, rows: 2 },\n    { id: 'visitors', type: 'visitors', x: 6, y: 1, cols: 3, rows: 2 },\n    { id: 'returns', type: 'returns', x: 9, y: 1, cols: 3, rows: 2 },\n    { id: 'sales', type: 'sales', x: 0, y: 3, cols: 8, rows: 4, config: { period: 'week' } },\n    { id: 'sale', type: 'sale', x: 8, y: 3, cols: 4, rows: 2 },\n    { id: 'activity', type: 'activity', x: 8, y: 5, cols: 4, rows: 5 },\n    { id: 'latest', type: 'latest', x: 0, y: 7, cols: 8, rows: 3 },\n  ],\n};\n\nconst small = { component: Kpi, cols: 3, rows: 2, minCols: 2, minRows: 2 };\n\n@Component({\n  selector: 'app-analytics-example',\n  imports: [BsDashboard, FormsModule],\n  template: `\n    <bs-dashboard\n      dashboardId=\"tea-shop\"\n      showToolbar\n      [adapter]=\"server\"\n      [defaultLayout]=\"layout\"\n      [rollbackOnError]=\"goesBack()\"\n      [(editable)]=\"editable\"\n    >\n      <div bsDashboardActions class=\"d-flex flex-wrap gap-4 me-auto\">\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"editable\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"editable\"\n          /></span>\n          Edit\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"broken\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"server.isBroken\"\n          /></span>\n          The server is out of order\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"back\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"goesBack\"\n          /></span>\n          Go back when saving fails\n        </label>\n      </div>\n    </bs-dashboard>\n    <p class=\"mt-3 mb-0 fg-2\">Saves on the server: {{ server.saves() }}</p>\n  `,\n  providers: [\n    provideBsDashboardWidgets({\n      revenue: { ...small, title: 'Revenue', icon: 'bi bi-cash-coin' },\n      orders: { ...small, title: 'Orders', icon: 'bi bi-bag' },\n      visitors: { ...small, title: 'Visitors', icon: 'bi bi-people' },\n      returns: { ...small, title: 'Sent back', icon: 'bi bi-arrow-return-left' },\n      sales: {\n        component: Sales,\n        settings: SalesSettings,\n        title: 'Sales',\n        icon: 'bi bi-bar-chart',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        minRows: 3,\n        maximizable: true,\n        config: { period: 'week' },\n      },\n      latest: {\n        component: LatestOrders,\n        title: 'Latest orders',\n        icon: 'bi bi-table',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        maximizable: true,\n      },\n      activity: { component: Activity, title: 'Activity', icon: 'bi bi-activity', rows: 4 },\n      sale: { component: SaleEnds, title: 'Winter sale', icon: 'bi bi-clock' },\n      notice: { component: Notice, title: 'From the office', icon: 'bi bi-megaphone' },\n      note: { component: Note, title: 'Note', icon: 'bi bi-sticky', cols: 3, multiple: true },\n    }),\n  ],\n})\nexport class AnalyticsExample {\n  protected readonly server = inject(Server);\n  protected readonly layout = LAYOUT;\n  protected readonly editable = signal(false);\n  protected readonly goesBack = signal(false);\n}\n"
+          "source": "import { Component, computed, inject, Service, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsCountdown } from '@whiteink/ngxb/countdown';\nimport {\n  BsDashboard,\n  BsDashboardLayout,\n  BsDashboardPersistenceAdapter,\n  BsDashboardWidget,\n  provideBsDashboardWidgets,\n} from '@whiteink/ngxb/dashboard';\nimport { BsNumberFormatPipe } from '@whiteink/ngxb/pipes';\nimport { BsSparkline } from '@whiteink/ngxb/sparkline';\nimport { BsCell, BsColumn, BsDataGrid } from '@whiteink/ngxb/table';\n\n/** Stands in for a server: slow, and out of order when you want that. */\n@Service()\nclass Server implements BsDashboardPersistenceAdapter {\n  readonly isBroken = signal(false);\n  readonly saves = signal(0);\n  private readonly kept = new Map<string, string>();\n\n  async load(id: string): Promise<BsDashboardLayout | null> {\n    await this.answer();\n    return JSON.parse(this.kept.get(id) ?? 'null');\n  }\n\n  async save(id: string, layout: BsDashboardLayout): Promise<void> {\n    await this.answer();\n    this.kept.set(id, JSON.stringify(layout));\n    this.saves.update((count) => count + 1);\n  }\n\n  private async answer(): Promise<void> {\n    await new Promise((resolve) => setTimeout(resolve, 700));\n    if (this.isBroken()) throw new Error('The server is out of order.');\n  }\n}\n\n/** One number, how it changed, and how it went on. One component is all four of them. */\n@Component({\n  selector: 'app-kpi',\n  imports: [BsNumberFormatPipe, BsSparkline],\n  template: `\n    <div class=\"d-flex flex-wrap align-items-center gap-2\">\n      <strong class=\"font-tabular-nums\">{{ kpi().value | bsNumber: kpi().format }}</strong>\n      <span\n        class=\"badge badge-subtle fg-body\"\n        [class]=\"kpi().isGood ? 'theme-success' : 'theme-danger'\"\n      >\n        <i\n          [class]=\"kpi().change < 0 ? 'bi bi-arrow-down' : 'bi bi-arrow-up'\"\n          aria-hidden=\"true\"\n        ></i>\n        <bdi class=\"font-tabular-nums\" dir=\"ltr\">{{ kpi().change | bsNumber: percent }}</bdi>\n      </span>\n    </div>\n    <bs-sparkline aria-label=\"The last eight weeks\" [values]=\"kpi().weeks\" />\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      gap: 0.5rem;\n      min-block-size: 0;\n    }\n    strong {\n      font-size: 1.5rem;\n      line-height: 1.2;\n    }\n    bs-sparkline {\n      flex: 1;\n      inline-size: 100%;\n      min-block-size: 2.5rem;\n      /* It fills the widget, and does not make it taller on a phone. */\n      contain: size;\n    }\n  `,\n})\nclass Kpi {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly percent = { style: 'percent', signDisplay: 'exceptZero' } as const;\n  protected readonly kpi = computed(() => KPIS[this.widget.item().type!]);\n}\n\ninterface Numbers {\n  value: number;\n  change: number;\n  isGood: boolean;\n  weeks: number[];\n  format: Intl.NumberFormatOptions;\n}\nconst KPIS: Record<string, Numbers> = {\n  revenue: {\n    value: 48250,\n    change: 0.12,\n    isGood: true,\n    weeks: [31, 34, 33, 38, 37, 41, 43, 48],\n    format: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 },\n  },\n  orders: {\n    value: 1284,\n    change: 0.08,\n    isGood: true,\n    weeks: [9, 10, 9, 11, 11, 12, 11, 13],\n    format: {},\n  },\n  visitors: {\n    value: 32910,\n    change: -0.03,\n    isGood: false,\n    weeks: [30, 33, 35, 34, 36, 35, 34, 33],\n    format: {},\n  },\n  returns: {\n    value: 0.021,\n    change: -0.01,\n    isGood: true,\n    weeks: [4, 4, 3, 3, 3, 2, 2, 2],\n    format: { style: 'percent', maximumFractionDigits: 1 },\n  },\n};\n\nconst SALES: Record<string, { label: string; value: number }[]> = {\n  week: [5200, 6100, 5800, 7400, 8900, 9600, 5250].map((value, i) => ({\n    label: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],\n    value,\n  })),\n  year: [31, 28, 34, 36, 33, 39, 41, 38, 43, 47, 58, 72].map((value, i) => ({\n    label: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i],\n    value: value * 1000,\n  })),\n};\n\n/** Bars that fill the widget, however large people make it. */\n@Component({\n  selector: 'app-sales',\n  imports: [BsNumberFormatPipe],\n  template: `\n    <p>Tea sold, in euros, {{ period() === 'year' ? 'by month' : 'this week' }}</p>\n    <ul>\n      @for (bar of bars(); track bar.label) {\n        <li>\n          <span class=\"bar\" [style.block-size.%]=\"(100 * bar.value) / most()\">\n            <span class=\"font-tabular-nums\">{{ bar.value | bsNumber: short }}</span>\n          </span>\n          <span class=\"label\">{{ bar.label }}</span>\n        </li>\n      }\n    </ul>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n      flex-direction: column;\n      min-block-size: 0;\n    }\n    p {\n      margin-block-end: 0.5rem;\n      font-size: 0.875rem;\n      color: var(--bs-fg-2);\n    }\n    ul {\n      display: flex;\n      flex: 1;\n      gap: 2px;\n      min-block-size: 7rem;\n      padding: 1.25rem 0 0;\n      margin: 0;\n      list-style: none;\n    }\n    li {\n      display: grid;\n      flex: 1;\n      grid-template-rows: minmax(0, 1fr) auto;\n      align-items: end;\n      justify-items: center;\n      min-inline-size: 0;\n      font-size: 0.75rem;\n      color: var(--bs-fg-2);\n    }\n    .bar {\n      inline-size: 60%;\n      max-inline-size: 2.5rem;\n      background: var(--bs-primary-base);\n      border-radius: 4px 4px 0 0;\n    }\n    .bar span {\n      display: grid;\n      place-content: end center;\n      margin-block-start: -1.25rem;\n    }\n    li:hover {\n      font-weight: 600;\n      color: var(--bs-fg-body);\n    }\n    .label {\n      inline-size: 100%;\n      padding-block-start: 0.25rem;\n      text-align: center;\n      border-block-start: 1px solid var(--bs-border-color);\n    }\n  `,\n})\nclass Sales {\n  private readonly widget = inject(BsDashboardWidget);\n  protected readonly short = { notation: 'compact' } as const;\n  protected readonly period = computed(() => String(this.widget.config()['period']));\n  protected readonly bars = computed(() => SALES[this.period()] ?? SALES['week']);\n  protected readonly most = computed(() => Math.max(...this.bars().map(({ value }) => value)));\n}\n\n/** In the drawer. What it changes is seen at once, and saved with the layout. */\n@Component({\n  selector: 'app-sales-settings',\n  imports: [FormsModule],\n  template: `\n    <label class=\"d-block mb-3\">\n      Name\n      <input\n        name=\"title\"\n        class=\"form-control\"\n        [ngModel]=\"widget.heading()\"\n        (ngModelChange)=\"widget.updateConfig({ title: $event || undefined })\"\n      />\n    </label>\n    <label class=\"d-block\">\n      Period\n      <select\n        name=\"period\"\n        class=\"form-control\"\n        [ngModel]=\"widget.config()['period']\"\n        (ngModelChange)=\"widget.updateConfig({ period: $event })\"\n      >\n        <option value=\"week\">This week</option>\n        <option value=\"year\">This year</option>\n      </select>\n    </label>\n  `,\n})\nclass SalesSettings {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\n@Component({\n  selector: 'app-latest-orders',\n  imports: [BsCell, BsColumn, BsDataGrid, BsNumberFormatPipe],\n  template: `\n    <bs-data-grid\n      aria-label=\"Latest orders\"\n      density=\"compact\"\n      [data]=\"orders\"\n      [rowId]=\"byId\"\n      [paginate]=\"false\"\n    >\n      <ng-container bsColumn=\"id\" header=\"Order\" sortable />\n      <ng-container bsColumn=\"tea\" header=\"Tea\" sortable />\n      <ng-container bsColumn=\"total\" header=\"Total\" type=\"number\" sortable>\n        <ng-template [bsCell]=\"orders\" let-order>\n          {{ order.total | bsNumber: euros }}\n        </ng-template>\n      </ng-container>\n    </bs-data-grid>\n  `,\n})\nclass LatestOrders {\n  protected readonly euros = { style: 'currency', currency: 'EUR' } as const;\n  protected readonly orders = [\n    { id: 'T-1284', tea: 'Earl Grey, 250 g', total: 18.5 },\n    { id: 'T-1283', tea: 'Sencha, 100 g', total: 12 },\n    { id: 'T-1282', tea: 'Assam, 500 g', total: 27.9 },\n    { id: 'T-1281', tea: 'Rooibos, 250 g', total: 9.75 },\n    { id: 'T-1280', tea: 'Oolong, 100 g', total: 21 },\n  ];\n  protected readonly byId = (order: { id: string }) => order.id;\n}\n\n@Component({\n  selector: 'app-sale-ends',\n  imports: [BsCountdown],\n  template: `\n    <bs-countdown\n      class=\"fs-2xl\"\n      aria-label=\"Until the winter sale ends\"\n      [duration]=\"{ hours: 5, minutes: 30 }\"\n    />\n    <p class=\"fg-2 mb-0\">Until the winter sale ends</p>\n  `,\n})\nclass SaleEnds {}\n\n@Component({\n  selector: 'app-activity',\n  template: `\n    <ul class=\"list-unstyled mb-0\">\n      @for (entry of entries; track entry.text) {\n        <li class=\"d-flex gap-2 mb-3\">\n          <i [class]=\"entry.icon\" aria-hidden=\"true\"></i>\n          <div>\n            {{ entry.text }}\n            <div class=\"fg-2 small\">{{ entry.time }}</div>\n          </div>\n        </li>\n      }\n    </ul>\n  `,\n})\nclass Activity {\n  protected readonly entries = [\n    { icon: 'bi bi-bag', text: 'Mina bought three teas', time: '2 minutes ago' },\n    { icon: 'bi bi-star', text: 'Tom gave the Sencha five stars', time: '14 minutes ago' },\n    { icon: 'bi bi-truck', text: '32 parcels left the shop', time: 'An hour ago' },\n    { icon: 'bi bi-box', text: 'New Assam has arrived', time: 'This morning' },\n  ];\n}\n\n@Component({\n  selector: 'app-notice',\n  template: `<p class=\"mb-0\">We count the stock on Friday, so no parcels leave after noon.</p>`,\n})\nclass Notice {}\n\n@Component({\n  selector: 'app-note',\n  imports: [FormsModule],\n  template: `\n    <textarea\n      name=\"text\"\n      class=\"form-control flex-fill\"\n      placeholder=\"Write something down\"\n      [attr.aria-label]=\"widget.heading()\"\n      [ngModel]=\"widget.config()['text']\"\n      (ngModelChange)=\"widget.updateConfig({ text: $event })\"\n    ></textarea>\n  `,\n  styles: `\n    :host {\n      display: flex;\n      flex: 1;\n    }\n    textarea {\n      resize: none;\n    }\n  `,\n})\nclass Note {\n  protected readonly widget = inject(BsDashboardWidget);\n}\n\nconst LAYOUT: BsDashboardLayout = {\n  version: 1,\n  items: [\n    { id: 'notice', type: 'notice', x: 0, y: 0, cols: 12, rows: 1, locked: true },\n    { id: 'revenue', type: 'revenue', x: 0, y: 1, cols: 3, rows: 2 },\n    { id: 'orders', type: 'orders', x: 3, y: 1, cols: 3, rows: 2 },\n    { id: 'visitors', type: 'visitors', x: 6, y: 1, cols: 3, rows: 2 },\n    { id: 'returns', type: 'returns', x: 9, y: 1, cols: 3, rows: 2 },\n    { id: 'sales', type: 'sales', x: 0, y: 3, cols: 8, rows: 4, config: { period: 'week' } },\n    { id: 'sale', type: 'sale', x: 8, y: 3, cols: 4, rows: 2 },\n    { id: 'activity', type: 'activity', x: 8, y: 5, cols: 4, rows: 5 },\n    { id: 'latest', type: 'latest', x: 0, y: 7, cols: 8, rows: 3 },\n  ],\n};\n\nconst small = { component: Kpi, cols: 3, rows: 2, minCols: 2, minRows: 2 };\n\n@Component({\n  selector: 'app-analytics-example',\n  imports: [BsDashboard, FormsModule],\n  template: `\n    <bs-dashboard\n      dashboardId=\"tea-shop\"\n      showToolbar\n      [adapter]=\"server\"\n      [defaultLayout]=\"layout\"\n      [rollbackOnError]=\"goesBack()\"\n      [(editable)]=\"editable\"\n    >\n      <div bsDashboardActions class=\"d-flex flex-wrap gap-4 me-auto\">\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"editable\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"editable\"\n          /></span>\n          Edit\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"broken\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"server.isBroken\"\n          /></span>\n          The server is out of order\n        </label>\n        <label class=\"d-flex align-items-center gap-2\">\n          <span class=\"switch\"\n            ><input name=\"back\" type=\"checkbox\" role=\"switch\" [(ngModel)]=\"goesBack\"\n          /></span>\n          Go back when saving fails\n        </label>\n      </div>\n    </bs-dashboard>\n    <p class=\"mt-3 mb-0 fg-2\">Saves on the server: {{ server.saves() }}</p>\n  `,\n  providers: [\n    provideBsDashboardWidgets({\n      revenue: { ...small, title: 'Revenue', icon: 'bi bi-cash-coin' },\n      orders: { ...small, title: 'Orders', icon: 'bi bi-bag' },\n      visitors: { ...small, title: 'Visitors', icon: 'bi bi-people' },\n      returns: { ...small, title: 'Sent back', icon: 'bi bi-arrow-return-left' },\n      sales: {\n        component: Sales,\n        settings: SalesSettings,\n        title: 'Sales',\n        icon: 'bi bi-bar-chart',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        minRows: 3,\n        maximizable: true,\n        config: { period: 'week' },\n      },\n      latest: {\n        component: LatestOrders,\n        title: 'Latest orders',\n        icon: 'bi bi-table',\n        cols: 6,\n        rows: 4,\n        minCols: 4,\n        maximizable: true,\n      },\n      activity: { component: Activity, title: 'Activity', icon: 'bi bi-activity', rows: 4 },\n      sale: { component: SaleEnds, title: 'Winter sale', icon: 'bi bi-clock' },\n      notice: { component: Notice, title: 'From the office', icon: 'bi bi-megaphone' },\n      note: { component: Note, title: 'Note', icon: 'bi bi-sticky', cols: 3, multiple: true },\n    }),\n  ],\n})\nexport class AnalyticsExample {\n  protected readonly server = inject(Server);\n  protected readonly layout = LAYOUT;\n  protected readonly editable = signal(false);\n  protected readonly goesBack = signal(false);\n}\n"
         },
         {
           "id": "inspector",
@@ -14449,6 +14449,438 @@
       ]
     },
     {
+      "name": "persian",
+      "import": "@whiteink/ngxb/persian",
+      "description": "Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran",
+      "exports": [
+        {
+          "name": "BsPersianText",
+          "kind": "directive",
+          "description": "Changes the letters that some keyboards write into the Persian ones, while people type or paste, and the digits if you want. Works with all kinds of forms, and with `bsNumericOnly`.",
+          "selector": "input[bsPersianText], textarea[bsPersianText]",
+          "inputs": [
+            {
+              "name": "digits",
+              "type": "\"arabext\" | \"latn\" | undefined",
+              "description": "`latn` for 0 to 9, `arabext` for ۰ to ۹. Without it, digits stay as they were typed."
+            }
+          ]
+        },
+        {
+          "name": "BsBankNumberPipe",
+          "kind": "pipe",
+          "description": "A bank card or a Sheba in groups of four. Put it into `<bdi dir=\"ltr\">`.",
+          "selector": "bsBankNumber",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | string | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsPersianWordsPipe",
+          "kind": "pipe",
+          "description": "A whole number in words, such as `{{ total | bsPersianWords }} تومان`.",
+          "selector": "bsPersianWords",
+          "members": [
+            {
+              "name": "transform",
+              "type": "(value: null | number | undefined, options?: BsPersianWordsOptions | undefined) => string"
+            }
+          ]
+        },
+        {
+          "name": "BsPersianValidators",
+          "kind": "class",
+          "description": "For reactive forms. An empty field is right, as `Validators.required` tells of that."
+        },
+        {
+          "name": "bsFakeBankCard",
+          "kind": "function",
+          "description": "A card that passes the check. It begins with six zeros, as no card of a bank does.",
+          "code": "function bsFakeBankCard(seed: number): string;"
+        },
+        {
+          "name": "bsFakeNationalId",
+          "kind": "function",
+          "description": "A national ID that passes the check, for tests and examples. The same `seed` gives the same one.",
+          "code": "function bsFakeNationalId(seed: number): string;"
+        },
+        {
+          "name": "bsFakeSheba",
+          "kind": "function",
+          "description": "A Sheba that passes the check, of the bank 000, which there is not.",
+          "code": "function bsFakeSheba(seed: number): string;"
+        },
+        {
+          "name": "bsFixHalfSpaces",
+          "kind": "function",
+          "description": "Joins می, نمی, ها, تر and ترین to their word with a half-space. It goes by the letters and not by the meaning, so it is sometimes wrong: offer it to people, and do not change what they type.",
+          "code": "function bsFixHalfSpaces(text: string): string;"
+        },
+        {
+          "name": "bsFixKeyboardLayout",
+          "kind": "function",
+          "description": "What a text would have been on the other keyboard, for people who forgot to switch: `sghl` is سلام. Ask them whether that is what they meant.",
+          "code": "function bsFixKeyboardLayout(text: string, to: 'en' | 'fa'): string;"
+        },
+        {
+          "name": "bsIsBankCard",
+          "kind": "function",
+          "description": "The 16 digits of a bank card.",
+          "code": "function bsIsBankCard(text: string): boolean;"
+        },
+        {
+          "name": "bsIsLegalId",
+          "kind": "function",
+          "description": "The national ID of a company or another legal entity, شناسه ملی.",
+          "code": "function bsIsLegalId(text: string): boolean;"
+        },
+        {
+          "name": "bsIsNationalId",
+          "kind": "function",
+          "description": "The national ID of a person, کد ملی. Like all of these, it takes digits of any script, and spaces and dashes between them. It tells whether a number can be right, not whether somebody has it.",
+          "code": "function bsIsNationalId(text: string): boolean;"
+        },
+        {
+          "name": "bsIsSheba",
+          "kind": "function",
+          "description": "The number of a bank account in Iran, شبا, with its `IR`.",
+          "code": "function bsIsSheba(text: string): boolean;"
+        },
+        {
+          "name": "bsNormalizePersian",
+          "kind": "function",
+          "description": "A text as it should be stored: with the Persian ی and ک in place of the Arabic ones, and without the line that makes words longer. Half-spaces stay.",
+          "code": "function bsNormalizePersian(text: string, { digits }?: BsPersianTextOptions): string;"
+        },
+        {
+          "name": "bsNumberToPersianWords",
+          "kind": "function",
+          "description": "A whole number in words, such as for a cheque. Nothing for any other, as it could not be exact.",
+          "code": "function bsNumberToPersianWords(value: null | number | undefined, { ordinal }?: BsPersianWordsOptions): string;"
+        },
+        {
+          "name": "bsPersianSearchKey",
+          "kind": "function",
+          "description": "The same for all texts that people take for the same, whatever letters, marks, half-spaces and digits they are written with. To search and compare, not to show or to store in place of the text.",
+          "code": "function bsPersianSearchKey(text: string): string;"
+        },
+        {
+          "name": "bsPersianSlug",
+          "kind": "function",
+          "description": "The part of an address that names a page. Persian letters stay, which browsers and search engines can read.",
+          "code": "function bsPersianSlug(text: string): string;"
+        },
+        {
+          "name": "bsPersianWordsToNumber",
+          "kind": "function",
+          "description": "Reads a whole number in words, also with digits in it, such as `۲۵ هزار`. `null` if it is none.",
+          "code": "function bsPersianWordsToNumber(text: string): null | number;"
+        },
+        {
+          "name": "bsToIranMobile",
+          "kind": "function",
+          "description": "Writes a mobile number in one way, to store or to call it: `09121234567`, or `+989121234567`.",
+          "code": "function bsToIranMobile(text: string, form?: 'e164' | 'national'): null | string;"
+        },
+        {
+          "name": "bsBidiIsolate",
+          "kind": "const",
+          "description": "Keeps a text together inside of one in the other direction, where there can be no `<bdi>`: in a `title`, an `aria-label` or a file. It adds two signs that nobody sees, so do not store it.",
+          "code": "const bsBidiIsolate: (text: string) => string;"
+        },
+        {
+          "name": "bsFormatBankNumber",
+          "kind": "const",
+          "description": "A bank card or a Sheba in groups of four. In a page from right to left, put it into `<bdi dir=\"ltr\">`, or the groups change places.",
+          "code": "const bsFormatBankNumber: (text: string) => string;"
+        },
+        {
+          "name": "bsIsIranLandline",
+          "kind": "const",
+          "description": "A telephone number that is no mobile one, with the code of its area.",
+          "code": "const bsIsIranLandline: (text: string) => boolean;"
+        },
+        {
+          "name": "bsIsIranMobile",
+          "kind": "const",
+          "description": "A mobile number of Iran, with 0, `+98`, `0098` or nothing before it.",
+          "code": "const bsIsIranMobile: (text: string) => boolean;"
+        },
+        {
+          "name": "bsIsIranPostalCode",
+          "kind": "const",
+          "description": "Ten digits. Whether there is such a place, only the post knows.",
+          "code": "const bsIsIranPostalCode: (text: string) => boolean;"
+        },
+        {
+          "name": "BsPersianTextOptions",
+          "kind": "interface",
+          "code": "interface BsPersianTextOptions {\n    /** `latn` for 0 to 9, `arabext` for ۰ to ۹. Without it, digits stay as they are. */\n    digits?: 'arabext' | 'latn';\n}"
+        },
+        {
+          "name": "BsPersianWordsOptions",
+          "kind": "interface",
+          "code": "interface BsPersianWordsOptions {\n    /** `بیست و سوم` in place of `بیست و سه`. */\n    ordinal?: boolean;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "Texts",
+          "text": "Store what bsNormalizePersian gives, and search with bsPersianSearchKey.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsNormalizePersian(text, { digits? })",
+              "string",
+              "Persian ی and ک in place of the Arabic ones. digits is latn or arabext; without it they stay."
+            ],
+            [
+              "bsPersianSearchKey(text)",
+              "string",
+              "The same for texts that differ only in letters, marks, half-spaces or digits."
+            ],
+            [
+              "bsFixHalfSpaces(text)",
+              "string",
+              "Joins می, نمی, ها, تر and ترین to their word. Sometimes wrong, so only offer it."
+            ],
+            [
+              "bsFixKeyboardLayout(text, to)",
+              "string",
+              "What it would have been on the other keyboard, the standard one or the old one of Windows. to is fa or en."
+            ],
+            [
+              "bsPersianSlug(text)",
+              "string",
+              "A part of an address, with Persian letters."
+            ],
+            [
+              "bsBidiIsolate(text)",
+              "string",
+              "Keeps its direction in a title, an aria-label or a file. In a page, use <bdi>."
+            ]
+          ]
+        },
+        {
+          "title": "Numbers in words",
+          "text": "Whole numbers, as far as JavaScript can count exactly.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsNumberToPersianWords(value, { ordinal? })",
+              "string",
+              "Empty for what is no whole number."
+            ],
+            [
+              "bsPersianWordsToNumber(text)",
+              "number | null",
+              "Also with digits in it, such as ۲۵ هزار."
+            ]
+          ]
+        },
+        {
+          "title": "Checks",
+          "text": "For Signal Forms and for a server. They take digits of any script, spaces and dashes.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsIsNationalId(text)",
+              "boolean",
+              "کد ملی, ten digits."
+            ],
+            [
+              "bsIsLegalId(text)",
+              "boolean",
+              "شناسه ملی of a company, eleven digits."
+            ],
+            [
+              "bsIsBankCard(text)",
+              "boolean",
+              "16 digits."
+            ],
+            [
+              "bsIsSheba(text)",
+              "boolean",
+              "IR and 24 digits."
+            ],
+            [
+              "bsIsIranMobile(text)",
+              "boolean",
+              "With 0, +98, 0098 or nothing before it."
+            ],
+            [
+              "bsIsIranLandline(text)",
+              "boolean",
+              "With the code of its area."
+            ],
+            [
+              "bsIsIranPostalCode(text)",
+              "boolean",
+              "Only that there are ten digits."
+            ],
+            [
+              "bsToIranMobile(text, form)",
+              "string | null",
+              "In one way, to store it: national or e164."
+            ],
+            [
+              "bsFormatBankNumber(text)",
+              "string",
+              "A card or a Sheba in groups of four. Put it into <bdi dir=\"ltr\">."
+            ]
+          ]
+        },
+        {
+          "title": "BsPersianValidators",
+          "text": "For reactive forms. An empty field is right.",
+          "columns": [
+            "Name",
+            "Error"
+          ],
+          "rows": [
+            [
+              "nationalId",
+              "bsNationalId"
+            ],
+            [
+              "legalId",
+              "bsLegalId"
+            ],
+            [
+              "bankCard",
+              "bsBankCard"
+            ],
+            [
+              "sheba",
+              "bsSheba"
+            ],
+            [
+              "mobile",
+              "bsIranMobile"
+            ],
+            [
+              "landline",
+              "bsIranLandline"
+            ],
+            [
+              "postalCode",
+              "bsIranPostalCode"
+            ]
+          ]
+        },
+        {
+          "title": "input[bsPersianText], textarea[bsPersianText]",
+          "text": "Changes the letters while people type or paste. Not for texts in Arabic.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "digits",
+              "'latn' | 'arabext'",
+              "",
+              "Without it, digits stay as they were typed."
+            ]
+          ]
+        },
+        {
+          "title": "Pipes",
+          "columns": [
+            "In a template",
+            "Gives"
+          ],
+          "rows": [
+            [
+              "12 | bsPersianWords",
+              "دوازده"
+            ],
+            [
+              "3 | bsPersianWords: { ordinal: true }",
+              "سوم"
+            ],
+            [
+              "card | bsBankNumber",
+              "6037 7016 8909 5443"
+            ],
+            [
+              "sheba | bsBankNumber",
+              "IR82 0540 1026 8002 0817 9090 02"
+            ]
+          ]
+        },
+        {
+          "title": "For tests",
+          "text": "They pass the checks, and the same seed gives the same one.",
+          "columns": [
+            "Function",
+            "Gives",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsFakeNationalId(seed)",
+              "string",
+              "Somebody may have it, so do not show it as a real one."
+            ],
+            [
+              "bsFakeBankCard(seed)",
+              "string",
+              "Begins with six zeros."
+            ],
+            [
+              "bsFakeSheba(seed)",
+              "string",
+              "Of the bank 000, which there is not."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "checks",
+          "title": "Is that number right?",
+          "text": "Digits of any script count, and spaces and dashes do not matter. A check finds typing mistakes. It cannot tell whether a number belongs to somebody. The numbers here are made up.",
+          "source": "import { Component } from '@angular/core';\nimport { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';\nimport {\n  bsFakeBankCard,\n  bsFakeNationalId,\n  bsFakeSheba,\n  BsPersianText,\n  BsPersianValidators,\n} from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-checks-example',\n  imports: [BsPersianText, ReactiveFormsModule],\n  template: `\n    <form class=\"d-grid gap-3\" novalidate [formGroup]=\"form\">\n      @for (field of fields; track field.name) {\n        <div>\n          <label class=\"form-label\" [for]=\"'checks-' + field.name\">{{ field.label }}</label>\n          <input\n            class=\"form-control\"\n            dir=\"ltr\"\n            autocomplete=\"off\"\n            bsPersianText\n            digits=\"latn\"\n            [id]=\"'checks-' + field.name\"\n            [attr.aria-describedby]=\"'checks-' + field.name + '-error'\"\n            [attr.aria-invalid]=\"form.controls[field.name].invalid\"\n            [class.is-invalid]=\"form.controls[field.name].invalid\"\n            [formControlName]=\"field.name\"\n          />\n          <div class=\"invalid-feedback\" [id]=\"'checks-' + field.name + '-error'\">\n            @if (form.controls[field.name].invalid) {\n              {{ field.error }}\n            }\n          </div>\n        </div>\n      }\n    </form>\n  `,\n})\nexport class ChecksExample {\n  protected readonly form = new FormGroup({\n    person: new FormControl(bsFakeNationalId(123456), BsPersianValidators.nationalId),\n    card: new FormControl(bsFakeBankCard(123456), BsPersianValidators.bankCard),\n    sheba: new FormControl(bsFakeSheba(123456), BsPersianValidators.sheba),\n    mobile: new FormControl('0912 000', BsPersianValidators.mobile),\n  });\n  protected readonly fields = [\n    { name: 'person', label: 'National ID', error: 'One of the ten digits is not right.' },\n    { name: 'card', label: 'Bank card', error: 'One of the 16 digits is not right.' },\n    { name: 'sheba', label: 'Sheba', error: 'IR and 24 digits. One of them is not right.' },\n    { name: 'mobile', label: 'Mobile number', error: 'Such as 0912 000 0000.' },\n  ] as const;\n}\n"
+        },
+        {
+          "id": "texts",
+          "title": "What people type, store and find",
+          "text": "bsPersianText changes the Arabic ي and ك while people type. The search finds a name however its letters and half-spaces are written.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { bsFixHalfSpaces, bsPersianSearchKey, BsPersianText } from '@whiteink/ngxb/persian';\n\nconst BOOKS = ['کتاب‌های کودکان', 'آشپزی ایرانی', 'يك فنجان چاي', 'فاطمه و گربه‌ها', 'سال ۱۴۰۵'];\n\n@Component({\n  selector: 'app-texts-example',\n  imports: [BsPersianText, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"texts-note\"\n      >Type or paste <bdi>علي</bdi> or <bdi>كتاب ها</bdi></label\n    >\n    <input\n      class=\"form-control\"\n      id=\"texts-note\"\n      name=\"note\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      bsPersianText\n      [(ngModel)]=\"note\"\n    />\n    @if (better() !== note()) {\n      <button\n        type=\"button\"\n        class=\"d-block btn-outline btn-sm theme-primary mt-2\"\n        (click)=\"note.set(better())\"\n      >\n        With half-spaces:&nbsp;<bdi lang=\"fa\">{{ better() }}</bdi>\n      </button>\n    }\n    <label class=\"form-label mt-4\" for=\"texts-search\"\n      >Search, such as <bdi>كتابها</bdi>, <bdi>اشپزی</bdi> or 1405</label\n    >\n    <input\n      class=\"form-control\"\n      id=\"texts-search\"\n      type=\"search\"\n      name=\"search\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"query\"\n    />\n    <ul class=\"mt-3 mb-0\" lang=\"fa\" dir=\"rtl\" aria-label=\"Books\">\n      @for (book of found(); track book) {\n        <li>{{ book }}</li>\n      }\n    </ul>\n    <p class=\"mb-0\" role=\"status\">{{ found().length }} of {{ all }} books</p>\n  `,\n})\nexport class TextsExample {\n  protected readonly note = signal('كتاب های من');\n  protected readonly better = computed(() => bsFixHalfSpaces(this.note()));\n  protected readonly query = signal('');\n  protected readonly all = BOOKS.length;\n  protected readonly found = computed(() => {\n    const key = bsPersianSearchKey(this.query());\n    return BOOKS.filter((book) => bsPersianSearchKey(book).includes(key));\n  });\n}\n"
+        },
+        {
+          "id": "words",
+          "title": "Numbers in words, and back",
+          "text": "For a cheque or a contract, and to read what people have written.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { BsNumberField } from '@whiteink/ngxb/number-input';\nimport { BsPersianWordsPipe, bsPersianWordsToNumber } from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-words-example',\n  imports: [BsNumberField, BsPersianWordsPipe, FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"words-amount\">Amount in Toman</label>\n    <bs-number-input\n      inputId=\"words-amount\"\n      name=\"amount\"\n      [allowDecimal]=\"false\"\n      [(ngModel)]=\"amount\"\n    />\n    <p class=\"mt-2\" lang=\"fa\" dir=\"rtl\">{{ amount() | bsPersianWords }} تومان</p>\n    <p lang=\"fa\" dir=\"rtl\">قسط {{ 3 | bsPersianWords: { ordinal: true } }}</p>\n    <label class=\"form-label\" for=\"words-text\">In words</label>\n    <input\n      class=\"form-control\"\n      id=\"words-text\"\n      name=\"text\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"text\"\n    />\n    <p class=\"mt-2 mb-0\" role=\"status\">{{ number() ?? 'That is no number.' }}</p>\n  `,\n})\nexport class WordsExample {\n  protected readonly amount = signal<number | null>(48_250_000);\n  protected readonly text = signal('۲۵ هزار و سیصد');\n  protected readonly number = computed(() => bsPersianWordsToNumber(this.text()));\n}\n"
+        },
+        {
+          "id": "keyboard",
+          "title": "The wrong keyboard",
+          "text": "People forget to switch. Offer what they may have meant, and let them decide.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { bsFixKeyboardLayout } from '@whiteink/ngxb/persian';\n\n@Component({\n  selector: 'app-keyboard-example',\n  imports: [FormsModule],\n  template: `\n    <label class=\"form-label\" for=\"keyboard-search\">Search</label>\n    <input\n      class=\"form-control\"\n      id=\"keyboard-search\"\n      type=\"search\"\n      name=\"search\"\n      dir=\"auto\"\n      autocomplete=\"off\"\n      [(ngModel)]=\"query\"\n    />\n    @if (meant(); as text) {\n      <p class=\"mt-2 mb-0\">\n        Did you mean\n        <button type=\"button\" class=\"btn-link\" (click)=\"query.set(text)\">\n          <bdi>{{ text }}</bdi></button\n        >?\n      </p>\n    }\n  `,\n})\nexport class KeyboardExample {\n  protected readonly query = signal('sghl');\n  protected readonly meant = computed(() => {\n    const query = this.query().trim();\n    if (!query) return '';\n    return bsFixKeyboardLayout(query, /[a-z]/i.test(query) ? 'fa' : 'en');\n  });\n}\n"
+        }
+      ]
+    },
+    {
       "name": "pipes",
       "import": "@whiteink/ngxb/pipes",
       "description": "Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals",
@@ -19368,7 +19800,7 @@
           "id": "network",
           "title": "Online or not",
           "text": "Switch off your connection to see it. How fast it is, only Chrome and Edge say, and elsewhere these are null.",
-          "source": "import { Component, inject } from '@angular/core';\nimport { BsNetworkService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-network-example',\n  template: `\n    @if (network.isOnline()) {\n      <span class=\"badge theme-success\">Online</span>\n    } @else {\n      <span class=\"badge theme-danger\">Offline</span>\n    }\n    <p class=\"mt-3 mb-0\">\n      @if (network.effectiveType(); as type) {\n        As fast as {{ type }}, {{ network.downlink() }} Mbit/s, and answers take\n        {{ network.rtt() }} ms.\n      } @else {\n        This browser does not say how fast it is.\n      }\n    </p>\n  `,\n})\nexport class NetworkExample {\n  protected readonly network = inject(BsNetworkService);\n}\n"
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsNetworkService } from '@whiteink/ngxb/services';\n\n@Component({\n  selector: 'app-network-example',\n  template: `\n    @if (network.isOnline()) {\n      <span class=\"badge theme-success\">Online</span>\n    } @else {\n      <span class=\"badge badge-subtle fg-body theme-danger\">Offline</span>\n    }\n    <p class=\"mt-3 mb-0\">\n      @if (network.effectiveType(); as type) {\n        As fast as {{ type }}, {{ network.downlink() }} Mbit/s, and answers take\n        {{ network.rtt() }} ms.\n      } @else {\n        This browser does not say how fast it is.\n      }\n    </p>\n  `,\n})\nexport class NetworkExample {\n  protected readonly network = inject(BsNetworkService);\n}\n"
         },
         {
           "id": "fullscreen",

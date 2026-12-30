@@ -380,6 +380,13 @@ export const TOOLKIT: (PageLink & { description: string })[] = [
     description:
       'Click outside, long press, autofocus, digits only, what is in view, and other small things.',
   },
+  {
+    id: 'services/persian',
+    title: 'Persian',
+    load: () => import('./pages/persian/page').then((module) => module.PAGE),
+    description:
+      'Letters, digits and search, numbers in words, and checks of national IDs, cards, Sheba and telephone numbers.',
+  },
 ];
 
 /** Pages about something else than one entry point of the library. */

@@ -430,6 +430,18 @@ Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
 | `BsPasswordInput` | `input[bsPasswordInput]` | `visible↔` |  |
 | `BsPasswordToggle` | `button[bsPasswordToggle]` | `bsPasswordToggle*` |  |
 
+## @whiteink/ngxb/persian
+
+Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsPersianText` | `input[bsPersianText], textarea[bsPersianText]` | `digits` |  |
+| `BsBankNumberPipe` | `bsBankNumber` |  |  |
+| `BsPersianWordsPipe` | `bsPersianWords` |  |  |
+
+Also: `BsPersianValidators`, `bsFakeBankCard`, `bsFakeNationalId`, `bsFakeSheba`, `bsFixHalfSpaces`, `bsFixKeyboardLayout`, `bsIsBankCard`, `bsIsLegalId`, `bsIsNationalId`, `bsIsSheba`, `bsNormalizePersian`, `bsNumberToPersianWords`, `bsPersianSearchKey`, `bsPersianSlug`, `bsPersianWordsToNumber`, `bsToIranMobile`, `bsBidiIsolate`, `bsFormatBankNumber`, `bsIsIranLandline`, `bsIsIranMobile`, `bsIsIranPostalCode`.
+
 ## @whiteink/ngxb/pipes
 
 Pipes for templates: dates, week numbers, time ago, durations, numbers, money, sizes, digits, shorter and marked texts, initials, masks, lists and plurals.
