@@ -432,7 +432,7 @@ Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
 
 ## @whiteink/ngxb/persian
 
-Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran.
+`providePersian()` with the texts of all components, Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
@@ -440,7 +440,7 @@ Persian letters, digits and search, numbers in words, and checks of national IDs
 | `BsBankNumberPipe` | `bsBankNumber` |  |  |
 | `BsPersianWordsPipe` | `bsPersianWords` |  |  |
 
-Also: `BsPersianValidators`, `bsFakeBankCard`, `bsFakeNationalId`, `bsFakeSheba`, `bsFixHalfSpaces`, `bsFixKeyboardLayout`, `bsIsBankCard`, `bsIsLegalId`, `bsIsNationalId`, `bsIsSheba`, `bsNormalizePersian`, `bsNumberToPersianWords`, `bsPersianSearchKey`, `bsPersianSlug`, `bsPersianWordsToNumber`, `bsToIranMobile`, `bsBidiIsolate`, `bsFormatBankNumber`, `bsIsIranLandline`, `bsIsIranMobile`, `bsIsIranPostalCode`.
+Also: `BsPersianValidators`, `bsFakeBankCard`, `bsFakeNationalId`, `bsFakeSheba`, `bsFixHalfSpaces`, `bsFixKeyboardLayout`, `bsIsBankCard`, `bsIsLegalId`, `bsIsNationalId`, `bsIsSheba`, `bsNormalizePersian`, `bsNumberToPersianWords`, `bsPersianConfig`, `bsPersianSearchKey`, `bsPersianSlug`, `bsPersianWordsToNumber`, `bsToIranMobile`, `bsBidiIsolate`, `bsFormatBankNumber`, `bsIsIranLandline`, `bsIsIranMobile`, `bsIsIranPostalCode`, `providePersian`.
 
 ## @whiteink/ngxb/pipes
 

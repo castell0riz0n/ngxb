@@ -26,7 +26,12 @@ export const API: ApiTable[] = [
         '',
         'Classes for the menu and its submenus, and for every item that is not from a template. Also in provideBsConfig({ contextMenu }).',
       ],
-      ['bsContextMenuLabel', 'string', "'Context menu'", 'The name for screen readers.'],
+      [
+        'bsContextMenuLabel',
+        'string',
+        "'Context menu'",
+        'The name for screen readers. The default is in provideBsConfig({ contextMenu: { ariaLabel } }).',
+      ],
       [
         'sheetOnMobile',
         "boolean | 'auto'",

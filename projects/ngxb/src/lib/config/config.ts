@@ -48,7 +48,8 @@ export function provideBsScopedConfig(config: Omit<BsConfig, 'direction'>): Prov
   return [
     {
       provide: BS_CONFIG,
-      useFactory: () => merge(inject(BS_CONFIG, { optional: true, skipSelf: true }) ?? {}, config),
+      useFactory: () =>
+        ɵmergeBsConfig(inject(BS_CONFIG, { optional: true, skipSelf: true }) ?? {}, config),
     },
   ];
 }
@@ -59,11 +60,11 @@ export function ɵinjectBsConfig(): BsConfig {
 }
 
 /** Merges groups of settings key by key. Anything else, such as a calendar, is replaced whole. */
-function merge(parent: object, child: object): object {
+export function ɵmergeBsConfig(parent: object, child: object): BsConfig {
   const merged = { ...parent } as Record<string, unknown>;
   for (const [key, value] of Object.entries(child)) {
     const old = merged[key];
-    merged[key] = isGroup(value) ? merge(isGroup(old) ? old : {}, value) : value;
+    merged[key] = isGroup(value) ? ɵmergeBsConfig(isGroup(old) ? old : {}, value) : value;
   }
   return merged;
 }

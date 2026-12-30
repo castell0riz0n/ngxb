@@ -973,6 +973,7 @@ type BsContextMenuPoint = Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>;
 interface BsContextMenuConfig {
     panelClass?: string;
     itemClass?: string;
+    ariaLabel?: string;
 }
 interface BsContextMenuOptions extends BsContextMenuConfig {
     ariaLabel?: string;
@@ -4666,6 +4667,8 @@ export declare class BsBankNumberPipe implements PipeTransform {
     transform(value: null | string | undefined): string;
     static ɵpipe: i0.ɵɵPipeDeclaration<BsBankNumberPipe, "bsBankNumber", true>;
 }
+export declare function bsPersianConfig(config?: BsConfig): BsConfig;
+export declare const providePersian: (config?: BsConfig) => EnvironmentProviders;
 
 // whiteink-ngxb-pipes
 export declare class BsDateTimePipe implements PipeTransform {

@@ -56,10 +56,11 @@ export interface BsContextMenuConfig {
   panelClass?: string;
   /** Classes to add to every item that is not from a template. */
   itemClass?: string;
+  /** The name of a menu that has none of its own. Default `'Context menu'`. */
+  ariaLabel?: string;
 }
 
 export interface BsContextMenuOptions extends BsContextMenuConfig {
-  /** Default `'Context menu'`. */
   ariaLabel?: string;
   /** Default `'auto'`, as for menus. */
   sheetOnMobile?: BsSheetOnMobile;
@@ -301,7 +302,10 @@ export class BsContextMenuService {
         inputBinding('data', () => data),
         inputBinding('x', () => x),
         inputBinding('y', () => y),
-        inputBinding('ariaLabel', () => options.ariaLabel ?? 'Context menu'),
+        inputBinding(
+          'ariaLabel',
+          () => options.ariaLabel ?? this.config.ariaLabel ?? 'Context menu',
+        ),
         inputBinding('panelClass', () => options.panelClass ?? this.config.panelClass ?? ''),
         inputBinding('itemClass', () => options.itemClass ?? this.config.itemClass ?? ''),
         inputBinding('sheetOnMobile', () => ɵsheetAttribute(options.sheetOnMobile)),

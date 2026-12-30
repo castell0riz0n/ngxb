@@ -62,12 +62,9 @@ test('ng add for Persian', async () => {
   };
   const tree = await add(copy(standalone), options);
   const config = tree.readContent(CONFIG);
-  assert.match(
-    config,
-    /provideBsConfig\(\{ direction: 'rtl', locale: 'fa', datepicker: \{ calendar: BsCalendarJalali \} \}\)/,
-  );
-  assert.match(config, /import \{ provideBsConfig \} from '@whiteink\/ngxb';/);
-  assert.match(config, /import \{ BsCalendarJalali \} from '@whiteink\/ngxb\/datepicker';/);
+  assert.match(config, /providers: \[[^\]]*\bprovidePersian\(\)/);
+  assert.match(config, /import \{ providePersian \} from '@whiteink\/ngxb\/persian';/);
+  assert.doesNotMatch(config, /provideBsConfig/);
   assert.match(tree.readContent(INDEX), /<html dir="rtl" lang="fa" data-ngxb-theme="signal">/);
   assert.deepEqual(stylesOf(tree).slice(0, 2), [
     'node_modules/bootstrap/dist/css/bootstrap.min.css',
@@ -86,7 +83,23 @@ test('ng add for Persian', async () => {
   const other = await add(tree, { theme: 'slate-indigo' });
   assert.equal(count(JSON.stringify(stylesOf(other)), '/themes/'), 1);
   assert.equal(count(other.readContent(INDEX), 'data-ngxb-theme'), 1);
-  assert.equal(count(other.readContent(CONFIG), 'provideBsConfig('), 1);
+  assert.equal(count(other.readContent(CONFIG), 'providePersian('), 1);
+  // Nor does it get settings beside those that are there.
+  const changed = await add(tree, { direction: 'rtl', calendar: 'hijri' });
+  assert.equal(count(changed.readContent(CONFIG), 'provideBsConfig('), 0);
+});
+
+test('ng add for Persian with other digits, and with another calendar', async () => {
+  const persian = { direction: 'rtl', calendar: 'jalali', locale: 'fa-u-nu-latn' };
+  const latin = (await add(copy(standalone), persian)).readContent(CONFIG);
+  assert.match(latin, /providePersian\(\{ locale: 'fa-u-nu-latn' \}\)/);
+  const other = (await add(copy(standalone), { ...persian, locale: 'ckb' })).readContent(CONFIG);
+  assert.match(
+    other,
+    /provideBsConfig\(\{ direction: 'rtl', locale: 'ckb', datepicker: \{ calendar: BsCalendarJalali \} \}\)/,
+  );
+  assert.match(other, /import \{ provideBsConfig \} from '@whiteink\/ngxb';/);
+  assert.match(other, /import \{ BsCalendarJalali \} from '@whiteink\/ngxb\/datepicker';/);
 });
 
 test('ng add in an app with NgModules', async () => {

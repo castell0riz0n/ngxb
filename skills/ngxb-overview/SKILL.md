@@ -39,7 +39,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-`mobileSheet` opens menus, selects and datepickers as a sheet at the bottom of a small window. `provideBsScopedConfig` in the `providers` of a component changes the settings for that part of the app. Texts for screen readers are under `labels` of each section and are English until you set them.
+`mobileSheet` opens menus, selects and datepickers as a sheet at the bottom of a small window. `provideBsScopedConfig` in the `providers` of a component changes the settings for that part of the app. Texts for screen readers are under `labels` of each section and are English until you set them. For an app in Persian, `providePersian()` of `@whiteink/ngxb/persian` sets all of them.
 
 ## Bootstrap 6 is not Bootstrap 5
 

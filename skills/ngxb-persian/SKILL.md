@@ -1,11 +1,30 @@
 ---
 name: ngxb-persian
-description: Persian (Farsi) texts and numbers of Iran with @whiteink/ngxb. Arabic ي and ك turned into ی and ک, digits, search that ignores half-spaces, numbers in words, slugs, the wrong keyboard, and checks of national IDs, legal IDs, bank cards, Sheba, mobile and landline numbers, as functions, validators, pipes and a directive. Use it for any app in Persian or for people in Iran, before writing such a check.
+description: Persian (Farsi) with @whiteink/ngxb. One call that sets up an app in Persian with the texts of all components, and helpers for texts and numbers of Iran. Arabic ي and ك turned into ی and ک, digits, search that ignores half-spaces, numbers in words, slugs, the wrong keyboard, and checks of national IDs, legal IDs, bank cards, Sheba, mobile and landline numbers, as functions, validators, pipes and a directive. Use it for any app in Persian or for people in Iran, before writing such a check.
 ---
 
 # Persian with @whiteink/ngxb
 
 All of it comes from `@whiteink/ngxb/persian`. Most are plain functions, which also work on a server and in tests.
+
+## Set up the app
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { providePersian } from '@whiteink/ngxb/persian';
+
+export const appConfig: ApplicationConfig = {
+  providers: [providePersian({ mobileSheet: { enabled: true } })],
+};
+```
+
+- It takes the place of `provideBsConfig` and takes the same settings. Never use both side by side, as only the last one counts. Use it once, at the root: in a route or a component, `provideBsConfig` and `provideBsScopedConfig` change single settings, and a second `providePersian` would set all of them again.
+- It sets the direction, the locale `fa`, the Jalali calendar, and the texts of all components, also those for screen readers. Do not translate `labels` by hand. Change single ones: `providePersian({ dialog: { labels: { cancel: 'نه' } } })`.
+- Another `datepicker.calendar` is also that of the scheduler and the timeline. `datetime` follows the locale, so set `datetime.calendar`, too.
+- `{ locale: 'fa-u-nu-latn' }` writes the digits 0 to 9 everywhere.
+- Write `<html lang="fa" dir="rtl">` in `index.html` yourself, so that it is right before the app starts. `ng add @whiteink/ngxb --direction rtl --calendar jalali --locale fa` does all of this.
+- For a part of an app: `provideBsScopedConfig(bsPersianConfig())` in the `providers` of a component, with `dir="rtl"` and `lang="fa"` on an element around it.
+- It does not set Angular's `LOCALE_ID`, which the pipes `date` and `number` of Angular use. Use `bsDateTime` and `bsNumber`.
 
 ## What to store
 

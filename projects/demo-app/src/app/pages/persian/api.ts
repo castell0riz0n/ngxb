@@ -9,6 +9,22 @@ const functions = (title: string, text: string, rows: string[][]): ApiTable => (
 });
 
 export const API: ApiTable[] = [
+  functions(
+    'Setup',
+    'Both take what provideBsConfig takes, and your own settings count more. Use them once. Below them, provideBsConfig and provideBsScopedConfig change single settings.',
+    [
+      [
+        'providePersian(config?)',
+        'EnvironmentProviders',
+        'In place of provideBsConfig: from right to left, the locale fa, the Jalali calendar and the texts of all components.',
+      ],
+      [
+        'bsPersianConfig(config?)',
+        'BsConfig',
+        'The same as settings, for provideBsScopedConfig in a part of an app. { locale: "fa-u-nu-latn" } writes the digits 0 to 9.',
+      ],
+    ],
+  ),
   functions('Texts', 'Store what bsNormalizePersian gives, and search with bsPersianSearchKey.', [
     [
       'bsNormalizePersian(text, { digits? })',
