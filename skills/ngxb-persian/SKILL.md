@@ -57,7 +57,7 @@ validate(path.sheba, ({ value }) =>
 
 ## Only to offer
 
-`bsFixHalfSpaces` and `bsFixKeyboardLayout` guess. Show what they give as a button, and never change a text with them while people type.
+`bsFixHalfSpaces` and `bsFixKeyboardLayout` guess. The second knows the standard Persian keyboard and the old one of Windows. Show what they give as a button, and never change a text with them while people type.
 
 ## What is not there, on purpose
 

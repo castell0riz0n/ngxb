@@ -8,6 +8,7 @@ const plain = (text: string) =>
     .toUpperCase();
 
 const isRepeated = (digits: string) => /^(.)\1*$/.test(digits);
+
 /**
  * The national ID of a person, کد ملی. Like all of these, it takes digits of any script, and spaces
  * and dashes between them. It tells whether a number can be right, not whether somebody has it.
@@ -42,7 +43,7 @@ export function bsIsSheba(text: string): boolean {
 }
 
 /** Without the 0 or the code of the country. */
-const phone = (text: string) => plain(text).replace(/^(?:\+98|0098|98(?=\d{10}$)|0)/, '');
+const phone = (text: string) => plain(text).replace(/^(?:(?:\+|00)980?|98(?=\d{10}$)|0)/, '');
 
 /** A mobile number of Iran, with 0, `+98`, `0098` or nothing before it. */
 export const bsIsIranMobile = (text: string): boolean => /^9\d{9}$/.test(phone(text));

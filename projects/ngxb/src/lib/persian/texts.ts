@@ -15,7 +15,7 @@ const toPersianDigits = (text: string) =>
 export function bsNormalizePersian(text: string, { digits }: BsPersianTextOptions = {}): string {
   const clean = text
     // Letters in the shape that they are drawn in, from old programs and PDF files.
-    .replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g, (letter) => letter.normalize('NFKC'))
+    .replace(/[\uFB50-\uFDC7\uFDF2\uFE80-\uFEFC]/g, (letter) => letter.normalize('NFKC'))
     .normalize('NFC')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
@@ -54,11 +54,12 @@ export function bsPersianSlug(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-// The standard Persian keyboard, ISIRI 9147. The old one of Windows has پ in another place.
-const KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,?" + 'ASDFGHJCM';
-const LETTERS = 'ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو؟' + 'ؤئيإأآةژء';
-const TO_PERSIAN = new Map([...KEYS].map((key, i) => [key, LETTERS[i]]));
-const TO_ENGLISH = new Map([...LETTERS].map((letter, i) => [letter, KEYS[i]]));
+// What the standard keyboard, ISIRI 9147, and the old one of Windows have in common. They have پ in
+// different places, and the old one has ئ where the other has پ.
+const KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,?HCM";
+const LETTERS = 'ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو؟آژء';
+const TO_PERSIAN = new Map([...KEYS].map((key, i) => [key, LETTERS[i]])).set('\\', 'پ');
+const TO_ENGLISH = new Map([...LETTERS].map((letter, i) => [letter, KEYS[i]])).set('ئ', 'm');
 
 /**
  * What a text would have been on the other keyboard, for people who forgot to switch: `sghl` is

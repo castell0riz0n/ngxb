@@ -28,7 +28,7 @@ export const API: ApiTable[] = [
     [
       'bsFixKeyboardLayout(text, to)',
       'string',
-      'What it would have been on the other keyboard. to is fa or en.',
+      'What it would have been on the other keyboard, the standard one or the old one of Windows. to is fa or en.',
     ],
     ['bsPersianSlug(text)', 'string', 'A part of an address, with Persian letters.'],
     [

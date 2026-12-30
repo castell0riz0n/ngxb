@@ -7,13 +7,14 @@ const digits = (seed: number, length: number) =>
 
 /** A national ID that passes the check, for tests and examples. The same `seed` gives the same one. */
 export function bsFakeNationalId(seed: number): string {
-  const nine = digits(seed, 9);
+  // All the same digits would not pass.
+  const nine = `01${digits(seed, 7)}`;
   return nine + nationalIdCheck(nine);
 }
 
 /** A card that passes the check. It begins with six zeros, as no card of a bank does. */
 export function bsFakeBankCard(seed: number): string {
-  const fifteen = digits(seed, 9).padStart(15, '0');
+  const fifteen = `0000001${digits(seed, 8)}`;
   return fifteen + cardCheck(fifteen);
 }
 

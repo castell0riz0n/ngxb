@@ -33,6 +33,8 @@ describe('Persian texts', () => {
     // Letters that old programs have stored in the shape that they are drawn in.
     expect(bsNormalizePersian('\uFEB3\uFEFC\uFEE1')).toBe('سلام');
     expect(bsNormalizePersian('آب، ½ و é')).toBe('آب، ½ و é');
+    // Signs that stand for whole words stay as they are.
+    expect(bsNormalizePersian('۵۰۰ ﷼')).toBe('۵۰۰ ﷼');
   });
 
   it('changes digits only when it is told to', () => {
@@ -69,6 +71,11 @@ describe('Persian texts', () => {
     expect(bsFixKeyboardLayout(';jhf', 'fa')).toBe('کتاب');
     expect(bsFixKeyboardLayout('HC 12?', 'fa')).toBe('آژ ۱۲؟');
     expect(bsFixKeyboardLayout('شدلعمشق ۲۲', 'en')).toBe('angular 22');
+    // On the old keyboard of Windows, ئ is where m is, and پ where the backslash is.
+    expect(bsFixKeyboardLayout('ئشهم', 'en')).toBe('mail');
+    expect(bsFixKeyboardLayout('پشهم', 'en')).toBe('mail');
+    expect(bsFixKeyboardLayout('\\nv', 'fa')).toBe('پدر');
+    expect(bsFixKeyboardLayout('mnv', 'fa')).toBe('پدر');
     const letters = 'ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو';
     expect(bsFixKeyboardLayout(bsFixKeyboardLayout(letters, 'en'), 'fa')).toBe(letters);
   });
@@ -150,7 +157,14 @@ describe('Numbers of people, companies and banks in Iran', () => {
     [
       'mobile',
       bsIsIranMobile,
-      ['09121234567', '9121234567', '+989121234567', '00989121234567', '989121234567'],
+      [
+        '09121234567',
+        '9121234567',
+        '+989121234567',
+        '00989121234567',
+        '989121234567',
+        '+98 (0) 9121234567',
+      ],
       ['0912123456', '02112345678', '+449121234567'],
     ],
     ['landline', bsIsIranLandline, ['02122334455', '+982122334455'], ['09121234567', '22334455']],
@@ -185,7 +199,7 @@ describe('Numbers of people, companies and banks in Iran', () => {
 
   it('makes up valid ones for tests, always the same', () => {
     const seen = new Set<string>();
-    for (let seed = 1; seed <= 200; seed++) {
+    for (const seed of [0, 111_111_111, ...Array.from({ length: 198 }, (_, i) => i + 1)]) {
       expect(bsIsNationalId(bsFakeNationalId(seed)), `${seed}`).toBe(true);
       expect(bsIsBankCard(bsFakeBankCard(seed)), `${seed}`).toBe(true);
       expect(bsIsSheba(bsFakeSheba(seed)), `${seed}`).toBe(true);
