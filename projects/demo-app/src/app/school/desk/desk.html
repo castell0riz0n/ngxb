@@ -1,0 +1,80 @@
+<h1>My desk</h1>
+<p class="note">What you want to see first, where you want it. This browser remembers it.</p>
+
+<bs-dashboard
+  dashboardId="school-desk"
+  showToolbar
+  [adapter]="adapter"
+  [defaultLayout]="layout"
+  [rowHeight]="76"
+>
+  <bs-dashboard-widget widgetId="here" title="Here today" icon="bi bi-person-check">
+    <p class="number">
+      <strong>{{ here() }}</strong> of {{ school.students().length }}
+    </p>
+    <bs-sparkline max="100" aria-label="Attendance in the last four weeks" [values]="days()" />
+  </bs-dashboard-widget>
+
+  <bs-dashboard-widget widgetId="fees" title="Fees" icon="bi bi-cash-coin">
+    <p class="number">
+      <strong>{{ due() }}</strong> have not paid yet
+    </p>
+    <a routerLink="/school/students">All students</a>
+  </bs-dashboard-widget>
+
+  <bs-dashboard-widget widgetId="new" title="New at school" icon="bi bi-stars">
+    <ul class="people">
+      @for (student of newest(); track student.number) {
+        <li>
+          <bs-avatar aria-hidden="true" [name]="student.name" />
+          <div>
+            <strong>{{ student.name }}</strong>
+            <span>Class {{ student.group }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </bs-dashboard-widget>
+
+  <bs-dashboard-widget widgetId="classes" title="Attendance this week" icon="bi bi-bar-chart">
+    <div class="bars">
+      @for (item of classes(); track item.group) {
+        <span>{{ item.group }}</span>
+        <bs-progress label="end" [aria-label]="'Class ' + item.group" [value]="item.percent" />
+      }
+    </div>
+  </bs-dashboard-widget>
+
+  <bs-dashboard-widget
+    widgetId="lessons"
+    title="Lessons today"
+    icon="bi bi-calendar-day"
+    maximizable
+  >
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          @for (group of groups; track group) {
+            <th scope="col">{{ group }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of lessons(); track row.hour) {
+          <tr>
+            <th scope="row" class="font-tabular-nums">{{ row.hour }}</th>
+            @for (lesson of row.of; track $index) {
+              <td>
+                @if (lesson) {
+                  {{ lesson.subject }}
+                  <span>{{ lesson.teacher }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </bs-dashboard-widget>
+</bs-dashboard>

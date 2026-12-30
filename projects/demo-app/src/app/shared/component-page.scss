@@ -17,6 +17,9 @@ section {
   gap: 1rem 2rem;
   padding-block: 2rem;
   border-block-end: 1px solid var(--bs-border-color);
+  &.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .live {
@@ -24,6 +27,11 @@ section {
   overflow-x: auto;
   // Room for focus rings, which would be cut off.
   padding: 0.25rem;
+  // What is dragged over the end would make it scroll in itself.
+  .wide > & {
+    overflow: visible;
+    padding: 0;
+  }
 }
 
 iframe {

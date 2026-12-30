@@ -25,7 +25,7 @@
   @switch (tabs.current()) {
     @case ('examples') {
       @for (example of page().examples; track example.id) {
-        <section>
+        <section [class.wide]="example.wide">
           <div>
             <h2 class="h5">{{ example.title }}</h2>
             <p>{{ example.text }}</p>

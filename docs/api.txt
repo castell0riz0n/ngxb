@@ -1426,6 +1426,428 @@ export declare class BsCountdown {
 }
 export type { BsCountdownAt, BsCountdownDuration, BsCountdownEvent, BsCountdownLevel, BsCountdownMark, BsCountdownOptions, BsCountdownParser, BsCountdownParts, BsCountdownSnapshot, BsCountdownStatus, BsCountdownStorage, BsCountdownThreshold, BsCountdownThresholds, BsCountdownUntil };
 
+// whiteink-ngxb-dashboard
+interface BsDashboardLabels {
+    customize: string;
+    done: string;
+    add: string;
+    undo: string;
+    redo: string;
+    reset: string;
+    resetTitle: string;
+    resetMessage: string;
+    saving: string;
+    saved: string;
+    saveFailed: string;
+    retry: string;
+    loadFailed: string;
+    move: (title: string) => string;
+    actions: (title: string) => string;
+    maximize: (title: string) => string;
+    restore: (title: string) => string;
+    settings: (title: string) => string;
+    instructions: string;
+    moveOrResize: string;
+    openSettings: string;
+    collapse: string;
+    expand: string;
+    remove: string;
+    up: string;
+    down: string;
+    start: string;
+    end: string;
+    wider: string;
+    narrower: string;
+    taller: string;
+    shorter: string;
+    close: string;
+    picker: string;
+    pickerEmpty: string;
+    moved: (title: string, column: number, row: number) => string;
+    resized: (title: string, cols: number, rows: number) => string;
+    ordered: (title: string, place: number, total: number) => string;
+    blocked: (title: string) => string;
+    cancelled: (title: string) => string;
+    added: (title: string) => string;
+    removed: (title: string) => string;
+}
+interface BsDashboardConfig {
+    labels?: Partial<BsDashboardLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        dashboard?: BsDashboardConfig;
+    }
+}
+export interface BsDashboardWidgetItem {
+    id: string;
+    type?: string;
+    x: number;
+    y: number;
+    cols: number;
+    rows: number;
+    minCols?: number;
+    maxCols?: number;
+    minRows?: number;
+    maxRows?: number;
+    locked?: boolean;
+    hidden?: boolean;
+    collapsed?: boolean;
+    config?: Record<string, unknown>;
+}
+export type BsDashboardBreakpoint = 'lg' | 'md' | 'sm' | 'xl' | 'xs';
+export interface BsDashboardLayout {
+    version: number;
+    updatedAt?: string;
+    items: BsDashboardWidgetItem[];
+    breakpoints?: Partial<Record<BsDashboardBreakpoint, BsDashboardWidgetItem[]>>;
+}
+export type BsDashboardCompact = 'horizontal' | 'none' | 'vertical';
+export type BsDashboardCollision = 'push' | 'swap';
+export type BsDashboardSaveState = 'error' | 'idle' | 'saved' | 'saving';
+export interface BsDashboardPersistenceAdapter {
+    load(dashboardId: string): Observable<BsDashboardLayout | null> | Promise<BsDashboardLayout | null>;
+    save(dashboardId: string, layout: BsDashboardLayout): Observable<void> | Promise<void>;
+    reset?(dashboardId: string): Observable<void> | Promise<void>;
+}
+export interface BsDashboardWidgetDef {
+    component: Type<unknown>;
+    title?: string;
+    icon?: string;
+    cols?: number;
+    rows?: number;
+    minCols?: number;
+    maxCols?: number;
+    minRows?: number;
+    maxRows?: number;
+    multiple?: boolean;
+    maximizable?: boolean;
+    config?: Record<string, unknown>;
+    settings?: Type<unknown>;
+}
+export interface BsDashboardResize {
+    item: BsDashboardWidgetItem;
+    width: number;
+    height: number;
+}
+export interface BsDashboardCatalogEntry {
+    title: string;
+    icon?: string;
+    type?: string;
+    id?: string;
+}
+interface Rules {
+    columns: number;
+    compact: BsDashboardCompact;
+    collision: BsDashboardCollision;
+}
+type Item = BsDashboardWidgetItem;
+interface Declared {
+    id: string;
+    title?: string;
+    icon?: string;
+}
+interface DashboardView {
+    layout: WritableSignal<BsDashboardLayout | undefined>;
+    editable: WritableSignal<boolean>;
+    defaultLayout: Signal<BsDashboardLayout>;
+    dashboardId: Signal<string | undefined>;
+    adapter: Signal<BsDashboardPersistenceAdapter | undefined>;
+    columns: Signal<number>;
+    compact: Signal<BsDashboardCompact>;
+    collision: Signal<BsDashboardCollision>;
+    autoSave: Signal<boolean>;
+    autoSaveDebounceMs: Signal<number>;
+    rollbackOnError: Signal<boolean>;
+    declared: Signal<readonly Declared[]>;
+    width: Signal<null | number>;
+    onSave: (layout: BsDashboardLayout) => void;
+    onError: (error: unknown) => void;
+}
+export declare class BsDashboardService {
+    readonly view: WritableSignal<DashboardView | null>;
+    readonly widgets: ReadonlyMap<string, BsDashboardWidgetDef>;
+    readonly layout: Signal<BsDashboardLayout>;
+    readonly isLoading: Signal<boolean>;
+    readonly loadFailed: Signal<boolean>;
+    readonly saveState: Signal<BsDashboardSaveState>;
+    readonly isEditing: Signal<boolean>;
+    readonly rules: Signal<Rules>;
+    readonly isStacked: Signal<boolean>;
+    readonly gridItems: Signal<readonly BsDashboardWidgetItem[]>;
+    readonly stackItems: Signal<readonly BsDashboardWidgetItem[]>;
+    readonly items: Signal<readonly BsDashboardWidgetItem[]>;
+    readonly catalog: Signal<readonly BsDashboardCatalogEntry[]>;
+    nameOf({ id, type, config }: Item): string | undefined;
+    titleOf(item: Item): string;
+    iconOf({ id, type }: Item): string | undefined;
+    readonly canUndo: Signal<boolean>;
+    readonly canRedo: Signal<boolean>;
+    forgetSteps(): void;
+    endStep(): void;
+    itemOf(id: string): Item | undefined;
+    arrange(items: null | readonly Item[], name?: string): boolean;
+    take(layout: BsDashboardLayout): void;
+    has(layout: BsDashboardLayout): boolean;
+    setEditable(editable: boolean): void;
+    setLayout(layout: BsDashboardLayout): void;
+    moveWidget(id: string, x: number, y: number): boolean;
+    resizeWidget(id: string, cols: number, rows: number): boolean;
+    resized(id: string, cols: number, rows: number): Item[] | null;
+    nudge(id: string, dx: number, dy: number): boolean;
+    grow(id: string, cols: number, rows: number): boolean;
+    reorder(id: string, by: -1 | 1): boolean;
+    addWidget(type: string, config?: Record<string, unknown>): null | string;
+    showWidget(id: string): void;
+    removeWidget(id: string): void;
+    setCollapsed(id: string, collapsed: boolean): void;
+    updateConfig(id: string, change: Record<string, unknown>): void;
+    undo(): void;
+    redo(): void;
+    reset(): void;
+    reload(): Promise<void>;
+    flush(): void;
+    save(): Promise<void>;
+    retrySave(): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+interface Drag {
+    id: string;
+    items: readonly BsDashboardWidgetItem[];
+    dx: number;
+    dy: number;
+    size?: {
+        width: number;
+        height: number;
+    };
+}
+interface Metrics {
+    stepX: number;
+    stepY: number;
+    gap: number;
+}
+interface Stage {
+    readonly labels: BsDashboardLabels;
+    readonly instructionsId: string;
+    readonly drag: Signal<Drag | null>;
+    readonly metrics: Signal<Metrics>;
+    isRtl(): boolean;
+    startMove(down: PointerEvent, id: string): void;
+    startResize(down: PointerEvent, id: string): void;
+    nudge(id: string, dx: number, dy: number): void;
+    grow(id: string, cols: number, rows: number): void;
+    reorder(id: string, by: -1 | 1): void;
+    remove(id: string): void;
+}
+export declare class BsDashboard implements Stage, OnDestroy {
+    readonly service: BsDashboardService;
+    readonly layout: import("@angular/core").ModelSignal<BsDashboardLayout | undefined>;
+    readonly editable: import("@angular/core").ModelSignal<boolean>;
+    readonly defaultLayout: import("@angular/core").InputSignal<BsDashboardLayout>;
+    readonly dashboardId: import("@angular/core").InputSignal<string | undefined>;
+    readonly adapter: import("@angular/core").InputSignal<BsDashboardPersistenceAdapter | undefined>;
+    readonly columns: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly rowHeight: import("@angular/core").InputSignalWithTransform<"auto" | number, unknown>;
+    readonly gap: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly compact: import("@angular/core").InputSignal<BsDashboardCompact>;
+    readonly collision: import("@angular/core").InputSignal<BsDashboardCollision>;
+    readonly autoSave: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly autoSaveDebounceMs: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly rollbackOnError: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showToolbar: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly widgetResize: import("@angular/core").OutputEmitterRef<BsDashboardResize>;
+    readonly layoutSaveRequested: import("@angular/core").OutputEmitterRef<BsDashboardLayout>;
+    readonly saveError: import("@angular/core").OutputEmitterRef<unknown>;
+    readonly labels: BsDashboardLabels;
+    readonly instructionsId: string;
+    readonly metrics: import("@angular/core").Signal<Metrics>;
+    readonly drag: import("@angular/core").WritableSignal<Drag | null>;
+    constructor();
+    ngOnDestroy(): void;
+    isRtl(): boolean;
+    openPicker(): void;
+    nudge(id: string, dx: number, dy: number): void;
+    grow(id: string, cols: number, rows: number): void;
+    reorder(id: string, by: -1 | 1): void;
+    remove(id: string): void;
+    startMove(down: PointerEvent, id: string): void;
+    startResize(down: PointerEvent, id: string): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsDashboard, "bs-dashboard", [
+        "bsDashboard"
+    ], {
+        "layout": {
+            "alias": "layout";
+            "required": false;
+            "isSignal": true;
+        };
+        "editable": {
+            "alias": "editable";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultLayout": {
+            "alias": "defaultLayout";
+            "required": true;
+            "isSignal": true;
+        };
+        "dashboardId": {
+            "alias": "dashboardId";
+            "required": false;
+            "isSignal": true;
+        };
+        "adapter": {
+            "alias": "adapter";
+            "required": false;
+            "isSignal": true;
+        };
+        "columns": {
+            "alias": "columns";
+            "required": false;
+            "isSignal": true;
+        };
+        "rowHeight": {
+            "alias": "rowHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "gap": {
+            "alias": "gap";
+            "required": false;
+            "isSignal": true;
+        };
+        "compact": {
+            "alias": "compact";
+            "required": false;
+            "isSignal": true;
+        };
+        "collision": {
+            "alias": "collision";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoSave": {
+            "alias": "autoSave";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoSaveDebounceMs": {
+            "alias": "autoSaveDebounceMs";
+            "required": false;
+            "isSignal": true;
+        };
+        "rollbackOnError": {
+            "alias": "rollbackOnError";
+            "required": false;
+            "isSignal": true;
+        };
+        "showToolbar": {
+            "alias": "showToolbar";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "layout": "layoutChange";
+        "editable": "editableChange";
+        "widgetResize": "widgetResize";
+        "layoutSaveRequested": "layoutSaveRequested";
+        "saveError": "saveError";
+    }, [
+        "written"
+    ], [
+        "[bsDashboardActions]",
+        "*"
+    ], true, never>;
+}
+interface BsDashboardWidgetSettingsContext {
+    $implicit: BsDashboardWidget;
+}
+export declare class BsDashboardWidgetSettings {
+    readonly template: TemplateRef<BsDashboardWidgetSettingsContext>;
+    static ngTemplateContextGuard(_: BsDashboardWidgetSettings, context: unknown): context is BsDashboardWidgetSettingsContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDashboardWidgetSettings, "ng-template[bsDashboardWidgetSettings]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsDashboardDragHandle {
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsDashboardDragHandle, "button[bsDashboardDragHandle]", never, {}, {}, never, never, true, never>;
+}
+export declare class BsDashboardWidgetHeader {
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsDashboardWidgetHeader, "bs-dashboard-widget-header", never, {}, {}, never, [
+        "*"
+    ], true, never>;
+}
+export declare class BsDashboardWidget {
+    readonly widgetId: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string | undefined>;
+    readonly icon: import("@angular/core").InputSignal<string | undefined>;
+    readonly maximizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly element: HTMLElement;
+    handle?: HTMLElement;
+    readonly item: import("@angular/core").Signal<BsDashboardWidgetItem>;
+    readonly config: import("@angular/core").Signal<Record<string, unknown>>;
+    readonly heading: import("@angular/core").Signal<string>;
+    readonly maximized: import("@angular/core").WritableSignal<boolean>;
+    readonly def: import("@angular/core").Signal<BsDashboardWidgetDef | undefined>;
+    readonly form: import("@angular/core").Signal<BsDashboardWidgetSettings | undefined>;
+    readonly hasSettings: import("@angular/core").Signal<boolean>;
+    readonly canMaximize: import("@angular/core").Signal<boolean>;
+    readonly canMove: import("@angular/core").Signal<boolean>;
+    constructor();
+    updateConfig(change: Record<string, unknown>): void;
+    remove(): void;
+    openSettings(): void;
+    togglePad(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsDashboardWidget, "bs-dashboard-widget", [
+        "bsDashboardWidget"
+    ], {
+        "widgetId": {
+            "alias": "widgetId";
+            "required": true;
+            "isSignal": true;
+        };
+        "title": {
+            "alias": "title";
+            "required": false;
+            "isSignal": true;
+        };
+        "icon": {
+            "alias": "icon";
+            "required": false;
+            "isSignal": true;
+        };
+        "maximizable": {
+            "alias": "maximizable";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, [
+        "ownHeader",
+        "form"
+    ], [
+        "[bsDashboardWidgetActions]",
+        "*"
+    ], true, never>;
+}
+export declare class BsLocalStorageDashboardAdapter implements BsDashboardPersistenceAdapter {
+    load(dashboardId: string): Promise<BsDashboardLayout | null>;
+    save(dashboardId: string, layout: BsDashboardLayout): Promise<void>;
+    reset(dashboardId: string): Promise<void>;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export interface BsHttpDashboardOptions {
+    loadUrl: string;
+    saveUrl?: string;
+    headers?: Record<string, string>;
+}
+export declare class BsHttpDashboardAdapter implements BsDashboardPersistenceAdapter {
+    constructor(options: BsHttpDashboardOptions);
+    load(dashboardId: string): Observable<BsDashboardLayout | null>;
+    save(dashboardId: string, layout: BsDashboardLayout): Observable<void>;
+}
+export type BsDashboardWidgets = Record<string, BsDashboardWidgetDef | Type<unknown>>;
+export declare function provideBsDashboardWidgets(widgets: BsDashboardWidgets): Provider;
+export declare function injectWidgets(): ReadonlyMap<string, BsDashboardWidgetDef>;
+export type { BsDashboardConfig, BsDashboardLabels };
+
 // whiteink-ngxb-datepicker
 interface BsDateStruct {
     year: number;
@@ -7716,6 +8138,11 @@ export declare abstract class ɵDialogOpener {
 export interface ɵDragHandlers {
     onMove: (event: PointerEvent) => void;
     onEnd: (isDone: boolean, event?: PointerEvent) => void;
+}
+export interface ɵEdgeScroll {
+    by: () => number;
+    follow: (position: number) => void;
+    stop: () => void;
 }
 export interface ɵShortcut {
     aria: Signal<null | string>;

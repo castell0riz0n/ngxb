@@ -19,6 +19,7 @@ Read the one that fits before you use the library in an app or an example.
 
 - [ngxb-overview](skills/ngxb-overview/SKILL.md): the rules, setup, Bootstrap 6 classes, right to left
 - [ngxb-components](skills/ngxb-components/SKILL.md): every entry point with selectors, inputs and outputs. Generated
+- [ngxb-dashboard](skills/ngxb-dashboard/SKILL.md): widgets that people arrange, and how the layout is saved
 - [ngxb-datepicker](skills/ngxb-datepicker/SKILL.md): the four calendars, and what is stored
 - [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms and errors
 - [ngxb-grid](skills/ngxb-grid/SKILL.md): the data grid, also with a server

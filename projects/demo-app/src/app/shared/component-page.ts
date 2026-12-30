@@ -26,6 +26,8 @@ export interface Example {
   text: string;
   component: Type<unknown>;
   source: string;
+  /** Needs the whole width. Its text is above it. */
+  wide?: boolean;
 }
 
 /** What a component's page shows. */
