@@ -3402,7 +3402,9 @@ export declare class BsFormField implements AfterContentChecked, ɵFieldFrame {
     readonly label: import("@angular/core").InputSignal<string>;
     readonly help: import("@angular/core").InputSignal<string>;
     readonly messages: import("@angular/core").InputSignal<Readonly<Record<string, BsErrorText>>>;
+    readonly group: import("@angular/core").InputSignal<FieldTree<unknown> | undefined>;
     readonly labelId: string;
+    readonly host: HTMLElement;
     readonly control: import("@angular/core").Signal<HTMLElement | undefined>;
     readonly isWrong: import("@angular/core").Signal<boolean>;
     readonly error: import("@angular/core").Signal<string>;
@@ -3411,6 +3413,9 @@ export declare class BsFormField implements AfterContentChecked, ɵFieldFrame {
     ngAfterContentChecked(): void;
     focus(): void;
     has(control: unknown): boolean;
+    hasState(state: unknown): boolean;
+    hasElement(element: HTMLElement): boolean;
+    release(): void;
     static ɵcmp: i0.ɵɵComponentDeclaration<BsFormField, "bs-form-field", [
         "bsFormField"
     ], {
@@ -3429,9 +3434,14 @@ export declare class BsFormField implements AfterContentChecked, ɵFieldFrame {
             "required": false;
             "isSignal": true;
         };
+        "group": {
+            "alias": "group";
+            "required": false;
+            "isSignal": true;
+        };
     }, {}, [
-        "ngControl",
-        "element"
+        "ngControls",
+        "refs"
     ], [
         "*"
     ], true, never>;

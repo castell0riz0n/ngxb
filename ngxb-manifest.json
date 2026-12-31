@@ -10309,7 +10309,7 @@
         {
           "name": "BsFormField",
           "kind": "component",
-          "description": "A label, a help text and the message of an error around one control, which has a form directive. The message is there while the control is wrong, once people have left it or tried to send.",
+          "description": "A label, a help text and the message of an error around one control, which has a form directive, or around a group of radio buttons or check boxes. The message is there while something is wrong, once people have left it or tried to send.",
           "selector": "bs-form-field",
           "exportAs": "bsFormField",
           "inputs": [
@@ -10317,7 +10317,7 @@
               "name": "label",
               "type": "string",
               "required": true,
-              "description": "The label. Behind a check box and a switch, above all others."
+              "description": "The label. Behind a single check box and a switch, above all others."
             },
             {
               "name": "help",
@@ -10330,6 +10330,11 @@
               "type": "Readonly<Record<string, BsErrorText>>",
               "default": "{}",
               "description": "Texts for errors of this control, by their kind, such as `{ required: 'Choose a city.' }`."
+            },
+            {
+              "name": "group",
+              "type": "FieldTree<unknown> | undefined",
+              "description": "Of Signal Forms: the part of the form that check boxes stand for together, if it can be wrong as a whole. In other forms, `formGroupName` or `ngModelGroup` on this element says it."
             }
           ],
           "members": [
@@ -10341,7 +10346,7 @@
             {
               "name": "focus",
               "type": "() => void",
-              "description": "Focuses the control."
+              "description": "Focuses the control. In a group, it is the option that is chosen, or the first one."
             }
           ]
         },
@@ -10375,7 +10380,7 @@
         {
           "name": "BsFormLabels",
           "kind": "interface",
-          "code": "interface BsFormLabels {\n    /** For every kind of error, such as `required`. `other` is for those that are not here. */\n    errors: Record<string, BsErrorText>;\n    /** The heading of the summary. */\n    summary: (count: number) => string;\n}"
+          "code": "interface BsFormLabels {\n    /**\n     * For every kind of error, such as `min`. `other` is for those that are not here. What is required\n     * has four, for a field, one of several options, some of them, and a single check box. An own\n     * `required` is for all of these.\n     */\n    errors: Record<string, BsErrorText>;\n    /** The heading of the summary. */\n    summary: (count: number) => string;\n}"
         },
         {
           "name": "BsErrorText",
@@ -10387,7 +10392,7 @@
       "docs": [
         {
           "title": "bs-form-field",
-          "text": "Around one control with a form directive: an input, a select, a text area, a check box, a switch or a field of this library. It sets the id, aria-describedby, aria-invalid and the red border. The message shows while the control is wrong, once people have left it or tried to send.",
+          "text": "Around one control with a form directive: an input, a select, a text area, a check box, a switch or a field of this library. It sets the id, aria-describedby, aria-invalid and the red border. The message shows while the control is wrong, once people have left it or tried to send. Around radio buttons or several check boxes, each in a label of its own, it is a group with a name, and radio buttons go with the arrow keys.",
           "columns": [
             "Name",
             "Type",
@@ -10399,7 +10404,7 @@
               "label",
               "string",
               "required",
-              "The label. Behind a check box and a switch, above all others."
+              "The label. Behind a single check box and a switch, above all others."
             ],
             [
               "help",
@@ -10414,6 +10419,12 @@
               "Texts for this control by the kind of error, such as { required: 'Choose a city.' }."
             ],
             [
+              "group",
+              "FieldTree<unknown>",
+              "",
+              "For check boxes of Signal Forms: the part of the form that they are, such as fields.days, if it can be wrong as a whole. In other forms, write formGroupName or ngModelGroup on the field. Radio buttons need neither."
+            ],
+            [
               "error()",
               "string",
               "''",
@@ -10423,7 +10434,7 @@
               "focus()",
               "void",
               "",
-              "Focuses the control."
+              "Focuses the control. In a group, the radio button that is chosen, or the first option."
             ]
           ]
         },
@@ -10483,7 +10494,7 @@
               "labels.errors",
               "Record<string, BsErrorText>",
               "English",
-              "By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same."
+              "By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same. What is required has four: bsRequired for a field, bsRequiredOne for radio buttons, bsRequiredSome for a group of check boxes and bsRequiredBox for a single one. Your own required is for all of them."
             ],
             [
               "labels.summary",
@@ -10505,7 +10516,13 @@
           "id": "summary",
           "title": "With a summary",
           "text": "Now Book brings you to the summary, and each entry in it leads to its field. The list gets shorter while you correct. An error of two fields together stands there, too. This one is a reactive form.",
-          "source": "import { Component, inject, signal } from '@angular/core';\nimport { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsErrorSummary, BsForm, BsFormField } from '@whiteink/ngxb/form';\nimport { BsMoneyField } from '@whiteink/ngxb/money-input';\nimport { BsSelect } from '@whiteink/ngxb/select';\n\n/** Belongs to both fields, so it is an error of the form. */\nconst fits = ({ value: { price, room } }: AbstractControl) =>\n  price !== null && price < 80 && room === 'Suite'\n    ? { price: 'A suite costs 80 euros or more.' }\n    : null;\n\n@Component({\n  selector: 'app-summary-example',\n  imports: [BsErrorSummary, BsForm, BsFormField, BsMoneyField, BsSelect, ReactiveFormsModule],\n  template: `\n    <form class=\"vstack gap-3\" bsForm [formGroup]=\"form\" (ngSubmit)=\"send()\">\n      <bs-error-summary headingLevel=\"3\" />\n      <bs-form-field label=\"Name\">\n        <input class=\"form-control\" autocomplete=\"off\" formControlName=\"name\" />\n      </bs-form-field>\n      <bs-form-field label=\"Room\">\n        <bs-select [options]=\"rooms\" formControlName=\"room\" />\n      </bs-form-field>\n      <bs-form-field label=\"Most you want to pay\" help=\"For one night.\">\n        <bs-money-input currency=\"EUR\" formControlName=\"price\" />\n      </bs-form-field>\n      <bs-form-field\n        label=\"I have read the rules of the house\"\n        [messages]=\"{ required: 'Read the rules and tick this box.' }\"\n      >\n        <div class=\"check\"><input type=\"checkbox\" formControlName=\"rules\" /></div>\n      </bs-form-field>\n      <div><button type=\"submit\" class=\"btn-solid theme-primary\">Book</button></div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class SummaryExample {\n  protected readonly rooms = ['Single', 'Double', 'Suite'];\n  protected readonly sent = signal('');\n  protected readonly form = inject(FormBuilder).group(\n    {\n      name: ['', [Validators.required, Validators.minLength(2)]],\n      room: ['Suite', Validators.required],\n      price: [60 as number | null, Validators.required],\n      rules: [false, Validators.requiredTrue],\n    },\n    { validators: fits },\n  );\n\n  protected send(): void {\n    if (this.form.valid) this.sent.set('Booked.');\n  }\n}\n"
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsErrorSummary, BsForm, BsFormField } from '@whiteink/ngxb/form';\nimport { BsMoneyField } from '@whiteink/ngxb/money-input';\nimport { BsSelect } from '@whiteink/ngxb/select';\n\n/** Belongs to both fields, so it is an error of the form. */\nconst fits = ({ value: { price, room } }: AbstractControl) =>\n  price !== null && price < 80 && room === 'Suite'\n    ? { price: 'A suite costs 80 euros or more.' }\n    : null;\n\n@Component({\n  selector: 'app-summary-example',\n  imports: [BsErrorSummary, BsForm, BsFormField, BsMoneyField, BsSelect, ReactiveFormsModule],\n  template: `\n    <form class=\"vstack gap-3\" bsForm [formGroup]=\"form\" (ngSubmit)=\"send()\">\n      <bs-error-summary headingLevel=\"3\" />\n      <bs-form-field label=\"Name\">\n        <input class=\"form-control\" autocomplete=\"off\" formControlName=\"name\" />\n      </bs-form-field>\n      <bs-form-field label=\"Room\">\n        <bs-select [options]=\"rooms\" formControlName=\"room\" />\n      </bs-form-field>\n      <bs-form-field label=\"Most you want to pay\" help=\"For one night.\">\n        <bs-money-input currency=\"EUR\" formControlName=\"price\" />\n      </bs-form-field>\n      <bs-form-field\n        label=\"I have read the rules of the house\"\n        [messages]=\"{ required: 'Read the rules and tick this box.' }\"\n      >\n        <input type=\"checkbox\" class=\"check\" formControlName=\"rules\" />\n      </bs-form-field>\n      <div><button type=\"submit\" class=\"btn-solid theme-primary\">Book</button></div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class SummaryExample {\n  protected readonly rooms = ['Single', 'Double', 'Suite'];\n  protected readonly sent = signal('');\n  protected readonly form = inject(FormBuilder).group(\n    {\n      name: ['', [Validators.required, Validators.minLength(2)]],\n      room: ['Suite', Validators.required],\n      price: [60 as number | null, Validators.required],\n      rules: [false, Validators.requiredTrue],\n    },\n    { validators: fits },\n  );\n\n  protected send(): void {\n    if (this.form.valid) this.sent.set('Booked.');\n  }\n}\n"
+        },
+        {
+          "id": "groups",
+          "title": "Radio buttons and check boxes",
+          "text": "Several options are one field, and screen readers hear them as a group with its label. The message waits until you have left the whole group. “At least one” is an error of all check boxes together.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { form, FormField, required, validate } from '@angular/forms/signals';\nimport { BsForm, BsFormField } from '@whiteink/ngxb/form';\n\n@Component({\n  selector: 'app-groups-example',\n  imports: [BsForm, BsFormField, FormField],\n  template: `\n    <form class=\"vstack gap-3\" [bsForm]=\"fields\" (submit)=\"send()\">\n      <bs-form-field label=\"Bed\">\n        @for (bed of beds; track bed.value) {\n          <label class=\"d-flex gap-2\">\n            <input type=\"radio\" class=\"radio\" [value]=\"bed.value\" [formField]=\"fields.bed\" />\n            {{ bed.text }}\n          </label>\n        }\n      </bs-form-field>\n      <bs-form-field\n        label=\"How may we reach you?\"\n        help=\"Only about this booking.\"\n        [group]=\"fields.ways\"\n      >\n        <label class=\"d-flex gap-2\">\n          <input type=\"checkbox\" class=\"check\" [formField]=\"fields.ways.email\" /> E-mail\n        </label>\n        <label class=\"d-flex gap-2\">\n          <input type=\"checkbox\" class=\"check\" [formField]=\"fields.ways.telephone\" /> Telephone\n        </label>\n        <label class=\"d-flex gap-2\">\n          <input type=\"checkbox\" class=\"check\" [formField]=\"fields.ways.sms\" /> SMS\n        </label>\n      </bs-form-field>\n      <div><button type=\"submit\" class=\"btn-solid theme-primary\">Book</button></div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class GroupsExample {\n  protected readonly beds = [\n    { value: 'double', text: 'One double bed' },\n    { value: 'twin', text: 'Two single beds' },\n  ];\n  protected readonly sent = signal('');\n  protected readonly fields = form(\n    signal({ bed: '', ways: { email: false, telephone: false, sms: false } }),\n    (path) => {\n      required(path.bed);\n      validate(path.ways, ({ value }) =>\n        Object.values(value()).some(Boolean) ? null : { kind: 'required' },\n      );\n    },\n  );\n\n  protected send(): void {\n    if (this.fields().valid()) this.sent.set('Booked.');\n  }\n}\n"
         },
         {
           "id": "server",

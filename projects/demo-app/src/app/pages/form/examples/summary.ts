@@ -29,7 +29,7 @@ const fits = ({ value: { price, room } }: AbstractControl) =>
         label="I have read the rules of the house"
         [messages]="{ required: 'Read the rules and tick this box.' }"
       >
-        <div class="check"><input type="checkbox" formControlName="rules" /></div>
+        <input type="checkbox" class="check" formControlName="rules" />
       </bs-form-field>
       <div><button type="submit" class="btn-solid theme-primary">Book</button></div>
       <p class="mb-0" role="status">{{ sent() }}</p>

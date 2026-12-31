@@ -148,7 +148,10 @@ export function persianTexts(locale: string) {
     form: {
       labels: {
         errors: {
-          required: 'این قسمت را پر کنید.',
+          bsRequired: 'این قسمت را پر کنید.',
+          bsRequiredOne: 'یکی را انتخاب کنید.',
+          bsRequiredSome: 'دست‌کم یکی را انتخاب کنید.',
+          bsRequiredBox: 'این گزینه را تیک بزنید.',
           email: `نشانی ایمیل را کامل وارد کنید، مانند ${bsBidiIsolate('name@example.com')}.`,
           min: (limit: string) => `عدد ${limit} یا بیشتر وارد کنید.`,
           max: (limit: string) => `عدد ${limit} یا کمتر وارد کنید.`,

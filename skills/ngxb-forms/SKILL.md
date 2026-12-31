@@ -72,8 +72,39 @@ import { BsErrorSummary, BsForm, BsFormField } from '@whiteink/ngxb/form';
 - A message shows once people have left the control or tried to send. When they send, all of them show, and focus goes to the `<bs-error-summary>`, or without one to the first wrong field.
 - `bsForm` does not stop your handler. Begin it with `if (!booking().valid()) return;`, or use `[formRoot]` of Angular, which does so. What the `action` of that form returns as errors is shown, too. After any other answer of a server, set the errors and call `showErrors()` of `#form="bsForm"`.
 - The text is that of `messages`, else the `message` of the error, else that of `provideBsConfig({ form: { labels: { errors } } })`, which has one for every error of Angular and of this library. `min`, `max` and the like get the limit: `{ min: (limit) => 'At least ' + limit }`.
-- A check box stands in `<div class="check">` and gets its label behind it. For a group of radio buttons, use a `<fieldset>` with a `<legend>` and a message of your own: it has several controls.
+- A single check box is `<input type="checkbox" class="check">`, right in the field, and a switch is an input in `<div class="switch">`. They get the label behind them.
+- Radio buttons and several check boxes are one field, too. See below. Do not put a `<fieldset>` around them.
+- Your own text for `required` in the settings is for all fields. Without one, there are `bsRequired`, `bsRequiredOne` (radio buttons), `bsRequiredSome` (a group of check boxes) and `bsRequiredBox` (a single one).
 - A summary shows an error of a control outside of a `<bs-form-field>`, but without its name, and in reactive forms without a way to it. So leave none out.
+
+In a group, each option has a `<label>` around it. Radio buttons share one control, and need nothing else. Check boxes are one boolean each, and "at least one" is an error of the object that holds them: give it to the field as `[group]`. In a reactive form, write `formGroupName="ways"` on the `<bs-form-field>` instead, and in a template-driven one `ngModelGroup="ways"`.
+
+```html
+<bs-form-field label="Bed">
+  <label class="d-flex gap-2">
+    <input type="radio" class="radio" value="double" [formField]="booking.bed" /> One double bed
+  </label>
+  <label class="d-flex gap-2">
+    <input type="radio" class="radio" value="twin" [formField]="booking.bed" /> Two single beds
+  </label>
+</bs-form-field>
+<bs-form-field label="How may we reach you?" [group]="booking.ways">
+  <label class="d-flex gap-2">
+    <input type="checkbox" class="check" [formField]="booking.ways.email" /> E-mail
+  </label>
+  <label class="d-flex gap-2">
+    <input type="checkbox" class="check" [formField]="booking.ways.sms" /> SMS
+  </label>
+</bs-form-field>
+```
+
+```ts
+validate(path.ways, ({ value }) =>
+  Object.values(value()).some(Boolean) ? null : { kind: 'required' },
+);
+```
+
+If the value should be an array, such as `['email', 'sms']`, use `<bs-multiselect>`.
 
 Without `<bs-form-field>`, `inputId` is the id of the real input inside a tag, for `<label for>`. A tag draws its red border with `[showInvalid]`, and your own input with Bootstrap's class `is-invalid`. Put the message into `.invalid-feedback` and name it in `aria-describedby`.
 

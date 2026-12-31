@@ -295,7 +295,7 @@ Settings: `provideBsConfig({ form: … })`, a `BsFormConfig`.
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsErrorSummary` | `bs-error-summary` | `headingLevel` |  |
-| `BsFormField` | `bs-form-field` | `label*` `help` `messages` |  |
+| `BsFormField` | `bs-form-field` | `label*` `help` `messages` `group` |  |
 | `BsForm` | `form[bsForm]` | `bsForm` |  |
 
 ## @whiteink/ngxb/grid

@@ -22,7 +22,7 @@ const names = new Set(
 );
 /** What the errors of a form are called. */
 const ERRORS =
-  /^bs(Date[A-Z]\w*|Uploading|UploadFailed|NationalId|LegalId|BankCard|Sheba|Iran(Mobile|Landline|PostalCode))$/;
+  /^bs(Date[A-Z]\w*|Uploading|UploadFailed|Required(One|Some|Box)?|NationalId|LegalId|BankCard|Sheba|Iran(Mobile|Landline|PostalCode))$/;
 /** Of Angular and HTML. */
 const OTHERS = [
   'innerHTML',

@@ -6,7 +6,11 @@
 export type BsErrorText = string | ((limit: string, error: any) => string);
 
 export interface BsFormLabels {
-  /** For every kind of error, such as `required`. `other` is for those that are not here. */
+  /**
+   * For every kind of error, such as `min`. `other` is for those that are not here. What is required
+   * has four, for a field, one of several options, some of them, and a single check box. An own
+   * `required` is for all of these.
+   */
   errors: Record<string, BsErrorText>;
   /** The heading of the summary. */
   summary: (count: number) => string;
@@ -24,7 +28,10 @@ declare module '@whiteink/ngxb' {
 
 export const ɵFORM_LABELS: BsFormLabels = {
   errors: {
-    required: 'Fill in this field.',
+    bsRequired: 'Fill in this field.',
+    bsRequiredOne: 'Choose one.',
+    bsRequiredSome: 'Choose at least one.',
+    bsRequiredBox: 'Tick this box.',
     email: 'Enter an e-mail address, such as name@example.com.',
     min: (limit) => `Enter ${limit} or more.`,
     max: (limit) => `Enter ${limit} or less.`,
