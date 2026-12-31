@@ -1,5 +1,6 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
+import { GroupsExample } from './examples/groups';
 import { ServerExample } from './examples/server';
 import { SummaryExample } from './examples/summary';
 import { SOURCES } from './sources';
@@ -18,6 +19,13 @@ export const EXAMPLES: Example[] = [
     text: 'Now Book brings you to the summary, and each entry in it leads to its field. The list gets shorter while you correct. An error of two fields together stands there, too. This one is a reactive form.',
     component: SummaryExample,
     source: SOURCES['summary'],
+  },
+  {
+    id: 'groups',
+    title: 'Radio buttons and check boxes',
+    text: 'Several options are one field, and screen readers hear them as a group with its label. The message waits until you have left the whole group. “At least one” is an error of all check boxes together.',
+    component: GroupsExample,
+    source: SOURCES['groups'],
   },
   {
     id: 'server',

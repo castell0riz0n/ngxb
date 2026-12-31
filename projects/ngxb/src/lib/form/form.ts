@@ -16,7 +16,7 @@ import { AbstractControl, ControlContainer } from '@angular/forms';
 import type { FieldTree } from '@angular/forms/signals';
 import { ɵfocusControl } from '@whiteink/ngxb';
 import type { BsErrorSummary } from './error-summary';
-import { injectErrorText, watchControl } from './errors';
+import { injectErrorText, watchControls } from './errors';
 import type { BsFormField } from './form-field';
 
 /** An error for the summary. */
@@ -41,7 +41,7 @@ export class BsForm implements AfterContentChecked {
   private readonly element = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly container = inject(ControlContainer, { optional: true, self: true });
-  private readonly group = watchControl();
+  private readonly group = watchControls();
   private readonly textOf = injectErrorText();
   private readonly fields = signal<readonly BsFormField[]>([]);
   private readonly isSending = signal(false);
@@ -56,9 +56,7 @@ export class BsForm implements AfterContentChecked {
   readonly entries = computed<readonly ɵFormEntry[]>(() => {
     const fields = this.fields().filter((field) => field.isWrong());
     fields.sort((a, b) =>
-      a.control()!.compareDocumentPosition(b.control()!) & Node.DOCUMENT_POSITION_PRECEDING
-        ? 1
-        : -1,
+      a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1,
     );
     return [
       ...fields.map((field) => ({
@@ -94,7 +92,7 @@ export class BsForm implements AfterContentChecked {
   }
 
   ngAfterContentChecked(): void {
-    this.group.look(this.container?.control);
+    this.group.look([this.container?.control]);
   }
 
   /**
@@ -118,6 +116,7 @@ export class BsForm implements AfterContentChecked {
   /** Waits, so that a screen reader finds the message at the field. */
   private jump(): void {
     const { injector } = this;
+    for (const field of untracked(this.fields)) field.release();
     afterNextRender(
       () => {
         const entries = this.entries();
@@ -146,7 +145,7 @@ export class BsForm implements AfterContentChecked {
     const tree = this.tree();
     const fields = this.fields();
     if (!tree) {
-      return [...wrongControls(this.group.control())]
+      return [...wrongControls(this.group.controls()[0])]
         .filter((control) => !fields.some((field) => field.has(control)))
         .map(({ errors }) => ({ text: this.textOf(errors!) }));
     }
@@ -154,8 +153,9 @@ export class BsForm implements AfterContentChecked {
       .errorSummary()
       .map((error) => ({ error, state: error.fieldTree() }))
       .filter(({ state }) => state.touched())
+      .filter(({ state }) => !fields.some((field) => field.hasState(state)))
       .map(({ error, state }) => ({ error, at: state.formFieldBindings().map((b) => b.element) }))
-      .filter(({ at }) => !fields.some((field) => at.includes(field.control()!)))
+      .filter(({ at }) => !fields.some((field) => at.some((element) => field.hasElement(element))))
       .map(({ error, at }) => ({
         text: this.textOf({ [error.kind]: error }),
         focus: at.length ? () => ɵfocusControl(at[0]) : undefined,
@@ -163,7 +163,7 @@ export class BsForm implements AfterContentChecked {
   }
 }
 
-function* wrongControls(control: AbstractControl | null): Generator<AbstractControl> {
+function* wrongControls(control?: AbstractControl): Generator<AbstractControl> {
   if (!control) return;
   if (control.errors && control.touched) yield control;
   const { controls = {} } = control as { controls?: object };

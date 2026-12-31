@@ -5,7 +5,7 @@ const columns = ['Name', 'Type', 'Default', 'Meaning'];
 export const API: ApiTable[] = [
   {
     title: 'bs-form-field',
-    text: 'Around one control with a form directive: an input, a select, a text area, a check box, a switch or a field of this library. It sets the id, aria-describedby, aria-invalid and the red border. The message shows while the control is wrong, once people have left it or tried to send.',
+    text: 'Around one control with a form directive: an input, a select, a text area, a check box, a switch or a field of this library. It sets the id, aria-describedby, aria-invalid and the red border. The message shows while the control is wrong, once people have left it or tried to send. Around radio buttons or several check boxes, each in a label of its own, it is a group with a name, and radio buttons go with the arrow keys.',
     columns,
     codeColumns: 3,
     rows: [
@@ -13,7 +13,7 @@ export const API: ApiTable[] = [
         'label',
         'string',
         'required',
-        'The label. Behind a check box and a switch, above all others.',
+        'The label. Behind a single check box and a switch, above all others.',
       ],
       ['help', 'string', "''", 'A text below the control that is always there.'],
       [
@@ -22,8 +22,19 @@ export const API: ApiTable[] = [
         '{}',
         "Texts for this control by the kind of error, such as { required: 'Choose a city.' }.",
       ],
+      [
+        'group',
+        'FieldTree<unknown>',
+        '',
+        'For check boxes of Signal Forms: the part of the form that they are, such as fields.days, if it can be wrong as a whole. In other forms, write formGroupName or ngModelGroup on the field. Radio buttons need neither.',
+      ],
       ['error()', 'string', "''", 'The message that shows now. With #field="bsFormField".'],
-      ['focus()', 'void', '', 'Focuses the control.'],
+      [
+        'focus()',
+        'void',
+        '',
+        'Focuses the control. In a group, the radio button that is chosen, or the first option.',
+      ],
     ],
   },
   {
@@ -63,7 +74,7 @@ export const API: ApiTable[] = [
         'labels.errors',
         'Record<string, BsErrorText>',
         'English',
-        'By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same.',
+        'By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same. What is required has four: bsRequired for a field, bsRequiredOne for radio buttons, bsRequiredSome for a group of check boxes and bsRequiredBox for a single one. Your own required is for all of them.',
       ],
       ['labels.summary', '(count: number) => string', 'English', 'The heading of the summary.'],
     ],

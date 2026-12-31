@@ -95,8 +95,8 @@ const blur = async (page: Page<unknown>, selector: string) => {
         </select>
       </bs-form-field>
       <bs-form-field id="check" label="Check" help="Any."
-        ><div class="check"><input type="checkbox" [formControl]="empty()" /></div>
-      </bs-form-field>
+        ><input class="check" type="checkbox" [formControl]="empty()"
+      /></bs-form-field>
       <bs-form-field id="switch" label="Switch" help="Any."
         ><div class="switch"><input type="checkbox" switch [formControl]="empty()" /></div>
       </bs-form-field>
@@ -272,6 +272,15 @@ describe('bs-form-field', () => {
       const middle = ({ top, bottom }: DOMRect) => (top + bottom) / 2;
       expect(Math.abs(middle(label) - middle(box)), id).toBeLessThan(3);
     }
+  });
+
+  it.each(['check', 'switch'])('marks a wrong %s', async (id) => {
+    const page = await Page.open(AllFields);
+    const border = () => getComputedStyle(el(`#${id} .${id}`)).borderTopColor;
+    const before = border();
+    page.host.touch(true);
+    await page.settle();
+    await expect.poll(border).not.toBe(before);
   });
 
   it('follows a control that comes later or is another one', async () => {
@@ -754,7 +763,13 @@ describe('form[bsForm]', () => {
       };
       return at(length - 1) - at(length - 2);
     };
-    for (const one of ['li bdi', '.invalid-feedback bdi', '.form-text bdi', '[role=heading] bdi']) {
+    for (const one of [
+      'label bdi',
+      'li bdi',
+      '.invalid-feedback bdi',
+      '.form-text bdi',
+      '[role=heading] bdi',
+    ]) {
       expect(document.querySelector(one), one).not.toBeNull();
       expect(lastSign(one), one).toBeGreaterThan(0);
     }
