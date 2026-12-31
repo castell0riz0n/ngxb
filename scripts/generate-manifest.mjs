@@ -257,8 +257,9 @@ function withoutDemo(path) {
   if (text.includes('DemoSettings')) {
     text = text
       .replace(/^import { DemoSettings }.*\n/m, '')
-      .replace(/^import { ([^}]+) } from '@whiteink\/ngxb\/datepicker';/m, (_, names) => {
-        const all = new Set([...names.split(', '), 'BsCalendarGregorian']);
+      .replace(/^import {([^}]+)} from '@whiteink\/ngxb\/datepicker';/m, (_, names) => {
+        // Prettier puts many names on lines of their own.
+        const all = new Set([...names.match(/[^\s,]+/g), 'BsCalendarGregorian']);
         return `import { ${[...all].sort().join(', ')} } from '@whiteink/ngxb/datepicker';`;
       })
       // An example that needs nothing else of the datepicker has no line for it.

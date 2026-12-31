@@ -184,16 +184,16 @@ Also: `BsDashboardService`, `BsLocalStorageDashboardAdapter`, `BsHttpDashboardAd
 
 ## @whiteink/ngxb/datepicker
 
-A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several.
+A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several, and ranges with one click.
 
 Settings: `provideBsConfig({ datepicker: … })`, a `BsDatepickerConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsDatepicker` | `bs-datepicker` | `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `footerTemplate` `disabled` `value↔` |  |
+| `BsDatepicker` | `bs-datepicker` | `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `footerTemplate` `presets` `disabled` `value↔` |  |
 | `BsCalendarFooter` | `ng-template[bsCalendarFooter]` |  |  |
 | `BsDayTemplate` | `ng-template[bsDay]` |  |  |
-| `BsInputDatepicker` | `input[bsDatepicker]` | `toggleElement` `placement` `panelClass` `sheetOnMobile` `showOnFocus` `format` `readonly` `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `footerTemplate` `disabled` `value↔` |  |
+| `BsInputDatepicker` | `input[bsDatepicker]` | `toggleElement` `placement` `panelClass` `sheetOnMobile` `showOnFocus` `format` `readonly` `mode` `calendar` `locale` `minDate` `maxDate` `markDisabled` `dayNote` `firstDayOfWeek` `displayMonths` `outsideDays` `secondaryCalendar` `secondaryLocale` `dayTemplate` `footerTemplate` `presets` `disabled` `value↔` |  |
 
 Also: `BsDatepickerBase`, `BsDateAdapter`, `BsDateIsoAdapter`, `BsDateNativeAdapter`, `BsDateParserFormatter`, `BsDatePatternParserFormatter`, `BsDateTimestampAdapter`, `BsDatepickerI18n`, `BsDatepickerI18nIntl`, `BsCalendar`, `BsCalendarGregorian`, `BsCalendarHebrew`, `BsCalendarHijri`, `BsCalendarJalali`, `BsDateCalendarStringAdapter`, `BsDateStructAdapter`.
 

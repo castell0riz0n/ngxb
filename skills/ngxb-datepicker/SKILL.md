@@ -59,6 +59,34 @@ provideBsConfig({
 
 `mode` is `single`, `range` or `multiple`. The value is a date, `{ start, end }` or an array. `minDate`, `maxDate` and `[markDisabled]` set limits, `displayMonths` shows more months, and `ng-template[bsDay]` draws a day. `[footerTemplate]` with `ng-template[bsCalendarFooter]` puts buttons below the days: its `$implicit` has `chooseToday()` and `clear()`.
 
+## Ranges with one click
+
+`[presets]` puts buttons beside the days, only with `mode="range"`:
+
+```html
+<input class="form-control" bsDatepicker mode="range" [presets]="presets" [(value)]="period" />
+```
+
+```ts
+import type { BsDatepickerPreset, BsDatepickerPresetName } from '@whiteink/ngxb/datepicker';
+
+const presets: (BsDatepickerPresetName | BsDatepickerPreset<string>)[] = [
+  'last7Days',
+  'thisMonth',
+  { label: 'Winter sale', range: { start: '2026-12-26', end: '2027-01-09' } },
+  {
+    label: 'Last 3 months',
+    range: (today, { calendar }) => ({ start: calendar.getPrev(today, 'm', 3), end: today }),
+  },
+];
+```
+
+- Names: `today`, `yesterday`, `last7Days`, `last30Days`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth`, `thisYear`, `lastYear`. The last 7 and 30 days end today. Weeks, months and years are whole ones of the calendar on screen: in Jalali, `thisMonth` is Dey, not December.
+- A fixed range holds dates as the model stores them. A function gets and gives dates of the calendar on screen, so do not write Gregorian ones there.
+- Everything is cut to `minDate` and `maxDate`. With `maxDate` today, `thisMonth` is the month so far.
+- The value is the two dates, not the name of the preset. Tomorrow, a stored `last7Days` is still the old week.
+- For the whole app: `provideBsConfig({ datepicker: { presets: ['last7Days', 'thisMonth'] } })`, with names and functions. `[presets]="[]"` turns them off for one picker. Their texts are `labels`, such as `labels: { last7Days: '…' }`.
+
 ## Store something else
 
 Provide another `BsDateAdapter`, for the app or for one component:

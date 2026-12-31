@@ -202,16 +202,27 @@ describe.skipIf(server.browser !== 'chromium')('forced colors', () => {
   it('days, months and arrows of a calendar', async () => {
     @Component({
       imports: [BsDatepicker],
-      template: `<bs-datepicker mode="range" [value]="value" [maxDate]="max" />`,
+      template: `<bs-datepicker
+        mode="range"
+        [presets]="presets"
+        [value]="value"
+        [maxDate]="max"
+      />`,
     })
     class Host {
       readonly value = { start: '2026-07-10', end: '2026-07-13' };
       readonly max = '2026-07-20';
+      readonly presets = [
+        { label: 'These', range: this.value },
+        { label: 'Others', range: { start: '2026-07-01', end: '2026-07-02' } },
+      ];
     }
     const page = await Page.open(Host);
     const day = (date: number) => `[data-vc-date="2026-07-${date}"] [data-vc-date-btn]`;
     expectChosen(day(10));
     expectChosen(day(13));
+    expectChosen('.presets button:first-child');
+    expectPlain('.presets button:last-child');
     expectPlain(day(11));
     expect(style(day(11)).borderBlockStartColor).toBe(system('Highlight'));
     expect(style(day(11)).borderBlockStartWidth).not.toBe(style(day(14)).borderBlockStartWidth);

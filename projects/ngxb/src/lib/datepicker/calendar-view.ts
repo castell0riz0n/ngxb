@@ -82,6 +82,55 @@ interface Choice {
       font-size: 0.5625rem;
       line-height: 1;
     }
+    /* Without presets, everything stands as if these two were not there. */
+    .layout,
+    .main {
+      display: contents;
+    }
+    .has-presets {
+      display: flex;
+      gap: 1rem;
+      .main {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-inline-size: 0;
+      }
+      [data-vc='controls'] {
+        padding: 0;
+      }
+    }
+    .presets {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 0.125rem;
+      button {
+        flex: none;
+        justify-content: start;
+        margin: 0;
+      }
+      /* Bootstrap's own is too faint on it in the dark. */
+      .active {
+        color: var(--bs-fg-body);
+      }
+    }
+    @media (width < 576px) {
+      .has-presets {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      /* One row that scrolls, and never makes the calendar wider. */
+      .presets {
+        flex-direction: row;
+        inline-size: 0;
+        min-inline-size: 100%;
+        padding: 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+    }
     .bs-datepicker-footer {
       margin-block-start: 0.5rem;
     }
@@ -99,6 +148,7 @@ interface Choice {
         border-block: 2px solid Highlight;
       }
       [data-vc-date-selected]:not([data-vc-date-selected='middle']) [data-vc-date-btn],
+      .presets .active,
       [data-vc-months-month-selected],
       [data-vc-years-year-selected] {
         color: HighlightText;
@@ -108,6 +158,7 @@ interface Choice {
       }
       [data-vc-date-selected]:not([data-vc-date-selected='middle'])
         [data-vc-date-btn]:focus-visible,
+      .presets .active:focus-visible,
       [data-vc-months-month-selected]:focus-visible,
       [data-vc-years-year-selected]:focus-visible {
         outline: 2px solid HighlightText;

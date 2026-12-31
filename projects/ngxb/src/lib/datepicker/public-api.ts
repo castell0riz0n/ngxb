@@ -11,6 +11,11 @@ export type { BsI18nContext } from './i18n';
 export type { BsNumerals } from '@whiteink/ngxb';
 export * from './parser-formatter';
 export type { BsDatepickerMode } from './selection';
+export type {
+  BsDatepickerPreset,
+  BsDatepickerPresetName,
+  BsDatepickerPresetRange,
+} from './presets';
 export * from './datepicker';
 export { BsDatepickerBase } from './datepicker-base';
 export type { BsDateRange, BsDayInfo } from './datepicker-base';
