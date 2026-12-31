@@ -17,6 +17,8 @@ description: The form fields of @whiteink/ngxb, for numbers, money, codes, passw
 | One of a list | `<bs-select>` | the type of the options | `null` |
 | One of a long list, with typing | `<bs-combobox>` | the type of the options | `null` |
 | Several of a list | `<bs-multiselect>` | a list | `[]` |
+| One of a tree, such as a unit of a company | `<bs-tree-select>` in `@whiteink/ngxb/tree` | what `nodeValue` gives | `null` |
+| Several of a tree | the same with `multiple` | a list | `[]` |
 | Several short texts | `<bs-tags-input>` | a list | `[]` |
 | Free text with proposals | `<bs-autocomplete>` | `string` | `''` |
 | Two ends of a range | `<bs-dual-range>` | `[number, number]` | `null` |

@@ -8,6 +8,14 @@ export const API: ApiTable[] = [
     codeColumns: 4,
     rows: [
       [
+        'bs-tree-select',
+        'treeSelect',
+        'panelClass',
+        'bsTreeNode',
+        '',
+        '--bs-combobox-*, --bs-menu-*',
+      ],
+      [
         'bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input',
         'combobox',
         'panelClass, itemClass',
