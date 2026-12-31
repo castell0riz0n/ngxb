@@ -1,4 +1,5 @@
 import type { Example } from '../../shared/component-page';
+import { BusinessExample } from './examples/business';
 import { CalendarsExample } from './examples/calendars';
 import { DiffExample } from './examples/diff';
 import { RelativeExample } from './examples/relative';
@@ -28,6 +29,13 @@ export const EXAMPLES: Example[] = [
     text: 'diff counts whole units between two dates. startOf and endOf give the first and the last moment of a week, month, quarter or year.',
     component: DiffExample,
     source: SOURCES['diff'],
+  },
+  {
+    id: 'business',
+    title: 'Business days',
+    text: 'They are neither weekends nor holidays. Which days are off stands in the settings, or in the call.',
+    component: BusinessExample,
+    source: SOURCES['business'],
   },
   {
     id: 'calendars',

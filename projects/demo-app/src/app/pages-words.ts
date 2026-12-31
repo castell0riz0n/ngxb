@@ -110,6 +110,15 @@ export const WORDS: Record<string, string[]> = {
     'slug',
     'toman',
   ],
+  'services/persian-data': [
+    'provinces',
+    'holidays',
+    'nowruz',
+    'iso 3166',
+    'area code',
+    'farsi',
+    'iran',
+  ],
   'services/pipes': [
     'week number',
     'format',

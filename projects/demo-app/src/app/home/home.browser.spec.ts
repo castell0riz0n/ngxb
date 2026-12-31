@@ -60,7 +60,7 @@ describe('Home', () => {
     expect(home.querySelector('.actions a[href="/services"]')).not.toBeNull();
     const links = [...home.querySelectorAll('[aria-labelledby=services] dt a')];
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      ['', '/datetime', '/pipes', '/directives', '/permissions', '/persian'].map(
+      ['', '/datetime', '/pipes', '/directives', '/permissions', '/persian', '/persian-data'].map(
         (path) => `/services${path}`,
       ),
     );

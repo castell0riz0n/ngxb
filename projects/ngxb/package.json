@@ -133,6 +133,7 @@
     "./pagination": "./src/lib/pagination/public-api.ts",
     "./password-input": "./src/lib/password-input/public-api.ts",
     "./permissions": "./src/lib/permissions/public-api.ts",
+    "./persian-data": "./src/lib/persian-data/public-api.ts",
     "./pipes": "./src/lib/pipes/public-api.ts",
     "./persian": "./src/lib/persian/public-api.ts",
     "./popover": "./src/lib/popover/public-api.ts",

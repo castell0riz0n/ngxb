@@ -230,6 +230,62 @@ describe('weeks', () => {
   });
 });
 
+describe('business days', () => {
+  // Friday the 25th is a holiday here, and the weekend comes after it.
+  const options = { holidays: ['2026-12-25'], timeZone: 'Europe/Berlin' };
+  const iso = (date: Date) => date.toISOString();
+
+  it('are neither weekends nor holidays', () => {
+    const dates = open();
+    const works = (day: string, more = {}) => dates.isBusinessDay(day, { ...options, ...more });
+    expect(['24', '25', '26', '27', '28'].map((day) => works(`2026-12-${day}`))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(works('2026-12-25', { holidays: [] })).toBe(true);
+    expect(works('2026-12-28', { holidays: (day: string) => day.endsWith('-28') })).toBe(false);
+    expect(works('2026-12-26', { weekendDays: [] })).toBe(true);
+    // The day there, and not here: it is Monday in Tokyo by then.
+    expect(works('2026-12-27T20:00Z', { timeZone: 'Asia/Tokyo' })).toBe(true);
+    expect(works('2026-12-27T20:00Z')).toBe(false);
+  });
+
+  it('can be added, at the same time on the clock', () => {
+    const dates = open();
+    const add = (from: string, amount: number, more = {}) =>
+      iso(dates.addBusinessDays(from, amount, { ...options, ...more }));
+    expect(add('2026-12-24T10:00', 1)).toBe('2026-12-28T09:00:00.000Z');
+    expect(add('2026-12-28T10:00', -1)).toBe('2026-12-24T09:00:00.000Z');
+    expect(add('2026-12-26T10:00', 0)).toBe('2026-12-26T09:00:00.000Z');
+    expect(add('2026-12-26T10:00', 1)).toBe('2026-12-28T09:00:00.000Z');
+    // Over the change to summer time.
+    expect(add('2026-03-27T10:00', 1)).toBe('2026-03-30T08:00:00.000Z');
+    expect(() => add('2026-12-24', 1.5)).toThrow(RangeError);
+    expect(() => add('2026-12-24', 1, { weekendDays: [1, 2, 3, 4, 5, 6, 7] })).toThrow(RangeError);
+    expect(() => add('2026-12-24', 1, { holidays: ['25.12.2026'] })).toThrow('25.12.2026');
+  });
+
+  it('can be counted, with the first and without the last', () => {
+    const dates = open();
+    const between = (a: string, b: string) => dates.businessDaysBetween(a, b, options);
+    expect(between('2026-12-24', '2026-12-28')).toBe(1);
+    expect(between('2026-12-21', '2027-01-01')).toBe(8);
+    expect(between('2027-01-01', '2026-12-21')).toBe(-8);
+    expect(between('2026-12-26', '2026-12-27T23:00')).toBe(0);
+  });
+
+  it('follow the settings', () => {
+    const dates = open({ weekendDays: [5], holidays: ['2026-12-26'] });
+    expect(dates.isWeekend('2026-12-26')).toBe(false);
+    expect(dates.isWeekend('2026-12-25')).toBe(true);
+    expect(dates.isBusinessDay('2026-12-26')).toBe(false);
+    expect(dates.isBusinessDay('2026-12-27')).toBe(true);
+  });
+});
+
 describe('months, quarters and years', () => {
   const options = (calendar: BsCalendarName) => ({ calendar, useUtc: true });
 

@@ -467,6 +467,12 @@ Settings: `provideBsConfig({ permissions: … })`, a `BsPermissionsConfig`.
 
 Also: `BsPermissionService`, `bsCanGuard`.
 
+## @whiteink/ngxb/persian-data
+
+The provinces of Iran with their codes, and the holidays with a fixed day in the Jalali calendar.
+
+Also: `bsIranSolarHolidayDates`, `BS_IRAN_PROVINCES`, `BS_IRAN_SOLAR_HOLIDAYS`.
+
 ## @whiteink/ngxb/persian
 
 `providePersian()` with the texts of all components, Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran.

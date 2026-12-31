@@ -122,6 +122,7 @@ const monthEnd = dates.endOf(meeting, 'month', { calendar: 'persian' });
 - `getWeek` is the ISO week for Gregorian dates. Show its `year` with it, not that of the date. For the United States, pass `{ firstDayOfWeek: 7 }`.
 - `getWeekday` is 1 for Monday to 7 for Sunday, unlike `getDay()` of a `Date`.
 - Also `getWeekdayNames`, `getMonthName`, `getMonthNames`, `getQuarter`, `getDayOfYear`, `getDaysInMonth`, `getDaysInYear`, `getWeeksInYear`, `isLeapYear`, `isWeekend`, `isToday` and `startOf`. They count in the calendar of the call or of the settings, and else in the Gregorian one.
+- `isBusinessDay`, `addBusinessDays` and `businessDaysBetween` leave out weekends and `holidays`, which stand in `provideBsConfig({ datetime: { weekendDays, holidays } })` or in the call. The library knows no holidays by itself.
 - `diff` counts whole units. For days on the calendar, whatever the time, give it the `startOfDay` of both.
 - A number is in milliseconds. Seconds are `{ unix: 1798349040 }`.
 - A text with `Z` or an offset is a moment. One without is what clocks show: `toUtc` reads it in UTC, and everything else in the `timeZone` of the call, of the settings, or of the browser.
