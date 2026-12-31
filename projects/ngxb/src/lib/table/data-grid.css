@@ -124,10 +124,16 @@ tfoot :is(th, td) {
 th {
   position: relative;
 }
-.cut :is(th, td):not([colspan]) {
+/* Each cell says how many columns it has, also when that is one. */
+.cut :is(th, td)[colspan='1'],
+.virtual .group > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A filter is no wider than what someone makes of its column. */
+.cut bs-grid-filter {
+  min-inline-size: 0;
 }
 /* A field may be wider than its column, and then lies over the next one. */
 .cut td:has(bs-grid-editor) {
@@ -139,6 +145,25 @@ bs-grid-editor {
 }
 .exact {
   inline-size: auto;
+}
+/* Otherwise the columns would change with the rows that are drawn. */
+.virtual {
+  table-layout: fixed;
+}
+.virtual .tool {
+  inline-size: 2.25rem;
+}
+.virtual tbody > tr > * {
+  --row: var(
+    --ngxb-data-grid-row-height,
+    calc(1lh + 2 * var(--bs-table-cell-padding-y) + var(--bs-border-width))
+  );
+  block-size: var(--row);
+}
+.virtual tbody > .gap > td {
+  block-size: calc(var(--lines) * var(--row));
+  padding: 0;
+  border: 0;
 }
 .grip {
   position: absolute;

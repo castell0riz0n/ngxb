@@ -2,6 +2,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
+  ApplicationRef,
   booleanAttribute,
   Component,
   computed,
@@ -155,6 +156,11 @@ export class BsDataGrid<T = unknown> {
   readonly resizable = input(false, { transform: booleanAttribute });
   /** Whether someone can move the columns, in the menu of a head. */
   readonly reorderable = input(false, { transform: booleanAttribute });
+  /**
+   * Draws only the lines of the page that are near the view, for thousands of them. All get the same
+   * height, `--ngxb-data-grid-row-height`, and are cut to one line of text. Without `bsRowDetail`.
+   */
+  readonly virtualRows = input(false, { transform: booleanAttribute });
   /** What stands under the columns, by field. It counts more than their `aggregate`. */
   readonly totals = input<Readonly<Record<string, unknown>>>();
   /** How long to wait after a letter or digit, in milliseconds. */
@@ -212,7 +218,8 @@ export class BsDataGrid<T = unknown> {
   protected readonly loadingSlot = contentChild(BsGridLoading);
   protected readonly errorSlot = contentChild(BsGridError);
   protected readonly groupSlot = contentChild<BsGroupHeader<T>>(BsGroupHeader);
-  protected readonly detail = contentChild<BsRowDetail<T>>(BsRowDetail);
+  private readonly detailSlot = contentChild<BsRowDetail<T>>(BsRowDetail);
+  protected readonly detail = computed(() => (this.virtualRows() ? undefined : this.detailSlot()));
   private readonly table = viewChild.required<ElementRef<HTMLTableElement>>('table');
 
   protected readonly config = ɵinjectBsConfig().grid ?? {};
@@ -353,6 +360,72 @@ export class BsDataGrid<T = unknown> {
   });
   protected readonly rows = computed(() => this.sections().flatMap(({ rows }) => rows));
 
+  /** How many lines this page has: rows and heads of groups. */
+  protected readonly lineCount = computed(() =>
+    this.sections().reduce((sum, { group, rows }) => sum + rows.length + (group ? 1 : 0), 0),
+  );
+  /** The lines near the view, before anything is measured. */
+  private readonly near = signal({ from: 0, to: FIRST_LINES });
+  private readonly isPrinting = signal(false);
+  /** The line that had the focus last. It stays, so that Tab comes back to it. */
+  private readonly focused = signal<LinePlace | null>(null);
+  /** Lines that are drawn wherever the view is: for the arrow keys also those beside the focus. */
+  private readonly kept = computed(() => {
+    const focused = this.focused();
+    const line = focused ? this.lineOf(focused) : -1;
+    const edited = this.editors().map(({ id }) => this.lineOf({ id }));
+    return new Set([
+      0,
+      this.lineCount() - 1,
+      ...edited,
+      ...(line < 0 ? [] : [line - 1, line, line + 1]),
+    ]);
+  });
+
+  /** The sections with the lines to draw, and how many are left out before each. */
+  protected readonly drawn = computed(() => {
+    const isAll = !this.virtualRows() || this.isPrinting();
+    const { from, to } = this.near();
+    const kept = isAll ? null : this.kept();
+    let line = -1;
+    let last = -1;
+    const next = () => {
+      line++;
+      if (kept && (line < from || line >= to) && !kept.has(line)) return null;
+      const gap = line - last - 1;
+      last = line;
+      return { line, gap };
+    };
+    const sections = this.sections().map(({ group, start, rows }) => ({
+      group,
+      head: group && next(),
+      rows: rows.flatMap((row, index) => {
+        const place = next();
+        return place ? [{ ...place, row, index: start + index }] : [];
+      }),
+    }));
+    return kept ? sections.filter(({ head, rows }) => head || rows.length) : sections;
+  });
+
+  protected readonly headRows = computed(() => (this.hasFilters() ? 2 : 1));
+  protected readonly rowCount = computed(() =>
+    this.virtualRows() ? this.headRows() + this.lineCount() + (this.hasTotals() ? 1 : 0) : null,
+  );
+  /** Which row of the table a line is, from 1. Only needed while not all are there. */
+  protected numberInTable(line: number): number | undefined {
+    return this.virtualRows() ? this.headRows() + line + 1 : undefined;
+  }
+  /** Columns that share the room must not vanish on a phone. */
+  protected readonly leastWidth = computed(() => {
+    if (!this.virtualRows()) return null;
+    const widths = this.shown().map((column) => {
+      // As wide as a filter wants to be.
+      const least = this.hasFilters() && column.filterable() ? LEAST_WIDTH + 32 : LEAST_WIDTH;
+      return this.widthOf(column) ?? `${Math.max(column.minWidth(), least)}px`;
+    });
+    return `calc(${[...this.before().map(() => '2.25rem'), ...widths].join(' + ')})`;
+  });
+
   /** What stands in place of the rows. */
   protected readonly state = computed(() => {
     const isFilled = this.rows().length || this.hasClosed();
@@ -484,6 +557,7 @@ export class BsDataGrid<T = unknown> {
   protected hasShift = false;
 
   private readonly injector = inject(Injector);
+  private readonly app = inject(ApplicationRef);
   private stopDrag = () => {};
 
   constructor() {
@@ -568,8 +642,45 @@ export class BsDataGrid<T = unknown> {
       for (const element of [head, scroller, ...cells]) observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
+    afterRenderEffect((onCleanup) => {
+      if (!this.virtualRows() || typeof ResizeObserver === 'undefined') return;
+      const view = this.document.defaultView!;
+      const follow = () => this.follow();
+      // Whatever scrolls: the grid, the page, or something between them.
+      this.document.addEventListener('scroll', follow, { capture: true, passive: true });
+      view.addEventListener('resize', follow);
+      const print = (isPrinting: boolean) => () => {
+        this.isPrinting.set(isPrinting);
+        // The browser does not wait.
+        this.app.tick();
+      };
+      const [start, end] = [print(true), print(false)];
+      view.addEventListener('beforeprint', start);
+      view.addEventListener('afterprint', end);
+      const observer = new ResizeObserver(follow);
+      observer.observe(this.table().nativeElement.parentElement!);
+      onCleanup(() => {
+        this.document.removeEventListener('scroll', follow, { capture: true });
+        view.removeEventListener('resize', follow);
+        view.removeEventListener('beforeprint', start);
+        view.removeEventListener('afterprint', end);
+        observer.disconnect();
+      });
+    });
+    afterRenderEffect(() => {
+      if (!this.virtualRows()) return;
+      this.lineCount();
+      this.density();
+      untracked(() => this.follow());
+    });
     if (isDevMode()) {
       effect(() => {
+        if (this.virtualRows() && this.detailSlot()) {
+          console.warn(
+            'bs-data-grid: `bsRowDetail` does nothing with `virtualRows`, whose lines all have the ' +
+              'same height.',
+          );
+        }
         if (this.isServer() && this.selectable() && this.rowId() === itself) {
           console.warn(
             'bs-data-grid: set `rowId`. The rows of a server are new objects each time, and what ' +
@@ -842,12 +953,68 @@ export class BsDataGrid<T = unknown> {
     // Its head may be on an earlier page, now that its rows take no room.
     const place = this.lines()!.findIndex(({ group }) => group.key === key);
     if (this.paginate()) this.page.set(Math.floor(place / this.pageSize()) + 1);
+    this.focusLine({ key }, (head) => head?.querySelector<HTMLElement>('.fold'));
+  }
+
+  /** Draws the line first, if it is not there. */
+  private focusLine(
+    place: LinePlace,
+    find: (row: HTMLTableRowElement | undefined) => HTMLElement | null | undefined,
+  ): void {
+    this.focused.set(place);
     const focus = () => {
-      const heads = rowsOf(this.table().nativeElement, '.group');
-      const head = heads[this.sections().findIndex(({ group }) => group?.key === key)];
-      head?.querySelector<HTMLElement>('.fold')?.focus();
+      const line = `${this.lineOf(place)}`;
+      const target = find(
+        rowsOf(this.table().nativeElement, '*').find((one) => one.dataset['line'] === line),
+      );
+      target?.focus();
+      if (target instanceof HTMLInputElement) target.select();
+      if (this.virtualRows()) this.follow();
     };
     afterNextRender(focus, { injector: this.injector });
+  }
+
+  /** The place of a line on this page, from 0, or -1. */
+  private lineOf(place: LinePlace): number {
+    let line = 0;
+    for (const { group, rows } of this.sections()) {
+      if (group && 'key' in place && group.key === place.key) return line;
+      if (group) line++;
+      const index = 'id' in place ? rows.findIndex((row) => this.rowId()(row) === place.id) : -1;
+      if (index >= 0) return line + index;
+      line += rows.length;
+    }
+    return -1;
+  }
+
+  private lineAt(line: number): LinePlace | null {
+    let first = 0;
+    for (const { group, rows } of this.sections()) {
+      if (group && line === first) return { key: group.key };
+      if (group) first++;
+      if (line < first + rows.length) return { id: this.rowId()(rows[line - first]) };
+      first += rows.length;
+    }
+    return null;
+  }
+
+  /** Draws other lines when those that are there come to an end. */
+  private follow(): void {
+    const table = this.table().nativeElement;
+    const total = this.lineCount();
+    const body = table.tBodies[0].getBoundingClientRect();
+    const box = table.parentElement!.getBoundingClientRect();
+    const [top, bottom] = [Math.max(box.top, 0), Math.min(box.bottom, innerHeight)];
+    // Not in view, or all of it hidden.
+    if (!total || !body.height || bottom <= top) return;
+    // The lines that are left out take their room, so this is right for all.
+    const height = body.height / total;
+    const lineFrom = (y: number) => Math.min(Math.max(0, (y - body.top) / height), total);
+    const [first, end] = [Math.floor(lineFrom(top)), Math.ceil(lineFrom(bottom))];
+    const { from, to } = this.near();
+    const isEnough =
+      (from === 0 || first - from >= SPARE / 2) && (to >= total || to - end >= SPARE / 2);
+    if (!isEnough) this.near.set({ from: Math.max(0, first - SPARE), to: end + SPARE });
   }
 
   /** Closes all groups, which leaves their heads with the totals. */
@@ -918,24 +1085,21 @@ export class BsDataGrid<T = unknown> {
   private focusCell(column: BsColumn<T>, row: T): void {
     const id = this.rowId()(row);
     const before = this.rows().indexOf(row);
-    const focus = () => {
+    this.focusLine({ id }, (line) => {
       const table = this.table().nativeElement;
       const rows = rowsOf(table);
-      const index = this.rows().findIndex((one) => this.rowId()(one) === id);
-      const cell = (rows[index] ?? rows[Math.min(before, rows.length - 1)])?.cells[
+      const cell = (line ?? rows[Math.min(before, rows.length - 1)])?.cells[
         this.extra() + this.shown().indexOf(column)
       ];
-      const target =
+      return (
         // Before the buttons that take a choice away.
         cell?.querySelector<HTMLElement>('bs-grid-editor [role=combobox]') ??
         cell?.querySelector<HTMLElement>('bs-grid-editor :is(input, button, select, textarea)') ??
         cell?.querySelector<HTMLElement>('[bsGridCellWidget]') ??
         cell ??
-        table.querySelector<HTMLElement>('[tabindex="0"]');
-      target?.focus();
-      if (target instanceof HTMLInputElement) target.select();
-    };
-    afterNextRender(focus, { injector: this.injector });
+        table.querySelector<HTMLElement>('[tabindex="0"]')
+      );
+    });
   }
 
   protected toggleSort(column: BsColumn<T>, event: MouseEvent): void {
@@ -1007,6 +1171,11 @@ export class BsDataGrid<T = unknown> {
 
   /** Browsers leave a cell with focus half hidden under the columns that stay in view. */
   protected uncover({ target }: Event): void {
+    const line = (target as Element).closest<HTMLElement>('[data-line]');
+    // Not that of a grid in the details of a row.
+    if (line?.closest('table') === this.table().nativeElement) {
+      this.focused.set(this.lineAt(Number(line.dataset['line'])));
+    }
     // A button must not move away while it is pressed.
     const isPointer = this.isPointer();
     this.isPointer.set(false);
@@ -1035,9 +1204,13 @@ export class BsDataGrid<T = unknown> {
     const cell = target.closest<HTMLTableCellElement>('td, th');
     // Not from a field inside a cell, which may need the key itself.
     if (!cell || (target !== cell && target.closest('[bsGridCellWidget]') !== target)) return;
+    const row = cell.parentElement as HTMLTableRowElement;
+    if (this.virtualRows()) {
+      event.preventDefault();
+      return this.moveByLines(step, row, cell.cellIndex);
+    }
     const rows = rowsOf(cell.closest('table')!);
     if (!rows.length) return;
-    const row = cell.parentElement as HTMLTableRowElement;
     // Details, totals and heads count as the row before them.
     const from = rows.filter((one) => one.rowIndex <= row.rowIndex).length - 1;
     const index = Math.min(Math.max(0, from + step), rows.length - 1);
@@ -1045,6 +1218,26 @@ export class BsDataGrid<T = unknown> {
     const next = cells[Math.min(cell.cellIndex, cells.length - 1)];
     event.preventDefault();
     (next.querySelector<HTMLElement>('[bsGridCellWidget]') ?? next).focus();
+  }
+
+  /** The same when the row to go to may not be drawn. */
+  private moveByLines(
+    step: number,
+    { dataset, parentElement }: HTMLTableRowElement,
+    index: number,
+  ) {
+    const last = this.lineCount() - 1;
+    const isHead = parentElement!.tagName === 'THEAD';
+    const from = Number(dataset['line'] ?? (isHead ? -1 : last));
+    let line = Math.min(Math.max(0, from + step), last);
+    let place = this.lineAt(line);
+    // Heads of groups have other cells. A row comes after each that is open.
+    if (place && 'key' in place) place = this.lineAt(++line) ?? place;
+    if (!place) return;
+    this.focusLine(place, (row) => {
+      const cell = row?.cells[Math.min(index, row.cells.length - 1)];
+      return cell?.querySelector<HTMLElement>('[bsGridCellWidget]') ?? cell;
+    });
   }
 }
 
@@ -1068,6 +1261,12 @@ export interface BsCsvOptions {
 
 let lastId = 0;
 
+/** What a server draws of `virtualRows`, and a browser at first. */
+const FIRST_LINES = 30;
+/** How many lines are drawn before and after those in view. */
+const SPARE = 10;
+/** How narrow columns without a `width` get with `virtualRows`, in pixels. */
+const LEAST_WIDTH = 96;
 /** How much wider or narrower the menu makes a column, in pixels. */
 const STEP = 32;
 
@@ -1100,6 +1299,9 @@ interface RowGroup<T> {
   rows: readonly T[];
   sums: Readonly<Record<string, unknown>>;
 }
+
+/** A row by its id, or the head of a group by its key. */
+type LinePlace = { id: unknown } | { key: string };
 
 interface CellPlace {
   id: unknown;

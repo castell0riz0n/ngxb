@@ -6,6 +6,8 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 
 - New: ranges with one click in a datepicker. `[presets]` takes names such as `last7Days` and `thisMonth`, and your own ranges. Weeks, months and years are those of the calendar on screen, also in Jalali, Hijri and Hebrew. `provideBsConfig({ datepicker: { presets } })` sets them for all pickers with `mode="range"`.
 - New: sortable lists give items to each other. `[bsSortable]` with the same `group` are linked, with the mouse, a finger, the arrow keys or two clicks. `[canReceive]` refuses items, and `(transferred)` tells of each move once. A list can also stand in an item of another one, such as the cards of a board whose columns can be sorted.
+- New: `virtualRows` on a data grid draws only the rows near the view, for ten thousand of them on one page. Sorting, filters, groups, totals, editing, selection and the arrow keys work on all rows, screen readers hear how many there are, and printing draws them all.
+- Fixed: in a data grid with `resizable`, a text that is longer than its column is cut in one line again. It broke into several.
 
 ## 1.4.0, 2026-12-31
 

@@ -7,6 +7,7 @@ import { EditingExample } from './examples/editing';
 import { GroupsExample } from './examples/groups';
 import { LooksExample } from './examples/looks';
 import { ServerExample } from './examples/server';
+import { VirtualExample } from './examples/virtual';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
@@ -58,6 +59,13 @@ export const EXAMPLES: Example[] = [
     text: 'groupBy takes a field, and the rows with the same value there stand under one head. Its button closes them, and the totals stay. What else is sorted is sorted inside the groups. The head of a group is there again when it continues on the next page.',
     component: GroupsExample,
     source: SOURCES['groups'],
+  },
+  {
+    id: 'virtual',
+    title: 'Ten thousand rows without pages',
+    text: 'virtualRows draws only the rows near the view, and the others when they come close. The arrow keys, Page Down and Ctrl+End go through all of them, and the total is that of all. The browser itself finds only the rows that are drawn, so turn on showSearch.',
+    component: VirtualExample,
+    source: SOURCES['virtual'],
   },
   {
     id: 'looks',

@@ -50,6 +50,23 @@ import { BsColumn, BsDataGrid } from '@whiteink/ngxb/table';
 - `[(sort)]`, `[(filters)]`, `[(globalSearch)]`, `[(page)]` and `[(pageSize)]` read and set them. `showSearch` adds a search field over the table. A change of a filter goes back to page 1.
 - `[enableHeaderFilters]="false"` hides the filters in the head, `[enableSorting]="false"` stops sorting.
 
+## Thousands of rows
+
+`virtualRows` draws only the rows near the view. Give the grid a height, or let the page scroll. It works on what the page shows, so use `[paginate]="false"` for all rows at once, or a large `pageSize`.
+
+```html
+<bs-data-grid aria-label="Containers" virtualRows stickyHeader showSearch [paginate]="false" [data]="containers()" [rowId]="byId">
+  <ng-container bsColumn="id" header="Container" sortable width="9rem" />
+  <ng-container bsColumn="ship" header="Ship" sortable filterable />
+</bs-data-grid>
+```
+
+- Every row has the same height and one line of text; what is longer is cut. For something higher in a cell, such as a picture or a field, set `--ngxb-data-grid-row-height` on the grid.
+- The columns share the width evenly. Give a `width` to those that need less or more.
+- `bsRowDetail` does nothing with it.
+- The search of the browser finds only the rows that are drawn: turn on `showSearch`. Printing draws all rows.
+- With `mode="server"`, it draws the page that the server sent. It does not load rows while someone scrolls.
+
 ## Cells of your own
 
 Give the rows to the template for the type of the variable:
@@ -107,7 +124,7 @@ Give the rows to the template for the type of the variable:
 
 Take the first that is enough. Never write CSS for `td` or `tr` of the grid: its insides are not part of the interface.
 
-1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-footer-bg`, `-group-bg`, `-edit-color`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
+1. CSS variables, on the grid or on any element around it: `--ngxb-data-grid-bg`, `-color`, `-border-color`, `-cell-padding-x`, `-cell-padding-y`, `-font-size`, `-header-bg`, `-header-color`, `-header-font-size`, `-header-font-weight`, `-footer-bg`, `-group-bg`, `-edit-color`, `-row-stripe-bg`, `-row-hover-bg`, `-row-selected-bg`, `-row-height` (with `virtualRows`), `-radius`, `-shadow`. Stripes and the colour under the mouse are there as soon as they have a value.
 2. `appearance`: `elevated` is a card, `minimal` has no lines between rows, `unstyled` has nothing of Bootstrap's table.
 3. Classes: `tableClass`, `headerClass`, `footerClass`, `toolbarClass` and `rowClass` on the grid, `headerClass` and `cellClass` on a column. `rowClass` and `cellClass` also take a function. The classes must come from Bootstrap or a global stylesheet, not from the styles of your component.
 4. Templates, as above.
