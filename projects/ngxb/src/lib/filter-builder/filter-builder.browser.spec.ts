@@ -25,6 +25,14 @@ const FIELDS: BsFilterField[] = [
   { name: 'stars', label: 'Stars', type: 'number' },
 ];
 
+const ALL: BsFilterGroup = {
+  logic: 'or',
+  rules: [
+    { field: 'name', op: 'eq', value: 'fram' },
+    { field: 'day', op: 'eq', value: '2026-12-31' },
+    { field: 'tons', op: 'lt', value: 5 },
+  ],
+};
 const NONE: BsFilterGroup = { logic: 'and', rules: [] };
 
 @Component({
@@ -39,9 +47,15 @@ const NONE: BsFilterGroup = { logic: 'and', rules: [] };
         [disabled]="disabled()"
         [(value)]="value"
       >
-        <ng-template bsFilterValue="stars" let-rule let-field="field" let-set="set">
+        <ng-template
+          bsFilterValue="stars"
+          let-rule
+          let-field="field"
+          let-set="set"
+          let-off="disabled"
+        >
           <button type="button" id="own" (click)="set(5)">
-            {{ field.label }} {{ rule.value }}
+            {{ field.label }} {{ rule.value }}{{ off ? ' off' : '' }}
           </button>
         </ng-template>
       </bs-filter-builder>
@@ -212,6 +226,27 @@ describe('bs-filter-builder', () => {
     for (const one of controls) expect(one.disabled).toBe(true);
   });
 
+  it('keeps an own editor from changing it while disabled', async () => {
+    const value = { logic: 'and', rules: [{ field: 'stars', op: 'eq', value: 4 }] } as const;
+    const page = await Page.open(Host, (host) => {
+      host.disabled.set(true);
+      host.value.set(value);
+    });
+    expect(el('#own').textContent!.trim()).toBe('Stars 4 off');
+    await page.click('#own');
+    expect(page.host.value()).toBe(value);
+  });
+
+  it('takes small numbers', async () => {
+    const page = await Page.open(Host, (host) =>
+      host.value.set({ logic: 'and', rules: [{ field: 'tons', op: 'eq', value: 1.08345 }] }),
+    );
+    expect(control('Value').value).toBe('1.08345');
+    await userEvent.fill(control('Value'), '0.0005');
+    await page.settle();
+    expect(page.host.value().rules).toEqual([{ field: 'tons', op: 'eq', value: 0.0005 }]);
+  });
+
   it.each(['ltr', 'rtl'] as const)('fits into a small place, %s', async (dir) => {
     await Page.open(Host, (host) => {
       host.dir.set(dir);
@@ -265,6 +300,14 @@ describe('bs-filter-builder', () => {
         <bs-filter-builder [fields]="fields" [formControl]="control" />
       </bs-form-field>
     </form>
+    <form id="plain">
+      <bs-filter-builder aria-label="Plain" [fields]="fields" [(value)]="plain" />
+      <button type="reset">Reset</button>
+    </form>
+    <form id="kept">
+      <bs-filter-builder aria-label="Kept" [fields]="fields" [formControl]="kept" />
+      <button type="reset" (click)="kept.reset()">Reset</button>
+    </form>
     <bs-form-field id="signals" label="Others">
       <bs-filter-builder [fields]="fields" [formField]="fields2" />
     </bs-form-field>
@@ -276,11 +319,57 @@ class FormHost {
     { logic: 'and', rules: [{ field: 'name', op: 'eq', value: '' }] },
     { nonNullable: true },
   );
+  readonly plain = signal<BsFilterGroup>(ALL);
+  readonly kept = new FormControl<BsFilterGroup>(ALL, { nonNullable: true });
   readonly data = signal<BsFilterGroup>(NONE);
   readonly fields2 = form(this.data);
 }
 
 describe('bs-filter-builder in a form', () => {
+  it('shows its value again after a reset of the form', async () => {
+    const page = await Page.open(FormHost);
+    const shown = (id: string) => [
+      ...[...document.querySelectorAll<HTMLInputElement>(`#${id} input:not([type=radio])`)].map(
+        ({ value }) => value,
+      ),
+      ...[...document.querySelectorAll<HTMLSelectElement>(`#${id} select`)].map(
+        ({ value }) => value,
+      ),
+      document.querySelectorAll(`#${id} input:checked`).length,
+    ];
+    const before = shown('plain');
+    expect(before).toContain('fram');
+    expect(shown('kept')).toEqual(before);
+    await userEvent.fill(el('#kept input:not([type=radio])'), 'other');
+    for (const id of ['plain', 'kept']) {
+      await page.click(`#${id} button[type=reset]`);
+      await expect.poll(() => shown(id)).toEqual(before);
+    }
+    expect(page.host.plain()).toEqual(ALL);
+    expect(page.host.kept.value).toEqual(ALL);
+    // It can be changed again.
+    await userEvent.fill(el('#plain input:not([type=radio])'), 'new');
+    await page.settle();
+    expect(page.host.plain().rules[0]).toEqual({ field: 'name', op: 'eq', value: 'new' });
+  });
+
+  it('marks only the end that is missing, and only once people have left', async () => {
+    const page = await Page.open(FormHost, (host) =>
+      host.control.setValue({
+        logic: 'and',
+        rules: [{ field: 'tons', op: 'between', value: [12, null] }],
+      }),
+    );
+    const [from, to] = document.querySelectorAll<HTMLInputElement>('#reactive .parts input');
+    to.focus();
+    // They look something up in another window.
+    to.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(page.host.control.touched).toBe(false);
+    await page.click('#signals button');
+    expect(from.getAttribute('aria-invalid')).toBeNull();
+    expect(to.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('is wrong while a rule is not complete', async () => {
     const page = await Page.open(FormHost);
     const builder = el('#reactive bs-filter-builder');

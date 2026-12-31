@@ -10403,8 +10403,7 @@
             {
               "name": "disabled",
               "type": "boolean",
-              "default": "false",
-              "description": "Turns it off."
+              "default": "false"
             },
             {
               "name": "showInvalid",
@@ -10481,7 +10480,7 @@
         {
           "name": "BsFilterValueContext",
           "kind": "interface",
-          "code": "interface BsFilterValueContext {\n    $implicit: BsFilterRule;\n    field: BsFilterField;\n    /** Writes the value of the rule. */\n    set: (value: unknown) => void;\n}"
+          "code": "interface BsFilterValueContext {\n    $implicit: BsFilterRule;\n    field: BsFilterField;\n    /** Writes the value of the rule. */\n    set: (value: unknown) => void;\n    disabled: boolean;\n    /** Whether to show that the value is missing. */\n    invalid: boolean;\n}"
         },
         {
           "name": "BsFilterOperator",
@@ -10611,7 +10610,7 @@
           "rows": [
             [
               "bsFilterPredicate(group, fields, { read, toDay }?)",
-              "Makes a function that tells whether a row fits. Rules without a value or whose field is not there do not count. ne, notIn and notContains also fit rows without a value. Case and accents make no difference. toDay is for dates that are neither Date nor text such as 2026-12-31."
+              "Makes a function that tells whether a row fits. Rules without a value or whose field is not there do not count. ne, notIn and notContains also fit rows without a value, and so does no for yes or no. A value that cannot be read as a number or a day, and a way to compare that the type does not have, do not count either. Case and accents make no difference. toDay is for dates that are neither Date nor text such as 2026-12-31. It is needed where a date adapter other than the default one writes numbers or parts into the rules."
             ],
             [
               "bsFilterIsComplete(group)",
@@ -10642,6 +10641,16 @@
               "set",
               "(value) => void",
               "Writes the value."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "Whether the builder is off. set does nothing then."
+            ],
+            [
+              "invalid",
+              "boolean",
+              "Whether to show that the value is missing."
             ]
           ]
         }
@@ -10663,7 +10672,7 @@
           "id": "own",
           "title": "An editor of your own",
           "text": "ng-template[bsFilterValue] draws the value of one field. set writes it.",
-          "source": "import { Component, computed, signal } from '@angular/core';\nimport {\n  BsFilterBuilder,\n  BsFilterField,\n  BsFilterGroup,\n  bsFilterPredicate,\n  BsFilterValue,\n} from '@whiteink/ngxb/filter-builder';\nimport { BsRating } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-own-example',\n  imports: [BsFilterBuilder, BsFilterValue, BsRating],\n  template: `\n    <bs-filter-builder\n      aria-label=\"Filter the hotels\"\n      maxDepth=\"1\"\n      [fields]=\"fields\"\n      [(value)]=\"filter\"\n    >\n      <ng-template bsFilterValue=\"stars\" let-rule let-set=\"set\">\n        <bs-rating\n          class=\"align-self-center\"\n          aria-label=\"Stars\"\n          [value]=\"$any(rule.value)\"\n          (valueChange)=\"set($event)\"\n        />\n      </ng-template>\n    </bs-filter-builder>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ found() || 'No hotel' }}</p>\n  `,\n})\nexport class OwnExample {\n  private readonly hotels = [\n    { name: 'Harbour View', stars: 3 },\n    { name: 'Old Mill', stars: 4 },\n    { name: 'Grand', stars: 5 },\n  ];\n  protected readonly fields: BsFilterField[] = [\n    { name: 'stars', label: 'Stars', type: 'number', operators: ['gte', 'lte', 'eq'] },\n    { name: 'name', label: 'Name', type: 'text' },\n  ];\n  protected readonly filter = signal<BsFilterGroup>({\n    logic: 'and',\n    rules: [{ field: 'stars', op: 'gte', value: 4 }],\n  });\n  protected readonly found = computed(() =>\n    this.hotels\n      .filter(bsFilterPredicate(this.filter(), this.fields))\n      .map(({ name }) => name)\n      .join(', '),\n  );\n}\n"
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport {\n  BsFilterBuilder,\n  BsFilterField,\n  BsFilterGroup,\n  bsFilterPredicate,\n  BsFilterValue,\n} from '@whiteink/ngxb/filter-builder';\nimport { BsRating } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-own-example',\n  imports: [BsFilterBuilder, BsFilterValue, BsRating],\n  template: `\n    <bs-filter-builder\n      aria-label=\"Filter the hotels\"\n      maxDepth=\"1\"\n      [fields]=\"fields\"\n      [(value)]=\"filter\"\n    >\n      <ng-template bsFilterValue=\"stars\" let-rule let-set=\"set\" let-disabled=\"disabled\">\n        <bs-rating\n          class=\"align-self-center\"\n          aria-label=\"Stars\"\n          [disabled]=\"disabled\"\n          [value]=\"$any(rule.value)\"\n          (valueChange)=\"set($event)\"\n        />\n      </ng-template>\n    </bs-filter-builder>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ found() || 'No hotel' }}</p>\n  `,\n})\nexport class OwnExample {\n  private readonly hotels = [\n    { name: 'Harbour View', stars: 3 },\n    { name: 'Old Mill', stars: 4 },\n    { name: 'Grand', stars: 5 },\n  ];\n  protected readonly fields: BsFilterField[] = [\n    { name: 'stars', label: 'Stars', type: 'number', operators: ['gte', 'lte', 'eq'] },\n    { name: 'name', label: 'Name', type: 'text' },\n  ];\n  protected readonly filter = signal<BsFilterGroup>({\n    logic: 'and',\n    rules: [{ field: 'stars', op: 'gte', value: 4 }],\n  });\n  protected readonly found = computed(() =>\n    this.hotels\n      .filter(bsFilterPredicate(this.filter(), this.fields))\n      .map(({ name }) => name)\n      .join(', '),\n  );\n}\n"
         }
       ]
     },

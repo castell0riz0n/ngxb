@@ -61,12 +61,14 @@ export const OPERATORS: Record<BsFilterType, readonly BsFilterOperator[]> = {
   multiselect: ['in', 'notIn', 'empty', 'notEmpty'],
 };
 
-export const isGroup = (rule: BsFilterGroup | BsFilterRule): rule is BsFilterGroup =>
-  'rules' in rule;
+/** What a server sends may have `rules: null` in a rule, or lack them in the outer group. */
+export const isGroup = (
+  rule: BsFilterGroup | BsFilterRule | null | undefined,
+): rule is BsFilterGroup => Array.isArray((rule as BsFilterGroup | null | undefined)?.rules);
 
 export const hasNoValue = (op: BsFilterOperator) => op === 'empty' || op === 'notEmpty';
 
-const isBlank = (value: unknown): boolean =>
+export const isBlank = (value: unknown): boolean =>
   value == null ||
   (typeof value === 'string' && !value.trim()) ||
   (Array.isArray(value) && !value.length);
@@ -79,6 +81,7 @@ export function isCompleteRule({ op, value }: BsFilterRule): boolean {
 
 /** Whether every rule has what it needs to compare. */
 export function bsFilterIsComplete(group: BsFilterGroup): boolean {
+  if (!isGroup(group)) return true;
   return group.rules.every((rule) =>
     isGroup(rule) ? bsFilterIsComplete(rule) : isCompleteRule(rule),
   );
@@ -122,7 +125,7 @@ export function bsFilterPredicate<T>(
       ? (row) => tests.some((test) => test(row))
       : (row) => tests.every((test) => test(row));
   };
-  return testAll(group) ?? (() => true);
+  return (isGroup(group) && testAll(group)) || (() => true);
 }
 
 type Test = (value: unknown) => boolean;

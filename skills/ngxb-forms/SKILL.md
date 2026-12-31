@@ -123,6 +123,8 @@ readonly filter = signal<BsFilterGroup>({ logic: 'and', rules: [] });
 readonly found = computed(() => this.ships().filter(bsFilterPredicate(this.filter(), this.fields)));
 ```
 
+Dates in the rules are what the date adapter of the app writes. The default is a text such as `2026-12-31`. With an adapter for `Date`, numbers or parts, pass `toDay`, and note that a `Date` does not come back from JSON as one.
+
 A server must check the names of the fields and the ways to compare before it puts them into a query: the filter comes from the browser.
 
 ## Lists

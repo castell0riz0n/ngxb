@@ -64,7 +64,7 @@ export const API: ApiTable[] = [
     rows: [
       [
         'bsFilterPredicate(group, fields, { read, toDay }?)',
-        'Makes a function that tells whether a row fits. Rules without a value or whose field is not there do not count. ne, notIn and notContains also fit rows without a value. Case and accents make no difference. toDay is for dates that are neither Date nor text such as 2026-12-31.',
+        'Makes a function that tells whether a row fits. Rules without a value or whose field is not there do not count. ne, notIn and notContains also fit rows without a value, and so does no for yes or no. A value that cannot be read as a number or a day, and a way to compare that the type does not have, do not count either. Case and accents make no difference. toDay is for dates that are neither Date nor text such as 2026-12-31. It is needed where a date adapter other than the default one writes numbers or parts into the rules.',
       ],
       ['bsFilterIsComplete(group)', 'Whether every rule has its value.'],
     ],
@@ -78,6 +78,8 @@ export const API: ApiTable[] = [
       ['$implicit', 'BsFilterRule', 'The rule.'],
       ['field', 'BsFilterField', 'Its field.'],
       ['set', '(value) => void', 'Writes the value.'],
+      ['disabled', 'boolean', 'Whether the builder is off. set does nothing then.'],
+      ['invalid', 'boolean', 'Whether to show that the value is missing.'],
     ],
   },
 ];

@@ -18,10 +18,11 @@ import { BsRating } from '@whiteink/ngxb/rating';
       [fields]="fields"
       [(value)]="filter"
     >
-      <ng-template bsFilterValue="stars" let-rule let-set="set">
+      <ng-template bsFilterValue="stars" let-rule let-set="set" let-disabled="disabled">
         <bs-rating
           class="align-self-center"
           aria-label="Stars"
+          [disabled]="disabled"
           [value]="$any(rule.value)"
           (valueChange)="set($event)"
         />

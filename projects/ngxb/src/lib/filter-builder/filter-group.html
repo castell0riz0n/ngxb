@@ -66,7 +66,13 @@
             @if (item.template && item.editor !== 'none') {
               <ng-container
                 [ngTemplateOutlet]="item.template"
-                [ngTemplateOutletContext]="{ $implicit: rule, field, set: item.set }"
+                [ngTemplateOutletContext]="{
+                  $implicit: rule,
+                  field,
+                  set: item.set,
+                  disabled: builder.isDisabled(),
+                  invalid: item.isWrong,
+                }"
               />
             } @else {
               @switch (item.editor) {
@@ -88,6 +94,7 @@
                   <input
                     bsInnerField
                     bsNumberInput
+                    decimals="10"
                     class="form-control"
                     [class.is-invalid]="item.isWrong"
                     [attr.aria-invalid]="item.isWrong || null"
@@ -102,9 +109,10 @@
                     <input
                       bsInnerField
                       bsNumberInput
+                      decimals="10"
                       class="form-control"
-                      [class.is-invalid]="item.isWrong"
-                      [attr.aria-invalid]="item.isWrong || null"
+                      [class.is-invalid]="item.areWrong[end]"
+                      [attr.aria-invalid]="item.areWrong[end] || null"
                       [attr.aria-label]="end ? labels.to : labels.from"
                       [disabled]="builder.isDisabled()"
                       [value]="(end ? item.to : item.from) ?? null"
@@ -131,8 +139,8 @@
                       bsInnerField
                       bsDatepicker
                       class="form-control"
-                      [class.is-invalid]="item.isWrong"
-                      [attr.aria-invalid]="item.isWrong || null"
+                      [class.is-invalid]="item.areWrong[end]"
+                      [attr.aria-invalid]="item.areWrong[end] || null"
                       [attr.aria-label]="end ? labels.to : labels.from"
                       [disabled]="builder.isDisabled()"
                       [value]="(end ? item.to : item.from) ?? null"

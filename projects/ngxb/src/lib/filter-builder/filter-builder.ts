@@ -6,6 +6,7 @@ import {
   computed,
   contentChildren,
   Directive,
+  DOCUMENT,
   ElementRef,
   forwardRef,
   inject,
@@ -24,7 +25,13 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import { ɵBsInnerField, ɵinjectBsConfig, ɵinjectFrame, ɵinjectStatus } from '@whiteink/ngxb';
+import {
+  ɵBsInnerField,
+  ɵinjectBsConfig,
+  ɵinjectFrame,
+  ɵinjectStatus,
+  ɵonFormReset,
+} from '@whiteink/ngxb';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsMultiselect } from '@whiteink/ngxb/multiselect';
 import { BsNumberInput } from '@whiteink/ngxb/number-input';
@@ -39,6 +46,7 @@ import {
   changeGroup,
   hasNoValue,
   isCompleteRule,
+  isBlank,
   isGroup,
   OPERATORS,
   withOperator,
@@ -50,6 +58,9 @@ export interface BsFilterValueContext {
   field: BsFilterField;
   /** Writes the value of the rule. */
   set: (value: unknown) => void;
+  disabled: boolean;
+  /** Whether to show that the value is missing. */
+  invalid: boolean;
 }
 
 /** An editor of your own for the values of a field. */
@@ -121,6 +132,8 @@ export class FilterGroup {
         template: this.builder.templates().find((one) => one.field() === rule.field)?.template,
         operators: field ? this.operatorsOf(field, rule.op) : [],
         isWrong: this.builder.isWrong() && !isCompleteRule(rule),
+        /** Each end of `between` by itself. */
+        areWrong: [from, to].map((end) => this.builder.isWrong() && isBlank(end)),
       };
     }),
   );
@@ -215,7 +228,11 @@ const newRule = (field: BsFilterField): BsFilterRule =>
   selector: 'bs-filter-builder',
   exportAs: 'bsFilterBuilder',
   imports: [FilterGroup],
-  template: `<bs-filter-group [group]="root()" [path]="[]" />`,
+  template: `
+    @for (draw of [draws()]; track draw) {
+      <bs-filter-group [group]="root()" [path]="[]" />
+    }
+  `,
   styles: `
     :host {
       display: block;
@@ -251,9 +268,25 @@ export class BsFilterBuilder implements ControlValueAccessor, Validator {
   /** @internal */
   readonly isWrong = computed(() => this.showInvalid() || !!this.frame()?.isWrong());
   /** A form that is reset writes `null`. @internal */
-  readonly root = computed(() => (this.value() as BsFilterGroup | null) ?? EMPTY);
+  readonly root = computed(() => (isGroup(this.value()) ? this.value() : EMPTY));
+  /** All of it is drawn anew with the next number. */
+  protected readonly draws = signal(0);
+  private isResetting = false;
+  private readonly document = inject(DOCUMENT);
   private onChange: (value: BsFilterGroup) => void = () => {};
   private onTouched: () => void = () => {};
+
+  constructor() {
+    ɵonFormReset(() => {
+      // The browser has emptied the editors, and those of dates tell that right after this. The
+      // value is what the form has written, or what it was.
+      this.isResetting = true;
+      setTimeout(() => {
+        this.isResetting = false;
+        this.draws.update((draws) => draws + 1);
+      });
+    });
+  }
 
   writeValue(value: BsFilterGroup | null): void {
     this.value.set(value ?? EMPTY);
@@ -277,11 +310,15 @@ export class BsFilterBuilder implements ControlValueAccessor, Validator {
 
   /** @internal */
   write(value: BsFilterGroup): void {
+    // An editor of the app may not know that it is off.
+    if (this.isResetting || this.isDisabled()) return;
     this.value.set(value);
     this.onChange(value);
   }
 
   protected onBlur({ currentTarget, relatedTarget }: FocusEvent): void {
-    if (!(currentTarget as Element).contains(relatedTarget as Node | null)) this.onTouched();
+    // Switching to another window also takes focus away, but the page still remembers it.
+    const target = (relatedTarget as Node | null) ?? this.document.activeElement;
+    if (!(currentTarget as Element).contains(target)) this.onTouched();
   }
 }

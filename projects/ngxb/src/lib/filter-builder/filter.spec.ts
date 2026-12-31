@@ -114,3 +114,16 @@ it('tells whether a filter is complete', () => {
     expect(bsFilterIsComplete(all(done, any({ field: 'tons', op, value })))).toBe(false);
   }
 });
+
+it('reads what a server may make of it', () => {
+  // One class for rules and for groups there.
+  const rule = { field: 'tons', op: 'lt', value: 0, logic: null, rules: null };
+  const filter = { logic: 'and', rules: [rule] } as unknown as BsFilterGroup;
+  expect(bsFilterIsComplete(filter)).toBe(true);
+  expect(bsFilterPredicate(filter, FIELDS)({ tons: -1 })).toBe(true);
+  expect(bsFilterPredicate(filter, FIELDS)({ tons: 1 })).toBe(false);
+  for (const nothing of [{}, { logic: 'and', rules: null }, null] as unknown as BsFilterGroup[]) {
+    expect(bsFilterIsComplete(nothing)).toBe(true);
+    expect(bsFilterPredicate(nothing, FIELDS)({})).toBe(true);
+  }
+});

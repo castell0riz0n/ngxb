@@ -3442,6 +3442,8 @@ interface BsFilterValueContext {
     $implicit: BsFilterRule;
     field: BsFilterField;
     set: (value: unknown) => void;
+    disabled: boolean;
+    invalid: boolean;
 }
 export declare class BsFilterValue {
     readonly field: import("@angular/core").InputSignal<string>;
@@ -3486,6 +3488,7 @@ export declare class BsFilterBuilder implements ControlValueAccessor, Validator 
     readonly isDisabled: import("@angular/core").Signal<boolean>;
     readonly isWrong: import("@angular/core").Signal<boolean>;
     readonly root: import("@angular/core").Signal<BsFilterGroup>;
+    constructor();
     writeValue(value: BsFilterGroup | null): void;
     registerOnChange(fn: (value: BsFilterGroup) => void): void;
     registerOnTouched(fn: () => void): void;
