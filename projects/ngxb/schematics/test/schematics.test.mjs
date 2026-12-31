@@ -151,6 +151,7 @@ test('ng generate form', async () => {
   const text = tree.readContent('/projects/shop/src/app/trips/new-booking.ts');
   assert.match(text, /selector: 'app-new-booking'/);
   assert.match(text, /export class NewBooking /);
+  assert.match(text, /<form bsForm /);
   assert.doesNotMatch(text, /<%|%>/);
 });
 

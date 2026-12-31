@@ -10284,6 +10284,238 @@
       ]
     },
     {
+      "name": "form",
+      "import": "@whiteink/ngxb/form",
+      "description": "`<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong",
+      "config": {
+        "key": "form",
+        "type": "BsFormConfig"
+      },
+      "exports": [
+        {
+          "name": "BsErrorSummary",
+          "kind": "component",
+          "description": "Lists what is wrong in the `form[bsForm]` around it, after a try to send it. Each entry leads to its field. The list gets shorter while people correct, and is gone when all is right.",
+          "selector": "bs-error-summary",
+          "inputs": [
+            {
+              "name": "headingLevel",
+              "type": "number",
+              "default": "2",
+              "description": "Such as 3 below an `<h2>`."
+            }
+          ]
+        },
+        {
+          "name": "BsFormField",
+          "kind": "component",
+          "description": "A label, a help text and the message of an error around one control, which has a form directive. The message is there while the control is wrong, once people have left it or tried to send.",
+          "selector": "bs-form-field",
+          "exportAs": "bsFormField",
+          "inputs": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "description": "The label. Behind a check box and a switch, above all others."
+            },
+            {
+              "name": "help",
+              "type": "string",
+              "default": "''",
+              "description": "Stands below the control, always."
+            },
+            {
+              "name": "messages",
+              "type": "Readonly<Record<string, BsErrorText>>",
+              "default": "{}",
+              "description": "Texts for errors of this control, by their kind, such as `{ required: 'Choose a city.' }`."
+            }
+          ],
+          "members": [
+            {
+              "name": "error",
+              "type": "Signal<string>",
+              "description": "The message, or nothing while there is none to show."
+            },
+            {
+              "name": "focus",
+              "type": "() => void",
+              "description": "Focuses the control."
+            }
+          ]
+        },
+        {
+          "name": "BsForm",
+          "kind": "directive",
+          "description": "Shows what is wrong when people try to send the form, and brings them there: to the `bs-error-summary` in it, or without one to the first wrong field. Reactive and template-driven forms are found by themselves. One of Signal Forms, or a part of it, goes in.",
+          "selector": "form[bsForm]",
+          "exportAs": "bsForm",
+          "inputs": [
+            {
+              "name": "bsForm",
+              "type": "\"\" | FieldTree<unknown>",
+              "default": "''",
+              "description": "Of Signal Forms: the form, or the part of it that is on the page."
+            }
+          ],
+          "members": [
+            {
+              "name": "showErrors",
+              "type": "() => boolean",
+              "description": "Shows all errors and goes to them, as a try to send the form does. Returns whether there are any. For errors that come later, such as from a server."
+            }
+          ]
+        },
+        {
+          "name": "BsFormConfig",
+          "kind": "interface",
+          "code": "interface BsFormConfig {\n    labels?: Partial<BsFormLabels>;\n}"
+        },
+        {
+          "name": "BsFormLabels",
+          "kind": "interface",
+          "code": "interface BsFormLabels {\n    /** For every kind of error, such as `required`. `other` is for those that are not here. */\n    errors: Record<string, BsErrorText>;\n    /** The heading of the summary. */\n    summary: (count: number) => string;\n}"
+        },
+        {
+          "name": "BsErrorText",
+          "kind": "type",
+          "description": "A text, or what makes one. `limit` is what the control says it allows, such as the lowest number, written with the digits of the language. `error` is all that the control says.",
+          "code": "type BsErrorText = ((limit: string, error: any) => string) | string;"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-form-field",
+          "text": "Around one control with a form directive: an input, a select, a text area, a check box, a switch or a field of this library. It sets the id, aria-describedby, aria-invalid and the red border. The message shows while the control is wrong, once people have left it or tried to send.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "label",
+              "string",
+              "required",
+              "The label. Behind a check box and a switch, above all others."
+            ],
+            [
+              "help",
+              "string",
+              "''",
+              "A text below the control that is always there."
+            ],
+            [
+              "messages",
+              "Record<string, BsErrorText>",
+              "{}",
+              "Texts for this control by the kind of error, such as { required: 'Choose a city.' }."
+            ],
+            [
+              "error()",
+              "string",
+              "''",
+              "The message that shows now. With #field=\"bsFormField\"."
+            ],
+            [
+              "focus()",
+              "void",
+              "",
+              "Focuses the control."
+            ]
+          ]
+        },
+        {
+          "title": "form[bsForm]",
+          "text": "When people send the form and something is wrong, all messages show, and focus goes to the summary, or without one to the first wrong field. Your own handler still runs, so check there whether the form is valid.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsForm",
+              "FieldTree<unknown> | ''",
+              "''",
+              "For Signal Forms: the form, or the part of it that is on the page, such as one step. Reactive and template-driven forms are found by themselves."
+            ],
+            [
+              "showErrors()",
+              "boolean",
+              "",
+              "Does the same from code. Returns whether anything is wrong. With #form=\"bsForm\"."
+            ]
+          ]
+        },
+        {
+          "title": "bs-error-summary",
+          "text": "Stands in a form[bsForm]. Empty until people try to send. Errors of the form itself, and of controls without a bs-form-field, come last.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "headingLevel",
+              "number",
+              "2",
+              "The level of its heading, such as 3 below an h2."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ form })",
+          "text": "Which text shows: that of the field, then the message that the error has itself, then the one of the settings.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "labels.errors",
+              "Record<string, BsErrorText>",
+              "English",
+              "By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same."
+            ],
+            [
+              "labels.summary",
+              "(count: number) => string",
+              "English",
+              "The heading of the summary."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Fields and their errors",
+          "text": "A field ties its label, help and message to the control. Press Book: all messages show, and you are at the first wrong field. This one is of Signal Forms.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { email, form, FormField, max, min, required } from '@angular/forms/signals';\nimport { BsCombobox } from '@whiteink/ngxb/combobox';\nimport { BsCalendarGregorian, BsInputDatepicker } from '@whiteink/ngxb/datepicker';\nimport { BsForm, BsFormField } from '@whiteink/ngxb/form';\nimport { BsNumberField } from '@whiteink/ngxb/number-input';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCombobox, BsForm, BsFormField, BsInputDatepicker, BsNumberField, FormField],\n  template: `\n    <form class=\"vstack gap-3\" [bsForm]=\"fields\" (submit)=\"send()\">\n      <bs-form-field label=\"E-mail\" help=\"We only write to you about this trip.\">\n        <input class=\"form-control\" type=\"email\" dir=\"ltr\" [formField]=\"fields.email\" />\n      </bs-form-field>\n      <bs-form-field label=\"City\" [messages]=\"{ required: 'Choose a city.' }\">\n        <bs-combobox search [options]=\"cities\" [formField]=\"fields.city\" />\n      </bs-form-field>\n      <bs-form-field label=\"Day\">\n        <input\n          class=\"form-control\"\n          bsDatepicker\n          minDate=\"2027-01-01\"\n          [calendar]=\"calendar()\"\n          [formField]=\"fields.day\"\n        />\n      </bs-form-field>\n      <bs-form-field label=\"Guests\">\n        <bs-number-input showSteppers [formField]=\"fields.guests\" />\n      </bs-form-field>\n      <div><button type=\"submit\" class=\"btn-solid theme-primary\">Book</button></div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class BasicExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly cities = ['Amsterdam', 'Isfahan', 'London', 'Shiraz'];\n  protected readonly sent = signal('');\n  private readonly trip = signal({\n    email: '',\n    city: null as string | null,\n    day: null as string | null,\n    guests: 2 as number | null,\n  });\n  protected readonly fields = form(this.trip, (path) => {\n    required(path.email);\n    email(path.email);\n    required(path.city);\n    required(path.day);\n    required(path.guests);\n    min(path.guests, 1);\n    max(path.guests, 8);\n  });\n\n  protected send(): void {\n    // The form has already shown what is wrong.\n    if (!this.fields().valid()) return;\n    this.sent.set(`Booked: ${this.trip().city}.`);\n  }\n}\n"
+        },
+        {
+          "id": "summary",
+          "title": "With a summary",
+          "text": "Now Book brings you to the summary, and each entry in it leads to its field. The list gets shorter while you correct. An error of two fields together stands there, too. This one is a reactive form.",
+          "source": "import { Component, inject, signal } from '@angular/core';\nimport { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';\nimport { BsErrorSummary, BsForm, BsFormField } from '@whiteink/ngxb/form';\nimport { BsMoneyField } from '@whiteink/ngxb/money-input';\nimport { BsSelect } from '@whiteink/ngxb/select';\n\n/** Belongs to both fields, so it is an error of the form. */\nconst fits = ({ value: { price, room } }: AbstractControl) =>\n  price !== null && price < 80 && room === 'Suite'\n    ? { price: 'A suite costs 80 euros or more.' }\n    : null;\n\n@Component({\n  selector: 'app-summary-example',\n  imports: [BsErrorSummary, BsForm, BsFormField, BsMoneyField, BsSelect, ReactiveFormsModule],\n  template: `\n    <form class=\"vstack gap-3\" bsForm [formGroup]=\"form\" (ngSubmit)=\"send()\">\n      <bs-error-summary headingLevel=\"3\" />\n      <bs-form-field label=\"Name\">\n        <input class=\"form-control\" autocomplete=\"off\" formControlName=\"name\" />\n      </bs-form-field>\n      <bs-form-field label=\"Room\">\n        <bs-select [options]=\"rooms\" formControlName=\"room\" />\n      </bs-form-field>\n      <bs-form-field label=\"Most you want to pay\" help=\"For one night.\">\n        <bs-money-input currency=\"EUR\" formControlName=\"price\" />\n      </bs-form-field>\n      <bs-form-field\n        label=\"I have read the rules of the house\"\n        [messages]=\"{ required: 'Read the rules and tick this box.' }\"\n      >\n        <div class=\"check\"><input type=\"checkbox\" formControlName=\"rules\" /></div>\n      </bs-form-field>\n      <div><button type=\"submit\" class=\"btn-solid theme-primary\">Book</button></div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class SummaryExample {\n  protected readonly rooms = ['Single', 'Double', 'Suite'];\n  protected readonly sent = signal('');\n  protected readonly form = inject(FormBuilder).group(\n    {\n      name: ['', [Validators.required, Validators.minLength(2)]],\n      room: ['Suite', Validators.required],\n      price: [60 as number | null, Validators.required],\n      rules: [false, Validators.requiredTrue],\n    },\n    { validators: fits },\n  );\n\n  protected send(): void {\n    if (this.form.valid) this.sent.set('Booked.');\n  }\n}\n"
+        },
+        {
+          "id": "server",
+          "title": "What a server refuses",
+          "text": "The answer comes later, and you are brought to the field all the same.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { form, FormField, FormRoot, required } from '@angular/forms/signals';\nimport { BsForm, BsFormField } from '@whiteink/ngxb/form';\n\n@Component({\n  selector: 'app-server-example',\n  imports: [BsForm, BsFormField, FormField, FormRoot],\n  template: `\n    <form class=\"vstack gap-3\" [formRoot]=\"fields\" [bsForm]=\"fields\">\n      <bs-form-field label=\"Name of the team\" help=\"The name “Tigers” is taken.\">\n        <input class=\"form-control\" autocomplete=\"off\" [formField]=\"fields.team\" />\n      </bs-form-field>\n      <div>\n        <button type=\"submit\" class=\"btn-solid theme-primary\" [disabled]=\"fields().submitting()\">\n          {{ fields().submitting() ? 'Sending…' : 'Send' }}\n        </button>\n      </div>\n      <p class=\"mb-0\" role=\"status\">{{ sent() }}</p>\n    </form>\n  `,\n})\nexport class ServerExample {\n  protected readonly sent = signal('');\n  protected readonly fields = form(\n    signal({ team: 'Tigers' }),\n    (path) => {\n      required(path.team);\n    },\n    {\n      submission: {\n        // There is no server here, so it only acts as one.\n        action: async (tree) => {\n          this.sent.set('');\n          await new Promise((done) => setTimeout(done, 600));\n          const name = tree().value().team.trim();\n          if (name.toLowerCase() === 'tigers') {\n            const message = 'This name is taken. Choose another one.';\n            return { kind: 'taken', message, fieldTree: tree.team };\n          }\n          this.sent.set(`Welcome, ${name}.`);\n          return;\n        },\n      },\n    },\n  );\n}\n"
+        }
+      ]
+    },
+    {
       "name": "grid",
       "import": "@whiteink/ngxb/grid",
       "description": "`table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys",

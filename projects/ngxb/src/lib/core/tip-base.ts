@@ -21,6 +21,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { ɵoptionalBoolean } from './boolean';
+import { ɵdescribe } from './field-frame';
 import { BsOverlayStackService } from './overlay-stack';
 import { ɵopenPopup } from './popup';
 import { BsPlacement, ɵPosition } from './position';
@@ -223,14 +224,8 @@ export abstract class ɵTipBase {
 
   /** Tells screen readers about the tip. Returns the function that takes it back. */
   protected connect(tip: HTMLElement): () => void {
-    const { element } = this;
-    const ids = () => classes(element.getAttribute('aria-describedby') ?? '');
-    const write = (next: string[]) => {
-      if (next.length) element.setAttribute('aria-describedby', next.join(' '));
-      else element.removeAttribute('aria-describedby');
-    };
-    write([...ids(), tip.id]);
-    return () => write(ids().filter((id) => id !== tip.id));
+    ɵdescribe(this.element, [tip.id]);
+    return () => ɵdescribe(this.element, [], [tip.id]);
   }
 
   protected has(trigger: BsTrigger): boolean {

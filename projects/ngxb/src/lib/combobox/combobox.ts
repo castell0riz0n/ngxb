@@ -28,6 +28,7 @@ import {
   BsSheetOnMobile,
   ɵholdDisplay,
   ɵinjectBsConfig,
+  ɵjoinFrame,
   ɵinjectForcedColors,
   ɵinjectSheetMode,
   ɵnormalize,
@@ -260,6 +261,8 @@ export class BsCombobox<T, V = T> implements ControlValueAccessor {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** With what a `bs-form-field` around it says. */
+  protected readonly frame = ɵjoinFrame(this);
 
   /** What was typed, also when it becomes empty after a choice. */
   readonly searchChange = output<string>();

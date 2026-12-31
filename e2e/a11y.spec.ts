@@ -16,7 +16,7 @@ const PAGES = [
   ...['', 'school', 'school/desk', 'school/enrol', 'school/letters', 'harbour'],
   ...['money-input', 'select', 'combobox', 'multiselect', 'datepicker', 'table', 'scheduler'],
   ...['timeline', 'dialog', 'bottom-sheet', 'toast', 'fab', 'countdown', 'file-upload'],
-  ...['markdown', 'rich-editor', 'dashboard'],
+  ...['markdown', 'rich-editor', 'dashboard', 'form'],
   ...['services', 'services/datetime', 'services/pipes', 'services/directives', 'services/persian'],
 ];
 

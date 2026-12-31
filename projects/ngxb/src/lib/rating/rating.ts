@@ -15,7 +15,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ɵinjectBsConfig } from '@whiteink/ngxb';
+import { ɵinjectBsConfig, ɵinjectFrame } from '@whiteink/ngxb';
 
 export interface BsRatingLabels {
   /** What screen readers hear. Without a value, it gets 0. */
@@ -166,6 +166,7 @@ export class BsRating implements ControlValueAccessor {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
+  private readonly frame = ɵinjectFrame();
   protected readonly icon = contentChild(BsRatingIcon);
   protected readonly star =
     'm8 1.6 1.95 4.1 4.45.6-3.25 3.1.8 4.45L8 11.7l-3.95 2.15.8-4.45L1.6 6.3l4.45-.6z';
@@ -196,7 +197,7 @@ export class BsRating implements ControlValueAccessor {
     this.readonly() ? [this.ariaLabel(), this.text()].filter(Boolean).join(', ') : this.ariaLabel(),
   );
   protected readonly namedBy = computed(() => {
-    const own = this.ariaLabelledby();
+    const own = this.ariaLabelledby() ?? (this.ariaLabel() ? null : this.frame()?.labelId);
     return own && this.readonly() ? `${own} ${this.textId}` : own;
   });
 

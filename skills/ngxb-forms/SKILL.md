@@ -47,21 +47,35 @@ import { BsNumberField } from '@whiteink/ngxb/number-input';
 
 ## Label and errors
 
-- `inputId` is the id of the real input inside a tag, for `<label for>`. Without a label, set `aria-label`.
-- A tag draws its red border with `[showInvalid]`. On your own input use Bootstrap's class `is-invalid`.
-- A field never shows a message. Put yours into `.invalid-feedback` and name it in `aria-describedby`.
+Put each control into a `<bs-form-field>`, and the form into `bsForm`. This works the same with Signal Forms, reactive forms and `ngModel`.
 
 ```html
-<label class="form-label" for="price">Price</label>
-<bs-money-input
-  inputId="price"
-  currency="EUR"
-  aria-describedby="price-error"
-  [formControl]="price"
-  [showInvalid]="price.touched && price.invalid"
-/>
-<div class="invalid-feedback" id="price-error">Enter a price.</div>
+<form [bsForm]="booking" (submit)="send()">
+  <bs-error-summary headingLevel="2" />
+  <bs-form-field label="Price" help="For one night." [messages]="{ required: 'Enter a price.' }">
+    <bs-money-input currency="EUR" [formField]="booking.price" />
+  </bs-form-field>
+  <bs-form-field label="E-mail">
+    <input class="form-control" type="email" [formField]="booking.email" />
+  </bs-form-field>
+  <button type="submit" class="btn-solid theme-primary">Book</button>
+</form>
 ```
+
+```ts
+import { BsErrorSummary, BsForm, BsFormField } from '@whiteink/ngxb/form';
+```
+
+- `BsFormField` is the tag around a control. `FormField` is the directive `[formField]` of Angular. Most components need both.
+- The field sets `for`, the id, `aria-describedby`, `aria-invalid` and the red border. Do not set `showInvalid`, `is-invalid` or an `.invalid-feedback` yourself in it. A text of your own that you name in `aria-describedby` stays.
+- A reactive form is `<form bsForm [formGroup]="group">`, and a template-driven one `<form bsForm>`. Only one of Signal Forms goes into `[bsForm]`. In a form with steps, give it the part that is on the page: `[bsForm]="steps[active()]"`.
+- A message shows once people have left the control or tried to send. When they send, all of them show, and focus goes to the `<bs-error-summary>`, or without one to the first wrong field.
+- `bsForm` does not stop your handler. Begin it with `if (!booking().valid()) return;`, or use `[formRoot]` of Angular, which does so. What the `action` of that form returns as errors is shown, too. After any other answer of a server, set the errors and call `showErrors()` of `#form="bsForm"`.
+- The text is that of `messages`, else the `message` of the error, else that of `provideBsConfig({ form: { labels: { errors } } })`, which has one for every error of Angular and of this library. `min`, `max` and the like get the limit: `{ min: (limit) => 'At least ' + limit }`.
+- A check box stands in `<div class="check">` and gets its label behind it. For a group of radio buttons, use a `<fieldset>` with a `<legend>` and a message of your own: it has several controls.
+- A summary shows an error of a control outside of a `<bs-form-field>`, but without its name, and in reactive forms without a way to it. So leave none out.
+
+Without `<bs-form-field>`, `inputId` is the id of the real input inside a tag, for `<label for>`. A tag draws its red border with `[showInvalid]`, and your own input with Bootstrap's class `is-invalid`. Put the message into `.invalid-feedback` and name it in `aria-describedby`.
 
 ## Lists
 

@@ -151,7 +151,7 @@ export class BsMarkdownEditor<R = unknown> extends ɵEditorBase<R> {
     return typeof toolbar === 'string' ? TOOLBARS[toolbar] : toolbar;
   });
   protected readonly describedBy = computed(() =>
-    [this.ariaDescribedby(), this.hintId].filter(Boolean).join(' '),
+    [this.frame.description(), this.hintId].filter(Boolean).join(' '),
   );
 
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');

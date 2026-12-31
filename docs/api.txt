@@ -3384,6 +3384,95 @@ export declare class ɵBsUploadRows {
 }
 export type { ɵUploadQueueOptions };
 
+// whiteink-ngxb-form
+export type BsErrorText = ((limit: string, error: any) => string) | string;
+export interface BsFormLabels {
+    errors: Record<string, BsErrorText>;
+    summary: (count: number) => string;
+}
+export interface BsFormConfig {
+    labels?: Partial<BsFormLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        form?: BsFormConfig;
+    }
+}
+export declare class BsFormField implements AfterContentChecked, ɵFieldFrame {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly help: import("@angular/core").InputSignal<string>;
+    readonly messages: import("@angular/core").InputSignal<Readonly<Record<string, BsErrorText>>>;
+    readonly labelId: string;
+    readonly control: import("@angular/core").Signal<HTMLElement | undefined>;
+    readonly isWrong: import("@angular/core").Signal<boolean>;
+    readonly error: import("@angular/core").Signal<string>;
+    readonly description: import("@angular/core").Signal<string>;
+    constructor();
+    ngAfterContentChecked(): void;
+    focus(): void;
+    has(control: unknown): boolean;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsFormField, "bs-form-field", [
+        "bsFormField"
+    ], {
+        "label": {
+            "alias": "label";
+            "required": true;
+            "isSignal": true;
+        };
+        "help": {
+            "alias": "help";
+            "required": false;
+            "isSignal": true;
+        };
+        "messages": {
+            "alias": "messages";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, [
+        "ngControl",
+        "element"
+    ], [
+        "*"
+    ], true, never>;
+}
+export interface ɵFormEntry {
+    label?: string;
+    text: string;
+    focus?: () => void;
+}
+export declare class BsForm implements AfterContentChecked {
+    readonly tree: import("@angular/core").InputSignal<"" | FieldTree<unknown>>;
+    readonly summary: import("@angular/core").WritableSignal<BsErrorSummary | null>;
+    readonly entries: import("@angular/core").Signal<readonly ɵFormEntry[]>;
+    constructor();
+    ngAfterContentChecked(): void;
+    showErrors(): boolean;
+    add(field: BsFormField): () => void;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsForm, "form[bsForm]", [
+        "bsForm"
+    ], {
+        "tree": {
+            "alias": "bsForm";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsErrorSummary {
+    readonly headingLevel: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    constructor();
+    open(): void;
+    focus(): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsErrorSummary, "bs-error-summary", never, {
+        "headingLevel": {
+            "alias": "headingLevel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+
 // whiteink-ngxb-grid
 export declare class BsGrid {
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsGrid, "table[bsGrid]", never, {}, {}, never, never, true, [
@@ -8036,6 +8125,18 @@ export declare abstract class ɵTipBase {
         "shown": "shown";
         "hidden": "hidden";
     }, never, never, true, never>;
+}
+export interface ɵFieldFrame {
+    readonly control: Signal<HTMLElement | undefined>;
+    readonly labelId: string;
+    readonly isWrong: Signal<boolean>;
+    readonly description: Signal<string>;
+}
+export interface ɵFramedField {
+    readonly inputId: Signal<string>;
+    readonly showInvalid: Signal<boolean>;
+    readonly ariaDescribedby: Signal<null | string>;
+    focus?(): void;
 }
 export declare abstract class ɵFieldBase<V> implements ControlValueAccessor {
     abstract readonly value: ReturnType<typeof model<V>>;

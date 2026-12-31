@@ -14,6 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
+import { ɵjoinFrame } from './field-frame';
 
 let lastId = 0;
 
@@ -82,6 +83,8 @@ export abstract class ɵFieldBase<V> implements ControlValueAccessor {
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
+  /** With what a `bs-form-field` around it says. */
+  protected readonly frame = ɵjoinFrame(this);
   private readonly disabledByForm = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
   private onChange: (value: V) => void = () => {};
