@@ -1,6 +1,6 @@
 ---
 name: ngxb-feedback
-description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, busy buttons, countdowns, copy buttons and ratings. Also the command palette and sortable lists. Use it to choose between them and to wire them up.
+description: What @whiteink/ngxb shows while something loads, is done, is empty or needs a yes. Spinners over a page or a part, progress bars and rings, skeletons, empty states, the confirm dialog, busy buttons, countdowns, copy buttons and ratings. Also tours of a page, the command palette and sortable lists. Use it to choose between them and to wire them up.
 ---
 
 # Feedback with @whiteink/ngxb
@@ -18,6 +18,7 @@ description: What @whiteink/ngxb shows while something loads, is done, is empty 
 | A button starts it, and should not start it twice | `[bsButton]` with `action` |
 | Time runs out | `<bs-countdown>` |
 | It cannot be undone | `BsDialogService.confirm` |
+| People see a page for the first time | `BsTourService`, see below |
 | It worked, and people go on | a toast, see `BsToastService` |
 
 `<bs-data-grid>` has its own rows for loading, with `loading`. Put `<bs-empty-state>` into its `ng-template[bsGridEmpty]`.
@@ -127,6 +128,43 @@ Say why it is empty, and give the one button that changes it. A search without a
 - `[bsCopy]="text"` goes on your own button, and `#c="bsCopy"` with `c.copied()` tells that it worked. `<bs-copy-button>` is one with an icon: with several on a page, give each its own `aria-label`.
 - `<bs-rating>` is a form control with `number | null`. `step="0.5"` gives halves. `readonly` shows an average such as `4.3`, to the nearest half.
 - Progress, spinner and rating need a name for screen readers: `aria-label` or `aria-labelledby` on the progress and the rating.
+
+## Tour
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { BsTourAnchor, BsTourService } from '@whiteink/ngxb/tour';
+
+@Component({
+  selector: 'app-orders',
+  imports: [BsTourAnchor],
+  template: `
+    <input type="search" aria-label="Search" class="form-control" bsTourAnchor="search" />
+    <button type="button" class="btn-text" (click)="help()">Show me around</button>
+  `,
+})
+export class Orders {
+  private readonly tour = inject(BsTourService);
+  private readonly router = inject(Router);
+
+  help(): void {
+    this.tour.start([
+      { target: 'search', title: 'Search', text: 'By number or by name.' },
+      {
+        target: 'reports',
+        title: 'Reports',
+        text: 'They stand on another page.',
+        before: () => this.router.navigateByUrl('/reports'),
+      },
+    ]);
+  }
+}
+```
+
+- A step waits up to three seconds for its target, and is left out if it does not come.
+- `{ id: 'orders', once: true }` shows it once in this browser. Still give people a button that starts it again.
+- Keep it short. What needs a tour of ten steps needs a simpler page.
 
 ## Command palette
 

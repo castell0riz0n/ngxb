@@ -160,6 +160,7 @@
     "./toast": "./src/lib/toast/public-api.ts",
     "./toolbar": "./src/lib/toolbar/public-api.ts",
     "./tooltip": "./src/lib/tooltip/public-api.ts",
+    "./tour": "./src/lib/tour/public-api.ts",
     "./tree": "./src/lib/tree/public-api.ts",
     "./themes/content.css": "./themes/content.css",
     "./themes/focus-fill.css": "./themes/focus-fill.css",

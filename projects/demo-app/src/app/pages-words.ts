@@ -44,6 +44,7 @@ export const WORDS: Record<string, string[]> = {
   'bottom-sheet': ['mobile', 'panel', 'swipe'],
   popover: ['popup', 'help'],
   tooltip: ['hint', 'help'],
+  tour: ['onboarding', 'walkthrough', 'guide', 'coach marks', 'introduction', 'what is new'],
   fab: ['floating action button', 'speed dial'],
   toast: ['notification', 'message', 'snackbar', 'undo'],
   customization: ['css variables', 'classes', 'theme', 'unstyled', 'appearance', 'settings'],

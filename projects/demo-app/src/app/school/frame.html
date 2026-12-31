@@ -10,6 +10,7 @@
     <button
       type="button"
       class="btn-outline theme-secondary btn-sm"
+      bsTourAnchor="find"
       aria-haspopup="dialog"
       [attr.aria-keyshortcuts]="palette.ariaShortcut()"
       (click)="commandsOpen.set(true)"
@@ -26,6 +27,7 @@
     <button
       type="button"
       class="btn-text btn-icon notices"
+      bsTourAnchor="notices"
       aria-haspopup="dialog"
       bsTooltip="Notices"
       [attr.aria-label]="'Notices, ' + newNotices() + ' new'"
@@ -36,12 +38,13 @@
         <span class="count" aria-hidden="true">{{ count }}</span>
       }
     </button>
-    <button type="button" class="account" [bsMenuToggle]="menu">
+    <button type="button" class="account" bsTourAnchor="account" [bsMenuToggle]="menu">
       <bs-avatar name="Nora Lind" status="online" />
     </button>
     <div bsMenu #menu="bsMenu" placement="bottom-end">
       <p class="menu-header">Nora Lind, {{ school.isHead() ? 'head of school' : 'teacher' }}</p>
       <button type="button" class="menu-item" (click)="noticesOpen.set(true)">Notices</button>
+      <button type="button" class="menu-item" (click)="showAround()">Show me around</button>
       <hr class="menu-divider" />
       <button type="button" class="menu-item" (click)="school.isHead.set(!school.isHead())">
         See it as {{ school.isHead() ? 'a teacher' : 'the head of school' }}
@@ -51,7 +54,7 @@
   </div>
 </div>
 
-<nav aria-label="School">
+<nav aria-label="School" bsTourAnchor="pages">
   <div bsNavOverflow>
     <ul class="nav nav-underline">
       @for (section of sections; track section.id) {

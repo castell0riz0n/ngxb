@@ -27,7 +27,7 @@ Read the one that fits before you use the library in an app or an example.
 - [ngxb-rich-editor](skills/ngxb-rich-editor/SKILL.md): an editor for HTML in two directions, and how that HTML is stored and shown
 - [ngxb-file-upload](skills/ngxb-file-upload/SKILL.md): files from people, and how they are sent
 - [ngxb-scheduler](skills/ngxb-scheduler/SKILL.md): the scheduler, the timeline, context menus and themes
-- [ngxb-feedback](skills/ngxb-feedback/SKILL.md): spinners, progress, skeletons, empty states, confirm, copy, rating
+- [ngxb-feedback](skills/ngxb-feedback/SKILL.md): spinners, progress, skeletons, empty states, confirm, copy, rating, tours
 - [ngxb-services](skills/ngxb-services/SKILL.md): services for storage, theme, shortcuts, downloads and more, and dates between zones and calendars
 - [ngxb-persian](skills/ngxb-persian/SKILL.md): an app in Persian in one line, Persian texts, and checks of numbers of Iran
 - [ngxb-pipes-directives](skills/ngxb-pipes-directives/SKILL.md): pipes, and small directives such as click outside and long press

@@ -8129,6 +8129,89 @@ export declare class BsTooltip extends ɵTipBase {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-tour
+export interface BsTourLabels {
+    next: string;
+    back: string;
+    skip: string;
+    done: string;
+    progress: (step: number, count: number) => string;
+}
+export interface BsTourConfig {
+    labels?: Partial<BsTourLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        tour?: BsTourConfig;
+    }
+}
+export interface BsTourStep {
+    target: (() => Element | null | undefined) | string;
+    title: string;
+    text: TemplateRef<unknown> | string;
+    placement?: BsPlacement;
+    before?: () => unknown;
+}
+export interface BsTourOptions {
+    id?: string;
+    once?: boolean;
+}
+export interface BsTourEnd {
+    completed: boolean;
+    step: number;
+}
+declare class TourPanel {
+    readonly ref: import("@angular/core").InputSignal<BsTourRef>;
+    readonly steps: import("@angular/core").InputSignal<readonly BsTourStep[]>;
+    readonly labels: import("@angular/core").InputSignal<BsTourLabels>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<TourPanel, "ng-component", never, {
+        "ref": {
+            "alias": "ref";
+            "required": true;
+            "isSignal": true;
+        };
+        "steps": {
+            "alias": "steps";
+            "required": true;
+            "isSignal": true;
+        };
+        "labels": {
+            "alias": "labels";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsTourRef {
+    readonly step: Signal<number>;
+    readonly closed: Promise<BsTourEnd>;
+    constructor(document: Document, stack: BsOverlayStackService, steps: readonly BsTourStep[], find: (target: BsTourStep['target']) => HTMLElement | null, panel: ComponentRef<TourPanel>);
+    next(): void;
+    back(): void;
+    end(): void;
+    go(index: number, direction: -1 | 1, isReady?: boolean): Promise<void>;
+}
+export declare class BsTourService {
+    constructor();
+    start(steps: readonly BsTourStep[], options?: BsTourOptions): BsTourRef | null;
+    hasSeen(id: string): boolean;
+    forget(id: string): void;
+    addAnchor(name: string, element: HTMLElement): () => void;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsTourAnchor {
+    readonly bsTourAnchor: import("@angular/core").InputSignal<string>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsTourAnchor, "[bsTourAnchor]", never, {
+        "bsTourAnchor": {
+            "alias": "bsTourAnchor";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export {};
+
 // whiteink-ngxb-tree
 export interface BsTreeNodeContext<T> {
     $implicit: T;

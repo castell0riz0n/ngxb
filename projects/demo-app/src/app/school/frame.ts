@@ -14,6 +14,7 @@ import { BsNavOverflow } from '@whiteink/ngxb/nav-overflow';
 import { BsSpinner, BsSpinnerService } from '@whiteink/ngxb/spinner';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { BsTooltip } from '@whiteink/ngxb/tooltip';
+import { BsTourAnchor, BsTourService } from '@whiteink/ngxb/tour';
 import { SECTIONS } from './sections';
 import { School, server } from './store';
 
@@ -30,6 +31,7 @@ import { School, server } from './store';
     BsNavOverflow,
     BsSpinner,
     BsTooltip,
+    BsTourAnchor,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -40,6 +42,7 @@ import { School, server } from './store';
 export class Frame {
   private readonly router = inject(Router);
   private readonly toasts = inject(BsToastService);
+  private readonly tour = inject(BsTourService);
   private readonly spinner = inject(BsSpinnerService);
   protected readonly school = inject(School);
   protected readonly sections = SECTIONS;
@@ -103,6 +106,32 @@ export class Frame {
     })),
   ]);
   protected readonly newNotices = () => this.notices().filter(({ isNew }) => isNew).length;
+
+  protected showAround(): void {
+    this.tour.start([
+      {
+        target: 'pages',
+        title: 'The pages of the school',
+        text: 'Start with the overview: it shows who is missing today.',
+      },
+      {
+        target: 'find',
+        title: 'Find a page or a student',
+        text: 'Type a part of the name. The keys on the button open it from anywhere.',
+      },
+      {
+        target: 'search',
+        title: 'Students',
+        text: 'Search here to see only some of them, and click a name for all about one.',
+        before: () => this.router.navigateByUrl('/school/students'),
+      },
+      {
+        target: 'account',
+        title: 'Your account',
+        text: 'This menu also brings the sample data back, and starts this tour again.',
+      },
+    ]);
+  }
 
   protected readAll(): void {
     this.notices.update((all) => all.map((notice) => ({ ...notice, isNew: false })));

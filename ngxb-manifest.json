@@ -25839,6 +25839,235 @@
       ]
     },
     {
+      "name": "tour",
+      "import": "@whiteink/ngxb/tour",
+      "description": "A tour of the page: one part after the other is lit, with a text beside it",
+      "config": {
+        "key": "tour",
+        "type": "BsTourConfig"
+      },
+      "exports": [
+        {
+          "name": "BsTourAnchor",
+          "kind": "directive",
+          "description": "Gives an element a name that the steps of a tour can use.",
+          "selector": "[bsTourAnchor]",
+          "inputs": [
+            {
+              "name": "bsTourAnchor",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "BsTourService",
+          "kind": "service",
+          "description": "Shows people around: one part of the page after the other, with a text beside it.",
+          "members": [
+            {
+              "name": "start",
+              "type": "(steps: readonly BsTourStep[], options?: BsTourOptions | undefined) => BsTourRef | null",
+              "description": "Starts a tour, and ends one that runs. Gives `null` where there is nothing to show: on a server, without steps, or with `once` for those who have seen it."
+            },
+            {
+              "name": "hasSeen",
+              "type": "(id: string) => boolean",
+              "description": "Whether people have seen it in this browser, to the end or not."
+            },
+            {
+              "name": "forget",
+              "type": "(id: string) => void",
+              "description": "Shows it again, even with `once`."
+            }
+          ]
+        },
+        {
+          "name": "BsTourRef",
+          "kind": "class",
+          "description": "A tour that runs.",
+          "members": [
+            {
+              "name": "step",
+              "type": "Signal<number>",
+              "description": "Which step people see, from 0. -1 before the first."
+            },
+            {
+              "name": "closed",
+              "type": "Promise<BsTourEnd>",
+              "description": "Ends with the tour, however that comes."
+            },
+            {
+              "name": "next",
+              "type": "() => void"
+            },
+            {
+              "name": "back",
+              "type": "() => void"
+            },
+            {
+              "name": "end",
+              "type": "() => void",
+              "description": "Leaves the tour."
+            }
+          ]
+        },
+        {
+          "name": "BsTourConfig",
+          "kind": "interface",
+          "code": "interface BsTourConfig {\n    labels?: Partial<BsTourLabels>;\n}"
+        },
+        {
+          "name": "BsTourEnd",
+          "kind": "interface",
+          "code": "interface BsTourEnd {\n    /** Whether nothing was left to show, and they did not leave before. */\n    completed: boolean;\n    /** The step that they saw last, from 0, or -1 if there was none. */\n    step: number;\n}"
+        },
+        {
+          "name": "BsTourLabels",
+          "kind": "interface",
+          "code": "interface BsTourLabels {\n    next: string;\n    back: string;\n    /** Of the button that ends the tour before its last step. */\n    skip: string;\n    /** Of the button on the last step. */\n    done: string;\n    progress: (step: number, count: number) => string;\n}"
+        },
+        {
+          "name": "BsTourOptions",
+          "kind": "interface",
+          "code": "interface BsTourOptions {\n    /** Under which it is remembered that people have seen it. */\n    id?: string;\n    /** Not again for those who have seen it. Needs an `id`. */\n    once?: boolean;\n}"
+        },
+        {
+          "name": "BsTourStep",
+          "kind": "interface",
+          "code": "interface BsTourStep {\n    /** The name of a `[bsTourAnchor]`, or what finds the element. */\n    target: (() => Element | null | undefined) | string;\n    title: string;\n    text: TemplateRef<unknown> | string;\n    /** Default is `'bottom'`. */\n    placement?: BsPlacement;\n    /** Brings the target onto the page, such as with a navigation. The step waits for it. */\n    before?: () => unknown;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "BsTourService",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "start(steps, options?)",
+              "BsTourRef | null",
+              "Starts a tour, and ends one that runs. null where there is nothing to show: without steps, on a server, or with once for those who have seen it."
+            ],
+            [
+              "options.id",
+              "string",
+              "Under which this browser remembers that it was seen, to the end or not."
+            ],
+            [
+              "options.once",
+              "boolean",
+              "Not again for those who have seen it."
+            ],
+            [
+              "hasSeen(id)",
+              "boolean",
+              "Whether it was seen in this browser."
+            ],
+            [
+              "forget(id)",
+              "void",
+              "Lets it be shown again."
+            ]
+          ]
+        },
+        {
+          "title": "BsTourStep",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "target",
+              "string | (() => Element)",
+              "The name of a [bsTourAnchor], or a function that finds the element."
+            ],
+            [
+              "title",
+              "string",
+              "The heading."
+            ],
+            [
+              "text",
+              "string | TemplateRef",
+              "What is said about it."
+            ],
+            [
+              "placement",
+              "BsPlacement",
+              "Where the text stands. Default is bottom, and another side where there is no room."
+            ],
+            [
+              "before",
+              "() => unknown",
+              "Runs before the step, such as () => router.navigateByUrl('/orders'). A promise is waited for."
+            ]
+          ]
+        },
+        {
+          "title": "BsTourRef",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "step",
+              "Signal<number>",
+              "Which step people see, from 0."
+            ],
+            [
+              "next(), back(), end()",
+              "void",
+              "What the buttons do."
+            ],
+            [
+              "closed",
+              "Promise<{ completed, step }>",
+              "Ends with the tour. completed is false for those who left before nothing was left to show."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ tour: { labels } })",
+          "columns": [
+            "Name",
+            "Default"
+          ],
+          "rows": [
+            [
+              "next, back, skip, done",
+              "'Next', 'Back', 'Skip', 'Done'"
+            ],
+            [
+              "progress",
+              "(step, count) => `${step} of ${count}`"
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "One part after the other",
+          "text": "[bsTourAnchor] names an element, and the steps use that name. Escape or Skip ends the tour, and focus goes back to where it was.",
+          "source": "import { Component, inject } from '@angular/core';\nimport { BsTourAnchor, BsTourService } from '@whiteink/ngxb/tour';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsTourAnchor],\n  template: `\n    <div class=\"d-flex flex-wrap gap-2 mb-3\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\" bsTourAnchor=\"berths\">\n        Berths\n      </button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" bsTourAnchor=\"cargo\">Cargo</button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" bsTourAnchor=\"crew\">Crew</button>\n    </div>\n    <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"start()\">Show me around</button>\n  `,\n})\nexport class BasicExample {\n  private readonly tour = inject(BsTourService);\n\n  protected start(): void {\n    this.tour.start([\n      { target: 'berths', title: 'Where ships lie', text: 'Every berth, and when it is free.' },\n      { target: 'cargo', title: 'What they bring', text: 'Containers, with their papers.' },\n      { target: 'crew', title: 'Who works today', text: 'Shifts, and how to call somebody.' },\n    ]);\n  }\n}\n"
+        },
+        {
+          "id": "once",
+          "title": "Only once, and for what is not there yet",
+          "text": "With an id and once, people who have seen it get no tour. before brings the target onto the page, also with a navigation, and the step waits for it up to three seconds. A step whose target does not come is left out.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsTourAnchor, BsTourRef, BsTourService } from '@whiteink/ngxb/tour';\n\n@Component({\n  selector: 'app-once-example',\n  imports: [BsTourAnchor],\n  template: `\n    <div class=\"d-flex flex-wrap gap-2 align-items-center mb-3\">\n      <button type=\"button\" class=\"btn-solid theme-primary\" (click)=\"start()\">What is new</button>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"forget()\">\n        Forget it\n      </button>\n      <span role=\"status\">{{ said() }}</span>\n    </div>\n    <label class=\"form-label\" for=\"tour-search\">Search</label>\n    <input id=\"tour-search\" class=\"form-control\" type=\"search\" bsTourAnchor=\"search\" />\n    @if (hasReports()) {\n      <p class=\"mt-3 mb-0\" bsTourAnchor=\"reports\">3 reports are ready.</p>\n    }\n  `,\n})\nexport class OnceExample {\n  private readonly tour = inject(BsTourService);\n  private readonly ref = signal<BsTourRef | null | undefined>(undefined);\n  protected readonly hasReports = signal(false);\n  protected readonly said = computed(() => (this.ref() === null ? 'You have seen it.' : ''));\n\n  protected start(): void {\n    const ref = this.tour.start(\n      [\n        {\n          target: 'search',\n          title: 'Search everything',\n          text: 'It now also finds what is in the reports.',\n        },\n        {\n          target: 'reports',\n          title: 'Reports',\n          text: 'They are drawn when the tour comes to them.',\n          placement: 'top',\n          before: () => this.hasReports.set(true),\n        },\n      ],\n      { id: 'example-news', once: true },\n    );\n    this.ref.set(ref);\n  }\n\n  protected forget(): void {\n    this.tour.forget('example-news');\n    this.ref.set(undefined);\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "tree",
       "import": "@whiteink/ngxb/tree",
       "description": "`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand; `<bs-tree-select>`: the same as a field",

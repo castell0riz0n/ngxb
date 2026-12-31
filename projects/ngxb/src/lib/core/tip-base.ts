@@ -170,7 +170,8 @@ export abstract class ɵTipBase {
         placement: () => this.placement() ?? this.config.placement ?? placement,
         gap,
         isSheet: this.opensSheet(),
-        onPlaced: (position) => this.point(element, position),
+        onPlaced: (position) =>
+          ɵpointArrow(element, element.querySelector(`:scope > .${name}-arrow`)!, position),
         onEscape: () => this.close(),
         onPressOutside: ({ target }) => {
           if (!this.element.contains(target as Node) && this.closesOutside()) this.close();
@@ -280,20 +281,24 @@ export abstract class ɵTipBase {
     }
     return spot;
   }
+}
 
-  private point(element: HTMLElement, { side, placement, center }: ɵPosition): void {
-    // Bootstrap turns the arrow by this, so its size is only known after.
-    element.setAttribute('data-bs-placement', placement);
-    const arrow = element.querySelector<HTMLElement>(`:scope > .${this.kind.name}-arrow`)!;
-    const isBeside = side === 'left' || side === 'right';
-    const size = isBeside ? arrow.offsetHeight : arrow.offsetWidth;
-    const room = isBeside ? element.clientHeight : element.clientWidth;
-    const border = isBeside ? element.clientTop : element.clientLeft;
-    const wish = center - border - size / 2;
-    const offset = Math.max(ARROW_MARGIN, Math.min(wish, room - size - ARROW_MARGIN));
-    arrow.style.top = isBeside ? `${offset}px` : '';
-    arrow.style.left = isBeside ? '' : `${offset}px`;
-  }
+/** Puts the arrow of a tip where its anchor is. */
+export function ɵpointArrow(
+  element: HTMLElement,
+  arrow: HTMLElement,
+  { side, placement, center }: ɵPosition,
+): void {
+  // Bootstrap turns the arrow by this, so its size is only known after.
+  element.setAttribute('data-bs-placement', placement);
+  const isBeside = side === 'left' || side === 'right';
+  const size = isBeside ? arrow.offsetHeight : arrow.offsetWidth;
+  const room = isBeside ? element.clientHeight : element.clientWidth;
+  const border = isBeside ? element.clientTop : element.clientLeft;
+  const wish = center - border - size / 2;
+  const offset = Math.max(ARROW_MARGIN, Math.min(wish, room - size - ARROW_MARGIN));
+  arrow.style.top = isBeside ? `${offset}px` : '';
+  arrow.style.left = isBeside ? '' : `${offset}px`;
 }
 
 const classes = (value: string) => value.split(/\s+/).filter(Boolean);

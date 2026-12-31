@@ -228,6 +228,11 @@ export const GROUPS: { title: string; pages: PageLink[] }[] = [
         load: () => import('./pages/tooltip/page').then((module) => module.PAGE),
       },
       {
+        id: 'tour',
+        title: 'Tour',
+        load: () => import('./pages/tour/page').then((module) => module.PAGE),
+      },
+      {
         id: 'fab',
         title: 'Floating action button',
         load: () => import('./pages/fab/page').then((module) => module.PAGE),
