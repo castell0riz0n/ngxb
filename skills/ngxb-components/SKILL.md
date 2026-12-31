@@ -455,6 +455,18 @@ Settings: `provideBsConfig({ passwordInput: … })`, a `BsPasswordInputConfig`.
 | `BsPasswordInput` | `input[bsPasswordInput]` | `visible↔` |  |
 | `BsPasswordToggle` | `button[bsPasswordToggle]` | `bsPasswordToggle*` |  |
 
+## @whiteink/ngxb/permissions
+
+`*bsCan`, `bsCanGuard()` and a service: show parts and open routes only to those who may use them. The server still has to check.
+
+Settings: `provideBsConfig({ permissions: … })`, a `BsPermissionsConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsCan` | `[bsCan]` | `bsCan*` `bsCanAll` `bsCanElse` |  |
+
+Also: `BsPermissionService`, `bsCanGuard`.
+
 ## @whiteink/ngxb/persian
 
 `providePersian()` with the texts of all components, Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran.

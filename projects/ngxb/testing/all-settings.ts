@@ -27,6 +27,7 @@ import type {} from '@whiteink/ngxb/nav-overflow';
 import type {} from '@whiteink/ngxb/number-input';
 import type {} from '@whiteink/ngxb/pagination';
 import type {} from '@whiteink/ngxb/password-input';
+import type {} from '@whiteink/ngxb/permissions';
 import type {} from '@whiteink/ngxb/popover';
 import type {} from '@whiteink/ngxb/progress';
 import type {} from '@whiteink/ngxb/range';

@@ -22,6 +22,7 @@ import {
 } from '@whiteink/ngxb/filter-builder';
 import { BsMultiselect } from '@whiteink/ngxb/multiselect';
 import { BsPagination } from '@whiteink/ngxb/pagination';
+import { BsCan, BsPermissionService } from '@whiteink/ngxb/permissions';
 import { BsPopover } from '@whiteink/ngxb/popover';
 import { BsSearchField } from '@whiteink/ngxb/search-input';
 import { BsSelect } from '@whiteink/ngxb/select';
@@ -42,6 +43,7 @@ const NO_RULES: BsFilterGroup = { logic: 'and', rules: [] };
     BsBottomSheetDismiss,
     BsBottomSheetTag,
     BsButtonToggle,
+    BsCan,
     BsCell,
     BsCollapse,
     BsCollapseToggle,
@@ -63,6 +65,7 @@ const NO_RULES: BsFilterGroup = { logic: 'and', rules: [] };
 export class Students {
   private readonly dialogs = inject(BsDialogService);
   private readonly files = inject(BsDownloadService);
+  private readonly permissions = inject(BsPermissionService);
   private readonly toasts = inject(BsToastService);
   protected readonly school = inject(School);
   protected readonly groups = GROUPS;
@@ -116,8 +119,11 @@ export class Students {
   protected readonly sheetOpen = signal(false);
 
   /** After a right click. The same can be done with the buttons. */
-  protected readonly actions: BsContextMenuItem<Student>[] = [
+  protected readonly actions = computed((): BsContextMenuItem<Student>[] => [
     { label: 'Open the details', icon: 'bi bi-person', action: (student) => this.open(student) },
+    ...(this.permissions.has('students.remove') ? this.dangerous : []),
+  ]);
+  private readonly dangerous: BsContextMenuItem<Student>[] = [
     { type: 'divider' },
     {
       label: 'Remove from the school',

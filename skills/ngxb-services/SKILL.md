@@ -28,7 +28,34 @@ All are injected as they are, with nothing to provide. They work on a server, wh
 | Logs | `BsLoggerService`, with `scope('Orders')` |
 | Talk to other tabs | `BsBroadcastService` |
 | Parts of the app that do not know each other | `BsEventBusService`. A parent and its child use inputs and outputs |
+| Show things only to those who may use them | `*bsCan`, `bsCanGuard()` and `BsPermissionService`, from `@whiteink/ngxb/permissions` |
 | Dates between zones and calendars | `BsDateTimeService`, from `@whiteink/ngxb/datetime` |
+
+## Permissions
+
+`@whiteink/ngxb/permissions` hides what somebody may not use. It protects nothing, so the server has to check each request.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { BsCan, BsPermissionService } from '@whiteink/ngxb/permissions';
+
+@Component({
+  selector: 'app-order',
+  imports: [BsCan],
+  template: `
+    <button *bsCan="'orders.edit'; else denied" type="button">Edit</button>
+    <ng-template #denied>Only to read</ng-template>
+  `,
+})
+export class Order {
+  constructor() {
+    // Once, after the login. An empty list means nothing is allowed, and null that it is not known.
+    inject(BsPermissionService).set(['orders.edit']);
+  }
+}
+```
+
+In a route: `canActivate: [bsCanGuard('orders.edit', { otherwise: () => inject(Router).parseUrl('/login') })]`. The guard waits for `set`, so also call it with `[]` for those who are not logged in, and on a server too.
 
 ## Example
 

@@ -391,6 +391,12 @@ export const TOOLKIT: (PageLink & { description: string })[] = [
       'Click outside, long press, autofocus, digits only, what is in view, and other small things.',
   },
   {
+    id: 'services/permissions',
+    title: 'Permissions',
+    load: () => import('./pages/permissions/page').then((module) => module.PAGE),
+    description: 'Parts of a page and routes only for those who may use them.',
+  },
+  {
     id: 'services/persian',
     title: 'Persian',
     load: () => import('./pages/persian/page').then((module) => module.PAGE),
