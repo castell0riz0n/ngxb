@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Unreleased
+## 1.4.0, 2026-12-31
 
 - New: `@whiteink/ngxb/dashboard` with `<bs-dashboard>`, a grid of widgets that people arrange as they like. They drag and resize them with the mouse, a finger or the arrow keys, or without dragging at all, and add, remove, collapse, maximize and set them up. Below 768 pixels, the widgets stand one above the other in an order of their own. Undo, redo and a reset are there, and the layout is the same JSON for both directions.
 - The layout is kept in the browser or on a server, with an adapter of the library or your own. Changes are saved together, never two at once, and nothing is lost when that fails. `provideBsDashboardWidgets` names what people can add, and `BsDashboardService` does all of it from code.
@@ -10,6 +10,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `providePersian()` in the same place sets up an app in Persian in one line, with the texts of all components, also those for screen readers. `ng add` writes it for `--direction rtl --calendar jalali --locale fa`.
 - New: `@whiteink/ngxb/form` for the errors of a form, in Signal Forms, reactive and template-driven forms alike. `<bs-form-field>` ties a label, a help text and the message to a control, or to a group of radio buttons or check boxes. `form[bsForm]` shows all errors when people try to send, and goes to the first wrong field, also after a server has refused something. With a `<bs-error-summary>` it goes there, and each entry leads to its field. There is a text for each error of Angular and of this library, in English and in Persian. `ng generate @whiteink/ngxb:form` uses it.
 - New: the name of a context menu that has none of its own can be set with `provideBsConfig({ contextMenu: { ariaLabel } })`.
+- Fixed: in Safari, a choice in a `bsMenu` was lost when the menu stood in an element that can have the focus itself, such as one with `tabindex="-1"`.
 
 ## 1.3.0, 2026-12-28
 
