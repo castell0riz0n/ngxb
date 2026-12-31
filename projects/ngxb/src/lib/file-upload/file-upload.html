@@ -9,13 +9,13 @@
     type="button"
     class="dropzone"
     [class.is-dragging]="isDragging()"
-    [class.is-invalid]="showInvalid()"
+    [class.is-invalid]="frame.isWrong()"
     [id]="inputId()"
     [disabled]="isDisabled()"
     [attr.aria-label]="name()"
     [attr.aria-labelledby]="labelledBy()"
     [attr.aria-describedby]="describedBy()"
-    [attr.aria-invalid]="showInvalid() || null"
+    [attr.aria-invalid]="frame.isWrong() || null"
     (click)="browse()"
   >
     <svg class="edge" aria-hidden="true"><rect width="100%" height="100%" /></svg>

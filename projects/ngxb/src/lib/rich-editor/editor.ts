@@ -397,7 +397,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
       this.canWrite();
       this.describedBy();
       this.labelText();
-      this.showInvalid();
+      this.frame.isWrong();
       this.spellcheck();
       this.placeholder();
       this.dirBadges();
@@ -685,7 +685,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
       'aria-label': !names && this.labelText(),
       'aria-labelledby': names,
       'aria-describedby': this.describedBy(),
-      'aria-invalid': this.showInvalid() && 'true',
+      'aria-invalid': this.frame.isWrong() && 'true',
       'aria-readonly': this.readonly() && 'true',
       'aria-disabled': isDisabled && 'true',
       'aria-placeholder': this.placeholder(),
@@ -699,7 +699,7 @@ export class BsRichEditor<R = unknown> extends ɵEditorBase<R> {
   }
 
   private readonly describedBy = computed(() =>
-    [this.ariaDescribedby(), this.keysId].filter(Boolean).join(' '),
+    [this.frame.description(), this.keysId].filter(Boolean).join(' '),
   );
 
   private namesOutside(): HTMLElement[] {

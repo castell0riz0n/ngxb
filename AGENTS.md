@@ -21,7 +21,7 @@ Read the one that fits before you use the library in an app or an example.
 - [ngxb-components](skills/ngxb-components/SKILL.md): every entry point with selectors, inputs and outputs. Generated
 - [ngxb-dashboard](skills/ngxb-dashboard/SKILL.md): widgets that people arrange, and how the layout is saved
 - [ngxb-datepicker](skills/ngxb-datepicker/SKILL.md): the four calendars, and what is stored
-- [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms and errors
+- [ngxb-forms](skills/ngxb-forms/SKILL.md): which field for what, forms, errors and their summary
 - [ngxb-grid](skills/ngxb-grid/SKILL.md): the data grid, also with a server
 - [ngxb-markdown](skills/ngxb-markdown/SKILL.md): Markdown that is drawn, safely and in both directions
 - [ngxb-rich-editor](skills/ngxb-rich-editor/SKILL.md): an editor for HTML in two directions, and how that HTML is stored and shown

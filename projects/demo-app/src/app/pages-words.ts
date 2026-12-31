@@ -23,6 +23,7 @@ export const WORDS: Record<string, string[]> = {
   combobox: ['search', 'chips', 'typeahead', 'select'],
   autocomplete: ['typeahead', 'suggestions'],
   'tags-input': ['chips', 'keywords'],
+  form: ['validation', 'errors', 'summary', 'label', 'message', 'required', 'submit'],
   playground: ['signal forms', 'reactive forms', 'ngModel', 'validation', 'errors'],
   'number-input': ['spinner', 'quantity', 'digits'],
   'money-input': ['currency', 'price', 'amount'],

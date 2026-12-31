@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import {
-  FieldTree,
   form,
   FormField,
   max,
@@ -17,6 +16,7 @@ import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsTrim } from '@whiteink/ngxb/directives';
 import { BsBankNumberPipe, bsFakeSheba, bsIsSheba, BsPersianText } from '@whiteink/ngxb/persian';
+import { BsForm, BsFormField } from '@whiteink/ngxb/form';
 import { BsFileUpload, BsUploadEvent, BsUploadFile, BsUploadFn } from '@whiteink/ngxb/file-upload';
 import { BsMarkdownEditor } from '@whiteink/ngxb/markdown';
 import { BsMask } from '@whiteink/ngxb/mask';
@@ -51,6 +51,8 @@ const CODE = '123456';
     BsBankNumberPipe,
     BsCombobox,
     BsFileUpload,
+    BsForm,
+    BsFormField,
     BsInputDatepicker,
     BsMarkdownEditor,
     BsMask,
@@ -169,19 +171,10 @@ export class Enrol {
       endWith<BsUploadEvent<string>>({ type: 'response', body: name }),
     );
 
-  /** The message of a field that was left with something wrong in it. */
-  protected problem(field: FieldTree<unknown>): string {
-    const state = field();
-    if (!state.touched() || state.valid()) return '';
-    return state.errors()[0].message ?? 'This is not complete.';
-  }
-
   protected next(): void {
-    const part = this.parts[this.active()]();
-    if (part.invalid()) {
-      part.markAsTouched();
-      part.errorSummary()[0].fieldTree().focusBoundControl();
-    } else if (this.stepper().isLast()) {
+    // The form then shows what is wrong.
+    if (this.parts[this.active()]().invalid()) return;
+    if (this.stepper().isLast()) {
       this.finish();
     } else {
       this.stepper().next();

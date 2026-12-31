@@ -29,86 +29,64 @@
   />.
 </p>
 
-<form novalidate (submit)="$event.preventDefault(); next()">
+<form [bsForm]="parts[active()]" (submit)="next()">
   @switch (active()) {
     @case (0) {
       <h2>About the child</h2>
-      <div>
-        <label class="form-label" for="child-name">Name</label>
+      <bs-form-field label="Name">
         <input
           class="form-control"
           id="child-name"
           bsTrim
           autocomplete="off"
-          aria-describedby="child-name-error"
-          [class.is-invalid]="problem(fields.child.name)"
           [formField]="fields.child.name"
         />
-        <div class="invalid-feedback" id="child-name-error">{{ problem(fields.child.name) }}</div>
-      </div>
-      <div>
-        <label class="form-label" for="born">Date of birth</label>
+      </bs-form-field>
+      <bs-form-field label="Date of birth">
         <input
           class="form-control"
           id="born"
           bsDatepicker
-          aria-describedby="born-error"
-          [class.is-invalid]="problem(fields.child.born)"
           [calendar]="settings.calendar()"
           [locale]="settings.locale()"
           [maxDate]="today"
           [formField]="fields.child.born"
         />
-        <div class="invalid-feedback" id="born-error">{{ problem(fields.child.born) }}</div>
-      </div>
-      <div>
-        <label class="form-label" for="city">City</label>
+      </bs-form-field>
+      <bs-form-field label="City">
         <bs-combobox
           inputId="city"
           search
           placeholder="Choose a city"
-          aria-describedby="city-error"
           [options]="cities"
-          [showInvalid]="!!problem(fields.child.city)"
           [formField]="fields.child.city"
         />
-        <div class="invalid-feedback" id="city-error" [class.d-block]="problem(fields.child.city)">
-          {{ problem(fields.child.city) }}
-        </div>
-      </div>
-      <div>
-        <label class="form-label" for="previous">Last school, if there was one</label>
+      </bs-form-field>
+      <bs-form-field label="Last school, if there was one">
         <bs-autocomplete
           inputId="previous"
           [options]="schools"
           [formField]="fields.child.previous"
         />
-      </div>
-      <div>
-        <label class="form-label" for="allergies">Allergies</label>
+      </bs-form-field>
+      <bs-form-field label="Allergies">
         <bs-tags-input
           inputId="allergies"
           placeholder="Type one and press Enter"
           [options]="allergies"
           [formField]="fields.child.allergies"
         />
-      </div>
-      <div>
-        <label class="form-label" for="note">What else we should know, in any language</label>
+      </bs-form-field>
+      <bs-form-field label="What else we should know, in any language">
         <bs-markdown-editor
           inputId="note"
           toolbar="minimal"
           autoResize
           minHeight="6rem"
           maxHeight="16rem"
-          aria-describedby="note-error"
-          [showInvalid]="!!problem(fields.child.note)"
           [formField]="fields.child.note"
         />
-        <div class="invalid-feedback" id="note-error" [class.d-block]="problem(fields.child.note)">
-          {{ problem(fields.child.note) }}
-        </div>
-      </div>
+      </bs-form-field>
       <div>
         <p class="form-label" id="clubs">Clubs, the best one first</p>
         <ol class="list-group" aria-labelledby="clubs" [(bsSortable)]="clubs">
@@ -126,106 +104,70 @@
     }
     @case (1) {
       <h2>About you</h2>
-      <div>
-        <label class="form-label" for="guardian-name">Your name</label>
+      <bs-form-field label="Your name">
         <input
           class="form-control"
           id="guardian-name"
           bsTrim
           autocomplete="off"
-          aria-describedby="guardian-name-error"
-          [class.is-invalid]="problem(fields.guardian.name)"
           [formField]="fields.guardian.name"
         />
-        <div class="invalid-feedback" id="guardian-name-error">
-          {{ problem(fields.guardian.name) }}
-        </div>
-      </div>
-      <div>
-        <label class="form-label" for="phone">Telephone</label>
+      </bs-form-field>
+      <bs-form-field label="Telephone" help="Such as +44 20 7946 0123.">
         <input
           class="form-control"
           id="phone"
           type="tel"
           dir="ltr"
           autocomplete="off"
-          aria-describedby="phone-help phone-error"
           bsMask="+00 00 0000 0000"
-          [class.is-invalid]="problem(fields.guardian.phone)"
           [formField]="fields.guardian.phone"
         />
-        <div class="invalid-feedback" id="phone-error">{{ problem(fields.guardian.phone) }}</div>
-        <p class="form-text" id="phone-help">Such as +44 20 7946 0123.</p>
-      </div>
-      <div>
-        <label class="form-label" for="email">E-mail</label>
+      </bs-form-field>
+      <bs-form-field label="E-mail">
         <input
           class="form-control"
           id="email"
           type="email"
           dir="ltr"
           autocomplete="off"
-          aria-describedby="email-error"
-          [class.is-invalid]="problem(fields.guardian.email)"
           [formField]="fields.guardian.email"
         />
-        <div class="invalid-feedback" id="email-error">{{ problem(fields.guardian.email) }}</div>
-      </div>
-      <div>
-        <label class="form-label" for="call">A good time to call you</label>
+      </bs-form-field>
+      <bs-form-field label="A good time to call you">
         <bs-time-input
           inputId="call"
-          aria-describedby="call-error"
           minTime="08:00"
           maxTime="20:00"
           step="30"
           [locale]="settings.locale()"
-          [showInvalid]="!!problem(fields.guardian.call)"
           [formField]="fields.guardian.call"
         />
-        <div
-          class="invalid-feedback"
-          id="call-error"
-          [class.d-block]="problem(fields.guardian.call)"
-        >
-          {{ problem(fields.guardian.call) && 'Enter a time between 8:00 and 20:00.' }}
-        </div>
-      </div>
+      </bs-form-field>
     }
     @case (2) {
       <h2>Fees and papers</h2>
-      <div>
-        <label class="form-label" for="siblings">Sisters and brothers at the school</label>
+      <bs-form-field label="Sisters and brothers at the school">
         <bs-number-input
           inputId="siblings"
           showSteppers
-          aria-describedby="siblings-help siblings-error"
+          aria-describedby="siblings-help"
           [allowDecimal]="false"
-          [showInvalid]="!!problem(fields.fees.siblings)"
           [formField]="fields.fees.siblings"
         />
-        <div
-          class="invalid-feedback"
-          id="siblings-error"
-          [class.d-block]="problem(fields.fees.siblings)"
-        >
-          {{ problem(fields.fees.siblings) }}
-        </div>
         <p class="form-text" id="siblings-help" aria-live="polite">
           You pay {{ discount() }} % less.
         </p>
-      </div>
-      <div>
-        <label class="form-label" for="gift">Gift for the library every month, if you like</label>
+      </bs-form-field>
+      <bs-form-field label="Gift for the library every month, if you like">
         <bs-money-input
           inputId="gift"
           currencyDisplay="code"
           [currencies]="['EUR', 'GBP', 'USD']"
           [formField]="fields.fees.gift"
         />
-      </div>
-      <div>
-        <label class="form-label" for="sheba">Sheba for money back, if your bank is in Iran</label>
+      </bs-form-field>
+      <bs-form-field label="Sheba for money back, if your bank is in Iran">
         <input
           class="form-control"
           id="sheba"
@@ -233,17 +175,14 @@
           autocomplete="off"
           bsPersianText
           digits="latn"
-          aria-describedby="sheba-help sheba-error"
-          [class.is-invalid]="problem(fields.fees.sheba)"
+          aria-describedby="sheba-help"
           [formField]="fields.fees.sheba"
         />
-        <div class="invalid-feedback" id="sheba-error">{{ problem(fields.fees.sheba) }}</div>
         <p class="form-text" id="sheba-help">
           Such as <bdi dir="ltr">{{ exampleSheba | bsBankNumber }}</bdi>, which is no real one.
         </p>
-      </div>
-      <div>
-        <label class="form-label" for="papers">Last report, up to 5 MB</label>
+      </bs-form-field>
+      <bs-form-field label="Last report, up to 5 MB">
         <bs-file-upload
           inputId="papers"
           multiple
@@ -253,18 +192,17 @@
           [uploadFn]="send"
           [formField]="fields.fees.papers"
         />
-      </div>
+      </bs-form-field>
     }
     @default {
       <h2>Your account</h2>
-      <div>
-        <label class="form-label" for="password">Choose a password, not one that you use</label>
-        <div class="form-control form-adorn" [class.is-invalid]="problem(fields.account.password)">
+      <bs-form-field label="Choose a password, not one that you use">
+        <div class="form-control form-adorn">
           <input
             class="form-ghost"
             id="password"
             autocomplete="off"
-            aria-describedby="password-rules password-error"
+            aria-describedby="password-rules"
             bsPasswordInput
             #password="bsPasswordInput"
             [formField]="fields.account.password"
@@ -277,13 +215,6 @@
             ></i>
           </button>
         </div>
-        <div
-          class="invalid-feedback"
-          id="password-error"
-          [class.d-block]="problem(fields.account.password)"
-        >
-          {{ problem(fields.account.password) }}
-        </div>
         <div class="strength-bar mt-2" [bsStrength]="fields.account.password().value()"></div>
         <bs-password-rules
           id="password-rules"
@@ -291,29 +222,19 @@
           [password]="fields.account.password().value()"
           [rules]="rules"
         />
-      </div>
-      <div>
-        <label class="form-label" for="code">Code from the message</label>
-        <div class="otp otp-connected" [class.is-invalid]="problem(fields.account.code)">
+      </bs-form-field>
+      <bs-form-field label="Code from the message" help="This demo sends none. It is 123456.">
+        <div class="otp otp-connected">
           <input
             id="code"
             bsOtpInput
             maxlength="6"
             autocomplete="off"
-            aria-describedby="code-help code-error"
             [groups]="[3]"
             [formField]="fields.account.code"
           />
         </div>
-        <div
-          class="invalid-feedback"
-          id="code-error"
-          [class.d-block]="problem(fields.account.code)"
-        >
-          {{ problem(fields.account.code) }}
-        </div>
-        <p class="form-text" id="code-help">This demo sends none. It is 123456.</p>
-      </div>
+      </bs-form-field>
     }
   }
   <div class="buttons">

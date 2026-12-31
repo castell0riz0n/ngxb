@@ -35,6 +35,7 @@ import {
   ɵBsInnerField,
   ɵActiveTemplate,
   ɵinjectBsConfig,
+  ɵjoinFrame,
   ɵvalidateOnChange,
   ɵformatSize,
 } from '@whiteink/ngxb';
@@ -151,6 +152,8 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** With what a `bs-form-field` around it says. */
+  protected readonly frame = ɵjoinFrame(this);
 
   readonly fileAdded = output<BsUploadFile<R>>();
   /** Not when a form is reset. */
@@ -265,7 +268,7 @@ export class BsFileUpload<R = unknown, V = BsUploadFile<R>>
   });
   protected readonly describedBy = computed(
     () =>
-      [this.messages().length ? this.messagesId : null, this.ariaDescribedby()]
+      [this.messages().length ? this.messagesId : null, this.frame.description()]
         .filter(Boolean)
         .join(' ') || null,
   );

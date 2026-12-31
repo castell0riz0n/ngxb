@@ -177,7 +177,7 @@ export class BsMoneyField<
   /** The currency is not in the name of the field, so it is read out after it. */
   protected readonly unitId = computed(() => `${this.inputId()}-unit`);
   protected readonly describedBy = computed(() => {
-    const own = this.ariaDescribedby();
+    const own = this.frame.description();
     if (this.currencies()) return own;
     return own ? `${this.unitId()} ${own}` : this.unitId();
   });

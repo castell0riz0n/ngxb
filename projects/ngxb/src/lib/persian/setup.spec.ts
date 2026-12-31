@@ -4,6 +4,7 @@ import { BsConfig, provideBsConfig, ɵinjectBsConfig } from '@whiteink/ngxb';
 import { BsCalendarGregorian, BsCalendarJalali } from '@whiteink/ngxb/datepicker';
 import type { BsMarkdownEditorLabels } from '@whiteink/ngxb/markdown';
 import '../../../testing/all-settings';
+import { ɵFORM_LABELS } from '../form/labels';
 import { COLORS, HIGHLIGHTS } from '../rich-editor/labels';
 import { persianTexts } from './labels';
 import { bsNormalizePersian, bsPersianConfig, providePersian } from './public-api';
@@ -17,7 +18,7 @@ type Complete = {
 } & { markdown: { editor: { labels: BsMarkdownEditorLabels } } };
 
 /** The names of keys and of two languages are not translated. */
-const LATIN = /\b(?:Alt\+F10|Control\+Enter|Escape|Tab|Space|Shift|HTML)\b/g;
+const LATIN = /\b(?:Alt\+F10|Control\+Enter|Escape|Tab|Space|Shift|HTML|name@example\.com)\b/g;
 
 function* textsOf(value: unknown, path = ''): Generator<[path: string, text: string]> {
   // A name, a number and the text of a number in one, so that any label can be called with it.
@@ -41,6 +42,12 @@ describe('Persian texts of the components', () => {
     expect(menubar?.backLabel).toBe('بازگشت');
     expect(navOverflow?.moreText).toBe('بیشتر');
     expect(contextMenu?.ariaLabel).toBe('منوی زمینه');
+  });
+
+  it('has a text for each kind of error', () => {
+    // The compiler takes any names here, as apps have errors of their own.
+    const kinds = Object.keys(persianTexts('fa').form.labels.errors);
+    expect(kinds).toEqual(Object.keys(ɵFORM_LABELS.errors));
   });
 
   it('has the colours of the editor, only with other names', () => {

@@ -1,6 +1,6 @@
 <div
   class="form-control frame"
-  [class.is-invalid]="showInvalid()"
+  [class.is-invalid]="frame.isWrong()"
   [class.disabled]="isDisabled()"
   [class.form-control-sm]="size() === 'sm'"
   [class.form-control-lg]="size() === 'lg'"

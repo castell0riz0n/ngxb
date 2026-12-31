@@ -1,6 +1,6 @@
 <div
   class="form-control frame"
-  [class.is-invalid]="showInvalid()"
+  [class.is-invalid]="frame.isWrong()"
   [class.disabled]="isDisabled()"
   [class.form-control-sm]="size() === 'sm'"
   [class.form-control-lg]="size() === 'lg'"
@@ -139,7 +139,7 @@
     <textarea
       #field
       class="form-ghost field"
-      [class.is-invalid]="showInvalid()"
+      [class.is-invalid]="frame.isWrong()"
       [class.is-growing]="autoResize()"
       [hidden]="view() === 'preview'"
       [id]="inputId()"
@@ -152,7 +152,7 @@
       [attr.aria-label]="ariaLabel() ?? labelText()"
       [attr.aria-labelledby]="ariaLabelledby()"
       [attr.aria-describedby]="describedBy()"
-      [attr.aria-invalid]="showInvalid() || null"
+      [attr.aria-invalid]="frame.isWrong() || null"
       (beforeinput)="onBeforeInput($event)"
       (input)="onInput()"
       (keydown)="onKeydown($event)"

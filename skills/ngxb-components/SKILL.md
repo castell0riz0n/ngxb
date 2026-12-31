@@ -286,6 +286,18 @@ Settings: `provideBsConfig({ fileUpload: … })`, a `BsFileUploadConfig`.
 | `BsUploadIcon` | `ng-template[bsUploadIcon]` | `bsUploadIcon*` |  |
 | `BsUploadItem` | `ng-template[bsUploadItem]` |  |  |
 
+## @whiteink/ngxb/form
+
+`<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong.
+
+Settings: `provideBsConfig({ form: … })`, a `BsFormConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsErrorSummary` | `bs-error-summary` | `headingLevel` |  |
+| `BsFormField` | `bs-form-field` | `label*` `help` `messages` |  |
+| `BsForm` | `form[bsForm]` | `bsForm` |  |
+
 ## @whiteink/ngxb/grid
 
 `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys.
