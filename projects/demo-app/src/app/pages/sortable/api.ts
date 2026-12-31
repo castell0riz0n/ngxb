@@ -25,13 +25,28 @@ export const API: ApiTable[] = [
         '(moved)',
         'BsSortableMove<T>',
         '',
-        'Once for each move, when the item is dropped at another place. It has item, from, to and revert().',
+        'Once for each move, when the item is dropped at another place of the same list. It has item, from, to and revert().',
+      ],
+      ['group', 'string', '', 'Lists with the same name give items to each other.'],
+      ['listId', 'unknown', '', 'What canReceive and (transferred) call this list.'],
+      ['listLabel', 'string', "''", 'The name of this list for screen readers. Needed with group.'],
+      [
+        'canReceive',
+        '(item: T, fromListId: unknown) => boolean',
+        '() => true',
+        'Whether an item of another list may come here. The list that it is from always takes it back.',
+      ],
+      [
+        '(transferred)',
+        'BsSortableTransfer<T>',
+        '',
+        'Of the list that an item has come to, once. It has item, from, to, fromList, toList and revert(). Both arrays are already new.',
       ],
     ],
   },
   {
     title: '[bsSortableItem] and button[bsSortableHandle]',
-    text: 'Each item has one handle in it. A finger on the rest of the item scrolls. Lists in lists, and moves from one list to another, are not supported.',
+    text: 'Each item has one handle in it. A finger on the rest of the item scrolls. An item can have a list of its own in it, with another group.',
     columns: ['Name', 'Type', 'Default', 'Meaning'],
     codeColumns: 3,
     rows: [
@@ -51,6 +66,10 @@ export const API: ApiTable[] = [
     rows: [
       ['Space, Enter', 'Pick up the item, or drop it.'],
       ['Arrow keys', 'Move it by one place. Left and right for a horizontal list.'],
+      [
+        'The other arrow keys',
+        'With a group: move it to the list before or after, which skips lists that refuse it.',
+      ],
       ['Home, End', 'Move it to the beginning or the end.'],
       ['Escape', 'Put it back.'],
     ],
@@ -63,6 +82,9 @@ export const API: ApiTable[] = [
       ['--ngxb-sortable-active-bg', 'as the page', 'The background of the item that is moved.'],
       ['--ngxb-sortable-active-color', 'primary', 'The line around it.'],
       ['--ngxb-sortable-active-shadow', 'a shadow', 'Its shadow.'],
+      ['--ngxb-sortable-gap-bg', 'as a quiet area', 'The place where it goes, with a group.'],
+      ['--ngxb-sortable-gap-color', 'as other borders', 'The line around that place.'],
+      ['--ngxb-sortable-over-color', 'primary', 'The line around the list that it goes to.'],
     ],
   },
   {
@@ -72,7 +94,16 @@ export const API: ApiTable[] = [
     codeColumns: 2,
     rows: [
       ['labels.handle', "(name) => 'Move Chess'", 'The name of a handle.'],
-      ['labels.instructions', "'Press Space to pick it up, …'", 'Read after the name.'],
+      [
+        'labels.instructions, instructionsLinked',
+        "'Press Space to pick it up, …'",
+        'Read after the name. The second for lists with a group.',
+      ],
+      [
+        'labels.movedTo',
+        "(name, list, place, total) => 'Chess, now in Done, place 2 of 4.'",
+        'Read out when an item comes to another list.',
+      ],
       [
         'labels.grabbed, moved, dropped, cancelled',
         "(name, place, total) => 'Chess, place 2 of 4.'",

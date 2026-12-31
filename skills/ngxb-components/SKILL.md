@@ -600,13 +600,13 @@ Also: `BsBreakpointService`, `BsBroadcastService`, `BsClipboardService`, `BsDown
 
 ## @whiteink/ngxb/sortable
 
-`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard.
+`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: lists that people put in order and move items between, also with the keyboard.
 
 Settings: `provideBsConfig({ sortable: … })`, a `BsSortableConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsSortable` | `[bsSortable]` | `bsSortable*↔` `orientation` `disabled` `itemLabel` | `moved` |
+| `BsSortable` | `[bsSortable]` | `bsSortable*↔` `orientation` `disabled` `itemLabel` `group` `listId` `listLabel` `canReceive` | `moved` `transferred` |
 | `BsSortableHandle` | `button[bsSortableHandle]` |  |  |
 | `BsSortableItem` | `[bsSortableItem]` | `bsSortableItem*` |  |
 

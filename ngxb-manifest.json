@@ -20424,7 +20424,7 @@
     {
       "name": "sortable",
       "import": "@whiteink/ngxb/sortable",
-      "description": "`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: a list that people put in order, also with the keyboard",
+      "description": "`[bsSortable]`, `[bsSortableItem]` and `button[bsSortableHandle]`: lists that people put in order and move items between, also with the keyboard",
       "config": {
         "key": "sortable",
         "type": "BsSortableConfig"
@@ -20462,13 +20462,40 @@
               "type": "(item: T) => string",
               "description": "The name of an item, for screen readers. Items that are texts have one.",
               "default": "String"
+            },
+            {
+              "name": "group",
+              "type": "string | undefined",
+              "description": "Lists with the same name give items to each other."
+            },
+            {
+              "name": "listId",
+              "type": "unknown",
+              "description": "What `transferred` and `canReceive` call this list."
+            },
+            {
+              "name": "listLabel",
+              "type": "string",
+              "default": "''",
+              "description": "The name of this list, for screen readers."
+            },
+            {
+              "name": "canReceive",
+              "type": "(item: T, fromListId: unknown) => boolean",
+              "description": "Whether an item of another list may come here.",
+              "default": "() => true"
             }
           ],
           "outputs": [
             {
               "name": "moved",
               "type": "BsSortableMove<T>",
-              "description": "Once for each move, when the item is dropped at another place."
+              "description": "Once for each move, when the item is dropped at another place of the same list."
+            },
+            {
+              "name": "transferred",
+              "type": "BsSortableTransfer<T>",
+              "description": "The same for an item that has come from another list. The other list says nothing."
             }
           ]
         },
@@ -20501,13 +20528,19 @@
         {
           "name": "BsSortableLabels",
           "kind": "interface",
-          "code": "interface BsSortableLabels {\n    /** The name of a handle. */\n    handle: (name: string) => string;\n    /** How to use it, read after the name. */\n    instructions: string;\n    /** Read out as it goes on. Places count from 1. */\n    grabbed: (name: string, place: number, total: number) => string;\n    moved: (name: string, place: number, total: number) => string;\n    dropped: (name: string, place: number, total: number) => string;\n    cancelled: (name: string, place: number, total: number) => string;\n}"
+          "code": "interface BsSortableLabels {\n    /** The name of a handle. */\n    handle: (name: string) => string;\n    /** How to use it, read after the name. */\n    instructions: string;\n    /** Read out as it goes on. Places count from 1. */\n    grabbed: (name: string, place: number, total: number) => string;\n    moved: (name: string, place: number, total: number) => string;\n    dropped: (name: string, place: number, total: number) => string;\n    cancelled: (name: string, place: number, total: number) => string;\n    /** The same for lists with a `group`. */\n    instructionsLinked: string;\n    movedTo: (name: string, list: string, place: number, total: number) => string;\n}"
         },
         {
           "name": "BsSortableMove",
           "kind": "interface",
           "description": "Someone has moved an item.",
           "code": "interface BsSortableMove<T> {\n    item: T;\n    /** The places in the array before and after, from 0. */\n    from: number;\n    to: number;\n    /** Puts it back, for one when the server refuses. */\n    revert: () => void;\n}"
+        },
+        {
+          "name": "BsSortableTransfer",
+          "kind": "interface",
+          "description": "Someone has moved an item to another list of the same `group`.",
+          "code": "interface BsSortableTransfer<T> extends BsSortableMove<T> {\n    /** The `listId` of both. `from` is a place in the first, and `to` one in the second. */\n    fromList: unknown;\n    toList: unknown;\n}"
         }
       ],
       "docs": [
@@ -20549,13 +20582,43 @@
               "(moved)",
               "BsSortableMove<T>",
               "",
-              "Once for each move, when the item is dropped at another place. It has item, from, to and revert()."
+              "Once for each move, when the item is dropped at another place of the same list. It has item, from, to and revert()."
+            ],
+            [
+              "group",
+              "string",
+              "",
+              "Lists with the same name give items to each other."
+            ],
+            [
+              "listId",
+              "unknown",
+              "",
+              "What canReceive and (transferred) call this list."
+            ],
+            [
+              "listLabel",
+              "string",
+              "''",
+              "The name of this list for screen readers. Needed with group."
+            ],
+            [
+              "canReceive",
+              "(item: T, fromListId: unknown) => boolean",
+              "() => true",
+              "Whether an item of another list may come here. The list that it is from always takes it back."
+            ],
+            [
+              "(transferred)",
+              "BsSortableTransfer<T>",
+              "",
+              "Of the list that an item has come to, once. It has item, from, to, fromList, toList and revert(). Both arrays are already new."
             ]
           ]
         },
         {
           "title": "[bsSortableItem] and button[bsSortableHandle]",
-          "text": "Each item has one handle in it. A finger on the rest of the item scrolls. Lists in lists, and moves from one list to another, are not supported.",
+          "text": "Each item has one handle in it. A finger on the rest of the item scrolls. An item can have a list of its own in it, with another group.",
           "columns": [
             "Name",
             "Type",
@@ -20593,6 +20656,10 @@
               "Move it by one place. Left and right for a horizontal list."
             ],
             [
+              "The other arrow keys",
+              "With a group: move it to the list before or after, which skips lists that refuse it."
+            ],
+            [
               "Home, End",
               "Move it to the beginning or the end."
             ],
@@ -20624,6 +20691,21 @@
               "--ngxb-sortable-active-shadow",
               "a shadow",
               "Its shadow."
+            ],
+            [
+              "--ngxb-sortable-gap-bg",
+              "as a quiet area",
+              "The place where it goes, with a group."
+            ],
+            [
+              "--ngxb-sortable-gap-color",
+              "as other borders",
+              "The line around that place."
+            ],
+            [
+              "--ngxb-sortable-over-color",
+              "primary",
+              "The line around the list that it goes to."
             ]
           ]
         },
@@ -20642,9 +20724,14 @@
               "The name of a handle."
             ],
             [
-              "labels.instructions",
+              "labels.instructions, instructionsLinked",
               "'Press Space to pick it up, …'",
-              "Read after the name."
+              "Read after the name. The second for lists with a group."
+            ],
+            [
+              "labels.movedTo",
+              "(name, list, place, total) => 'Chess, now in Done, place 2 of 4.'",
+              "Read out when an item comes to another list."
             ],
             [
               "labels.grabbed, moved, dropped, cancelled",
@@ -20672,6 +20759,12 @@
           "title": "Refuse and undo",
           "text": "moved tells of each move once, and its revert() puts the item back.",
           "source": "import { Component, inject, signal } from '@angular/core';\nimport {\n  BsSortable,\n  BsSortableHandle,\n  BsSortableItem,\n  BsSortableMove,\n} from '@whiteink/ngxb/sortable';\nimport { BsToastService } from '@whiteink/ngxb/toast';\n\n@Component({\n  selector: 'app-revert-example',\n  imports: [BsSortable, BsSortableHandle, BsSortableItem],\n  template: `\n    <ol\n      class=\"list-group\"\n      style=\"max-inline-size: 24rem\"\n      [(bsSortable)]=\"chapters\"\n      (moved)=\"save($event)\"\n    >\n      @for (chapter of chapters(); track chapter) {\n        <li class=\"list-group-item d-flex align-items-center gap-2\" [bsSortableItem]=\"chapter\">\n          <span class=\"flex-grow-1\">{{ chapter }}</span>\n          <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n            <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n          </button>\n        </li>\n      }\n    </ol>\n  `,\n})\nexport class RevertExample {\n  private readonly toasts = inject(BsToastService);\n  protected readonly chapters = signal<readonly string[]>(['Beginning', 'Middle', 'End']);\n\n  protected save({ item, to, revert }: BsSortableMove<string>): void {\n    if (item === 'End' && to < 2) {\n      revert();\n      this.toasts.show('The end has to stay at the end.', { variant: 'danger' });\n      return;\n    }\n    this.toasts.show(`“${item}” is chapter ${to + 1} now.`, {\n      action: { label: 'Undo', run: revert },\n    });\n  }\n}\n"
+        },
+        {
+          "id": "board",
+          "title": "Between lists",
+          "text": "Lists with the same group give items to each other. With the keyboard, the arrows to the sides go to the next list. The columns can be sorted, too, and “Done” takes only what has an owner.",
+          "source": "import { Component, signal } from '@angular/core';\nimport {\n  BsSortable,\n  BsSortableHandle,\n  BsSortableItem,\n  BsSortableTransfer,\n} from '@whiteink/ngxb/sortable';\n\ninterface Task {\n  id: number;\n  title: string;\n  owner?: string;\n}\ninterface Column {\n  id: string;\n  title: string;\n}\n\n@Component({\n  selector: 'app-board-example',\n  imports: [BsSortable, BsSortableHandle, BsSortableItem],\n  template: `\n    <div class=\"board\" orientation=\"horizontal\" [(bsSortable)]=\"columns\" [itemLabel]=\"titleOf\">\n      @for (column of columns(); track column.id) {\n        <section class=\"column border rounded p-2\" [bsSortableItem]=\"column\">\n          <h3 class=\"fs-md d-flex align-items-center justify-content-between\">\n            {{ column.title }}\n            <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n              <i class=\"bi bi-arrows\" aria-hidden=\"true\"></i>\n            </button>\n          </h3>\n          <ul\n            class=\"tasks list-unstyled m-0\"\n            group=\"tasks\"\n            [listId]=\"column.id\"\n            [listLabel]=\"column.title\"\n            [bsSortable]=\"tasks()[column.id]\"\n            (bsSortableChange)=\"setTasks(column.id, $event)\"\n            [itemLabel]=\"titleOf\"\n            [canReceive]=\"column.id === 'done' ? hasOwner : anything\"\n            (transferred)=\"tell($event)\"\n          >\n            @for (task of tasks()[column.id]; track task.id) {\n              <li class=\"d-flex align-items-center border rounded p-2\" [bsSortableItem]=\"task\">\n                <span class=\"flex-grow-1\">\n                  {{ task.title }}\n                  <small class=\"d-block fg-2\">{{ task.owner ?? 'Nobody yet' }}</small>\n                </span>\n                <button bsSortableHandle class=\"btn-text btn-icon btn-sm\">\n                  <i class=\"bi bi-list\" aria-hidden=\"true\"></i>\n                </button>\n              </li>\n            }\n          </ul>\n        </section>\n      }\n    </div>\n    <p class=\"form-text\">{{ last() }}</p>\n  `,\n  styles: `\n    .board {\n      display: flex;\n      gap: 1rem;\n      overflow-x: auto;\n      padding: 0.25rem;\n    }\n    .column {\n      flex: 1 0 11rem;\n      background-color: var(--bs-bg-body);\n    }\n    .tasks {\n      display: grid;\n      gap: 0.5rem;\n      align-content: start;\n      /* So that an empty one can be hit. */\n      min-block-size: 4rem;\n    }\n  `,\n})\nexport class BoardExample {\n  protected readonly columns = signal<readonly Column[]>([\n    { id: 'open', title: 'Open' },\n    { id: 'doing', title: 'In progress' },\n    { id: 'done', title: 'Done' },\n  ]);\n  protected readonly tasks = signal<Record<string, readonly Task[]>>({\n    open: [\n      { id: 1, title: 'Order chairs', owner: 'Mina' },\n      { id: 2, title: 'Book the hall' },\n      { id: 3, title: 'Print the programme', owner: 'Jonas' },\n    ],\n    doing: [{ id: 4, title: 'Invite the parents', owner: 'Sara' }],\n    done: [],\n  });\n  protected readonly last = signal('Nothing has moved yet.');\n\n  protected readonly titleOf = ({ title }: { title: string }) => title;\n  protected readonly hasOwner = ({ owner }: Task) => owner !== undefined;\n  protected readonly anything = () => true;\n\n  protected setTasks(column: string, tasks: readonly Task[]): void {\n    this.tasks.update((all) => ({ ...all, [column]: tasks }));\n  }\n\n  /** The place to save it. `revert()` puts it back when that fails. */\n  protected tell({ item, fromList, toList, to }: BsSortableTransfer<Task>): void {\n    this.last.set(`“${item.title}” went from ${fromList} to ${toList}, place ${to + 1}.`);\n  }\n}\n"
         }
       ]
     },
