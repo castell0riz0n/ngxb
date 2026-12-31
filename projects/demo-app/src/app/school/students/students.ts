@@ -14,6 +14,12 @@ import { BsCollapse, BsCollapseToggle } from '@whiteink/ngxb/collapse';
 import { BsContextMenu, BsContextMenuItem } from '@whiteink/ngxb/context-menu';
 import { BsDialogService } from '@whiteink/ngxb/dialog';
 import { BsEmptyState } from '@whiteink/ngxb/empty-state';
+import {
+  BsFilterBuilder,
+  BsFilterField,
+  BsFilterGroup,
+  bsFilterPredicate,
+} from '@whiteink/ngxb/filter-builder';
 import { BsMultiselect } from '@whiteink/ngxb/multiselect';
 import { BsPagination } from '@whiteink/ngxb/pagination';
 import { BsPopover } from '@whiteink/ngxb/popover';
@@ -25,6 +31,8 @@ import { BsToastService } from '@whiteink/ngxb/toast';
 import { average, CLUBS, GROUPS, Student } from '../data';
 import { School } from '../store';
 import { StudentDetails } from './student-details';
+
+const NO_RULES: BsFilterGroup = { logic: 'and', rules: [] };
 
 /** Everybody at the school, as a table to work with, or as cards for a phone. */
 @Component({
@@ -42,6 +50,7 @@ import { StudentDetails } from './student-details';
     BsDataGrid,
     BsEmptyState,
     BsGridToolbar,
+    BsFilterBuilder,
     BsMultiselect,
     BsPagination,
     BsPopover,
@@ -58,30 +67,38 @@ export class Students {
   protected readonly school = inject(School);
   protected readonly groups = GROUPS;
   protected readonly clubNames = CLUBS;
-  protected readonly feeStates = ['Due', 'Paid'];
   protected readonly average = average;
 
   /** From the address, as `?find=Nora`. */
   readonly find = input<string>();
   protected readonly search = linkedSignal(() => this.find() ?? '');
   protected readonly group = signal<string | null>(null);
+  protected readonly fields: BsFilterField[] = [
+    {
+      name: 'fees',
+      label: 'Fees',
+      type: 'select',
+      options: ['Due', 'Paid'].map((name) => ({ value: name, label: name })),
+    },
+    { name: 'average', label: 'Average', type: 'number' },
+    { name: 'guardian', label: 'Guardian', type: 'text' },
+  ];
   protected readonly clubs = signal<string[]>([]);
-  protected readonly fees = signal<string | null>(null);
+  protected readonly rules = signal<BsFilterGroup>(NO_RULES);
   protected readonly found = computed(() => {
-    const [text, group, clubs, fees] = [
-      this.search().trim().toLowerCase(),
-      this.group(),
-      this.clubs(),
-      this.fees(),
-    ];
+    const [text, group, clubs] = [this.search().trim().toLowerCase(), this.group(), this.clubs()];
+    const passes = bsFilterPredicate<Student>(this.rules(), this.fields, {
+      read: (student, field) =>
+        field === 'average' ? average(student) : student[field as keyof Student],
+    });
     return this.school
       .students()
       .filter(
         (student) =>
           `${student.name} ${student.number}`.toLowerCase().includes(text) &&
           (!group || student.group === group) &&
-          (!fees || student.fees === fees) &&
-          (!clubs.length || clubs.some((club) => student.clubs.includes(club))),
+          (!clubs.length || clubs.some((club) => student.clubs.includes(club))) &&
+          passes(student),
       );
   });
 
@@ -120,7 +137,7 @@ export class Students {
     this.search.set('');
     this.group.set(null);
     this.clubs.set([]);
-    this.fees.set(null);
+    this.rules.set(NO_RULES);
   }
 
   protected save(): void {

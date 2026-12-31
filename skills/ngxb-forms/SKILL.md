@@ -110,6 +110,23 @@ If the value should be an array, such as `['email', 'sms']`, use `<bs-multiselec
 
 Without `<bs-form-field>`, `inputId` is the id of the real input inside a tag, for `<label for>`. A tag draws its red border with `[showInvalid]`, and your own input with Bootstrap's class `is-invalid`. Put the message into `.invalid-feedback` and name it in `aria-describedby`.
 
+## A filter that people build
+
+`<bs-filter-builder>` in `@whiteink/ngxb/filter-builder` lets people put rules together. Its value is plain JSON, so send it to a server or keep it. `bsFilterPredicate()` applies it to rows in the browser, also to those of a `<bs-data-grid>`: filter its `[data]`, and turn its own filters off with `[enableHeaderFilters]="false"`.
+
+```ts
+readonly fields: BsFilterField[] = [
+  { name: 'tons', label: 'Tons', type: 'number' },
+  { name: 'arrives', label: 'Arrives', type: 'date' },
+];
+readonly filter = signal<BsFilterGroup>({ logic: 'and', rules: [] });
+readonly found = computed(() => this.ships().filter(bsFilterPredicate(this.filter(), this.fields)));
+```
+
+Dates in the rules are what the date adapter of the app writes. The default is a text such as `2026-12-31`. With an adapter for `Date`, numbers or parts, pass `toDay`, and note that a `Date` does not come back from JSON as one.
+
+A server must check the names of the fields and the ways to compare before it puts them into a query: the filter comes from the browser.
+
 ## Lists
 
 `options` takes texts, numbers or objects. For objects, set `optionLabel`, and `optionValue` if the value is not the whole object. For options from a server, load them at `(searchChange)` and set `[loading]`; the example `server` of `combobox` is complete. `ng-template[bsOption]` draws an option. `[bsComboboxEmpty]`, which gets what was typed, and `[bsComboboxLoading]` draw what stands there when nothing is found, or not yet. Only to look at, so no buttons in them.

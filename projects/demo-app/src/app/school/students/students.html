@@ -42,22 +42,15 @@
   </button>
 </div>
 <div bsCollapse #more="bsCollapse">
-  <div class="filters">
-    <bs-multiselect
-      aria-label="Clubs"
-      placeholder="Any club"
-      clearable
-      [options]="clubNames"
-      [(value)]="clubs"
-    />
-    <bs-select
-      aria-label="Fees"
-      clearable
-      placeholder="Fees open or paid"
-      [options]="feeStates"
-      [(value)]="fees"
-    />
-  </div>
+  <bs-multiselect
+    class="clubs"
+    aria-label="Clubs"
+    placeholder="Any club"
+    clearable
+    [options]="clubNames"
+    [(value)]="clubs"
+  />
+  <bs-filter-builder class="rules" aria-label="More filters" [fields]="fields" [(value)]="rules" />
 </div>
 <p class="found" role="status">{{ found().length }} of {{ school.students().length }} students</p>
 

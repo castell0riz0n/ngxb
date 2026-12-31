@@ -8,6 +8,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: sortable lists give items to each other. `[bsSortable]` with the same `group` are linked, with the mouse, a finger, the arrow keys or two clicks. `[canReceive]` refuses items, and `(transferred)` tells of each move once. A list can also stand in an item of another one, such as the cards of a board whose columns can be sorted.
 - New: `virtualRows` on a data grid draws only the rows near the view, for ten thousand of them on one page. Sorting, filters, groups, totals, editing, selection and the arrow keys work on all rows, screen readers hear how many there are, and printing draws them all.
 - New: `<bs-tree-select>` in `@whiteink/ngxb/tree`, a field that opens a tree. It chooses one node or several, finds nodes at any depth, loads children when they are needed, and works in all kinds of forms.
+- New: `@whiteink/ngxb/filter-builder` with `<bs-filter-builder>`. People choose a field, how to compare it and a value, for texts, numbers, dates, yes or no, and options. Rules stand in groups that need all of them or any. The value is plain JSON for a server or to be kept, `bsFilterPredicate()` applies it to rows in the browser, and `ng-template[bsFilterValue]` draws an editor of your own.
 - Fixed: in a data grid with `resizable`, a text that is longer than its column is cut in one line again. It broke into several.
 
 ## 1.4.0, 2026-12-31

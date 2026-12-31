@@ -3409,6 +3409,156 @@ export declare class ɵBsUploadRows {
 }
 export type { ɵUploadQueueOptions };
 
+// whiteink-ngxb-filter-builder
+type BsFilterType = 'boolean' | 'date' | 'multiselect' | 'number' | 'select' | 'text';
+type BsFilterOperator = 'between' | 'contains' | 'empty' | 'endsWith' | 'eq' | 'gt' | 'gte' | 'in' | 'lt' | 'lte' | 'ne' | 'notContains' | 'notEmpty' | 'notIn' | 'startsWith';
+interface BsFilterOption {
+    value: unknown;
+    label: string;
+}
+interface BsFilterField {
+    name: string;
+    label: string;
+    type: BsFilterType;
+    options?: readonly BsFilterOption[];
+    operators?: readonly BsFilterOperator[];
+}
+interface BsFilterRule {
+    field: string;
+    op: BsFilterOperator;
+    value?: unknown;
+}
+interface BsFilterGroup {
+    logic: 'and' | 'or';
+    rules: readonly (BsFilterGroup | BsFilterRule)[];
+}
+export declare function bsFilterIsComplete(group: BsFilterGroup): boolean;
+interface BsFilterPredicateOptions<T> {
+    read?: (row: T, field: string) => unknown;
+    toDay?: (value: unknown) => null | number;
+}
+export declare function bsFilterPredicate<T>(group: BsFilterGroup, fields: readonly BsFilterField[], options?: BsFilterPredicateOptions<T>): (row: T) => boolean;
+interface BsFilterValueContext {
+    $implicit: BsFilterRule;
+    field: BsFilterField;
+    set: (value: unknown) => void;
+    disabled: boolean;
+    invalid: boolean;
+}
+export declare class BsFilterValue {
+    readonly field: import("@angular/core").InputSignal<string>;
+    readonly template: TemplateRef<BsFilterValueContext>;
+    static ngTemplateContextGuard(_: BsFilterValue, context: unknown): context is BsFilterValueContext;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsFilterValue, "ng-template[bsFilterValue]", never, {
+        "field": {
+            "alias": "bsFilterValue";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class BsFilterBuilder implements ControlValueAccessor, Validator {
+    readonly fields: import("@angular/core").InputSignal<readonly BsFilterField[]>;
+    readonly value: import("@angular/core").ModelSignal<BsFilterGroup>;
+    readonly maxDepth: import("@angular/core").InputSignalWithTransform<number, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly labels: {
+        and: string;
+        or: string;
+        rule: (n: number) => string;
+        group: (n: number) => string;
+        field: string;
+        operator: string;
+        value: string;
+        from: string;
+        to: string;
+        yes: string;
+        no: string;
+        operators: Record<BsFilterOperator, string>;
+        dateOperators: Partial<Record<BsFilterOperator, string>>;
+        addRule: string;
+        addGroup: string;
+        removeRule: (n: number) => string;
+        removeGroup: (n: number) => string;
+        removed: string;
+    };
+    readonly say: (text: string) => void;
+    readonly templates: import("@angular/core").Signal<readonly BsFilterValue[]>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    readonly isWrong: import("@angular/core").Signal<boolean>;
+    readonly root: import("@angular/core").Signal<BsFilterGroup>;
+    constructor();
+    writeValue(value: BsFilterGroup | null): void;
+    registerOnChange(fn: (value: BsFilterGroup) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    validate({ value }: AbstractControl<BsFilterGroup | null>): ValidationErrors | null;
+    write(value: BsFilterGroup): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsFilterBuilder, "bs-filter-builder", [
+        "bsFilterBuilder"
+    ], {
+        "fields": {
+            "alias": "fields";
+            "required": true;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxDepth": {
+            "alias": "maxDepth";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInvalid": {
+            "alias": "showInvalid";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "value": "valueChange";
+    }, [
+        "templates"
+    ], never, true, never>;
+}
+interface BsFilterBuilderLabels {
+    and: string;
+    or: string;
+    rule: (n: number) => string;
+    group: (n: number) => string;
+    field: string;
+    operator: string;
+    value: string;
+    from: string;
+    to: string;
+    yes: string;
+    no: string;
+    operators: Record<BsFilterOperator, string>;
+    dateOperators: Partial<Record<BsFilterOperator, string>>;
+    addRule: string;
+    addGroup: string;
+    removeRule: (n: number) => string;
+    removeGroup: (n: number) => string;
+    removed: string;
+}
+interface BsFilterBuilderConfig {
+    labels?: Partial<BsFilterBuilderLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        filterBuilder?: BsFilterBuilderConfig;
+    }
+}
+export type { BsFilterBuilderConfig, BsFilterBuilderLabels, BsFilterField, BsFilterGroup, BsFilterOperator, BsFilterOption, BsFilterPredicateOptions, BsFilterRule, BsFilterType, BsFilterValueContext };
+
 // whiteink-ngxb-form
 export type BsErrorText = ((limit: string, error: any) => string) | string;
 export interface BsFormLabels {

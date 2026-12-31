@@ -17,6 +17,7 @@ export const WORDS: Record<string, string[]> = {
   tree: ['folders', 'nested', 'hierarchy'],
   grid: ['table', 'arrow keys', 'cells'],
   table: ['data grid', 'sort', 'filter', 'edit', 'group', 'totals', 'csv', 'export', 'resize'],
+  'filter-builder': ['query', 'rules', 'conditions', 'and or', 'search', 'segments'],
   listbox: ['choose', 'options'],
   select: ['dropdown', 'choose', 'options'],
   multiselect: ['dropdown', 'several', 'check boxes'],

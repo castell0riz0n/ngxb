@@ -17,6 +17,7 @@ import type {} from '@whiteink/ngxb/dialog';
 import type {} from '@whiteink/ngxb/drawer';
 import type {} from '@whiteink/ngxb/fab';
 import type {} from '@whiteink/ngxb/file-upload';
+import type {} from '@whiteink/ngxb/filter-builder';
 import type {} from '@whiteink/ngxb/form';
 import type {} from '@whiteink/ngxb/markdown';
 import type {} from '@whiteink/ngxb/menu';

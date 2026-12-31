@@ -28,6 +28,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/empty-state`    | `bs-empty-state`: an icon, a heading, a text and buttons, where there is nothing to show                                    |
 | `@whiteink/ngxb/fab`            | `[bsFab]` and `bs-fab-menu`: a round button that floats over the page, by itself or with a menu of actions                  |
 | `@whiteink/ngxb/file-upload`    | `bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures  |
+| `@whiteink/ngxb/filter-builder` | `<bs-filter-builder>`: people put a filter together from rules and groups of rules, and `bsFilterPredicate()` applies it to rows |
 | `@whiteink/ngxb/form`           | `<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong           |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows, or draws only those in view; choices, details, totals, groups, editing, CSV        |
