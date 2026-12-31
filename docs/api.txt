@@ -4886,6 +4886,53 @@ export declare class BsPasswordRules {
     }, {}, never, never, true, never>;
 }
 
+// whiteink-ngxb-permissions
+export interface BsPermissionsConfig {
+    check?: (granted: ReadonlySet<string>, wanted: string) => boolean;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        permissions?: BsPermissionsConfig;
+    }
+}
+export declare class BsPermissionService {
+    readonly ready: import("@angular/core").Signal<boolean>;
+    set(permissions: ReadonlySet<string> | null | readonly string[]): void;
+    whenReady(): Promise<void>;
+    has(permission: string): boolean;
+    hasAny(permissions: readonly string[]): boolean;
+    hasAll(permissions: readonly string[]): boolean;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsCan {
+    readonly bsCan: import("@angular/core").InputSignal<readonly string[] | string>;
+    readonly bsCanAll: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly bsCanElse: import("@angular/core").InputSignal<TemplateRef<unknown> | null | undefined>;
+    constructor();
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BsCan, "[bsCan]", never, {
+        "bsCan": {
+            "alias": "bsCan";
+            "required": true;
+            "isSignal": true;
+        };
+        "bsCanAll": {
+            "alias": "bsCanAll";
+            "required": false;
+            "isSignal": true;
+        };
+        "bsCanElse": {
+            "alias": "bsCanElse";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export interface BsCanGuardOptions<R> {
+    all?: boolean;
+    otherwise?: () => R;
+}
+export declare function bsCanGuard<R = false>(permission: readonly string[] | string, { all, otherwise }?: BsCanGuardOptions<R>): () => Observable<R | boolean>;
+
 // whiteink-ngxb-persian
 export interface BsPersianTextOptions {
     digits?: 'arabext' | 'latn';

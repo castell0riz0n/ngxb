@@ -170,6 +170,17 @@ describe('The school', () => {
       expect(school.students()[0].name).toBe(name);
     });
 
+    it('lets a teacher remove nobody', async () => {
+      const school = await open('school/students');
+      await press(/^Nora Lind/);
+      await press('See it as a teacher');
+      await press(`Open ${school.students()[0].name}`);
+      await expect.element(page.getByRole('button', { name: 'Done' })).toBeVisible();
+      await expect
+        .element(page.getByRole('button', { name: 'Remove from the school' }))
+        .not.toBeInTheDocument();
+    });
+
     it('shows the telephone number of a guardian', async () => {
       const school = await open('school/students');
       const { guardian, phone } = school.students()[0];

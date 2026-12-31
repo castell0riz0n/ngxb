@@ -4,6 +4,7 @@ import { BsCopyButton } from '@whiteink/ngxb/copy-button';
 import { BsActiveDialog, BsDialogDismiss } from '@whiteink/ngxb/dialog';
 import { BsJoinPipe } from '@whiteink/ngxb/pipes';
 import { BsProgress } from '@whiteink/ngxb/progress';
+import { BsCan } from '@whiteink/ngxb/permissions';
 import { BsRating } from '@whiteink/ngxb/rating';
 import { BsTab, BsTabContent, BsTabList, BsTabPanel } from '@whiteink/ngxb/tab';
 import { School } from '../store';
@@ -13,6 +14,7 @@ import { School } from '../store';
   selector: 'app-student-details',
   imports: [
     BsAvatar,
+    BsCan,
     BsCopyButton,
     BsDialogDismiss,
     BsJoinPipe,
@@ -96,7 +98,12 @@ import { School } from '../store';
       </div>
     </div>
     <div class="dialog-footer">
-      <button type="button" class="btn-text theme-danger" (click)="dialog.close('remove')">
+      <button
+        *bsCan="'students.remove'"
+        type="button"
+        class="btn-text theme-danger"
+        (click)="dialog.close('remove')"
+      >
         Remove from the school
       </button>
       <button type="button" class="btn-solid theme-primary" bsDialogDismiss>Done</button>

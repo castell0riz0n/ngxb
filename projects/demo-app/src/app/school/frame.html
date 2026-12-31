@@ -40,9 +40,12 @@
       <bs-avatar name="Nora Lind" status="online" />
     </button>
     <div bsMenu #menu="bsMenu" placement="bottom-end">
-      <p class="menu-header">Nora Lind, head of school</p>
+      <p class="menu-header">Nora Lind, {{ school.isHead() ? 'head of school' : 'teacher' }}</p>
       <button type="button" class="menu-item" (click)="noticesOpen.set(true)">Notices</button>
       <hr class="menu-divider" />
+      <button type="button" class="menu-item" (click)="school.isHead.set(!school.isHead())">
+        See it as {{ school.isHead() ? 'a teacher' : 'the head of school' }}
+      </button>
       <button type="button" class="menu-item" (click)="reset()">Bring the sample data back</button>
     </div>
   </div>

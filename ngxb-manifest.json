@@ -15091,6 +15091,206 @@
       ]
     },
     {
+      "name": "permissions",
+      "import": "@whiteink/ngxb/permissions",
+      "description": "`*bsCan`, `bsCanGuard()` and a service: show parts and open routes only to those who may use them. The server still has to check",
+      "config": {
+        "key": "permissions",
+        "type": "BsPermissionsConfig"
+      },
+      "exports": [
+        {
+          "name": "BsCan",
+          "kind": "directive",
+          "description": "Draws something only for those who have a permission, such as `*bsCan=\"'orders.edit'\"`. Of several, one is enough, unless `all: true` stands behind them. Before it is known, nothing is drawn, not even what stands behind `else`.",
+          "selector": "[bsCan]",
+          "inputs": [
+            {
+              "name": "bsCan",
+              "type": "readonly string[] | string",
+              "required": true,
+              "description": "Which permission it needs, or one of which."
+            },
+            {
+              "name": "bsCanAll",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "bsCanElse",
+              "type": "TemplateRef<unknown> | null | undefined"
+            }
+          ]
+        },
+        {
+          "name": "BsPermissionService",
+          "kind": "service",
+          "description": "Knows what people may do, once the app has said so. It only decides what the app shows: a server has to check each request by itself, since everything in a browser can be changed.",
+          "members": [
+            {
+              "name": "ready",
+              "type": "Signal<boolean>",
+              "description": "Whether the app has said what people may do. Until then, nothing is allowed."
+            },
+            {
+              "name": "set",
+              "type": "(permissions: ReadonlySet<string> | null | readonly string[]) => void",
+              "description": "Call it after a login, with an empty list after a logout, and with `null` only while it is not known: guards wait for as long as that. On a server, call it there too."
+            },
+            {
+              "name": "whenReady",
+              "type": "() => Promise<void>",
+              "description": "Ends when the app has said what people may do, or at once if it has."
+            },
+            {
+              "name": "has",
+              "type": "(permission: string) => boolean"
+            },
+            {
+              "name": "hasAny",
+              "type": "(permissions: readonly string[]) => boolean",
+              "description": "Whether people have one of them or more. Of none, nobody has one."
+            },
+            {
+              "name": "hasAll",
+              "type": "(permissions: readonly string[]) => boolean"
+            }
+          ]
+        },
+        {
+          "name": "bsCanGuard",
+          "kind": "function",
+          "description": "For `canActivate`, `canActivateChild` and `canMatch` of a route. It waits until it is known, and does nothing any more once people have gone somewhere else.",
+          "code": "function bsCanGuard<R = false>(permission: readonly string[] | string, { all, otherwise }?: BsCanGuardOptions<R>): () => Observable<R | boolean>;"
+        },
+        {
+          "name": "BsCanGuardOptions",
+          "kind": "interface",
+          "code": "interface BsCanGuardOptions<R> {\n    /** Whether all of them are needed. Default is one of them. */\n    all?: boolean;\n    /** Where to go instead, such as `() => inject(Router).parseUrl('/login')`. Default is nowhere. */\n    otherwise?: () => R;\n}"
+        },
+        {
+          "name": "BsPermissionsConfig",
+          "kind": "interface",
+          "code": "interface BsPermissionsConfig {\n    /**\n     * Whether what people have covers what is asked for. Default is the same text. With one of your\n     * own, `orders.*` can stand for all that begins with `orders.`.\n     */\n    check?: (granted: ReadonlySet<string>, wanted: string) => boolean;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "BsPermissionService",
+          "text": "Permissions are texts of your own, such as orders.edit. In a template or a computed, the methods are read like signals.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "set(permissions)",
+              "readonly string[] | ReadonlySet<string> | null",
+              "Says what people may do. Call it after a login, with an empty list after a logout or for somebody who may do nothing, and with null only while it is not known."
+            ],
+            [
+              "ready",
+              "Signal<boolean>",
+              "Whether the app has said it. Until then, nothing is allowed."
+            ],
+            [
+              "whenReady()",
+              "Promise<void>",
+              "Ends once it is known."
+            ],
+            [
+              "has(permission)",
+              "boolean",
+              "Whether people have it."
+            ],
+            [
+              "hasAny(permissions), hasAll(permissions)",
+              "boolean",
+              "Whether they have one of them, or all."
+            ]
+          ]
+        },
+        {
+          "title": "*bsCan",
+          "text": "Such as *bsCan=\"['orders.edit', 'orders.delete']; all: true; else denied\". Nothing is drawn before it is known, not even what stands behind else.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsCan",
+              "string | readonly string[]",
+              "required",
+              "Which permission it needs, or one of which."
+            ],
+            [
+              "all",
+              "boolean",
+              "false",
+              "Whether it needs all of them."
+            ],
+            [
+              "else",
+              "TemplateRef",
+              "",
+              "What the others see."
+            ]
+          ]
+        },
+        {
+          "title": "bsCanGuard(permission, options?)",
+          "text": "For canActivate, canActivateChild and canMatch of a route. It waits until it is known what people may do, so call set([]) for those who are not logged in, and also on a server, or they wait for ever.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "all",
+              "boolean",
+              "false",
+              "Whether all of the permissions are needed."
+            ],
+            [
+              "otherwise",
+              "() => unknown",
+              "() => false",
+              "Where to go instead, such as () => inject(Router).parseUrl('/login')."
+            ]
+          ]
+        },
+        {
+          "title": "provideBsConfig({ permissions })",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "check",
+              "(granted: ReadonlySet<string>, wanted: string) => boolean",
+              "Compares in another way, such as orders.* for all that begins with orders."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Draw only what is allowed",
+          "text": "The app tells BsPermissionService what people may do, and *bsCan follows. Of several permissions one is enough, unless all: true stands behind them. What stands behind else is drawn for the others.",
+          "source": "import { Component, effect, inject, signal } from '@angular/core';\nimport { BsCan, BsPermissionService } from '@whiteink/ngxb/permissions';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCan],\n  // Only for this example. An app has one for all of it.\n  providers: [BsPermissionService],\n  template: `\n    <fieldset class=\"mb-3\">\n      <legend class=\"form-label\">Look at the page as</legend>\n      @for (one of roles; track one.name) {\n        <label class=\"d-inline-flex gap-2 me-3\">\n          <input\n            type=\"radio\"\n            class=\"radio\"\n            name=\"role\"\n            [checked]=\"role() === one\"\n            (change)=\"role.set(one)\"\n          />\n          {{ one.name }}\n        </label>\n      }\n    </fieldset>\n    <div class=\"d-flex flex-wrap gap-2 align-items-center\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\">Print</button>\n      <button *bsCan=\"'orders.edit'\" type=\"button\" class=\"btn-outline theme-secondary\">Edit</button>\n      <button\n        *bsCan=\"['orders.edit', 'orders.delete']; all: true; else locked\"\n        type=\"button\"\n        class=\"btn-outline theme-danger\"\n      >\n        Delete\n      </button>\n      <ng-template #locked\n        ><span class=\"fg-2\">Only a manager can delete an order.</span></ng-template\n      >\n    </div>\n  `,\n})\nexport class BasicExample {\n  protected readonly roles = [\n    { name: 'Guest', permissions: [] },\n    { name: 'Clerk', permissions: ['orders.edit'] },\n    { name: 'Manager', permissions: ['orders.edit', 'orders.delete'] },\n  ];\n  protected readonly role = signal(this.roles[1]);\n\n  constructor() {\n    const service = inject(BsPermissionService);\n    // In an app, this is what the server says after the login.\n    effect(() => service.set(this.role().permissions));\n  }\n}\n"
+        }
+      ]
+    },
+    {
       "name": "persian",
       "import": "@whiteink/ngxb/persian",
       "description": "`providePersian()` with the texts of all components, Persian letters, digits and search, numbers in words, and checks of national IDs, bank cards, Sheba and telephone numbers of Iran",

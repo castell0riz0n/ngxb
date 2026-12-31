@@ -1,5 +1,6 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal } from '@angular/core';
 import { BsDateTimeFormatOptions, BsDateTimeService } from '@whiteink/ngxb/datetime';
+import { BsPermissionService } from '@whiteink/ngxb/permissions';
 import { DemoSettings } from '../core/settings';
 import { GROUPS, LESSONS, SCHOOL_DAYS, Student, STUDENTS, TODAY } from './data';
 
@@ -14,9 +15,17 @@ export class School {
 
   readonly lessons = signal(LESSONS);
 
+  /** Or a teacher. In an app, the server says after the login what somebody may do. */
+  readonly isHead = signal(true);
+
   readonly missing = computed(() =>
     this.students().filter(({ absences }) => absences.includes(TODAY)),
   );
+
+  constructor() {
+    const permissions = inject(BsPermissionService);
+    effect(() => permissions.set(this.isHead() ? ['students.remove'] : []));
+  }
 
   /** How many percent of the days people were there, in a class or in all, until some days ago. */
   attendance(days: number, group?: string, ago = 0): number {

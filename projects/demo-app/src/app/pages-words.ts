@@ -94,6 +94,7 @@ export const WORDS: Record<string, string[]> = {
     'lazy',
     'image',
   ],
+  'services/permissions': ['roles', 'rights', 'access', 'authorization', 'guard', 'hide', 'login'],
   'services/persian': [
     'farsi',
     'iran',

@@ -95,7 +95,7 @@
       <ng-template [bsCell]="found()" let-student>
         <span
           class="who"
-          [bsContextMenu]="actions"
+          [bsContextMenu]="actions()"
           [bsContextMenuData]="student"
           [bsContextMenuLabel]="student.name"
         >
@@ -159,7 +159,7 @@
   <ul class="cards">
     @for (student of cards(); track student.number) {
       <li
-        [bsContextMenu]="actions"
+        [bsContextMenu]="actions()"
         [bsContextMenuData]="student"
         [bsContextMenuLabel]="student.name"
       >
@@ -214,6 +214,7 @@
         Call {{ student.guardian }}
       </a>
       <button
+        *bsCan="'students.remove'"
         type="button"
         class="btn-outline theme-danger"
         bsBottomSheetDismiss
