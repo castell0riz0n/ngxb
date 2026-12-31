@@ -403,7 +403,8 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
       return days.length ? days : null;
     }
     const { start, end } = range(calendar.fromJulianDay(today), this.dayInfo(today));
-    return [start, end].map((date) => calendar.toJulianDay(date)).sort((a, b) => a - b);
+    const days = [start, end].map((date) => calendar.toJulianDay(date));
+    return days.every(Number.isFinite) ? days.sort((a, b) => a - b) : null;
   }
 
   private isMarkedDisabled(jdn: number): boolean {

@@ -189,6 +189,10 @@ describe('presets of a datepicker', () => {
           },
         },
         { label: 'Broken', range: { start: 'soon', end: 'later' } },
+        {
+          label: 'Nonsense',
+          range: (today) => ({ start: today, end: { year: NaN, month: 1, day: 1 } }),
+        },
       ]);
     });
     await page.click(preset('Winter term'));
@@ -197,6 +201,7 @@ describe('presets of a datepicker', () => {
     // Bahman 1405.
     expect(page.host.value()).toEqual({ start: '2027-01-21', end: '2027-02-19' });
     expect(preset('Broken').disabled).toBe(true);
+    expect(preset('Nonsense').disabled).toBe(true);
   });
 
   it('are only there for a range', async () => {
@@ -267,6 +272,29 @@ describe('presets of a datepicker', () => {
       expect(popup()!.scrollWidth).toBeLessThanOrEqual(popup()!.clientWidth);
       await expectAccessible();
     });
+
+    it.each([576, 600, 700, 767])(
+      'fit beside two months, or above them, at %s pixels',
+      async (width) => {
+        await browser.viewport(width, 700);
+        const page = await Page.open(Popup, (host) => host.dir.set(dir));
+        await page.click('#period');
+        expect(cal.headings()).toHaveLength(2);
+        expect(popup()!.scrollWidth).toBeLessThanOrEqual(popup()!.clientWidth);
+        const inside = popup()!.getBoundingClientRect();
+        const days = document.querySelectorAll('[data-vc-date-btn]');
+        const beside = group()!.getBoundingClientRect();
+        const first = el('[data-vc="grid"]').getBoundingClientRect();
+        expect(
+          dir === 'ltr' ? first.left - beside.right : beside.left - first.right,
+        ).toBeGreaterThan(0);
+        for (const one of [...buttons(), ...days]) {
+          const { left, right } = one.getBoundingClientRect();
+          expect(left).toBeGreaterThanOrEqual(inside.left);
+          expect(right).toBeLessThanOrEqual(inside.right);
+        }
+      },
+    );
 
     it('stand in one row above the days on a phone', async () => {
       await browser.viewport(360, 700);
