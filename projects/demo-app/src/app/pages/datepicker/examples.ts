@@ -5,6 +5,7 @@ import { InlineExample } from './examples/inline';
 import { SizesExample } from './examples/sizes';
 import { LimitsExample } from './examples/limits';
 import { RangeExample } from './examples/range';
+import { PresetsExample } from './examples/presets';
 import { TwoMonthsExample } from './examples/two-months';
 import { MultipleExample } from './examples/multiple';
 import { DayTemplateExample } from './examples/day-template';
@@ -57,6 +58,13 @@ export const EXAMPLES: Example[] = [
     text: 'Choose a first and a last day, in either order.',
     component: RangeExample,
     source: SOURCES['range'],
+  },
+  {
+    id: 'presets',
+    title: 'Ranges with one click',
+    text: 'Weeks, months and years are those of the calendar on screen: try another one above. Your own ranges can be fixed or follow today.',
+    component: PresetsExample,
+    source: SOURCES['presets'],
   },
   {
     id: 'two-months',

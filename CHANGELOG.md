@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
+## Unreleased
+
+- New: ranges with one click in a datepicker. `[presets]` takes names such as `last7Days` and `thisMonth`, and your own ranges. Weeks, months and years are those of the calendar on screen, also in Jalali, Hijri and Hebrew. `provideBsConfig({ datepicker: { presets } })` sets them for all pickers with `mode="range"`.
+
 ## 1.4.0, 2026-12-31
 
 - New: `@whiteink/ngxb/dashboard` with `<bs-dashboard>`, a grid of widgets that people arrange as they like. They drag and resize them with the mouse, a finger or the arrow keys, or without dragging at all, and add, remove, collapse, maximize and set them up. Below 768 pixels, the widgets stand one above the other in an order of their own. Undo, redo and a reset are there, and the layout is the same JSON for both directions.

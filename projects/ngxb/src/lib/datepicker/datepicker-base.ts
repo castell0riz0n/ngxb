@@ -32,6 +32,7 @@ import { BsCalendarGregorian } from './calendars/gregorian';
 import { BsDatepickerLabels, DEFAULT_LABELS } from './config';
 import type { BsCalendarFooterContext, BsDayContext } from './day-template';
 import { BsI18nContext } from './i18n';
+import { BsDatepickerPreset, BsDatepickerPresetName, getPreset } from './presets';
 import { BsDatepickerMode, choose, Selection } from './selection';
 
 export interface BsDateRange<D> {
@@ -43,6 +44,15 @@ export interface BsDateRange<D> {
 export interface BsDayInfo<D> {
   value: D;
   calendar: BsCalendar;
+}
+
+/** A preset as a button shows it. */
+interface Preset {
+  label: string;
+  /** Within the limits. */
+  days: readonly number[];
+  disabled: boolean;
+  current: boolean;
 }
 
 /** What decides which month is shown, until the user moves to another. */
@@ -86,6 +96,11 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   readonly dayTemplate = input<TemplateRef<BsDayContext<D>> | null>();
   /** Stands below the days. Put `bsCalendarFooter` on the template for typed variables. */
   readonly footerTemplate = input<TemplateRef<BsCalendarFooterContext> | null>();
+  /**
+   * Ranges to choose with one click, for `mode="range"`: names such as `last7Days`, and your own.
+   * What lies outside `minDate` and `maxDate` is cut off.
+   */
+  readonly presets = input<readonly (BsDatepickerPresetName | BsDatepickerPreset<D>)[]>();
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** A date, `{ start, end }` or an array of dates, depending on `mode`. */
@@ -201,6 +216,25 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
       }),
   });
 
+  /** @internal */
+  readonly shownPresets = computed<Preset[]>(() => {
+    if (this.mode() !== 'range') return [];
+    const presets = this.presets() ?? this.config.presets ?? [];
+    const { days: chosen, pending } = this.selection();
+    return presets.map((preset) => {
+      const label = typeof preset === 'string' ? this.labels[preset] : preset.label;
+      const range = this.readPreset(preset);
+      if (!range) return { label, days: [], disabled: true, current: false };
+      const days = [Math.max(range[0], this.min()), Math.min(range[1], this.max())];
+      return {
+        label,
+        days,
+        disabled: days[0] > days[1] || days.some((day) => this.isDayDisabled(day)),
+        current: pending === null && days.join() === chosen.join(),
+      };
+    });
+  });
+
   constructor() {
     const changeDetector = inject(ChangeDetectorRef);
     const validateAgain = () => {
@@ -269,6 +303,15 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
     this.pending.set(next.pending);
     this.visibleDay.set(this.isMonthShown(jdn, visible) ? visible : jdn);
     if (complete) this.onComplete();
+  }
+
+  /** @internal */
+  choosePreset({ days, disabled }: Preset): void {
+    if (disabled) return;
+    const visible = this.visibleDay();
+    this.write(days);
+    this.visibleDay.set(this.isMonthShown(days[0], visible) ? visible : days[0]);
+    this.onComplete();
   }
 
   /**
@@ -344,6 +387,24 @@ export abstract class BsDatepickerBase<V = unknown, D = unknown>
   /** The first selected day, or today within the limits. */
   private getInitialDay(): number {
     return this.days()[0] ?? Math.max(this.min(), Math.min(this.today(), this.max()));
+  }
+
+  private readPreset(
+    preset: BsDatepickerPresetName | BsDatepickerPreset<D>,
+  ): readonly number[] | null {
+    const calendar = this.cal();
+    const today = this.today();
+    if (typeof preset === 'string') {
+      return getPreset(preset, today, calendar, this.weekStart());
+    }
+    const { range } = preset;
+    if (typeof range !== 'function') {
+      const days = this.readDays(range);
+      return days.length ? days : null;
+    }
+    const { start, end } = range(calendar.fromJulianDay(today), this.dayInfo(today));
+    const days = [start, end].map((date) => calendar.toJulianDay(date));
+    return days.every(Number.isFinite) ? days.sort((a, b) => a - b) : null;
   }
 
   private isMarkedDisabled(jdn: number): boolean {

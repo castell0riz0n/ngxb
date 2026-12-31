@@ -5239,7 +5239,7 @@
     {
       "name": "datepicker",
       "import": "@whiteink/ngxb/datepicker",
-      "description": "A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several",
+      "description": "A datepicker for the Gregorian, Jalali, Hijri and Hebrew calendars, inline or on an input, for one date, a range or several, and ranges with one click",
       "config": {
         "key": "datepicker",
         "type": "BsDatepickerConfig"
@@ -5325,6 +5325,11 @@
               "name": "footerTemplate",
               "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
               "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
+            },
+            {
+              "name": "presets",
+              "type": "readonly (BsDatepickerPreset<D> | BsDatepickerPresetName)[] | undefined",
+              "description": "Ranges to choose with one click, for `mode=\"range\"`: names such as `last7Days`, and your own. What lies outside `minDate` and `maxDate` is cut off."
             },
             {
               "name": "disabled",
@@ -5444,6 +5449,11 @@
               "name": "footerTemplate",
               "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
               "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
+            },
+            {
+              "name": "presets",
+              "type": "readonly (BsDatepickerPreset<D> | BsDatepickerPresetName)[] | undefined",
+              "description": "Ranges to choose with one click, for `mode=\"range\"`: names such as `last7Days`, and your own. What lies outside `minDate` and `maxDate` is cut off."
             },
             {
               "name": "disabled",
@@ -5605,6 +5615,11 @@
               "name": "footerTemplate",
               "type": "TemplateRef<BsCalendarFooterContext> | null | undefined",
               "description": "Stands below the days. Put `bsCalendarFooter` on the template for typed variables."
+            },
+            {
+              "name": "presets",
+              "type": "readonly (BsDatepickerPreset<D> | BsDatepickerPresetName)[] | undefined",
+              "description": "Ranges to choose with one click, for `mode=\"range\"`: names such as `last7Days`, and your own. What lies outside `minDate` and `maxDate` is cut off."
             },
             {
               "name": "disabled",
@@ -6250,13 +6265,19 @@
         {
           "name": "BsDatepickerConfig",
           "kind": "interface",
-          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals$1;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** For the calendar that opens under a field. */\n    panelClass?: string;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    labels?: Partial<BsDatepickerLabels>;\n}"
+          "code": "interface BsDatepickerConfig {\n    calendar?: BsCalendarInput;\n    locale?: string;\n    /** Digits to use in place of the locale's own. */\n    numerals?: BsNumerals$1;\n    /** 1 = Monday … 7 = Sunday. */\n    firstDayOfWeek?: number;\n    displayMonths?: number;\n    outsideDays?: 'hidden' | 'visible';\n    secondaryCalendar?: BsCalendarInput;\n    secondaryLocale?: string;\n    placement?: BsPlacement;\n    showOnFocus?: boolean;\n    /** For the calendar that opens under a field. */\n    panelClass?: string;\n    /** Pattern for the text in the input, such as `YYYY/MM/DD`. */\n    format?: string;\n    /** Ranges to choose with one click, wherever `mode` is `range`. */\n    presets?: readonly (BsDatepickerPresetName | {\n        label: string;\n        range: BsDatepickerPresetRange;\n    })[];\n    labels?: Partial<BsDatepickerLabels>;\n}"
         },
         {
           "name": "BsDatepickerLabels",
           "kind": "interface",
           "description": "Interface text that the browser cannot supply.",
-          "code": "interface BsDatepickerLabels {\n    calendar: string;\n    previousMonth: string;\n    nextMonth: string;\n    previousYears: string;\n    nextYears: string;\n    chooseMonth: string;\n    chooseYear: string;\n    chooseEndDate: string;\n}"
+          "code": "interface BsDatepickerLabels extends Record<BsDatepickerPresetName, string> {\n    calendar: string;\n    previousMonth: string;\n    nextMonth: string;\n    previousYears: string;\n    nextYears: string;\n    chooseMonth: string;\n    chooseYear: string;\n    chooseEndDate: string;\n    /** Name of the group of presets. */\n    presets: string;\n}"
+        },
+        {
+          "name": "BsDatepickerPreset",
+          "kind": "interface",
+          "description": "A range of your own to choose with one click.",
+          "code": "interface BsDatepickerPreset<D = unknown> {\n    label: string;\n    /** Always the same days, as the model stores them, or a function. */\n    range: BsDateRange<D> | BsDatepickerPresetRange<D>;\n}"
         },
         {
           "name": "BsDayContext",
@@ -6284,6 +6305,18 @@
           "name": "BsDatepickerMode",
           "kind": "type",
           "code": "type BsDatepickerMode = 'multiple' | 'range' | 'single';"
+        },
+        {
+          "name": "BsDatepickerPresetName",
+          "kind": "type",
+          "description": "`last7Days` and `last30Days` end today. Weeks, months and years are whole, and those of the calendar on screen.",
+          "code": "type BsDatepickerPresetName = 'last30Days' | 'last7Days' | 'lastMonth' | 'lastWeek' | 'lastYear' | 'thisMonth' | 'thisWeek' | 'thisYear' | 'today' | 'yesterday';"
+        },
+        {
+          "name": "BsDatepickerPresetRange",
+          "kind": "type",
+          "description": "Finds the days of a preset that depends on today. Gets and gives dates of the calendar on screen.",
+          "code": "type BsDatepickerPresetRange<D = unknown> = (today: BsDateStruct, info: BsDayInfo<D>) => BsDateRange<BsDateStruct>;"
         },
         {
           "name": "BsNumerals",
@@ -6392,10 +6425,50 @@
               "Text about a day, such as a price. Read out with the date, and given to the template as note."
             ],
             [
+              "presets",
+              "(BsDatepickerPresetName | BsDatepickerPreset<D>)[]",
+              "none",
+              "Ranges to choose with one click, only with mode=\"range\". Cut to minDate and maxDate, and off where nothing is left or an end cannot be chosen."
+            ],
+            [
               "disabled",
               "boolean",
               "false",
               "Turns everything off."
+            ]
+          ]
+        },
+        {
+          "title": "Presets",
+          "text": "Names for presets, or { label, range } of your own.",
+          "columns": [
+            "Preset",
+            "Days"
+          ],
+          "rows": [
+            [
+              "'today', 'yesterday'",
+              "One day."
+            ],
+            [
+              "'last7Days', 'last30Days'",
+              "Today and the 6 or 29 days before it."
+            ],
+            [
+              "'thisWeek', 'lastWeek'",
+              "A whole week, which begins as the picker shows it."
+            ],
+            [
+              "'thisMonth', 'lastMonth', 'thisYear', 'lastYear'",
+              "A whole month or year of the calendar on screen."
+            ],
+            [
+              "{ label, range: { start, end } }",
+              "Always the same days, as the model stores them."
+            ],
+            [
+              "{ label, range: (today, { value, calendar }) => ({ start, end }) }",
+              "Days that follow today. today, start and end are dates of the calendar on screen."
             ]
           ]
         },
@@ -6497,12 +6570,16 @@
               "As the inputs above."
             ],
             [
+              "presets",
+              "As the input, but your own ones have to be functions. [presets]=\"[]\" turns them off for one picker."
+            ],
+            [
               "numerals",
               "Digits in place of the locale's own: 'latn', 'arab' or 'arabext'."
             ],
             [
               "labels",
-              "Texts for screen readers that the browser cannot supply. English by default."
+              "Texts that the browser cannot supply, such as those for screen readers and the names of presets. English by default."
             ]
           ]
         },
@@ -6631,6 +6708,12 @@
           "title": "Range",
           "text": "Choose a first and a last day, in either order.",
           "source": "import { JsonPipe } from '@angular/common';\nimport { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian, BsDateRange, BsInputDatepicker } from '@whiteink/ngxb/datepicker';\n\n@Component({\n  selector: 'app-range-example',\n  imports: [BsInputDatepicker, JsonPipe],\n  template: `\n    <label class=\"form-label\" for=\"range\">Stay</label>\n    <div class=\"input-group\">\n      <input\n        class=\"form-control\"\n        id=\"range\"\n        bsDatepicker\n        #picker=\"bsDatepicker\"\n        mode=\"range\"\n        [calendar]=\"calendar()\"\n        [(value)]=\"stay\"\n      />\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"picker.clear()\">\n        Clear\n      </button>\n    </div>\n    <p class=\"form-text\">\n      Value: <code>{{ stay() | json }}</code>\n    </p>\n  `,\n})\nexport class RangeExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly stay = signal<BsDateRange<string> | null>({\n    start: '2026-12-22',\n    end: '2026-12-26',\n  });\n}\n"
+        },
+        {
+          "id": "presets",
+          "title": "Ranges with one click",
+          "text": "Weeks, months and years are those of the calendar on screen: try another one above. Your own ranges can be fixed or follow today.",
+          "source": "import { JsonPipe } from '@angular/common';\nimport { Component, signal } from '@angular/core';\nimport { BsCalendarGregorian, BsDateRange, BsDatepickerPreset, BsDatepickerPresetName, BsInputDatepicker } from '@whiteink/ngxb/datepicker';\n\n@Component({\n  selector: 'app-presets-example',\n  imports: [BsInputDatepicker, JsonPipe],\n  template: `\n    <label class=\"form-label\" for=\"period\">Period of the report</label>\n    <input\n      class=\"form-control\"\n      id=\"period\"\n      bsDatepicker\n      mode=\"range\"\n      [calendar]=\"calendar()\"\n      [presets]=\"presets\"\n      [(value)]=\"period\"\n    />\n    <p class=\"form-text\">\n      Value: <code>{{ period() | json }}</code>\n    </p>\n  `,\n})\nexport class PresetsExample {\n  protected readonly calendar = signal(new BsCalendarGregorian()); // Or new BsCalendarJalali(), with locale=\"fa\".\n  protected readonly period = signal<BsDateRange<string> | null>(null);\n  protected readonly presets: (BsDatepickerPresetName | BsDatepickerPreset<string>)[] = [\n    'today',\n    'last7Days',\n    'thisMonth',\n    'lastMonth',\n    'thisYear',\n    {\n      label: 'Last 3 months',\n      // Months of the calendar on screen.\n      range: (today, { calendar }) => ({ start: calendar.getPrev(today, 'm', 3), end: today }),\n    },\n    { label: 'Winter sale', range: { start: '2026-12-26', end: '2027-01-09' } },\n  ];\n}\n"
         },
         {
           "id": "two-months",

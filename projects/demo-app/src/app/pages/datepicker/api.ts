@@ -51,7 +51,33 @@ export const API: ApiTable[] = [
         'none',
         'Text about a day, such as a price. Read out with the date, and given to the template as note.',
       ],
+      [
+        'presets',
+        '(BsDatepickerPresetName | BsDatepickerPreset<D>)[]',
+        'none',
+        'Ranges to choose with one click, only with mode="range". Cut to minDate and maxDate, and off where nothing is left or an end cannot be chosen.',
+      ],
       ['disabled', 'boolean', 'false', 'Turns everything off.'],
+    ],
+  },
+  {
+    title: 'Presets',
+    text: 'Names for presets, or { label, range } of your own.',
+    columns: ['Preset', 'Days'],
+    codeColumns: 1,
+    rows: [
+      ["'today', 'yesterday'", 'One day.'],
+      ["'last7Days', 'last30Days'", 'Today and the 6 or 29 days before it.'],
+      ["'thisWeek', 'lastWeek'", 'A whole week, which begins as the picker shows it.'],
+      [
+        "'thisMonth', 'lastMonth', 'thisYear', 'lastYear'",
+        'A whole month or year of the calendar on screen.',
+      ],
+      ['{ label, range: { start, end } }', 'Always the same days, as the model stores them.'],
+      [
+        '{ label, range: (today, { value, calendar }) => ({ start, end }) }',
+        'Days that follow today. today, start and end are dates of the calendar on screen.',
+      ],
     ],
   },
   {
@@ -105,8 +131,15 @@ export const API: ApiTable[] = [
         'calendar, locale, firstDayOfWeek, displayMonths, outsideDays, secondaryCalendar, secondaryLocale, placement, showOnFocus, panelClass, format',
         'As the inputs above.',
       ],
+      [
+        'presets',
+        'As the input, but your own ones have to be functions. [presets]="[]" turns them off for one picker.',
+      ],
       ['numerals', "Digits in place of the locale's own: 'latn', 'arab' or 'arabext'."],
-      ['labels', 'Texts for screen readers that the browser cannot supply. English by default.'],
+      [
+        'labels',
+        'Texts that the browser cannot supply, such as those for screen readers and the names of presets. English by default.',
+      ],
     ],
   },
   {

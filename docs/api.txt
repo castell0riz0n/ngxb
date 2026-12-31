@@ -1948,72 +1948,6 @@ export declare class BsDateStructAdapter extends BsDateAdapter<BsDateStruct> {
     fromModel(value: BsDateStruct | null): null | number;
     toModel(jdn: number): BsDateStruct;
 }
-interface BsDatepickerLabels {
-    calendar: string;
-    previousMonth: string;
-    nextMonth: string;
-    previousYears: string;
-    nextYears: string;
-    chooseMonth: string;
-    chooseYear: string;
-    chooseEndDate: string;
-}
-interface BsDatepickerConfig {
-    calendar?: BsCalendarInput;
-    locale?: string;
-    numerals?: BsNumerals$1;
-    firstDayOfWeek?: number;
-    displayMonths?: number;
-    outsideDays?: 'hidden' | 'visible';
-    secondaryCalendar?: BsCalendarInput;
-    secondaryLocale?: string;
-    placement?: BsPlacement;
-    showOnFocus?: boolean;
-    panelClass?: string;
-    format?: string;
-    labels?: Partial<BsDatepickerLabels>;
-}
-declare module '@whiteink/ngxb' {
-    interface BsConfig {
-        datepicker?: BsDatepickerConfig;
-    }
-}
-interface BsI18nContext {
-    calendar: BsCalendar;
-    locale: string;
-}
-export declare abstract class BsDatepickerI18n {
-    abstract getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', ctx: BsI18nContext): string;
-    abstract getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
-    abstract getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
-    abstract getDayNumerals(date: BsDateStruct, ctx: BsI18nContext): string;
-    abstract getYearNumerals(year: number, ctx: BsI18nContext): string;
-    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
-}
-export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
-    getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', { locale }: BsI18nContext): string;
-    getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
-    getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
-    getDayNumerals(date: BsDateStruct, { locale }: BsI18nContext): string;
-    getYearNumerals(year: number, { locale }: BsI18nContext): string;
-    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
-}
-declare function formatNumber(value: number, locale: string, minimumDigits?: number): string;
-export declare abstract class BsDateParserFormatter {
-    abstract format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
-    abstract parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
-    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
-}
-export declare class BsDatePatternParserFormatter extends BsDateParserFormatter {
-    format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
-    parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
-    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
-}
-type BsDatepickerMode = 'multiple' | 'range' | 'single';
-interface Selection {
-    days: readonly number[];
-    pending: null | number;
-}
 export interface BsDayContext<D = unknown> {
     $implicit: BsDateStruct;
     value: D;
@@ -2041,6 +1975,32 @@ export declare class BsCalendarFooter {
     static ngTemplateContextGuard(_: BsCalendarFooter, context: unknown): context is BsCalendarFooterContext;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BsCalendarFooter, "ng-template[bsCalendarFooter]", never, {}, {}, never, never, true, never>;
 }
+interface BsI18nContext {
+    calendar: BsCalendar;
+    locale: string;
+}
+export declare abstract class BsDatepickerI18n {
+    abstract getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', ctx: BsI18nContext): string;
+    abstract getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
+    abstract getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
+    abstract getDayNumerals(date: BsDateStruct, ctx: BsI18nContext): string;
+    abstract getYearNumerals(year: number, ctx: BsI18nContext): string;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDatepickerI18nIntl extends BsDatepickerI18n {
+    getWeekdayLabel(weekday: number, width: 'long' | 'narrow' | 'short', { locale }: BsI18nContext): string;
+    getMonthShortName(month: number, year: number, ctx: BsI18nContext): string;
+    getMonthFullName(month: number, year: number, ctx: BsI18nContext): string;
+    getDayNumerals(date: BsDateStruct, { locale }: BsI18nContext): string;
+    getYearNumerals(year: number, { locale }: BsI18nContext): string;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+declare function formatNumber(value: number, locale: string, minimumDigits?: number): string;
+type BsDatepickerMode = 'multiple' | 'range' | 'single';
+interface Selection {
+    days: readonly number[];
+    pending: null | number;
+}
 interface BsDateRange<D> {
     start: D;
     end: D;
@@ -2048,6 +2008,12 @@ interface BsDateRange<D> {
 interface BsDayInfo<D> {
     value: D;
     calendar: BsCalendar;
+}
+interface Preset {
+    label: string;
+    days: readonly number[];
+    disabled: boolean;
+    current: boolean;
 }
 export declare abstract class BsDatepickerBase<V = unknown, D = unknown> implements ControlValueAccessor, Validator {
     readonly mode: import("@angular/core").InputSignal<BsDatepickerMode>;
@@ -2064,6 +2030,7 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly secondaryLocale: import("@angular/core").InputSignal<string | undefined>;
     readonly dayTemplate: import("@angular/core").InputSignal<TemplateRef<BsDayContext<D>> | null | undefined>;
     readonly footerTemplate: import("@angular/core").InputSignal<TemplateRef<BsCalendarFooterContext> | null | undefined>;
+    readonly presets: import("@angular/core").InputSignal<readonly (BsDatepickerPreset<D> | BsDatepickerPresetName)[] | undefined>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").ModelSignal<V>;
     readonly labels: BsDatepickerLabels;
@@ -2080,12 +2047,14 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     readonly invalidText: import("@angular/core").WritableSignal<null | string>;
     readonly today: import("@angular/core").WritableSignal<number>;
     readonly visibleDay: import("@angular/core").WritableSignal<number>;
+    readonly shownPresets: import("@angular/core").Signal<Preset[]>;
     constructor();
     navigateTo(value: D): void;
     clear(): void;
     isDayDisabled(jdn: number): boolean;
     dayInfo(jdn: number): BsDayInfo<D>;
     chooseDay(jdn: number): void;
+    choosePreset({ days, disabled }: Preset): void;
     cancelPending(): void;
     writeValue(value: V): void;
     registerOnChange(fn: (value: V) => void): void;
@@ -2164,6 +2133,11 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
             "required": false;
             "isSignal": true;
         };
+        "presets": {
+            "alias": "presets";
+            "required": false;
+            "isSignal": true;
+        };
         "disabled": {
             "alias": "disabled";
             "required": false;
@@ -2177,6 +2151,57 @@ export declare abstract class BsDatepickerBase<V = unknown, D = unknown> impleme
     }, {
         "value": "valueChange";
     }, never, never, true, never>;
+}
+type BsDatepickerPresetName = 'last30Days' | 'last7Days' | 'lastMonth' | 'lastWeek' | 'lastYear' | 'thisMonth' | 'thisWeek' | 'thisYear' | 'today' | 'yesterday';
+type BsDatepickerPresetRange<D = unknown> = (today: BsDateStruct, info: BsDayInfo<D>) => BsDateRange<BsDateStruct>;
+interface BsDatepickerPreset<D = unknown> {
+    label: string;
+    range: BsDateRange<D> | BsDatepickerPresetRange<D>;
+}
+interface BsDatepickerLabels extends Record<BsDatepickerPresetName, string> {
+    calendar: string;
+    previousMonth: string;
+    nextMonth: string;
+    previousYears: string;
+    nextYears: string;
+    chooseMonth: string;
+    chooseYear: string;
+    chooseEndDate: string;
+    presets: string;
+}
+interface BsDatepickerConfig {
+    calendar?: BsCalendarInput;
+    locale?: string;
+    numerals?: BsNumerals$1;
+    firstDayOfWeek?: number;
+    displayMonths?: number;
+    outsideDays?: 'hidden' | 'visible';
+    secondaryCalendar?: BsCalendarInput;
+    secondaryLocale?: string;
+    placement?: BsPlacement;
+    showOnFocus?: boolean;
+    panelClass?: string;
+    format?: string;
+    presets?: readonly (BsDatepickerPresetName | {
+        label: string;
+        range: BsDatepickerPresetRange;
+    })[];
+    labels?: Partial<BsDatepickerLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        datepicker?: BsDatepickerConfig;
+    }
+}
+export declare abstract class BsDateParserFormatter {
+    abstract format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
+    abstract parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
+}
+export declare class BsDatePatternParserFormatter extends BsDateParserFormatter {
+    format(date: BsDateStruct, pattern: string, ctx: BsI18nContext): string;
+    parse(text: string, pattern: string, ctx: BsI18nContext): BsDateStruct | null;
+    static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export declare class BsDatepicker<V, D> extends BsDatepickerBase<V, D> {
     static ɵcmp: i0.ɵɵComponentDeclaration<BsDatepicker<any, any>, "bs-datepicker", never, {}, {}, never, never, true, never>;
@@ -2253,7 +2278,7 @@ interface MonthGrid {
     weeks: DayCell[][];
 }
 declare function buildMonth(calendar: BsCalendar, year: number, month: number, firstDayOfWeek: number): MonthGrid;
-export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, ɵwithNumerals };
+export { type BsCalendarInput, type BsDateRange, type BsDateStruct, type BsDatepickerConfig, type BsDatepickerLabels, type BsDatepickerMode, type BsDatepickerPreset, type BsDatepickerPresetName, type BsDatepickerPresetRange, type BsDayInfo, type BsI18nContext, type BsNumerals, type BsPeriod, buildMonth as ɵbuildMonth, dateToJulianDay as ɵdateToJulianDay, formatNumber as ɵformatNumber, julianDayToDate as ɵjulianDayToDate, resolveCalendar as ɵresolveCalendar, ɵwithNumerals };
 
 // whiteink-ngxb-datetime
 declare class UmmAlQura extends BsCalendarHijri {

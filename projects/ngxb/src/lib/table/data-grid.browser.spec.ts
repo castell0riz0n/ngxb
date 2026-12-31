@@ -410,6 +410,32 @@ describe('bs-data-grid', () => {
       expect(Object.keys(page.host.filters())).toEqual(['day']);
     });
 
+    it('chooses days with the presets of the settings', async () => {
+      const day = (date: number) => ({ year: 2026, month: 12, day: date });
+      TestBed.configureTestingModule({
+        providers: [
+          provideBsConfig({
+            datepicker: {
+              presets: [
+                { label: 'Fair', range: () => ({ start: day(10), end: day(12) }) },
+                'thisMonth',
+              ],
+            },
+          }),
+        ],
+      });
+      const page = await Page.open(Host);
+      await page.click(filterCell(5).querySelector('input')!);
+      const popup = filterCell(5).querySelector<HTMLElement>('[data-vc="calendar"]')!;
+      expect(popup.scrollWidth).toBeLessThanOrEqual(popup.clientWidth);
+      const { left, right } = popup.getBoundingClientRect();
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(window.innerWidth);
+      await page.click(popup.querySelector<HTMLElement>('.presets button')!);
+      expect(page.host.filters()).toEqual({ day: { start: '2026-12-10', end: '2026-12-12' } });
+      expect(column(5).length).toBeGreaterThan(0);
+    });
+
     it('takes a filter that the app draws', async () => {
       const page = await Page.open(Host, (host) => host.letters.set(true));
       await page.click('#only-y');

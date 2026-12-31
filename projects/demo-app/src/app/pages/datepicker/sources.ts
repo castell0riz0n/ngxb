@@ -5,6 +5,7 @@ import inline from './examples/inline.ts' with { loader: 'text' };
 import sizes from './examples/sizes.ts' with { loader: 'text' };
 import limits from './examples/limits.ts' with { loader: 'text' };
 import range from './examples/range.ts' with { loader: 'text' };
+import presets from './examples/presets.ts' with { loader: 'text' };
 import twoMonths from './examples/two-months.ts' with { loader: 'text' };
 import multiple from './examples/multiple.ts' with { loader: 'text' };
 import dayTemplate from './examples/day-template.ts' with { loader: 'text' };
@@ -22,6 +23,7 @@ export const SOURCES: Record<string, string> = {
   sizes: sizes,
   limits: limits,
   range: range,
+  presets: presets,
   'two-months': twoMonths,
   multiple: multiple,
   'day-template': dayTemplate,
