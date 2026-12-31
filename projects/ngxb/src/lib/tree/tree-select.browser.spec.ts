@@ -305,7 +305,10 @@ describe('bs-tree-select', () => {
       host.value.set([7, 4]);
     });
     await expectAccessible();
-    await page.click(control());
+    // Not with a click: where the button of a chip lies depends on the font.
+    control().focus();
+    await page.press('{ArrowDown}');
+    expect(control().getAttribute('aria-expanded')).toBe('true');
     await expectAccessible();
     page.host.multiple.set(false);
     page.host.search.set(false);
