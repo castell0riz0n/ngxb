@@ -51,6 +51,10 @@ Use Chrome on Android and Safari on the iPhone, held upright. In the demo, menus
 - [ ] **Scheduler, "Everything together".** Swipe over the events: the page scrolls. Tap an event, then pull it to another hour: it moves.
 - [ ] **Timeline, "Basic".** Pull a bar with a finger. The bar moves and the page does not.
 - [ ] **Sortable list, "What comes first".** Pull a handle: the item moves and the page does not. Pull the rest of an item: the page scrolls.
+- [ ] **Sortable list, "Between lists".** Hold a card and pull it into another column. A gap shows where it will stand, and the page scrolls only near its edges.
+- [ ] **Dashboard, "Everything together: a tea shop".** Press "Customize", then pull a widget to another place and pull its corner. Undo takes both back.
+- [ ] **Data grid, "Ten thousand rows without pages".** Swipe fast through ten thousand rows. No empty part stays, and the header keeps its place.
+- [ ] **Tree, "As a field in a form".** It opens as a sheet. Search, choose two nodes, and close it by pulling it down.
 - [ ] **Command palette, "Commands of an app".** Press the button. The keyboard comes up, and the first results are above it.
 - [ ] **Floating button** on an iPhone without a home button: it is clear of the line at the bottom, also when the phone is held sideways.
 
@@ -92,7 +96,11 @@ Go through this once with NVDA and Firefox or Chrome on Windows, and once with V
 - [ ] **Menu, "Items to check".** You hear the menu open, whether each item is checked, and the change when you press Space.
 - [ ] **Tree, "Basic".** You hear the level, and whether a node is open or closed. Opening one says so.
 - [ ] **Tree, "Check boxes".** You hear whether a node is checked, and the change when you press Space.
-
+- [ ] **Tree, "As a field in a form".** You hear the name of the field and what is chosen, and after opening it the node that is chosen.
+- [ ] **Form, "With a summary".** Send it empty. You hear how many errors there are, and an entry of the summary leads to its field, whose error is read.
+- [ ] **Filter builder.** Add a rule: you hear "Rule 1" and the field. Remove it: you hear that, and the focus stays in the builder.
+- [ ] **Tour.** You hear the heading, the text and "1 of 3" in each step, and nothing of the page behind it.
+- [ ] **Dashboard.** Move a widget with the arrow keys. You hear its new place.
 - [ ] **Rich editor, "Two directions in one text".** You hear its name and that it takes several lines. Alt+F10 goes to the toolbar, and Escape back. In a table, a new row is said once.
 
 ## 4. Contrast themes on Windows

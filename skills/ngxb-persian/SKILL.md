@@ -78,8 +78,28 @@ validate(path.sheba, ({ value }) =>
 
 `bsFixHalfSpaces` and `bsFixKeyboardLayout` guess. The second knows the standard Persian keyboard and the old one of Windows. Show what they give as a button, and never change a text with them while people type.
 
+## Provinces and holidays
+
+`@whiteink/ngxb/persian-data` has `BS_IRAN_PROVINCES`, with `code` such as `IR-23`, `name`, `nameFa` and `areaCode`. Store the code.
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { providePersian } from '@whiteink/ngxb/persian';
+import { bsIranSolarHolidayDates } from '@whiteink/ngxb/persian-data';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    providePersian({
+      datetime: { holidays: [1405, 1406].flatMap(bsIranSolarHolidayDates) },
+    }),
+  ],
+};
+```
+
+Then `isBusinessDay`, `addBusinessDays` and `businessDaysBetween` of `BsDateTimeService` know them. Add the holidays that follow the moon from your server. Where Thursday or Saturday is off, too, set `datetime.weekendDays`, such as `[4, 5]`.
+
 ## What is not there, on purpose
 
-- The bank of a card, the operator of a mobile number, provinces and cities change over time, so they are not in the library.
+- The bank of a card, the operator of a mobile number and cities change over time, so they are not in the library.
 - Holidays that follow the moon are fixed late, and calendars disagree about them by a day. Take them from your server, and give them to `dayNote` and `markDisabled` of the datepicker.
 - Dates are in `@whiteink/ngxb/datetime` and `@whiteink/ngxb/datepicker`, and Toman and rial in `@whiteink/ngxb/money-input`.

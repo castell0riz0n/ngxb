@@ -408,6 +408,12 @@ export const TOOLKIT: (PageLink & { description: string })[] = [
     description:
       'Letters, digits and search, numbers in words, and checks of national IDs, cards, Sheba and telephone numbers.',
   },
+  {
+    id: 'services/persian-data',
+    title: 'Data of Iran',
+    load: () => import('./pages/persian-data/page').then((module) => module.PAGE),
+    description: 'The provinces of Iran and their codes, and the holidays that have a fixed day.',
+  },
 ];
 
 /** Pages about something else than one entry point of the library. */

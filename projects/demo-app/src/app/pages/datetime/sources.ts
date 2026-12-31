@@ -1,4 +1,5 @@
 // @ts-nocheck: TypeScript does not know the `loader` attribute yet, and would see the example's exports.
+import businessSource from './examples/business.ts' with { loader: 'text' };
 import calendarsSource from './examples/calendars.ts' with { loader: 'text' };
 import diffSource from './examples/diff.ts' with { loader: 'text' };
 import relativeSource from './examples/relative.ts' with { loader: 'text' };
@@ -11,6 +12,7 @@ export const SOURCES: Record<string, string> = {
   zones: zonesSource,
   week: weekSource,
   diff: diffSource,
+  business: businessSource,
   calendars: calendarsSource,
   relative: relativeSource,
   'summer-time': summerTimeSource,

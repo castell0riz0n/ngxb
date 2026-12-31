@@ -2304,6 +2304,8 @@ type BsDateTimeCalendar = BsCalendarInput | BsCalendarName;
 interface BsDateTimeConfig {
     timeZone?: string;
     calendar?: BsDateTimeCalendar;
+    weekendDays?: readonly number[];
+    holidays?: ((day: string) => boolean) | readonly string[];
 }
 declare module '@whiteink/ngxb' {
     interface BsConfig {
@@ -2333,6 +2335,8 @@ export interface BsDateTimeFormatOptions extends BsZoneOptions, Omit<Intl.DateTi
 }
 export interface BsAddOptions extends BsZoneOptions {
     calendar?: BsDateTimeCalendar;
+}
+export interface BsBusinessOptions extends BsAddOptions, Pick<BsDateTimeConfig, 'holidays' | 'weekendDays'> {
 }
 export interface BsWeekOptions extends BsAddOptions {
     firstDayOfWeek?: number;
@@ -2388,6 +2392,9 @@ export declare class BsDateTimeService {
     isWeekend(input: BsDateTimeInput, options?: BsAddOptions & {
         weekendDays?: readonly number[];
     }): boolean;
+    isBusinessDay(input: BsDateTimeInput, options?: BsBusinessOptions): boolean;
+    addBusinessDays(input: BsDateTimeInput, amount: number, options?: BsBusinessOptions): Date;
+    businessDaysBetween(from: BsDateTimeInput, to: BsDateTimeInput, options?: BsBusinessOptions): number;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
 export type { BsCalendarName, BsDateTimeCalendar, BsDateTimeConfig };
@@ -4932,6 +4939,22 @@ export interface BsCanGuardOptions<R> {
     otherwise?: () => R;
 }
 export declare function bsCanGuard<R = false>(permission: readonly string[] | string, { all, otherwise }?: BsCanGuardOptions<R>): () => Observable<R | boolean>;
+
+// whiteink-ngxb-persian-data
+export interface BsIranSolarHoliday {
+    month: number;
+    day: number;
+    name: string;
+}
+export declare const BS_IRAN_SOLAR_HOLIDAYS: readonly BsIranSolarHoliday[];
+export declare function bsIranSolarHolidayDates(jalaliYear: number): string[];
+export interface BsIranProvince {
+    code: string;
+    name: string;
+    nameFa: string;
+    areaCode: string;
+}
+export declare const BS_IRAN_PROVINCES: readonly BsIranProvince[];
 
 // whiteink-ngxb-persian
 export interface BsPersianTextOptions {

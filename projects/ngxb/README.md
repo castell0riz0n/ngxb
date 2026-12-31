@@ -32,6 +32,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/form`           | `<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong           |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
 | `@whiteink/ngxb/permissions`   | `*bsCan`, `bsCanGuard()` and a service: show parts and open routes only to those who may use them. The server still has to check |
+| `@whiteink/ngxb/persian-data`  | The provinces of Iran with their codes, and the holidays with a fixed day in the Jalali calendar                             |
 | `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows, or draws only those in view; choices, details, totals, groups, editing, CSV        |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/markdown`       | `<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction. `<bs-markdown-editor>`: a field to write it |

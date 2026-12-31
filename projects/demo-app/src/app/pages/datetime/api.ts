@@ -104,7 +104,22 @@ export const API: ApiTable[] = [
       [
         'isWeekend',
         '(input, { weekendDays }?) => boolean',
-        'Saturday and Sunday, or what is usual with the calendar. Countries differ, so weekendDays can say it.',
+        'Saturday and Sunday, or what is usual with the calendar. Countries differ, so weekendDays here or in the settings can say it.',
+      ],
+      [
+        'isBusinessDay',
+        '(input, { weekendDays, holidays }?) => boolean',
+        'Whether it is neither a weekend nor a holiday.',
+      ],
+      [
+        'addBusinessDays',
+        '(input, amount, { weekendDays, holidays }?) => Date',
+        'So many business days later, or before with a negative amount, at the same time on the clock.',
+      ],
+      [
+        'businessDaysBetween',
+        '(from, to, { weekendDays, holidays }?) => number',
+        'How many there are. The first day counts, and the last one does not.',
       ],
       ['getQuarter', '(input, options?) => number', '1 to 4.'],
       ['getDayOfYear', '(input, options?) => number', 'From 1 on.'],
@@ -136,6 +151,16 @@ export const API: ApiTable[] = [
         'For the whole app. Set it if a server draws your pages, since its clocks may be elsewhere.',
       ],
       ['calendar', 'BsCalendarName | BsCalendar', 'Default is what people with the locale use.'],
+      [
+        'weekendDays',
+        'number[]',
+        'Which days of the week are off, with 1 = Monday. Default is what is usual with the calendar.',
+      ],
+      [
+        'holidays',
+        'string[] | ((day: string) => boolean)',
+        'Other days off, as Gregorian dates such as 2026-12-25. The library knows none by itself. For Iran, see bsIranSolarHolidayDates.',
+      ],
     ],
   },
 ];

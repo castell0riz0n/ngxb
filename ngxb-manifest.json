@@ -6948,7 +6948,22 @@
             {
               "name": "isWeekend",
               "type": "(input: BsDateTimeInput, options?: (BsAddOptions & { weekendDays?: readonly number[] | undefined; }) | undefined) => boolean",
-              "description": "Whether most people have it off: Saturday and Sunday, or Friday in the Jalali and Hijri calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` can say which, with 1 = Monday."
+              "description": "Whether most people have it off: Saturday and Sunday, or Friday in the Jalali and Hijri calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` here or in the settings can say which, with 1 = Monday."
+            },
+            {
+              "name": "isBusinessDay",
+              "type": "(input: BsDateTimeInput, options?: BsBusinessOptions | undefined) => boolean",
+              "description": "Whether it is neither a weekend nor one of the `holidays`, here or in the settings."
+            },
+            {
+              "name": "addBusinessDays",
+              "type": "(input: BsDateTimeInput, amount: number, options?: BsBusinessOptions | undefined) => Date",
+              "description": "So many business days later, or before with a negative amount, at the same time on the clock."
+            },
+            {
+              "name": "businessDaysBetween",
+              "type": "(from: BsDateTimeInput, to: BsDateTimeInput, options?: BsBusinessOptions | undefined) => number",
+              "description": "How many business days there are from one day to another. The first day counts, and the last one does not, as with nights in a hotel. Negative if the second one is earlier."
             }
           ]
         },
@@ -6956,6 +6971,12 @@
           "name": "BsAddOptions",
           "kind": "interface",
           "code": "interface BsAddOptions extends BsZoneOptions {\n    /** Whose months and years count. Default is that of the settings, or else the Gregorian. */\n    calendar?: BsDateTimeCalendar;\n}"
+        },
+        {
+          "name": "BsBusinessOptions",
+          "kind": "interface",
+          "description": "Which days are off, instead of those of the settings.",
+          "code": "interface BsBusinessOptions extends BsAddOptions, Pick<BsDateTimeConfig, 'holidays' | 'weekendDays'> {\n}"
         },
         {
           "name": "BsCalendarDate",
@@ -6966,7 +6987,7 @@
         {
           "name": "BsDateTimeConfig",
           "kind": "interface",
-          "code": "interface BsDateTimeConfig {\n    /** Where clocks count, such as `'Asia/Tehran'`. Default is where the browser is, or the server. */\n    timeZone?: string;\n    /** What dates are written in. Default is what people with the locale use. */\n    calendar?: BsDateTimeCalendar;\n}"
+          "code": "interface BsDateTimeConfig {\n    /** Where clocks count, such as `'Asia/Tehran'`. Default is where the browser is, or the server. */\n    timeZone?: string;\n    /** What dates are written in. Default is what people with the locale use. */\n    calendar?: BsDateTimeCalendar;\n    /** Which days of the week are off, with 1 = Monday. Default is what is usual with the calendar. */\n    weekendDays?: readonly number[];\n    /**\n     * Other days off, as Gregorian dates such as `'2026-12-25'`, or a function that knows them. For\n     * business days.\n     */\n    holidays?: ((day: string) => boolean) | readonly string[];\n}"
         },
         {
           "name": "BsDateTimeFormatOptions",
@@ -7197,7 +7218,22 @@
             [
               "isWeekend",
               "(input, { weekendDays }?) => boolean",
-              "Saturday and Sunday, or what is usual with the calendar. Countries differ, so weekendDays can say it."
+              "Saturday and Sunday, or what is usual with the calendar. Countries differ, so weekendDays here or in the settings can say it."
+            ],
+            [
+              "isBusinessDay",
+              "(input, { weekendDays, holidays }?) => boolean",
+              "Whether it is neither a weekend nor a holiday."
+            ],
+            [
+              "addBusinessDays",
+              "(input, amount, { weekendDays, holidays }?) => Date",
+              "So many business days later, or before with a negative amount, at the same time on the clock."
+            ],
+            [
+              "businessDaysBetween",
+              "(from, to, { weekendDays, holidays }?) => number",
+              "How many there are. The first day counts, and the last one does not."
             ],
             [
               "getQuarter",
@@ -7268,6 +7304,16 @@
               "calendar",
               "BsCalendarName | BsCalendar",
               "Default is what people with the locale use."
+            ],
+            [
+              "weekendDays",
+              "number[]",
+              "Which days of the week are off, with 1 = Monday. Default is what is usual with the calendar."
+            ],
+            [
+              "holidays",
+              "string[] | ((day: string) => boolean)",
+              "Other days off, as Gregorian dates such as 2026-12-25. The library knows none by itself. For Iran, see bsIranSolarHolidayDates."
             ]
           ]
         }
@@ -7290,6 +7336,12 @@
           "title": "How old, and from when to when",
           "text": "diff counts whole units between two dates. startOf and endOf give the first and the last moment of a week, month, quarter or year.",
           "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService, BsDateUnit } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-diff-example',\n  template: `\n    <label class=\"form-label\" for=\"diff-day\">Born on</label>\n    <input\n      class=\"form-control mb-3\"\n      type=\"date\"\n      id=\"diff-day\"\n      [value]=\"day()\"\n      (input)=\"day.set($any($event.target).value)\"\n    />\n    @if (age(); as age) {\n      <p>{{ age.years }} years old, which is {{ age.days }} days.</p>\n    }\n    <dl class=\"mb-0\">\n      @for (row of rows(); track row.unit) {\n        <dt>This {{ row.unit }}</dt>\n        <dd>{{ row.start }} to {{ row.end }}</dd>\n      }\n    </dl>\n  `,\n})\nexport class DiffExample {\n  private readonly dates = inject(BsDateTimeService);\n  private readonly units: BsDateUnit[] = ['week', 'month', 'quarter', 'year'];\n  protected readonly day = signal('2000-02-29');\n\n  protected readonly age = computed(() => {\n    const [day, now] = [this.day(), this.dates.now()];\n    if (!this.dates.isValid(day)) return null;\n    return { years: this.dates.diff(day, now, 'year'), days: this.dates.diff(day, now, 'day') };\n  });\n\n  protected readonly rows = computed(() =>\n    this.units.map((unit) => ({\n      unit,\n      start: this.write(this.dates.startOf(this.dates.now(), unit)),\n      end: this.write(this.dates.endOf(this.dates.now(), unit)),\n    })),\n  );\n\n  private write(date: Date): string {\n    return this.dates.format(date, { dateStyle: 'medium' });\n  }\n}\n"
+        },
+        {
+          "id": "business",
+          "title": "Business days",
+          "text": "They are neither weekends nor holidays. Which days are off stands in the settings, or in the call.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\n\n@Component({\n  selector: 'app-business-example',\n  template: `\n    <label class=\"form-label\" for=\"ordered\">Ordered on</label>\n    <input\n      class=\"form-control\"\n      type=\"date\"\n      id=\"ordered\"\n      [value]=\"day()\"\n      (input)=\"day.set($any($event.target).value)\"\n    />\n    @if (dates.isValid(day())) {\n      <p class=\"mt-3 mb-1\">\n        That is {{ dates.isBusinessDay(day(), options) ? 'a business day' : 'a day off' }}. It\n        arrives three business days later, on <strong>{{ arrives() }}</strong>.\n      </p>\n      <p class=\"mb-0\">Until the end of January, people work on {{ left() }} days.</p>\n    }\n  `,\n})\nexport class BusinessExample {\n  protected readonly dates = inject(BsDateTimeService);\n  protected readonly day = signal('2026-12-23');\n  // For the whole app, they stand in provideBsConfig({ datetime: { holidays } }).\n  protected readonly options = { holidays: ['2026-12-25', '2027-01-01'] };\n  protected readonly arrives = computed(() =>\n    this.dates.format(this.dates.addBusinessDays(this.day(), 3, this.options), {\n      dateStyle: 'full',\n    }),\n  );\n  protected readonly left = computed(() =>\n    this.dates.businessDaysBetween(this.day(), '2027-02-01', this.options),\n  );\n}\n"
         },
         {
           "id": "calendars",
@@ -15287,6 +15339,104 @@
           "title": "Draw only what is allowed",
           "text": "The app tells BsPermissionService what people may do, and *bsCan follows. Of several permissions one is enough, unless all: true stands behind them. What stands behind else is drawn for the others.",
           "source": "import { Component, effect, inject, signal } from '@angular/core';\nimport { BsCan, BsPermissionService } from '@whiteink/ngxb/permissions';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsCan],\n  // Only for this example. An app has one for all of it.\n  providers: [BsPermissionService],\n  template: `\n    <fieldset class=\"mb-3\">\n      <legend class=\"form-label\">Look at the page as</legend>\n      @for (one of roles; track one.name) {\n        <label class=\"d-inline-flex gap-2 me-3\">\n          <input\n            type=\"radio\"\n            class=\"radio\"\n            name=\"role\"\n            [checked]=\"role() === one\"\n            (change)=\"role.set(one)\"\n          />\n          {{ one.name }}\n        </label>\n      }\n    </fieldset>\n    <div class=\"d-flex flex-wrap gap-2 align-items-center\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\">Print</button>\n      <button *bsCan=\"'orders.edit'\" type=\"button\" class=\"btn-outline theme-secondary\">Edit</button>\n      <button\n        *bsCan=\"['orders.edit', 'orders.delete']; all: true; else locked\"\n        type=\"button\"\n        class=\"btn-outline theme-danger\"\n      >\n        Delete\n      </button>\n      <ng-template #locked\n        ><span class=\"fg-2\">Only a manager can delete an order.</span></ng-template\n      >\n    </div>\n  `,\n})\nexport class BasicExample {\n  protected readonly roles = [\n    { name: 'Guest', permissions: [] },\n    { name: 'Clerk', permissions: ['orders.edit'] },\n    { name: 'Manager', permissions: ['orders.edit', 'orders.delete'] },\n  ];\n  protected readonly role = signal(this.roles[1]);\n\n  constructor() {\n    const service = inject(BsPermissionService);\n    // In an app, this is what the server says after the login.\n    effect(() => service.set(this.role().permissions));\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "persian-data",
+      "import": "@whiteink/ngxb/persian-data",
+      "description": "The provinces of Iran with their codes, and the holidays with a fixed day in the Jalali calendar",
+      "exports": [
+        {
+          "name": "bsIranSolarHolidayDates",
+          "kind": "function",
+          "description": "The days of `BS_IRAN_SOLAR_HOLIDAYS` in a Jalali year, in the same order, as Gregorian dates such as `'2026-03-21'`. There is one more in a leap year. `datetime.holidays` in the settings takes them.",
+          "code": "function bsIranSolarHolidayDates(jalaliYear: number): string[];"
+        },
+        {
+          "name": "BS_IRAN_PROVINCES",
+          "kind": "const",
+          "description": "The 31 provinces, in the order of their codes. As of August 2026. Sources: ISO 3166-2:IR for the codes, and for the area codes the national numbering plan that Iran gave to the ITU on 24 August 2026.",
+          "code": "const BS_IRAN_PROVINCES: readonly BsIranProvince[];"
+        },
+        {
+          "name": "BS_IRAN_SOLAR_HOLIDAYS",
+          "kind": "const",
+          "description": "The holidays of Iran that have the same day in every Jalali year. The last one, 30 Esfand, is only there in leap years. Those that follow the moon are not here: they are fixed late, and calendars disagree about them by a day. As of the calendar for 1405. The state can add days, so an app for wages or law takes them from a source of its own.",
+          "code": "const BS_IRAN_SOLAR_HOLIDAYS: readonly BsIranSolarHoliday[];"
+        },
+        {
+          "name": "BsIranProvince",
+          "kind": "interface",
+          "code": "interface BsIranProvince {\n    /** Of ISO 3166-2, such as `'IR-23'`, with the numbers that are in use since November 2020. */\n    code: string;\n    name: string;\n    nameFa: string;\n    /** Of its landlines, as dialled in the country, such as `'021'`. */\n    areaCode: string;\n}"
+        },
+        {
+          "name": "BsIranSolarHoliday",
+          "kind": "interface",
+          "code": "interface BsIranSolarHoliday {\n    /** In the Jalali calendar, 1 = Farvardin. */\n    month: number;\n    day: number;\n    name: string;\n}"
+        }
+      ],
+      "docs": [
+        {
+          "title": "BS_IRAN_PROVINCES",
+          "text": "All 31, as of August 2026. The codes are those of ISO 3166-2:IR since November 2020, and the area codes those of the numbering plan that Iran gave to the ITU.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "code",
+              "string",
+              "Such as IR-23. Older lists have other numbers."
+            ],
+            [
+              "name, nameFa",
+              "string",
+              "In English and in Persian."
+            ],
+            [
+              "areaCode",
+              "string",
+              "Of its landlines, such as 021."
+            ]
+          ]
+        },
+        {
+          "title": "Holidays",
+          "text": "As of the calendar for 1405. The state can add days, so an app for wages or law needs a source of its own.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "BS_IRAN_SOLAR_HOLIDAYS",
+              "{ month, day, name }[]",
+              "Those with the same day in every Jalali year. The last one, 30 Esfand, is only there in leap years."
+            ],
+            [
+              "bsIranSolarHolidayDates(jalaliYear)",
+              "string[]",
+              "Their Gregorian dates in that year, in the same order. There is one more in a leap year."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "provinces",
+          "title": "Choose a province",
+          "text": "Keep the code: names are written in more than one way. The area code is as dialled in the country.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport { BS_IRAN_PROVINCES, BsIranProvince } from '@whiteink/ngxb/persian-data';\nimport { BsSelect } from '@whiteink/ngxb/select';\n\n@Component({\n  selector: 'app-provinces-example',\n  imports: [BsSelect],\n  template: `\n    <label class=\"form-label\" for=\"province\">Province</label>\n    <bs-select\n      inputId=\"province\"\n      placeholder=\"Choose a province\"\n      [options]=\"provinces\"\n      [optionLabel]=\"nameOf\"\n      [optionValue]=\"codeOf\"\n      [(value)]=\"code\"\n    />\n    @if (chosen(); as one) {\n      <p class=\"mt-3 mb-0\" dir=\"auto\">\n        <bdi lang=\"fa\">{{ one.nameFa }}</bdi>, {{ one.code }}. Landlines begin with\n        <bdi dir=\"ltr\">{{ one.areaCode }}</bdi>.\n      </p>\n    }\n  `,\n})\nexport class ProvincesExample {\n  protected readonly provinces = BS_IRAN_PROVINCES;\n  protected readonly nameOf = ({ name }: BsIranProvince) => name;\n  protected readonly codeOf = ({ code }: BsIranProvince) => code;\n  protected readonly code = signal<string | null>('IR-23');\n  protected readonly chosen = computed(() =>\n    BS_IRAN_PROVINCES.find(({ code }) => code === this.code()),\n  );\n}\n"
+        },
+        {
+          "id": "holidays",
+          "title": "Holidays with a fixed day",
+          "text": "bsIranSolarHolidayDates gives them as dates, for datetime.holidays in the settings. Those that follow the moon are not here: calendars disagree about them by a day, so take them from your server.",
+          "source": "import { Component, computed, inject, signal } from '@angular/core';\nimport { BsDateTimeService } from '@whiteink/ngxb/datetime';\nimport { BS_IRAN_SOLAR_HOLIDAYS, bsIranSolarHolidayDates } from '@whiteink/ngxb/persian-data';\n\n@Component({\n  selector: 'app-holidays-example',\n  template: `\n    <div class=\"d-flex gap-2 align-items-center mb-3\">\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"year.set(year() - 1)\">\n        Year before\n      </button>\n      <span aria-live=\"polite\">{{ year() }}</span>\n      <button type=\"button\" class=\"btn-outline theme-secondary\" (click)=\"year.set(year() + 1)\">\n        Year after\n      </button>\n    </div>\n    <table class=\"table mb-0\">\n      <thead>\n        <tr>\n          <th scope=\"col\">Holiday</th>\n          <th scope=\"col\">Date</th>\n        </tr>\n      </thead>\n      <tbody>\n        @for (one of days(); track one.date) {\n          <tr>\n            <td>\n              <bdi lang=\"fa\">{{ one.name }}</bdi>\n            </td>\n            <td>{{ one.shown }}</td>\n          </tr>\n        }\n      </tbody>\n    </table>\n  `,\n})\nexport class HolidaysExample {\n  private readonly dates = inject(BsDateTimeService);\n  protected readonly year = signal(1405);\n  protected readonly days = computed(() =>\n    bsIranSolarHolidayDates(this.year()).map((date, i) => ({\n      date,\n      name: BS_IRAN_SOLAR_HOLIDAYS[i].name,\n      shown: this.dates.format(date, { dateStyle: 'full', locale: 'en-GB', useUtc: true }),\n    })),\n  );\n}\n"
         }
       ]
     },

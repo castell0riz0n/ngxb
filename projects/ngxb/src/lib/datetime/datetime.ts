@@ -16,6 +16,7 @@ import {
 } from '@whiteink/ngxb';
 import { BsCalendar, BsCalendarHebrew, BsDateStruct } from '@whiteink/ngxb/datepicker';
 import { BsDateTimeCalendar, toCalendar } from './calendars';
+import type { BsDateTimeConfig } from './config';
 
 /** What a calendar and a clock on the wall show. What is left out of the time is 0. */
 export interface BsDateTimeParts extends BsDateStruct {
@@ -60,6 +61,10 @@ export interface BsAddOptions extends BsZoneOptions {
   /** Whose months and years count. Default is that of the settings, or else the Gregorian. */
   calendar?: BsDateTimeCalendar;
 }
+
+/** Which days are off, instead of those of the settings. */
+export interface BsBusinessOptions
+  extends BsAddOptions, Pick<BsDateTimeConfig, 'weekendDays' | 'holidays'> {}
 
 export interface BsWeekOptions extends BsAddOptions {
   /** 1 = Monday … 7 = Sunday. Default is that of the calendar. */
@@ -474,16 +479,80 @@ export class BsDateTimeService {
 
   /**
    * Whether most people have it off: Saturday and Sunday, or Friday in the Jalali and Hijri
-   * calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` can say
-   * which, with 1 = Monday.
+   * calendars, and Friday and Saturday in the Hebrew one. Countries differ, so `weekendDays` here or
+   * in the settings can say which, with 1 = Monday.
    */
   isWeekend(
     input: BsDateTimeInput,
     options: BsAddOptions & { weekendDays?: readonly number[] } = {},
   ): boolean {
     const { system, day } = this.find(input, options);
-    const off = options.weekendDays ?? ɵweekendOf(system.getFirstDayOfWeek());
-    return off.includes(weekdayOf(day));
+    return this.weekend(system, options).includes(weekdayOf(day));
+  }
+
+  /** Whether it is neither a weekend nor one of the `holidays`, here or in the settings. */
+  isBusinessDay(input: BsDateTimeInput, options: BsBusinessOptions = {}): boolean {
+    const { system, day } = this.find(input, options);
+    return this.worksOn(system, options)(day);
+  }
+
+  /** So many business days later, or before with a negative amount, at the same time on the clock. */
+  addBusinessDays(input: BsDateTimeInput, amount: number, options: BsBusinessOptions = {}): Date {
+    if (!Number.isSafeInteger(amount)) {
+      throw new RangeError(`BsDateTimeService: ${amount} is not a whole number of days.`);
+    }
+    const zone = this.zone(options);
+    const ms = this.toMs(input, zone);
+    if (!amount) return new Date(ms);
+    const works = this.worksOn(this.system(options), options);
+    const { day, time } = this.wall(ms, zone);
+    const step = Math.sign(amount);
+    let to = day;
+    for (let left = Math.abs(amount), off = 0; left;) {
+      to += step;
+      if (works(to)) [left, off] = [left - 1, 0];
+      else if (++off > 366) throw new RangeError('BsDateTimeService: every day is off.');
+    }
+    return new Date(ɵwallToMs((to - EPOCH) * ɵDAY + time, zone));
+  }
+
+  /**
+   * How many business days there are from one day to another. The first day counts, and the last one
+   * does not, as with nights in a hotel. Negative if the second one is earlier.
+   */
+  businessDaysBetween(
+    from: BsDateTimeInput,
+    to: BsDateTimeInput,
+    options: BsBusinessOptions = {},
+  ): number {
+    const [a, b] = [from, to].map((input) => this.find(input, options).day);
+    const works = this.worksOn(this.system(options), options);
+    let count = 0;
+    for (let day = Math.min(a, b); day < Math.max(a, b); day++) if (works(day)) count++;
+    return a > b ? -count : count;
+  }
+
+  private weekend(system: BsCalendar, { weekendDays }: BsBusinessOptions): readonly number[] {
+    return weekendDays ?? this.config.weekendDays ?? ɵweekendOf(system.getFirstDayOfWeek());
+  }
+
+  private worksOn(system: BsCalendar, options: BsBusinessOptions): (day: number) => boolean {
+    const weekend = this.weekend(system, options);
+    const holidays = options.holidays ?? this.config.holidays ?? [];
+    let isHoliday: (day: string) => boolean;
+    if (typeof holidays === 'function') isHoliday = holidays;
+    else {
+      // One that is written in another way would never be found.
+      const wrong = holidays.find((day) => !/^\d{4}-\d\d-\d\d$/.test(day));
+      if (wrong !== undefined) {
+        throw new RangeError(`BsDateTimeService: holiday "${wrong}" is not like 2026-12-25.`);
+      }
+      const all = new Set(holidays);
+      isHoliday = (day) => all.has(day);
+    }
+    return (day) =>
+      !weekend.includes(weekdayOf(day)) &&
+      !isHoliday(new Date((day - EPOCH) * ɵDAY).toISOString().slice(0, 10));
   }
 
   private system({ calendar }: BsAddOptions): BsCalendar {
