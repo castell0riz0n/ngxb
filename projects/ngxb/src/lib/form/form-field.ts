@@ -63,6 +63,7 @@ const OPTION = '[type=radio], [type=checkbox]';
     '[attr.aria-invalid]': '(role() === "radiogroup" && isWrong()) || null',
     '(focusin)': 'onFocus($event)',
     '(focusout)': 'onBlur($event)',
+    '(mousedown)': 'onPress($event)',
   },
   providers: [{ provide: ɵFIELD_FRAME, useExisting: forwardRef(() => BsFormField) }],
 })
@@ -237,6 +238,12 @@ export class BsFormField implements AfterContentChecked, ɵFieldFrame {
 
   protected onBlur({ relatedTarget }: FocusEvent): void {
     if (!this.host.contains(relatedTarget as Node)) this.isInside.set(false);
+  }
+
+  /** A press on a label takes the focus away, and only its end brings it to the option. */
+  protected onPress(event: MouseEvent): void {
+    const pressed = (event.target as Element).closest('label, input, select, textarea, button, a');
+    if (this.isInside() && pressed?.matches('label')) event.preventDefault();
   }
 
   private options(): HTMLInputElement[] {

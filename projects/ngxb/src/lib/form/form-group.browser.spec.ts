@@ -11,6 +11,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { form, FormField, required, validate } from '@angular/forms/signals';
+import { userEvent } from 'vitest/browser';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { expectAccessible } from '../../../testing/a11y';
 import { el, Page } from '../../../testing/dom';
@@ -258,6 +259,24 @@ describe.each([
     page.host.reset();
     await page.settle();
     expect(message('days')).toBe('');
+  });
+
+  it('does not flash while the mouse goes from one option to the next', async () => {
+    const page = await Page.open<Kind>(Host);
+    let wasSeen = false;
+    const observer = new MutationObserver(() => (wasSeen ||= message('days') !== ''));
+    observer.observe(el('#days'), { childList: true, subtree: true });
+    onTestFinished(() => observer.disconnect());
+    all('[type=checkbox]')[0].focus();
+    // A press on a label takes the focus away, and only the end of it brings it to the other box.
+    await userEvent.click(el('#days label:last-of-type'), { delay: 200 });
+    await page.settle();
+    expect(all('[type=checkbox]')[1].checked).toBe(true);
+    expect(wasSeen).toBe(false);
+    // One that ends elsewhere has left the group.
+    await userEvent.click(all('[type=checkbox]')[1]);
+    await userEvent.click(el('main'), { position: { x: 1, y: 1 } });
+    await expect.poll(() => message('days')).toBe('Choose a day.');
   });
 
   it('shows it when people send from inside of the group', async () => {
