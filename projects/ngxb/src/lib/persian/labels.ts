@@ -50,6 +50,15 @@ export function persianTexts(locale: string) {
         search: 'جستجو',
       },
     },
+    tour: {
+      labels: {
+        next: 'بعدی',
+        back: 'قبلی',
+        skip: 'رد کردن',
+        done: 'پایان',
+        progress: (step: number, count: number) => `${digits(step)} از ${digits(count)}`,
+      },
+    },
     treeSelect: {
       labels: {
         clear: 'پاک کردن',

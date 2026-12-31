@@ -45,4 +45,5 @@ import type {} from '@whiteink/ngxb/time-input';
 import type {} from '@whiteink/ngxb/timeline';
 import type {} from '@whiteink/ngxb/toast';
 import type {} from '@whiteink/ngxb/tooltip';
+import type {} from '@whiteink/ngxb/tour';
 import type {} from '@whiteink/ngxb/tree';

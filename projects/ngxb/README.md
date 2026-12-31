@@ -71,6 +71,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/pagination`     | `bs-pagination`: the pages of a long list, the number of items on each, and which are shown                                 |
 | `@whiteink/ngxb/toolbar`        | A row of controls that is one stop of the Tab key                                                                           |
 | `@whiteink/ngxb/tooltip`        | A short text beside an element while the mouse or focus is on it                                                            |
+| `@whiteink/ngxb/tour`          | A tour of the page: one part after the other is lit, with a text beside it                                                   |
 | `@whiteink/ngxb/tree`           | `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand; `<bs-tree-select>`: the same as a field                                         |
 
 Chips and togglers need no directive. The demo has a page about them.

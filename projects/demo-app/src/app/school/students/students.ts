@@ -30,6 +30,7 @@ import { BsDownloadService } from '@whiteink/ngxb/services';
 import { BsCell, BsColumn, BsDataGrid, BsGridToolbar } from '@whiteink/ngxb/table';
 import { BsToastService } from '@whiteink/ngxb/toast';
 import { average, CLUBS, GROUPS, Student } from '../data';
+import { BsTourAnchor } from '@whiteink/ngxb/tour';
 import { School } from '../store';
 import { StudentDetails } from './student-details';
 
@@ -58,6 +59,7 @@ const NO_RULES: BsFilterGroup = { logic: 'and', rules: [] };
     BsPopover,
     BsSearchField,
     BsSelect,
+    BsTourAnchor,
   ],
   templateUrl: './students.html',
   styleUrl: './students.scss',

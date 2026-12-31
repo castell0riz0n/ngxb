@@ -786,6 +786,18 @@ Settings: `provideBsConfig({ tooltip: … })`, a `BsTooltipConfig`.
 | --- | --- | --- | --- |
 | `BsTooltip` | `[bsTooltip]` | `bsTooltip` `tooltipClass` `disableTooltip` `placement` `triggers` `delay` `animation` | `shown` `hidden` |
 
+## @whiteink/ngxb/tour
+
+A tour of the page: one part after the other is lit, with a text beside it.
+
+Settings: `provideBsConfig({ tour: … })`, a `BsTourConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsTourAnchor` | `[bsTourAnchor]` | `bsTourAnchor*` |  |
+
+Also: `BsTourService`, `BsTourRef`.
+
 ## @whiteink/ngxb/tree
 
 `<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand; `<bs-tree-select>`: the same as a field.

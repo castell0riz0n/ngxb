@@ -24,6 +24,7 @@ const PAGES = [
     'services/directives',
     'services/persian',
     'services/permissions',
+    'tour',
   ],
 ];
 

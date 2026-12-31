@@ -63,6 +63,22 @@ describe('The school', () => {
     expect(current.map((link) => link.textContent!.trim())).toEqual(['Students']);
   });
 
+  it('shows people around, also on another page', async () => {
+    await open('school');
+    await press(/^Nora Lind/);
+    await press('Show me around');
+    const step = (name: string) => page.getByRole('dialog', { name });
+    await expect.element(step('The pages of the school')).toBeVisible();
+    await expectAccessible();
+    await press('Next');
+    await expect.element(step('Find a page or a student')).toBeVisible();
+    await press('Next');
+    await expect.element(step('Students')).toBeVisible();
+    expect(TestBed.inject(Router).url).toBe('/school/students');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(step('Students')).not.toBeInTheDocument();
+  });
+
   it('counts the new notices until they are read', async () => {
     await open('school');
     await press('Notices, 2 new');

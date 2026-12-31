@@ -10,6 +10,7 @@ Versions follow [semantic versioning](https://semver.org). It needs exactly the 
 - New: `<bs-tree-select>` in `@whiteink/ngxb/tree`, a field that opens a tree. It chooses one node or several, finds nodes at any depth, loads children when they are needed, and works in all kinds of forms.
 - New: `@whiteink/ngxb/filter-builder` with `<bs-filter-builder>`. People choose a field, how to compare it and a value, for texts, numbers, dates, yes or no, and options. Rules stand in groups that need all of them or any. The value is plain JSON for a server or to be kept, `bsFilterPredicate()` applies it to rows in the browser, and `ng-template[bsFilterValue]` draws an editor of your own.
 - New: `@whiteink/ngxb/permissions` shows parts of a page, and opens routes, only to those who may use them. `BsPermissionService` is told what people may do, `*bsCan` draws after that, and `bsCanGuard()` waits for it in a route. It hides things and protects nothing: the server has to check each request.
+- New: `@whiteink/ngxb/tour`. `BsTourService` leads people through a page: it lights one part after the other, puts a text beside it, and keeps the keyboard there. Steps can wait for what is drawn later or stands on another page, and a tour can be shown only once.
 - Fixed: in a data grid with `resizable`, a text that is longer than its column is cut in one line again. It broke into several.
 
 ## 1.4.0, 2026-12-31
