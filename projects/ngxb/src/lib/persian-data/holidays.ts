@@ -10,9 +10,10 @@ export interface BsIranSolarHoliday {
 
 /**
  * The holidays of Iran that have the same day in every Jalali year. The last one, 30 Esfand, is only
- * there in leap years. Those that follow the moon are
- * not here: they are fixed late, and calendars disagree about them by a day. As of the calendar for
- * 1405, and 30 Esfand by the law of 1359, which names 29 Esfand to 4 Farvardin. The state can add days, so an app for wages or law takes them from a source of its own.
+ * there in leap years. Those that follow the moon are not here: they are fixed late, and calendars
+ * disagree about them by a day. As of the calendar for 1405, and 30 Esfand by the law of 1359, which
+ * names 29 Esfand to 4 Farvardin. The state can add days, so an app for wages or law takes them from
+ * a source of its own.
  */
 export const BS_IRAN_SOLAR_HOLIDAYS: readonly BsIranSolarHoliday[] = [
   { month: 1, day: 1, name: 'آغاز نوروز' },

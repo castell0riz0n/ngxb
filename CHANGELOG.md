@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). It needs exactly the version of Bootstrap that its `peerDependencies` name. While that is an alpha, moving to the next one can change class names and looks.
 
-## Unreleased
+## 1.5.0, 2026-12-31
 
 - New: ranges with one click in a datepicker. `[presets]` takes names such as `last7Days` and `thisMonth`, and your own ranges. Weeks, months and years are those of the calendar on screen, also in Jalali, Hijri and Hebrew. `provideBsConfig({ datepicker: { presets } })` sets them for all pickers with `mode="range"`.
 - New: sortable lists give items to each other. `[bsSortable]` with the same `group` are linked, with the mouse, a finger, the arrow keys or two clicks. `[canReceive]` refuses items, and `(transferred)` tells of each move once. A list can also stand in an item of another one, such as the cards of a board whose columns can be sorted.
