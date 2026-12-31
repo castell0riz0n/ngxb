@@ -62,7 +62,9 @@ const DEFAULTS: BsDashboardLayout = {
         (saveError)="errors.push($event)"
       >
         <bs-dashboard-widget widgetId="a" title="Alpha">
-          <button id="inner" (click)="clicks = clicks + 1">{{ text }}</button>
+          <button id="inner" class="btn-outline theme-secondary" (click)="clicks = clicks + 1">
+            {{ text }}
+          </button>
         </bs-dashboard-widget>
         <bs-dashboard-widget widgetId="b" title="Beta" maximizable>
           <p>Second</p>
@@ -222,7 +224,7 @@ describe('bs-dashboard', () => {
   it('has nothing to edit with until people want that, and what is in it works', async () => {
     const page = await openWith();
     const names = [...document.querySelectorAll('button')].map(
-      (one) => one.getAttribute('aria-label') ?? one.textContent,
+      (one) => one.getAttribute('aria-label') ?? one.textContent!.trim(),
     );
     expect(names).toEqual(['Inside', 'Settings of Beta', 'Maximize Beta', 'Settings of Sales']);
     expect(document.querySelector('.corner, .ghost, .toolbar')).toBeNull();
@@ -436,7 +438,8 @@ describe('bs-dashboard', () => {
     await page.click(button('Actions for Sales'));
     await page.click(button('Collapse'));
     await still();
-    expect(placeOf(widget('sales'))).toEqual([0, 2, 4, 1]);
+    // Safari begins to glide only later.
+    await expect.poll(() => placeOf(widget('sales'))).toEqual([0, 2, 4, 1]);
     expect(widget('sales').querySelector<HTMLElement>('.body')!.offsetHeight).toBe(0);
     await page.click(button('Actions for Alpha'));
     await page.click(button('Remove'));

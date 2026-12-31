@@ -189,6 +189,18 @@ export class BsDashboard implements Stage, OnDestroy {
     };
     service.view.set(view);
 
+    // Safari does not focus a button that is clicked, and undo, Escape and the next step start there.
+    // It comes before what the button does, which may take the focus elsewhere.
+    this.host.addEventListener(
+      'click',
+      ({ target }) => {
+        const button = (target as Element).closest<HTMLElement>('button');
+        // What is in a widget belongs to the app.
+        if (!button?.closest('.body')) button?.focus({ preventScroll: true });
+      },
+      true,
+    );
+
     let isFirst = true;
     effect(() => {
       this.adapter();

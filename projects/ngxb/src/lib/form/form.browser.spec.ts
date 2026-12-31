@@ -620,7 +620,8 @@ describe.each([
     await page.click('#send');
     expect(page.host.sent).toBe(1);
     expect(['number', 'city'].map(message)).toEqual(['', '']);
-    expect(focused()).toBe(el('#send'));
+    // Safari gives a button that is clicked no focus.
+    expect([el('#send'), document.body]).toContain(focused());
   });
 
   it('can be told to show the errors', async () => {
@@ -721,7 +722,7 @@ describe('form[bsForm]', () => {
     }
     const page = await Page.open(Host);
     await page.click('#send');
-    expect(focused()).toBe(el('#send'));
+    expect([el('#send'), document.body]).toContain(focused());
     answer();
     await expect.poll(() => message('a')).toBe('This is taken.');
     await expect.poll(focused).toBe(el('#a input'));
