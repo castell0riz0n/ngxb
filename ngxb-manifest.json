@@ -10367,6 +10367,307 @@
       ]
     },
     {
+      "name": "filter-builder",
+      "import": "@whiteink/ngxb/filter-builder",
+      "description": "`<bs-filter-builder>`: people put a filter together from rules and groups of rules, and `bsFilterPredicate()` applies it to rows",
+      "config": {
+        "key": "filterBuilder",
+        "type": "BsFilterBuilderConfig"
+      },
+      "exports": [
+        {
+          "name": "BsFilterBuilder",
+          "kind": "component",
+          "description": "Lets people put a filter together from rules and groups of rules.",
+          "selector": "bs-filter-builder",
+          "exportAs": "bsFilterBuilder",
+          "inputs": [
+            {
+              "name": "fields",
+              "type": "readonly BsFilterField[]",
+              "required": true,
+              "description": "What people can filter by."
+            },
+            {
+              "name": "value",
+              "type": "BsFilterGroup",
+              "model": true,
+              "description": "The filter, as plain JSON. Use it with [( )]. Default: no rules."
+            },
+            {
+              "name": "maxDepth",
+              "type": "number",
+              "default": "3",
+              "description": "How many groups may be in each other, with the outer one."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false",
+              "description": "Turns it off."
+            },
+            {
+              "name": "showInvalid",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws a red border around what is missing."
+            }
+          ]
+        },
+        {
+          "name": "BsFilterValue",
+          "kind": "directive",
+          "description": "An editor of your own for the values of a field.",
+          "selector": "ng-template[bsFilterValue]",
+          "inputs": [
+            {
+              "name": "bsFilterValue",
+              "type": "string",
+              "required": true,
+              "description": "The name of the field."
+            }
+          ],
+          "context": "BsFilterValueContext"
+        },
+        {
+          "name": "bsFilterIsComplete",
+          "kind": "function",
+          "description": "Whether every rule has what it needs to compare.",
+          "code": "function bsFilterIsComplete(group: BsFilterGroup): boolean;"
+        },
+        {
+          "name": "bsFilterPredicate",
+          "kind": "function",
+          "description": "Makes a function that tells whether a row fits. Rules that are not complete, or whose field is not there, do not count, and without any rule every row fits. Texts are alike whatever their case and accents.",
+          "code": "function bsFilterPredicate<T>(group: BsFilterGroup, fields: readonly BsFilterField[], options?: BsFilterPredicateOptions<T>): (row: T) => boolean;"
+        },
+        {
+          "name": "BsFilterBuilderConfig",
+          "kind": "interface",
+          "code": "interface BsFilterBuilderConfig {\n    labels?: Partial<BsFilterBuilderLabels>;\n}"
+        },
+        {
+          "name": "BsFilterBuilderLabels",
+          "kind": "interface",
+          "code": "interface BsFilterBuilderLabels {\n    /** The names of the two radio buttons of a group. */\n    and: string;\n    or: string;\n    /** What screen readers hear of a rule and of a group in a group, from 1. */\n    rule: (n: number) => string;\n    group: (n: number) => string;\n    field: string;\n    operator: string;\n    value: string;\n    /** The two values of `between`. */\n    from: string;\n    to: string;\n    yes: string;\n    no: string;\n    operators: Record<BsFilterOperator, string>;\n    /** In place of these, for days. */\n    dateOperators: Partial<Record<BsFilterOperator, string>>;\n    addRule: string;\n    addGroup: string;\n    removeRule: (n: number) => string;\n    removeGroup: (n: number) => string;\n    /** What screen readers hear after that. */\n    removed: string;\n}"
+        },
+        {
+          "name": "BsFilterField",
+          "kind": "interface",
+          "description": "Something that people can filter by.",
+          "code": "interface BsFilterField {\n    /** What stands in the rules, such as the name of a property. */\n    name: string;\n    /** What people read. */\n    label: string;\n    /** A `select` has one of its options, a `multiselect` has a list of them. */\n    type: BsFilterType;\n    options?: readonly BsFilterOption[];\n    /** Which ways to compare it has, the first one for a new rule. Default are all of its type. */\n    operators?: readonly BsFilterOperator[];\n}"
+        },
+        {
+          "name": "BsFilterGroup",
+          "kind": "interface",
+          "description": "Rules that all have to fit, or one of them. It is plain, so it can be kept as JSON.",
+          "code": "interface BsFilterGroup {\n    logic: 'and' | 'or';\n    rules: readonly (BsFilterGroup | BsFilterRule)[];\n}"
+        },
+        {
+          "name": "BsFilterOption",
+          "kind": "interface",
+          "code": "interface BsFilterOption {\n    value: unknown;\n    label: string;\n}"
+        },
+        {
+          "name": "BsFilterPredicateOptions",
+          "kind": "interface",
+          "code": "interface BsFilterPredicateOptions<T> {\n    /** Reads a field of a row. Default is the property of that name. */\n    read?: (row: T, field: string) => unknown;\n    /**\n     * A number for a day, the later the higher, or `null` for no day. Default is for a `Date` and for\n     * texts that begin with `YYYY-MM-DD`.\n     */\n    toDay?: (value: unknown) => null | number;\n}"
+        },
+        {
+          "name": "BsFilterRule",
+          "kind": "interface",
+          "code": "interface BsFilterRule {\n    field: string;\n    op: BsFilterOperator;\n    /** Two of them for `between`, a list for `in` and `notIn`, and none for `empty` and `notEmpty`. */\n    value?: unknown;\n}"
+        },
+        {
+          "name": "BsFilterValueContext",
+          "kind": "interface",
+          "code": "interface BsFilterValueContext {\n    $implicit: BsFilterRule;\n    field: BsFilterField;\n    /** Writes the value of the rule. */\n    set: (value: unknown) => void;\n}"
+        },
+        {
+          "name": "BsFilterOperator",
+          "kind": "type",
+          "code": "type BsFilterOperator = 'between' | 'contains' | 'empty' | 'endsWith' | 'eq' | 'gt' | 'gte' | 'in' | 'lt' | 'lte' | 'ne' | 'notContains' | 'notEmpty' | 'notIn' | 'startsWith';"
+        },
+        {
+          "name": "BsFilterType",
+          "kind": "type",
+          "code": "type BsFilterType = 'boolean' | 'date' | 'multiselect' | 'number' | 'select' | 'text';"
+        }
+      ],
+      "docs": [
+        {
+          "title": "bs-filter-builder",
+          "text": "Give it an aria-label, or put it into a bs-form-field. It works in all kinds of forms. A rule that is not complete is the error bsFilterIncomplete.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "fields",
+              "readonly BsFilterField[]",
+              "required",
+              "What people can filter by."
+            ],
+            [
+              "value",
+              "BsFilterGroup",
+              "no rules",
+              "The filter, as plain JSON. Use it with [( )]."
+            ],
+            [
+              "maxDepth",
+              "number",
+              "3",
+              "How many groups may be in each other, with the outer one. 1 has no groups."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "Turns it off."
+            ],
+            [
+              "showInvalid",
+              "boolean",
+              "false",
+              "Draws a red border around the values that are missing. In a bs-form-field it is not needed."
+            ]
+          ]
+        },
+        {
+          "title": "BsFilterField",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "name",
+              "string",
+              "What stands in the rules, such as the name of a property."
+            ],
+            [
+              "label",
+              "string",
+              "What people read."
+            ],
+            [
+              "type",
+              "'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect'",
+              "Chooses the editor and the ways to compare. A select has one of the options, a multiselect a list of them."
+            ],
+            [
+              "options",
+              "{ value, label }[]",
+              "For select and multiselect."
+            ],
+            [
+              "operators",
+              "BsFilterOperator[]",
+              "Only these ways to compare. The first one is for a new rule."
+            ]
+          ]
+        },
+        {
+          "title": "BsFilterOperator",
+          "columns": [
+            "Types",
+            "Ways to compare"
+          ],
+          "rows": [
+            [
+              "text",
+              "contains, notContains, startsWith, endsWith, eq, ne, empty, notEmpty"
+            ],
+            [
+              "number, date",
+              "eq, ne, lt, lte, gt, gte, between, empty, notEmpty"
+            ],
+            [
+              "boolean",
+              "eq, empty, notEmpty"
+            ],
+            [
+              "select",
+              "eq, ne, in, notIn, empty, notEmpty"
+            ],
+            [
+              "multiselect",
+              "in, notIn, empty, notEmpty"
+            ]
+          ]
+        },
+        {
+          "title": "Functions",
+          "text": "Both only read the filter, so they also run on a server in Node.js.",
+          "columns": [
+            "Name",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "bsFilterPredicate(group, fields, { read, toDay }?)",
+              "Makes a function that tells whether a row fits. Rules without a value or whose field is not there do not count. ne, notIn and notContains also fit rows without a value. Case and accents make no difference. toDay is for dates that are neither Date nor text such as 2026-12-31."
+            ],
+            [
+              "bsFilterIsComplete(group)",
+              "Whether every rule has its value."
+            ]
+          ]
+        },
+        {
+          "title": "ng-template[bsFilterValue]",
+          "text": "The editor for the value of the field that it names.",
+          "columns": [
+            "Name",
+            "Type",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "$implicit",
+              "BsFilterRule",
+              "The rule."
+            ],
+            [
+              "field",
+              "BsFilterField",
+              "Its field."
+            ],
+            [
+              "set",
+              "(value) => void",
+              "Writes the value."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Rules and groups",
+          "text": "bsFilterPredicate turns the filter into a function for the rows. A rule without a value does not count yet, and no rule means everything.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport {\n  BsFilterBuilder,\n  BsFilterField,\n  BsFilterGroup,\n  bsFilterPredicate,\n} from '@whiteink/ngxb/filter-builder';\nimport { BsColumn, BsDataGrid } from '@whiteink/ngxb/table';\n\n@Component({\n  selector: 'app-basic-example',\n  imports: [BsColumn, BsDataGrid, BsFilterBuilder],\n  template: `\n    <bs-filter-builder aria-label=\"Filter the ships\" [fields]=\"fields\" [(value)]=\"filter\" />\n    <bs-data-grid\n      class=\"mt-4\"\n      aria-label=\"Ships\"\n      [data]=\"found()\"\n      [showSearch]=\"false\"\n      [enableHeaderFilters]=\"false\"\n    >\n      <ng-container bsColumn=\"name\" header=\"Ship\" sortable />\n      <ng-container bsColumn=\"port\" header=\"Port\" sortable />\n      <ng-container bsColumn=\"tons\" header=\"Tons\" type=\"number\" sortable />\n      <ng-container bsColumn=\"arrives\" header=\"Arrives\" type=\"date\" sortable />\n    </bs-data-grid>\n  `,\n})\nexport class BasicExample {\n  private readonly ships = [\n    { name: 'Aurora', port: 'Hamburg', tons: 4200, arrives: '2026-12-04' },\n    { name: 'Calypso', port: 'Rotterdam', tons: 9100, arrives: '2026-12-09' },\n    { name: 'Dorado', port: 'Hamburg', tons: 7300, arrives: '2026-12-21' },\n    { name: 'Estrella', port: 'Bandar Abbas', tons: 5600, arrives: null },\n    { name: 'Fram', port: 'Rotterdam', tons: 3800, arrives: '2026-12-28' },\n  ];\n  private readonly ports = [...new Set(this.ships.map(({ port }) => port))];\n\n  protected readonly fields: BsFilterField[] = [\n    { name: 'name', label: 'Ship', type: 'text' },\n    {\n      name: 'port',\n      label: 'Port',\n      type: 'select',\n      options: this.ports.map((port) => ({ value: port, label: port })),\n    },\n    { name: 'tons', label: 'Tons', type: 'number' },\n    { name: 'arrives', label: 'Arrives', type: 'date' },\n  ];\n  protected readonly filter = signal<BsFilterGroup>({\n    logic: 'and',\n    rules: [\n      { field: 'tons', op: 'gt', value: 4000 },\n      {\n        logic: 'or',\n        rules: [\n          { field: 'port', op: 'eq', value: 'Hamburg' },\n          { field: 'arrives', op: 'empty' },\n        ],\n      },\n    ],\n  });\n  protected readonly found = computed(() =>\n    this.ships.filter(bsFilterPredicate(this.filter(), this.fields)),\n  );\n}\n"
+        },
+        {
+          "id": "form",
+          "title": "In a form",
+          "text": "The filter is plain JSON, so it can be sent and kept. While a rule has no value, the form is not valid. With maxDepth 1 there are no groups.",
+          "source": "import { JsonPipe } from '@angular/common';\nimport { Component, signal } from '@angular/core';\nimport { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';\nimport { BsFilterBuilder, BsFilterField, BsFilterGroup } from '@whiteink/ngxb/filter-builder';\nimport { BsForm, BsFormField } from '@whiteink/ngxb/form';\n\n@Component({\n  selector: 'app-form-example',\n  imports: [BsFilterBuilder, BsForm, BsFormField, JsonPipe, ReactiveFormsModule],\n  template: `\n    <form class=\"vstack gap-3\" bsForm [formGroup]=\"form\" (ngSubmit)=\"save()\">\n      <bs-form-field\n        label=\"Tell me about guests who\"\n        [messages]=\"{ bsFilterIncomplete: 'Fill in every rule, or remove it.' }\"\n      >\n        <bs-filter-builder maxDepth=\"1\" formControlName=\"filter\" [fields]=\"fields\" />\n      </bs-form-field>\n      <div><button class=\"btn-solid theme-primary\">Save</button></div>\n    </form>\n    @if (saved(); as filter) {\n      <pre class=\"mt-3 mb-0\" tabindex=\"0\" aria-label=\"What is sent\">{{ filter | json }}</pre>\n    }\n  `,\n})\nexport class FormExample {\n  protected readonly fields: BsFilterField[] = [\n    { name: 'nights', label: 'Nights', type: 'number', operators: ['gte', 'lte', 'between'] },\n    { name: 'breakfast', label: 'Breakfast', type: 'boolean', operators: ['eq'] },\n    { name: 'note', label: 'Note', type: 'text' },\n  ];\n  protected readonly form = new FormGroup({\n    filter: new FormControl<BsFilterGroup>(\n      { logic: 'and', rules: [{ field: 'nights', op: 'gte', value: null }] },\n      { nonNullable: true },\n    ),\n  });\n  protected readonly saved = signal<BsFilterGroup | null>(null);\n\n  protected save(): void {\n    if (this.form.valid) this.saved.set(this.form.getRawValue().filter);\n  }\n}\n"
+        },
+        {
+          "id": "own",
+          "title": "An editor of your own",
+          "text": "ng-template[bsFilterValue] draws the value of one field. set writes it.",
+          "source": "import { Component, computed, signal } from '@angular/core';\nimport {\n  BsFilterBuilder,\n  BsFilterField,\n  BsFilterGroup,\n  bsFilterPredicate,\n  BsFilterValue,\n} from '@whiteink/ngxb/filter-builder';\nimport { BsRating } from '@whiteink/ngxb/rating';\n\n@Component({\n  selector: 'app-own-example',\n  imports: [BsFilterBuilder, BsFilterValue, BsRating],\n  template: `\n    <bs-filter-builder\n      aria-label=\"Filter the hotels\"\n      maxDepth=\"1\"\n      [fields]=\"fields\"\n      [(value)]=\"filter\"\n    >\n      <ng-template bsFilterValue=\"stars\" let-rule let-set=\"set\">\n        <bs-rating\n          class=\"align-self-center\"\n          aria-label=\"Stars\"\n          [value]=\"$any(rule.value)\"\n          (valueChange)=\"set($event)\"\n        />\n      </ng-template>\n    </bs-filter-builder>\n    <p class=\"mt-3 mb-0\" role=\"status\">{{ found() || 'No hotel' }}</p>\n  `,\n})\nexport class OwnExample {\n  private readonly hotels = [\n    { name: 'Harbour View', stars: 3 },\n    { name: 'Old Mill', stars: 4 },\n    { name: 'Grand', stars: 5 },\n  ];\n  protected readonly fields: BsFilterField[] = [\n    { name: 'stars', label: 'Stars', type: 'number', operators: ['gte', 'lte', 'eq'] },\n    { name: 'name', label: 'Name', type: 'text' },\n  ];\n  protected readonly filter = signal<BsFilterGroup>({\n    logic: 'and',\n    rules: [{ field: 'stars', op: 'gte', value: 4 }],\n  });\n  protected readonly found = computed(() =>\n    this.hotels\n      .filter(bsFilterPredicate(this.filter(), this.fields))\n      .map(({ name }) => name)\n      .join(', '),\n  );\n}\n"
+        }
+      ]
+    },
+    {
       "name": "form",
       "import": "@whiteink/ngxb/form",
       "description": "`<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong",

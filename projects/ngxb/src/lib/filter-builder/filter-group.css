@@ -1,0 +1,68 @@
+:host,
+.items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.items:empty {
+  display: none;
+}
+.logic,
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.logic label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.add {
+  gap: 0.5rem;
+}
+.item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.nested {
+  padding-block: 0.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--bs-border-color);
+}
+/* The parts stand below each other where there is no room beside. */
+.parts {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.parts > * {
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+}
+.btn-close {
+  flex: none;
+  margin-block-start: 0.5rem;
+}
+.nested > .btn-close {
+  margin-block-start: 0;
+}
+select:dir(rtl) {
+  --bs-control-select-bg-position: left 0.75rem center;
+}
+@media (prefers-color-scheme: dark) {
+  :host-context(:root:not([data-bs-theme])) select {
+    background-image: var(--bs-control-select-bg-dark);
+  }
+}
+path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}

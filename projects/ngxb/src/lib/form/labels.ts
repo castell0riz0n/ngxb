@@ -48,6 +48,7 @@ export const ɵFORM_LABELS: BsFormLabels = {
     bsTimeMin: (limit) => `Enter ${limit} or later.`,
     bsTimeMax: (limit) => `Enter ${limit} or earlier.`,
     bsMask: 'Complete this field.',
+    bsFilterIncomplete: 'Fill in every rule, or remove it.',
     bsUploading: 'Wait until the files are uploaded.',
     bsUploadFailed: (limit, { count }) =>
       count === 1

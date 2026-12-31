@@ -1,0 +1,207 @@
+<div class="logic">
+  @for (logic of logics; track logic) {
+    <label>
+      <input
+        type="radio"
+        class="radio"
+        bsInnerField
+        [name]="name"
+        [checked]="group().logic === logic"
+        [disabled]="builder.isDisabled()"
+        (change)="setLogic(logic)"
+      />
+      {{ labels[logic] }}
+    </label>
+  }
+</div>
+<div class="items">
+  @for (item of items(); track $index; let index = $index) {
+    @if (item.group) {
+      <div class="item nested" role="group" [attr.aria-label]="labels.group(index + 1)">
+        <bs-filter-group [group]="item.group" [path]="item.path" />
+        <button
+          type="button"
+          class="btn-close"
+          [attr.aria-label]="labels.removeGroup(index + 1)"
+          [disabled]="builder.isDisabled()"
+          (click)="remove(index)"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 4 8 8m0-8-8 8" />
+          </svg>
+        </button>
+      </div>
+    } @else if (item.rule; as rule) {
+      <div class="item" role="group" [attr.aria-label]="labels.rule(index + 1)">
+        <div class="parts">
+          <select
+            bsInnerField
+            class="form-control"
+            [attr.aria-label]="labels.field"
+            [disabled]="builder.isDisabled()"
+            (change)="setField(index, rule, $event)"
+          >
+            @for (field of builder.fields(); track field.name) {
+              <option [value]="field.name" [selected]="field.name === rule.field">
+                {{ field.label }}
+              </option>
+            }
+            @if (!item.field) {
+              <option selected disabled [value]="rule.field">{{ rule.field }}</option>
+            }
+          </select>
+          @if (item.field; as field) {
+            <select
+              #operator
+              bsInnerField
+              class="form-control"
+              [attr.aria-label]="labels.operator"
+              [disabled]="builder.isDisabled()"
+              (change)="setOperator(index, rule, field, operator.value)"
+            >
+              @for (one of item.operators; track one.op) {
+                <option [value]="one.op" [selected]="one.op === rule.op">{{ one.text }}</option>
+              }
+            </select>
+            @if (item.template && item.editor !== 'none') {
+              <ng-container
+                [ngTemplateOutlet]="item.template"
+                [ngTemplateOutletContext]="{ $implicit: rule, field, set: item.set }"
+              />
+            } @else {
+              @switch (item.editor) {
+                @case ('text') {
+                  <input
+                    #text
+                    bsInnerField
+                    class="form-control"
+                    autocomplete="off"
+                    [class.is-invalid]="item.isWrong"
+                    [attr.aria-invalid]="item.isWrong || null"
+                    [attr.aria-label]="labels.value"
+                    [disabled]="builder.isDisabled()"
+                    [value]="rule.value ?? ''"
+                    (input)="item.set(text.value)"
+                  />
+                }
+                @case ('number') {
+                  <input
+                    bsInnerField
+                    bsNumberInput
+                    class="form-control"
+                    [class.is-invalid]="item.isWrong"
+                    [attr.aria-invalid]="item.isWrong || null"
+                    [attr.aria-label]="labels.value"
+                    [disabled]="builder.isDisabled()"
+                    [value]="$any(rule.value ?? null)"
+                    (valueChange)="item.set($event)"
+                  />
+                }
+                @case ('numbers') {
+                  @for (end of [0, 1]; track end) {
+                    <input
+                      bsInnerField
+                      bsNumberInput
+                      class="form-control"
+                      [class.is-invalid]="item.isWrong"
+                      [attr.aria-invalid]="item.isWrong || null"
+                      [attr.aria-label]="end ? labels.to : labels.from"
+                      [disabled]="builder.isDisabled()"
+                      [value]="(end ? item.to : item.from) ?? null"
+                      (valueChange)="end ? item.setTo($event) : item.setFrom($event)"
+                    />
+                  }
+                }
+                @case ('date') {
+                  <input
+                    bsInnerField
+                    bsDatepicker
+                    class="form-control"
+                    [class.is-invalid]="item.isWrong"
+                    [attr.aria-invalid]="item.isWrong || null"
+                    [attr.aria-label]="labels.value"
+                    [disabled]="builder.isDisabled()"
+                    [value]="$any(rule.value ?? null)"
+                    (valueChange)="item.set($event)"
+                  />
+                }
+                @case ('dates') {
+                  @for (end of [0, 1]; track end) {
+                    <input
+                      bsInnerField
+                      bsDatepicker
+                      class="form-control"
+                      [class.is-invalid]="item.isWrong"
+                      [attr.aria-invalid]="item.isWrong || null"
+                      [attr.aria-label]="end ? labels.to : labels.from"
+                      [disabled]="builder.isDisabled()"
+                      [value]="(end ? item.to : item.from) ?? null"
+                      (valueChange)="end ? item.setTo($event) : item.setFrom($event)"
+                    />
+                  }
+                }
+                @case ('multiselect') {
+                  <bs-multiselect
+                    [maxChips]="2"
+                    [options]="field.options ?? []"
+                    [optionLabel]="labelOf"
+                    [optionValue]="valueOf"
+                    [aria-label]="labels.value"
+                    [showInvalid]="item.isWrong"
+                    [disabled]="builder.isDisabled()"
+                    [value]="$any(rule.value ?? [])"
+                    (valueChange)="item.set($event)"
+                  />
+                }
+                @case ('none') {}
+                @default {
+                  <bs-select
+                    [options]="field.type === 'boolean' ? yesNo : (field.options ?? [])"
+                    [optionLabel]="labelOf"
+                    [optionValue]="valueOf"
+                    [aria-label]="labels.value"
+                    [showInvalid]="item.isWrong"
+                    [disabled]="builder.isDisabled()"
+                    [value]="$any(rule.value ?? null)"
+                    (valueChange)="item.set($event)"
+                  />
+                }
+              }
+            }
+          }
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          [attr.aria-label]="labels.removeRule(index + 1)"
+          [disabled]="builder.isDisabled()"
+          (click)="remove(index)"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 4 8 8m0-8-8 8" />
+          </svg>
+        </button>
+      </div>
+    }
+  }
+</div>
+<div class="add">
+  <button
+    type="button"
+    class="btn-outline theme-secondary btn-sm"
+    [disabled]="builder.isDisabled() || !builder.fields().length"
+    (click)="addRule()"
+  >
+    {{ labels.addRule }}
+  </button>
+  @if (canNest()) {
+    <button
+      type="button"
+      class="btn-outline theme-secondary btn-sm"
+      [disabled]="builder.isDisabled() || !builder.fields().length"
+      (click)="addGroup()"
+    >
+      {{ labels.addGroup }}
+    </button>
+  }
+</div>

@@ -142,6 +142,19 @@ describe('The school', () => {
       await expect.poll(status).toBe('48 of 48 students');
     });
 
+    it('filters with rules', async () => {
+      const school = await open('school/students');
+      await press('More filters');
+      await press('Add a rule');
+      await expect.poll(status).toBe('48 of 48 students');
+      await userEvent.click(page.getByRole('combobox', { name: 'Value' }));
+      await userEvent.click(page.getByRole('option', { name: 'Due' }));
+      const due = school.students().filter(({ fees }) => fees === 'Due').length;
+      expect(due).toBeGreaterThan(0);
+      await expect.poll(status).toBe(`${due} of 48 students`);
+      await expectAccessible();
+    });
+
     it('opens a student, and removes and restores them', async () => {
       const school = await open('school/students');
       const { name } = school.students()[0];

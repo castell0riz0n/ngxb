@@ -117,6 +117,7 @@
     "./empty-state": "./src/lib/empty-state/public-api.ts",
     "./fab": "./src/lib/fab/public-api.ts",
     "./file-upload": "./src/lib/file-upload/public-api.ts",
+    "./filter-builder": "./src/lib/filter-builder/public-api.ts",
     "./form": "./src/lib/form/public-api.ts",
     "./grid": "./src/lib/grid/public-api.ts",
     "./listbox": "./src/lib/listbox/public-api.ts",

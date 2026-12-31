@@ -286,6 +286,19 @@ Settings: `provideBsConfig({ fileUpload: … })`, a `BsFileUploadConfig`.
 | `BsUploadIcon` | `ng-template[bsUploadIcon]` | `bsUploadIcon*` |  |
 | `BsUploadItem` | `ng-template[bsUploadItem]` |  |  |
 
+## @whiteink/ngxb/filter-builder
+
+`<bs-filter-builder>`: people put a filter together from rules and groups of rules, and `bsFilterPredicate()` applies it to rows.
+
+Settings: `provideBsConfig({ filterBuilder: … })`, a `BsFilterBuilderConfig`.
+
+| Class | Selector | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `BsFilterBuilder` | `bs-filter-builder` | `fields*` `value↔` `maxDepth` `disabled` `showInvalid` |  |
+| `BsFilterValue` | `ng-template[bsFilterValue]` | `bsFilterValue*` |  |
+
+Also: `bsFilterIsComplete`, `bsFilterPredicate`.
+
 ## @whiteink/ngxb/form
 
 `<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong.
