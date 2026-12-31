@@ -21896,7 +21896,7 @@
     {
       "name": "table",
       "import": "@whiteink/ngxb/table",
-      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV",
+      "description": "`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows, or draws only those in view; choices, details, totals, groups, editing, CSV",
       "config": {
         "key": "grid",
         "type": "BsGridConfig"
@@ -22026,6 +22026,12 @@
               "type": "boolean",
               "default": "false",
               "description": "Whether someone can move the columns, in the menu of a head."
+            },
+            {
+              "name": "virtualRows",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws only the lines of the page that are near the view, for thousands of them. All get the same height, `--ngxb-data-grid-row-height`, and are cut to one line of text. Without `bsRowDetail`."
             },
             {
               "name": "totals",
@@ -22715,6 +22721,12 @@
               "The head stays in view. Give the grid a height or max-height, too."
             ],
             [
+              "virtualRows",
+              "boolean",
+              "false",
+              "Draws only the rows of the page that are near the view, for thousands of them. All get the same height and one line of text. Not together with bsRowDetail."
+            ],
+            [
               "toCsv({ rows })",
               "string",
               "",
@@ -23066,6 +23078,11 @@
               "The row with the totals."
             ],
             [
+              "--ngxb-data-grid-row-height",
+              "a line of text and its padding",
+              "Of each row with virtualRows. Set it when a cell holds something higher."
+            ],
+            [
               "--ngxb-data-grid-row-stripe-bg",
               "none",
               "Every other row."
@@ -23159,6 +23176,12 @@
           "title": "Groups with their totals",
           "text": "groupBy takes a field, and the rows with the same value there stand under one head. Its button closes them, and the totals stay. What else is sorted is sorted inside the groups. The head of a group is there again when it continues on the next page.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar } from '@whiteink/ngxb/table';\n\ninterface Shift {\n  id: number;\n  name: string;\n  team: string;\n  berth: string;\n  hours: number;\n}\n\nconst NAMES = ['Ines', 'Jonas', 'Karim', 'Lena', 'Mika', 'Nour', 'Olga', 'Pavel'];\nconst TEAMS = ['Crane', 'Mooring', 'Gate'];\n\n@Component({\n  selector: 'app-groups-example',\n  imports: [BsColumn, BsDataGrid, BsFooterCell, BsGridToolbar],\n  template: `\n    <bs-data-grid\n      #grid=\"bsDataGrid\"\n      aria-label=\"Shifts\"\n      [data]=\"shifts\"\n      [rowId]=\"byId\"\n      [pageSize]=\"10\"\n      [groupBy]=\"by()\"\n    >\n      <ng-container bsColumn=\"name\" header=\"Name\" sortable />\n      <ng-container bsColumn=\"team\" header=\"Team\" sortable />\n      <ng-container bsColumn=\"berth\" header=\"Berth\" sortable />\n      <ng-container bsColumn=\"hours\" header=\"Hours\" type=\"number\" sortable aggregate=\"sum\">\n        <ng-template bsFooterCell let-total>{{ total }} h</ng-template>\n      </ng-container>\n      <ng-template bsGridToolbar>\n        <div class=\"btn-group btn-group-sm\" role=\"group\" aria-label=\"Group by\">\n          @for (one of choices; track one.field) {\n            <button\n              type=\"button\"\n              class=\"btn-outline theme-secondary\"\n              [class.active]=\"by() === one.field\"\n              [attr.aria-pressed]=\"by() === one.field\"\n              (click)=\"by.set(one.field)\"\n            >\n              {{ one.text }}\n            </button>\n          }\n        </div>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          [disabled]=\"!by()\"\n          (click)=\"grid.collapseAll()\"\n        >\n          Only the totals\n        </button>\n        <button\n          type=\"button\"\n          class=\"btn-text theme-secondary btn-sm\"\n          [disabled]=\"!by()\"\n          (click)=\"grid.expandAll()\"\n        >\n          All rows\n        </button>\n      </ng-template>\n    </bs-data-grid>\n  `,\n})\nexport class GroupsExample {\n  protected readonly by = signal<string | null>('team');\n  protected readonly choices = [\n    { field: 'team', text: 'By team' },\n    { field: 'berth', text: 'By berth' },\n    { field: null, text: 'No groups' },\n  ];\n  protected readonly shifts: Shift[] = Array.from({ length: 24 }, (_, index) => ({\n    id: index,\n    name: NAMES[index % 8],\n    team: TEAMS[(index * 5) % 3],\n    berth: ['North', 'Middle', 'South'][(index >> 1) % 3],\n    hours: 4 + ((index * 7) % 5),\n  }));\n  protected readonly byId = (shift: Shift) => shift.id;\n}\n"
+        },
+        {
+          "id": "virtual",
+          "title": "Ten thousand rows without pages",
+          "text": "virtualRows draws only the rows near the view, and the others when they come close. The arrow keys, Page Down and Ctrl+End go through all of them, and the total is that of all. The browser itself finds only the rows that are drawn, so turn on showSearch.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsColumn, BsDataGrid } from '@whiteink/ngxb/table';\n\ninterface Container {\n  id: string;\n  ship: string;\n  port: string;\n  tons: number;\n}\n\nconst SHIPS = ['Aurora', 'Borealis', 'Calypso', 'Dorado', 'Estrella', 'Fram', 'Galatea'];\nconst PORTS = ['Antwerp', 'Bandar Abbas', 'Hamburg', 'Jeddah', 'Rotterdam'];\n\n@Component({\n  selector: 'app-virtual-example',\n  imports: [BsColumn, BsDataGrid],\n  template: `\n    <bs-data-grid\n      aria-label=\"Containers\"\n      class=\"containers\"\n      virtualRows\n      stickyHeader\n      showSearch\n      [paginate]=\"false\"\n      [data]=\"containers()\"\n      [rowId]=\"byId\"\n    >\n      <ng-container bsColumn=\"id\" header=\"Container\" sortable width=\"9rem\" />\n      <ng-container bsColumn=\"ship\" header=\"Ship\" sortable filterable />\n      <ng-container bsColumn=\"port\" header=\"Port\" sortable filterable />\n      <ng-container bsColumn=\"tons\" header=\"Tons\" type=\"number\" sortable aggregate=\"sum\" />\n    </bs-data-grid>\n  `,\n  styles: `\n    .containers {\n      max-block-size: 26rem;\n    }\n  `,\n})\nexport class VirtualExample {\n  protected readonly containers = signal<readonly Container[]>(\n    Array.from({ length: 10_000 }, (_, index) => ({\n      id: `NGX ${100_000 + index}`,\n      ship: SHIPS[(index * 5) % 7],\n      port: PORTS[(index * 3) % 5],\n      tons: 4 + ((index * 13) % 27),\n    })),\n  );\n  protected readonly byId = ({ id }: Container) => id;\n}\n"
         },
         {
           "id": "looks",

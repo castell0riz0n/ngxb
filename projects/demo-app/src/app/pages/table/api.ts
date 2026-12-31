@@ -84,6 +84,12 @@ export const API: ApiTable[] = [
         'The head stays in view. Give the grid a height or max-height, too.',
       ],
       [
+        'virtualRows',
+        'boolean',
+        'false',
+        'Draws only the rows of the page that are near the view, for thousands of them. All get the same height and one line of text. Not together with bsRowDetail.',
+      ],
+      [
         'toCsv({ rows })',
         'string',
         '',
@@ -252,6 +258,11 @@ export const API: ApiTable[] = [
       ],
       ['--ngxb-data-grid-group-bg', '--bs-bg-1', 'The heads of the groups.'],
       ['--ngxb-data-grid-footer-bg', 'as other cells', 'The row with the totals.'],
+      [
+        '--ngxb-data-grid-row-height',
+        'a line of text and its padding',
+        'Of each row with virtualRows. Set it when a cell holds something higher.',
+      ],
       ['--ngxb-data-grid-row-stripe-bg', 'none', 'Every other row.'],
       ['--ngxb-data-grid-row-hover-bg', 'none', 'The row under the mouse.'],
       ['--ngxb-data-grid-row-selected-bg', 'a tenth of the text', 'Chosen rows.'],

@@ -70,7 +70,10 @@
     [class.compact]="density() === 'compact'"
     [class.spacious]="density() === 'spacious'"
     [class.sticky]="stickyHeader()"
-    [class.cut]="resizable()"
+    [class.cut]="resizable() || virtualRows()"
+    [class.virtual]="virtualRows()"
+    [style.min-inline-size]="leastWidth()"
+    [attr.aria-rowcount]="rowCount()"
     [class.exact]="isExact()"
     [attr.aria-busy]="loading() || null"
     rowWrap="nowrap"
@@ -84,7 +87,7 @@
     (keydown.pageup)="moveBy(-10, $event)"
   >
     <thead [class]="headerClass() ?? config.headerClass">
-      <tr bsGridRow>
+      <tr bsGridRow [rowIndex]="numberInTable(-headRows())">
         @if (selectable()) {
           <td bsGridCell class="tool" [bsStick]="0">
             @if (selectable() === 'multiple' && rows().length) {
@@ -159,7 +162,7 @@
         }
       </tr>
       @if (hasFilters()) {
-        <tr bsGridRow>
+        <tr bsGridRow [rowIndex]="numberInTable(-1)">
           @if (selectable()) {
             <td bsGridCell [bsStick]="0"></td>
           }
@@ -205,9 +208,15 @@
       }
     </thead>
     <tbody [class.old]="loading() && rows().length">
-      @for (section of state() === 'error' ? [] : sections(); track section.group?.key) {
-        @if (section.group; as group) {
-          <tr bsGridRow class="group">
+      @for (section of state() === 'error' ? [] : drawn(); track section.group?.key) {
+        @if (section.head && section.group; as group) {
+          <ng-container [ngTemplateOutlet]="gap" [ngTemplateOutletContext]="section.head" />
+          <tr
+            bsGridRow
+            class="group"
+            [attr.data-line]="section.head!.line"
+            [rowIndex]="numberInTable(section.head!.line)"
+          >
             <th bsGridCell scope="row" [bsStick]="0" [colSpan]="groupSpan()">
               <button
                 type="button"
@@ -264,14 +273,18 @@
             }
           </tr>
         }
-        @for (row of section.rows; track rowId()(row)) {
-          @let index = section.start + $index;
+        @for (one of section.rows; track rowId()(one.row)) {
+          @let row = one.row;
+          @let index = one.index;
           @let id = rowId()(row);
           @let isOpen = !!detail() && open().has(id);
           @let isChosen = selectable() ? chosen().has(id) : null;
+          <ng-container [ngTemplateOutlet]="gap" [ngTemplateOutletContext]="one" />
           <tr
             bsGridRow
             data-row
+            [attr.data-line]="one.line"
+            [rowIndex]="numberInTable(one.line)"
             [class]="classOfRow(row)"
             [class.odd]="index % 2"
             [class.table-active]="isChosen"
@@ -415,7 +428,7 @@
     </tbody>
     @if (hasTotals()) {
       <tfoot [class]="footerClass() ?? config.footerClass">
-        <tr bsGridRow>
+        <tr bsGridRow [rowIndex]="numberInTable(lineCount())">
           @for (_ of before(); track $index) {
             <td bsGridCell [bsStick]="$index"></td>
           }
@@ -492,6 +505,15 @@
     (pageSizeChange)="pageSize.set($event)"
   />
 }
+
+<!-- Takes the place of the lines that are not drawn. -->
+<ng-template #gap let-gap="gap">
+  @if (gap) {
+    <tr class="gap" aria-hidden="true">
+      <td [colSpan]="width()" [style.--lines]="gap"></td>
+    </tr>
+  }
+</ng-template>
 
 <ng-template #title let-column="column">
   @if (column.headerCell(); as slot) {

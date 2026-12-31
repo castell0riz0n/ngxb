@@ -355,4 +355,16 @@ describe('the columns of bs-data-grid', () => {
       expect(heads()[0].ariaSort).toBeNull();
     });
   });
+
+  it('cuts a text that is longer than its column, in one line', async () => {
+    const page = await Page.open(Host, (host) => host.resizable.set(true));
+    const { offsetHeight } = el('tr[data-row]');
+    page.host.data.update(([first, ...others]) => [
+      { ...first, what: 'Oak from the north '.repeat(9) },
+      ...others,
+    ]);
+    await page.settle();
+    expect(el('tr[data-row]').offsetHeight).toBe(offsetHeight);
+    expect(el('tr[data-row] td').offsetWidth).toBe(200);
+  });
 });

@@ -30,7 +30,7 @@ Two invented apps show what you can make of them. In the [harbour](https://caste
 | `@whiteink/ngxb/file-upload`    | `bs-file-upload`: takes files by a drop or from the picker and sends them, with limits, progress, retry and small pictures  |
 | `@whiteink/ngxb/form`           | `<bs-form-field>`, `form[bsForm]` and `<bs-error-summary>`: label, help and messages, and a jump to what is wrong           |
 | `@whiteink/ngxb/grid`           | `table[bsGrid]`, `tr[bsGridRow]`, `[bsGridCell]`, `[bsGridCellWidget]`: a table for the arrow keys                          |
-| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV        |
+| `@whiteink/ngxb/table`          | `bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows, or draws only those in view; choices, details, totals, groups, editing, CSV        |
 | `@whiteink/ngxb/listbox`        | A list in the page to choose from                                                                                           |
 | `@whiteink/ngxb/markdown`       | `<bs-markdown>`: draws Markdown, also that of strangers, with each paragraph in its own direction. `<bs-markdown-editor>`: a field to write it |
 | `@whiteink/ngxb/mask`           | `input[bsMask]`: a text in a pattern such as `(000) 000-0000`                                                               |

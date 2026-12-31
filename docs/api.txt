@@ -7042,6 +7042,7 @@ export declare class BsDataGrid<T = unknown> {
     readonly stickyHeader: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly reorderable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly virtualRows: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly totals: import("@angular/core").InputSignal<Readonly<Record<string, unknown>> | undefined>;
     readonly filterDebounce: import("@angular/core").InputSignalWithTransform<number, unknown>;
     readonly locale: import("@angular/core").InputSignal<string | undefined>;
@@ -7182,6 +7183,11 @@ export declare class BsDataGrid<T = unknown> {
             "required": false;
             "isSignal": true;
         };
+        "virtualRows": {
+            "alias": "virtualRows";
+            "required": false;
+            "isSignal": true;
+        };
         "totals": {
             "alias": "totals";
             "required": false;
@@ -7308,7 +7314,7 @@ export declare class BsDataGrid<T = unknown> {
         "loadingSlot",
         "errorSlot",
         "groupSlot",
-        "detail"
+        "detailSlot"
     ], never, true, never>;
 }
 interface BsCellEdit<T = unknown> {

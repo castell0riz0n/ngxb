@@ -673,13 +673,13 @@ Several contents in one place, with a tab for each.
 
 ## @whiteink/ngxb/table
 
-`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows; choices, details, totals, groups, editing, CSV.
+`bs-data-grid` with `[bsColumn]`: sorts, filters and pages many rows, or draws only those in view; choices, details, totals, groups, editing, CSV.
 
 Settings: `provideBsConfig({ grid: … })`, a `BsGridConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
-| `BsDataGrid` | `bs-data-grid` | `data*` `rowId` `mode` `total` `loading` `error` `selectable` `enableSorting` `enableHeaderFilters` `multiSort` `paginate` `pageSizeOptions` `goToPage` `showSearch` `showColumns` `showDensity` `showExport` `stickyHeader` `resizable` `reorderable` `totals` `filterDebounce` `locale` `appearance` `tableClass` `headerClass` `footerClass` `toolbarClass` `rowClass` `aria-label` `aria-labelledby` `page↔` `pageSize↔` `sort↔` `filters↔` `globalSearch↔` `groupBy↔` `selection↔` `expanded↔` `density↔` `view↔` | `queryChange` `cellEdit` `retry` |
+| `BsDataGrid` | `bs-data-grid` | `data*` `rowId` `mode` `total` `loading` `error` `selectable` `enableSorting` `enableHeaderFilters` `multiSort` `paginate` `pageSizeOptions` `goToPage` `showSearch` `showColumns` `showDensity` `showExport` `stickyHeader` `resizable` `reorderable` `virtualRows` `totals` `filterDebounce` `locale` `appearance` `tableClass` `headerClass` `footerClass` `toolbarClass` `rowClass` `aria-label` `aria-labelledby` `page↔` `pageSize↔` `sort↔` `filters↔` `globalSearch↔` `groupBy↔` `selection↔` `expanded↔` `density↔` `view↔` | `queryChange` `cellEdit` `retry` |
 | `BsCell` | `ng-template[bsCell]` | `bsCell` |  |
 | `BsColumn` | `[bsColumn]` | `bsColumn*` `header` `type` `value` `sortable` `filterable` `filterOptions` `compare` `interactive` `editable` `exportValue` `sticky` `width↔` `align` `headerClass` `cellClass` `hidden↔` `aggregate` `resizable` `minWidth` |  |
 | `BsEditCell` | `ng-template[bsEditCell]` | `bsEditCell` |  |
