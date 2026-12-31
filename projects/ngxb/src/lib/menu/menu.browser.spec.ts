@@ -196,6 +196,29 @@ describe('[bsMenu]', () => {
       expect(active()).toBe('toggle');
     });
 
+    it('lets people choose slowly in something that can have the focus, as in Safari', async () => {
+      // Safari gives a button that is pressed no focus, but what is around it.
+      @Component({
+        imports: [BsMenu, BsMenuToggle],
+        template: `<div tabindex="-1">
+          <button id="toggle" class="btn-outline" [bsMenuToggle]="menu">File</button>
+          <div bsMenu id="menu" #menu="bsMenu">
+            <button class="menu-item" id="new" (click)="chosen = chosen + 1">New</button>
+          </div>
+        </div>`,
+      })
+      class Around {
+        chosen = 0;
+      }
+      const page = await Page.open(Around);
+      await page.click('#toggle');
+      await userEvent.click(el('#new'), { delay: 150 });
+      await page.settle();
+      expect(page.host.chosen).toBe(1);
+      await gone();
+      expect(active()).toBe('toggle');
+    });
+
     it('returns focus from a chosen item to the button', async () => {
       const page = await start();
       await page.click('#new');

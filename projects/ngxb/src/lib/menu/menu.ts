@@ -67,6 +67,8 @@ let lastId = 0;
   host: {
     class: 'menu',
     popover: 'manual',
+    // Safari gives a button that is pressed no focus, but what is around it, which must not be outside.
+    tabindex: '-1',
     '[id]': 'id()',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeydown($event)',
