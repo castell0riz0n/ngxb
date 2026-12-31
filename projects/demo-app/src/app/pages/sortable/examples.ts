@@ -1,5 +1,6 @@
 import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
+import { BoardExample } from './examples/board';
 import { HorizontalExample } from './examples/horizontal';
 import { RevertExample } from './examples/revert';
 import { SOURCES } from './sources';
@@ -25,5 +26,12 @@ export const EXAMPLES: Example[] = [
     text: 'moved tells of each move once, and its revert() puts the item back.',
     component: RevertExample,
     source: SOURCES['revert'],
+  },
+  {
+    id: 'board',
+    title: 'Between lists',
+    text: 'Lists with the same group give items to each other. With the keyboard, the arrows to the sides go to the next list. The columns can be sorted, too, and “Done” takes only what has an owner.',
+    component: BoardExample,
+    source: SOURCES['board'],
   },
 ];

@@ -134,7 +134,9 @@ Say why it is empty, and give the one button that changes it. A search without a
 
 ## Sortable list
 
-`[(bsSortable)]="items"` on the list, `[bsSortableItem]="item"` on each item, and one `<button bsSortableHandle>` with an icon in each. It writes a new array. Give objects an `[itemLabel]="nameOf"` for screen readers, and `track` them by an id. `(moved)` comes once per move with `item`, `from`, `to` and `revert()`. Not for moves between lists, nor for lists in lists.
+`[(bsSortable)]="items"` on the list, `[bsSortableItem]="item"` on each item, and one `<button bsSortableHandle>` with an icon in each. It writes a new array. Give objects an `[itemLabel]="nameOf"` for screen readers, and `track` them by an id. `(moved)` comes once per move with `item`, `from`, `to` and `revert()`. Items do not wrap into several rows.
+
+Lists with the same `group="cards"` give items to each other, such as the columns of a board. Give each a `[listId]`, a `[listLabel]` for screen readers, and a `min-block-size`, so that an empty one can be hit. Moves in one list come as `(moved)`, and one to another list as `(transferred)` of the list that it came to, with `fromList`, `toList` and `revert()`. Both arrays are already new then, so only save there. `[canReceive]="(item, fromListId) => boolean"` refuses items; it is no check of rights. An item can hold a list of its own, with another `group`.
 
 ## Sparkline
 

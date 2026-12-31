@@ -28,6 +28,19 @@ import {
       outline: 2px solid var(--ngxb-sortable-active-color, var(--bs-primary-base));
       box-shadow: var(--ngxb-sortable-active-shadow, var(--bs-box-shadow));
     }
+    .bs-sortable-gap {
+      box-sizing: border-box;
+      background-color: var(--ngxb-sortable-gap-bg, var(--bs-bg-2));
+      border: 2px dashed var(--ngxb-sortable-gap-color, var(--bs-border-color));
+      box-shadow: none;
+    }
+    .bs-sortable-over {
+      outline: 2px solid var(--ngxb-sortable-over-color, var(--bs-primary-base));
+    }
+    .bs-sortable-refused {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
     .bs-sortable-active .bs-sortable-handle {
       cursor: grabbing;
     }

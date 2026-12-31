@@ -453,6 +453,10 @@ export function persianTexts(locale: string) {
         dropped: (name: string, n: number, total: number) => `${name} رها شد. ${place(n, total)}.`,
         cancelled: (name: string, n: number, total: number) =>
           `${name} به جای قبلی برگشت. ${place(n, total)}.`,
+        instructionsLinked:
+          'با Space آن را بردارید، با کلیدهای جهت در همین فهرست یا به فهرستی دیگر ببرید، با Space رها کنید و با Escape به جای قبلی برگردانید.',
+        movedTo: (name: string, list: string, n: number, total: number) =>
+          `${name} اکنون در ${list || 'فهرستی دیگر'}، ${place(n, total)}.`,
       },
     },
     spinner: { labels: { loading: 'در حال بارگذاری…' } },
