@@ -63,7 +63,7 @@ export const API: ApiTable[] = [
         'labels.errors',
         'Record<string, BsErrorText>',
         'English',
-        'By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. Write minLength and maxLength for all kinds of forms.',
+        'By the kind of error. A text, or a function that gets the limit, written with the digits of the language, and the error. There is one for each error of Angular and of this library, and other for the rest. minLength and minlength are the same.',
       ],
       ['labels.summary', '(count: number) => string', 'English', 'The heading of the summary.'],
     ],

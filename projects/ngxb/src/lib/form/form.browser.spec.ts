@@ -12,13 +12,16 @@ import {
   form,
   FormField,
   FormRoot,
+  max,
   maxLength,
+  min,
   minLength,
   required,
   validateTree,
 } from '@angular/forms/signals';
 import { provideBsConfig } from '@whiteink/ngxb';
 import { BsAutocomplete } from '@whiteink/ngxb/autocomplete';
+import { BsButton } from '@whiteink/ngxb/button';
 import { BsCombobox } from '@whiteink/ngxb/combobox';
 import { BsInputDatepicker } from '@whiteink/ngxb/datepicker';
 import { BsFileUpload } from '@whiteink/ngxb/file-upload';
@@ -341,14 +344,71 @@ describe('the text of an error', () => {
     expect(message('own')).toBe('Your name, please.');
   });
 
-  it('is that of the field first', async () => {
+  // Angular itself writes it in two ways, and people should not have to know which.
+  it.each(['minLength', 'minlength'])('is that of the field first, as %s', async (kind) => {
     const page = await Page.open(Host);
-    page.host.messages.set({
-      minLength: (limit) => `${limit}!`,
-      minlength: (limit) => `${limit}!`,
-    });
+    page.host.messages.set({ [kind]: (limit) => `${limit}!` });
     await touch(page);
     expect([message('reactive'), message('signal')]).toEqual(['12!', '12!']);
+  });
+
+  it('comes from the settings, also as minlength', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideBsConfig({ form: { labels: { errors: { minlength: (limit) => `${limit}?` } } } }),
+      ],
+    });
+    const page = await Page.open(Host);
+    await touch(page);
+    expect([message('reactive'), message('signal')]).toEqual(['12?', '12?']);
+  });
+
+  it('names the limit that the control has', async () => {
+    @Component({
+      imports: [BsFormField, BsTimeField, FormField, ReactiveFormsModule],
+      template: `
+        <bs-form-field id="early" label="A">
+          <bs-time-input minTime="09:00" [formControl]="early" />
+        </bs-form-field>
+        <bs-form-field id="late" label="B">
+          <bs-time-input maxTime="17:00" [formControl]="late" />
+        </bs-form-field>
+        <bs-form-field id="min" label="C"><input [formControl]="min" /></bs-form-field>
+        <bs-form-field id="max" label="D"><input [formControl]="max" /></bs-form-field>
+        <bs-form-field id="low" label="E">
+          <input type="number" [formField]="fields.low" />
+        </bs-form-field>
+        <bs-form-field id="high" label="F">
+          <input type="number" [formField]="fields.high" />
+        </bs-form-field>
+        <bs-form-field id="files" label="G"><input [formControl]="files" /></bs-form-field>
+      `,
+    })
+    class Limits {
+      readonly early = new FormControl('08:00');
+      readonly late = new FormControl('18:00');
+      readonly min = new FormControl(1, Validators.min(5));
+      readonly max = new FormControl(9, Validators.max(5));
+      readonly files = new FormControl('', () => ({ bsUploadFailed: { count: 2 } }));
+      readonly fields = form(signal({ low: 1, high: 9 }), ({ low, high }) => {
+        min(low, 5);
+        max(high, 5);
+      });
+    }
+    const page = await Page.open(Limits);
+    const { early, late, min: low, max: high, files, fields } = page.host;
+    for (const control of [early, late, low, high, files]) control.markAsTouched();
+    fields().markAsTouched();
+    await page.settle();
+    expect(['early', 'late', 'min', 'max', 'low', 'high', 'files'].map(message)).toEqual([
+      'Enter 09:00 or later.',
+      'Enter 17:00 or earlier.',
+      'Enter 5 or more.',
+      'Enter 5 or less.',
+      'Enter 5 or more.',
+      'Enter 5 or less.',
+      '2 files were not uploaded. Try again, or remove them.',
+    ]);
   });
 
   it('comes from the settings, with the digits of the language', async () => {
@@ -703,6 +763,34 @@ describe('form[bsForm]', () => {
     expect(button.height).toBeGreaterThan(40);
     expect(getComputedStyle(el('li button')).verticalAlign).toBe('top');
     expect(Math.abs(row.height - button.height)).toBeLessThan(3);
+  });
+
+  it('goes with a button that sends by itself, as in what ng generate writes', async () => {
+    @Component({
+      imports: [BsButton, BsForm, BsFormField, ReactiveFormsModule],
+      template: `
+        <form bsForm [formGroup]="form">
+          <bs-form-field id="field" label="Name"><input formControlName="name" /></bs-form-field>
+          <button id="send" type="submit" bsButton [action]="save">Save</button>
+        </form>
+      `,
+    })
+    class Host {
+      sent = 0;
+      readonly form = new FormGroup({ name: new FormControl('', Validators.required) });
+      readonly save = (): Promise<void> | void => {
+        if (this.form.valid) return Promise.resolve(void this.sent++);
+      };
+    }
+    const page = await Page.open(Host);
+    await page.click('#send');
+    expect(message('field')).toBe('Fill in this field.');
+    expect(document.activeElement).toBe(el('#field input'));
+    expect(page.host.sent).toBe(0);
+    await page.press('A');
+    await page.click('#send');
+    expect(page.host.sent).toBe(1);
+    expect(message('field')).toBe('');
   });
 
   it('keeps to the step of a longer form', async () => {
