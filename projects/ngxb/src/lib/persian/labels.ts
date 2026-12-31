@@ -50,6 +50,16 @@ export function persianTexts(locale: string) {
         search: 'جستجو',
       },
     },
+    treeSelect: {
+      labels: {
+        clear: 'پاک کردن',
+        search: 'جستجو',
+        noResults: 'نتیجه‌ای پیدا نشد',
+        more: (count: number) => `${digits(count)} مورد دیگر`,
+        remove: (label: string) => `حذف ${label}`,
+        removed: (label: string) => `${label} حذف شد`,
+      },
+    },
     command: {
       labels: {
         title: 'فرمان‌ها',

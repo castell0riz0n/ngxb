@@ -1,0 +1,188 @@
+@if (multiple()) {
+  <div
+    #box
+    class="combobox-control"
+    [class.disabled]="isDisabled()"
+    [class.filled]="canClear()"
+    (mousedown)="onPress($event)"
+  >
+    @for (choice of shownChips(); track choice.value) {
+      <span class="chip" [class.disabled]="isDisabled() || choice.isDisabled">
+        <span>{{ choice.label }}</span>
+        <button
+          #dismiss
+          type="button"
+          class="chip-dismiss"
+          [disabled]="isDisabled() || choice.isDisabled"
+          [attr.aria-label]="labels.remove(choice.label)"
+          (click)="remove(choice, $index)"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m4 4 8 8m0-8-8 8" />
+          </svg>
+        </button>
+      </span>
+    }
+    @if (chosen().length > shownChips().length) {
+      <span class="chip" [class.disabled]="isDisabled()">{{
+        labels.more(chosen().length - shownChips().length)
+      }}</span>
+    }
+    <ng-container [ngTemplateOutlet]="toggle" />
+  </div>
+} @else {
+  <ng-container [ngTemplateOutlet]="toggle" />
+}
+
+<ng-template #toggle>
+  <button
+    #control
+    class="combobox-toggle"
+    type="button"
+    role="combobox"
+    [class.form-control]="!multiple()"
+    [class.filled]="!multiple() && canClear()"
+    [class.show]="isOpen()"
+    [class.form-control-sm]="size() === 'sm'"
+    [class.form-control-lg]="size() === 'lg'"
+    [class.is-invalid]="frame.isWrong()"
+    [id]="inputId()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-describedby]="frame.description()"
+    [attr.aria-invalid]="frame.isWrong() || null"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="search() ? menuId() : treeId()"
+    [attr.aria-haspopup]="search() ? 'dialog' : 'tree'"
+    (mousedown)="onPress($event)"
+    (click)="isOpen() ? close() : open()"
+    (keydown.arrowdown)="open(); $event.preventDefault()"
+  >
+    @if (chosen().length && multiple()) {
+      <!-- The chips show it, and this is what a screen reader reads as the value. -->
+      <span class="combobox-value"
+        ><span class="visually-hidden">{{ chosenText() }}</span></span
+      >
+    } @else {
+      <span class="combobox-value" [class.combobox-placeholder]="!chosen().length">{{
+        chosenText() || placeholder()
+      }}</span>
+    }
+    <svg
+      class="combobox-caret"
+      width="10"
+      height="16"
+      viewBox="0 0 10 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m1 6 4 4 4-4" />
+    </svg>
+  </button>
+</ng-template>
+
+<!-- Bootstrap's styles need it right after the control. -->
+<div
+  #menu
+  class="menu"
+  [class]="panelClass()"
+  popover="manual"
+  tabindex="-1"
+  [id]="menuId()"
+  [attr.role]="search() ? 'dialog' : null"
+  [attr.aria-label]="search() ? (ariaLabel() ?? labelText()) : null"
+  [attr.aria-labelledby]="search() ? ariaLabelledby() : null"
+  (keydown.tab)="onTab($event)"
+  (keydown.shift.tab)="onTab($event)"
+>
+  @if (isDrawn()) {
+    @if (search()) {
+      <div class="combobox-search">
+        <input
+          bsInnerField
+          #searchField
+          class="form-control combobox-search-input"
+          type="text"
+          autocomplete="off"
+          [placeholder]="labels.search"
+          [value]="query()"
+          [attr.aria-label]="labels.search"
+          [attr.aria-controls]="treeId()"
+          (input)="query.set(searchField.value)"
+          (keydown.arrowdown)="focusTree(); $event.preventDefault()"
+          (keydown.enter)="$event.preventDefault()"
+        />
+      </div>
+    }
+    @if (visible().nodes.length) {
+      <bs-tree
+        #tree
+        [id]="treeId()"
+        [attr.aria-label]="ariaLabel() ?? labelText()"
+        [attr.aria-labelledby]="ariaLabelledby()"
+        [nodes]="visible().nodes"
+        [nodeLabel]="nodeLabel()"
+        [nodeValue]="nodeValue()"
+        [nodeDisabled]="nodeDisabled()"
+        [nodeChildren]="visible().childrenOf"
+        [loadChildren]="isSearching() ? undefined : loadAndKeep()"
+        [hasChildren]="hasChildren()"
+        [multiple]="multiple()"
+        [checkboxes]="multiple()"
+        [value]="values()"
+        (valueChange)="take($event)"
+        [expanded]="isSearching() ? foundOpen() : expanded()"
+        (expandedChange)="isSearching() ? foundOpen.set($event) : expanded.set($event)"
+        (loadError)="loadError.emit($event)"
+        (click)="onChoose($event)"
+        (keydown.enter)="onChoose($event)"
+        (keydown.space)="onChoose($event)"
+      >
+        @if (nodeTemplate(); as custom) {
+          <ng-template
+            bsTreeNode
+            let-node
+            let-level="level"
+            let-expanded="expanded"
+            let-selected="selected"
+            let-loading="loading"
+          >
+            <ng-container
+              [ngTemplateOutlet]="custom.template"
+              [ngTemplateOutletContext]="{ $implicit: node, level, expanded, selected, loading }"
+            />
+          </ng-template>
+        }
+      </bs-tree>
+    } @else {
+      <!-- The status says it. -->
+      <div class="combobox-no-results" aria-hidden="true">{{ labels.noResults }}</div>
+    }
+  }
+</div>
+@if (canClear()) {
+  <button
+    type="button"
+    class="btn-close"
+    [attr.aria-label]="labels.clear"
+    (mousedown)="$event.preventDefault()"
+    (click)="clear()"
+  ></button>
+}
+<span class="visually-hidden" role="status">{{
+  isOpen() && !visible().nodes.length ? labels.noResults : message()
+}}</span>

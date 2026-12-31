@@ -2,6 +2,7 @@ import type { Example } from '../../shared/component-page';
 import { BasicExample } from './examples/basic';
 import { CheckboxesExample } from './examples/checkboxes';
 import { LazyExample } from './examples/lazy';
+import { SelectExample } from './examples/select';
 import { SOURCES } from './sources';
 
 export const EXAMPLES: Example[] = [
@@ -25,5 +26,12 @@ export const EXAMPLES: Example[] = [
     text: 'The months come when you first open a year. The first try of 2026 fails.',
     component: LazyExample,
     source: SOURCES['lazy'],
+  },
+  {
+    id: 'select',
+    title: 'As a field in a form',
+    text: 'bs-tree-select opens the tree below a field, at what is chosen. With multiple it stays open, and shows the choice as chips. With search it finds nodes at any depth, and shows them where they are.',
+    component: SelectExample,
+    source: SOURCES['select'],
   },
 ];

@@ -8040,6 +8040,205 @@ export declare class BsTree<T, V = T> {
         }
     ]>;
 }
+export interface BsTreeSelectLabels {
+    clear: string;
+    search: string;
+    noResults: string;
+    more: (count: number) => string;
+    remove: (label: string) => string;
+    removed: (label: string) => string;
+}
+export interface BsTreeSelectConfig {
+    placement?: BsPlacement;
+    panelClass?: string;
+    labels?: Partial<BsTreeSelectLabels>;
+}
+declare module '@whiteink/ngxb' {
+    interface BsConfig {
+        treeSelect?: BsTreeSelectConfig;
+    }
+}
+interface Choice<V> {
+    value: V;
+    label: string;
+    isDisabled: boolean;
+}
+export declare class BsTreeSelect<T, K = T, V = K> implements ControlValueAccessor {
+    readonly nodes: import("@angular/core").InputSignal<readonly T[]>;
+    readonly nodeLabel: import("@angular/core").InputSignal<(node: T) => string>;
+    readonly nodeValue: import("@angular/core").InputSignal<(node: T) => K>;
+    readonly nodeDisabled: import("@angular/core").InputSignal<(node: T) => boolean>;
+    readonly nodeChildren: import("@angular/core").InputSignal<(node: T) => null | readonly T[] | undefined>;
+    readonly loadChildren: import("@angular/core").InputSignal<((node: T) => Promise<readonly T[]> | readonly T[]) | undefined>;
+    readonly hasChildren: import("@angular/core").InputSignal<(node: T) => boolean>;
+    readonly expanded: import("@angular/core").ModelSignal<readonly K[]>;
+    readonly loadError: import("@angular/core").OutputEmitterRef<{
+        node: T;
+        error: unknown;
+    }>;
+    readonly value: import("@angular/core").ModelSignal<V>;
+    readonly valueLabel: import("@angular/core").InputSignal<((value: K) => string) | undefined>;
+    readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly search: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly maxChips: import("@angular/core").InputSignalWithTransform<number | undefined, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showInvalid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly size: import("@angular/core").InputSignal<"lg" | "sm" | undefined>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placement: import("@angular/core").InputSignal<"bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start" | undefined>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly sheetOnMobile: import("@angular/core").InputSignalWithTransform<BsSheetOnMobile, unknown>;
+    readonly inputId: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<null | string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<null | string>;
+    readonly ariaDescribedby: import("@angular/core").InputSignal<null | string>;
+    readonly isOpen: import("@angular/core").Signal<boolean>;
+    constructor();
+    open(): void;
+    close(): void;
+    focus(options?: FocusOptions): void;
+    writeValue(value: V): void;
+    registerOnChange(fn: (value: V) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(isDisabled: boolean): void;
+    static ɵcmp: i0.ɵɵComponentDeclaration<BsTreeSelect<any, any, any>, "bs-tree-select", [
+        "bsTreeSelect"
+    ], {
+        "nodes": {
+            "alias": "nodes";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeLabel": {
+            "alias": "nodeLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeValue": {
+            "alias": "nodeValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeDisabled": {
+            "alias": "nodeDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeChildren": {
+            "alias": "nodeChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "loadChildren": {
+            "alias": "loadChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "hasChildren": {
+            "alias": "hasChildren";
+            "required": false;
+            "isSignal": true;
+        };
+        "expanded": {
+            "alias": "expanded";
+            "required": false;
+            "isSignal": true;
+        };
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "valueLabel": {
+            "alias": "valueLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "multiple": {
+            "alias": "multiple";
+            "required": false;
+            "isSignal": true;
+        };
+        "search": {
+            "alias": "search";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearable": {
+            "alias": "clearable";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxChips": {
+            "alias": "maxChips";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInvalid": {
+            "alias": "showInvalid";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "placeholder": {
+            "alias": "placeholder";
+            "required": false;
+            "isSignal": true;
+        };
+        "placement": {
+            "alias": "placement";
+            "required": false;
+            "isSignal": true;
+        };
+        "panelClass": {
+            "alias": "panelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "sheetOnMobile": {
+            "alias": "sheetOnMobile";
+            "required": false;
+            "isSignal": true;
+        };
+        "inputId": {
+            "alias": "inputId";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelledby": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDescribedby": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "expanded": "expandedChange";
+        "loadError": "loadError";
+        "value": "valueChange";
+    }, [
+        "nodeTemplate"
+    ], never, true, never>;
+}
+export {};
 
 // whiteink-ngxb
 export type BsAppearance = 'default' | 'elevated' | 'minimal' | 'unstyled';

@@ -763,11 +763,14 @@ Settings: `provideBsConfig({ tooltip: … })`, a `BsTooltipConfig`.
 
 ## @whiteink/ngxb/tree
 
-`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand.
+`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand; `<bs-tree-select>`: the same as a field.
+
+Settings: `provideBsConfig({ treeSelect: … })`, a `BsTreeSelectConfig`.
 
 | Class | Selector | Inputs | Outputs |
 | --- | --- | --- | --- |
 | `BsTree` | `bs-tree` | `nodes` `nodeLabel` `nodeValue` `nodeDisabled` `nodeChildren` `loadChildren` `hasChildren` `checkboxes` `value↔` `expanded↔` `id` `multiple` `disabled` `softDisabled` `wrap` `typeaheadDelay` | `loadError` |
+| `BsTreeSelect` | `bs-tree-select` | `nodes` `nodeLabel` `nodeValue` `nodeDisabled` `nodeChildren` `loadChildren` `hasChildren` `expanded↔` `value↔` `valueLabel` `multiple` `search` `clearable` `maxChips` `disabled` `showInvalid` `size` `placeholder` `placement` `panelClass` `sheetOnMobile` `inputId` `aria-label` `aria-labelledby` `aria-describedby` | `loadError` |
 | `BsTreeNode` | `ng-template[bsTreeNode]` | `bsTreeNode` |  |
 
 ## @whiteink/ngxb

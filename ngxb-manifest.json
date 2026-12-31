@@ -25331,7 +25331,11 @@
     {
       "name": "tree",
       "import": "@whiteink/ngxb/tree",
-      "description": "`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand",
+      "description": "`<bs-tree>`: nodes inside nodes, with choosing, check boxes and loading on demand; `<bs-tree-select>`: the same as a field",
+      "config": {
+        "key": "treeSelect",
+        "type": "BsTreeSelectConfig"
+      },
       "exports": [
         {
           "name": "BsTree",
@@ -25407,14 +25411,12 @@
             {
               "name": "multiple",
               "type": "boolean",
-              "description": "Whether multi-selection is allowed. From Tree of Angular Aria.",
-              "default": "false"
+              "description": "Whether multi-selection is allowed. From Tree of Angular Aria."
             },
             {
               "name": "disabled",
               "type": "boolean",
-              "description": "Whether the tree is disabled. From Tree of Angular Aria.",
-              "default": "false"
+              "description": "Whether the tree is disabled. From Tree of Angular Aria."
             },
             {
               "name": "softDisabled",
@@ -25444,6 +25446,182 @@
           ]
         },
         {
+          "name": "BsTreeSelect",
+          "kind": "component",
+          "generics": "T, K = T, V = K",
+          "description": "A field that chooses from a tree, which opens below it.",
+          "selector": "bs-tree-select",
+          "exportAs": "bsTreeSelect",
+          "inputs": [
+            {
+              "name": "nodes",
+              "type": "readonly T[]",
+              "default": "[]",
+              "description": "The nodes at the top."
+            },
+            {
+              "name": "nodeLabel",
+              "type": "(node: T) => string",
+              "description": "The text of a node, which typing also looks for.",
+              "default": "String"
+            },
+            {
+              "name": "nodeValue",
+              "type": "(node: T) => K",
+              "description": "What stands for a node in `value` and `expanded`. Compared by identity. Default: the node."
+            },
+            {
+              "name": "nodeDisabled",
+              "type": "(node: T) => boolean",
+              "description": "A disabled node can be reached, but not chosen or opened.",
+              "default": "() => false"
+            },
+            {
+              "name": "nodeChildren",
+              "type": "(node: T) => null | readonly T[] | undefined",
+              "description": "The children of a node, if they are there already."
+            },
+            {
+              "name": "loadChildren",
+              "type": "((node: T) => Promise<readonly T[]> | readonly T[]) | undefined",
+              "description": "Gets the children of a node that has none yet, when it first opens."
+            },
+            {
+              "name": "hasChildren",
+              "type": "(node: T) => boolean",
+              "description": "Whether there is something to load. Otherwise only the first try tells.",
+              "default": "() => true"
+            },
+            {
+              "name": "expanded",
+              "type": "readonly K[]",
+              "default": "[]",
+              "model": true,
+              "description": "The open nodes."
+            },
+            {
+              "name": "value",
+              "type": "V",
+              "model": true,
+              "description": "The value of the chosen node or null, or with `multiple` an array of them."
+            },
+            {
+              "name": "valueLabel",
+              "type": "((value: K) => string) | undefined",
+              "description": "The text of a value whose node is not loaded yet."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "default": "false",
+              "description": "A check box in front of each node. The tree stays open while someone chooses."
+            },
+            {
+              "name": "search",
+              "type": "boolean",
+              "default": "false",
+              "description": "A field over the tree. It finds what is loaded."
+            },
+            {
+              "name": "clearable",
+              "type": "boolean",
+              "default": "false",
+              "description": "Shows a button that takes the value away."
+            },
+            {
+              "name": "maxChips",
+              "type": "number | undefined",
+              "description": "How many chips to show. One more then tells how many are left."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "showInvalid",
+              "type": "boolean",
+              "default": "false",
+              "description": "Draws the red border. A form binds `invalid` itself, before anyone has touched the field."
+            },
+            {
+              "name": "size",
+              "type": "\"lg\" | \"sm\" | undefined",
+              "description": "Smaller or larger."
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "default": "''",
+              "description": "What stands there while nothing is chosen."
+            },
+            {
+              "name": "placement",
+              "type": "\"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\" | undefined",
+              "description": "Where the tree opens.",
+              "default": "'bottom-start'"
+            },
+            {
+              "name": "panelClass",
+              "type": "string",
+              "description": "For what opens.",
+              "default": "''"
+            },
+            {
+              "name": "sheetOnMobile",
+              "type": "BsSheetOnMobile",
+              "default": "'auto'",
+              "description": "Whether it opens as a sheet at the bottom of a small window."
+            },
+            {
+              "name": "inputId",
+              "type": "string",
+              "description": "For the `for` of a label. Default: made up."
+            },
+            {
+              "name": "aria-label",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "null | string",
+              "default": "null"
+            },
+            {
+              "name": "aria-describedby",
+              "type": "null | string",
+              "default": "null"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "loadError",
+              "type": "{ node: T; error: unknown; }",
+              "description": "The children could not be loaded. Opening the node tries again."
+            }
+          ],
+          "members": [
+            {
+              "name": "isOpen",
+              "type": "Signal<boolean>"
+            },
+            {
+              "name": "open",
+              "type": "() => void",
+              "description": "Opens the tree, and the nodes around what is chosen."
+            },
+            {
+              "name": "close",
+              "type": "() => void"
+            },
+            {
+              "name": "focus",
+              "type": "(options?: FocusOptions | undefined) => void"
+            }
+          ]
+        },
+        {
           "name": "BsTreeNode",
           "kind": "directive",
           "generics": "T = unknown",
@@ -25462,6 +25640,16 @@
           "name": "BsTreeNodeContext",
           "kind": "interface",
           "code": "interface BsTreeNodeContext<T> {\n    $implicit: T;\n    /** 1 for the nodes at the top. */\n    level: number;\n    expanded: boolean;\n    selected: boolean;\n    /** Its children are on their way. */\n    loading: boolean;\n}"
+        },
+        {
+          "name": "BsTreeSelectConfig",
+          "kind": "interface",
+          "code": "interface BsTreeSelectConfig {\n    /** Default `'bottom-start'`. */\n    placement?: BsPlacement;\n    panelClass?: string;\n    labels?: Partial<BsTreeSelectLabels>;\n}"
+        },
+        {
+          "name": "BsTreeSelectLabels",
+          "kind": "interface",
+          "code": "interface BsTreeSelectLabels {\n    /** The button of `clearable`. */\n    clear: string;\n    /** The field over the tree. */\n    search: string;\n    noResults: string;\n    /** The chip for those that `maxChips` leaves out. */\n    more: (count: number) => string;\n    /** The button in a chip. */\n    remove: (label: string) => string;\n    removed: (label: string) => string;\n}"
         }
       ],
       "docs": [
@@ -25613,6 +25801,108 @@
               "How it stands."
             ]
           ]
+        },
+        {
+          "title": "bs-tree-select",
+          "text": "A field that opens a tree. It works in all kinds of forms and in a bs-form-field. nodes, nodeLabel, nodeValue, nodeChildren, nodeDisabled, loadChildren, hasChildren, expanded, loadError and the template are those of the tree. provideBsConfig({ treeSelect }) sets labels, placement and panelClass for all.",
+          "columns": [
+            "Name",
+            "Type",
+            "Default",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "value",
+              "V",
+              "null",
+              "What nodeValue gives for the chosen node, or null. With multiple an array of them. Use it with [( )]."
+            ],
+            [
+              "valueLabel",
+              "(value) => string",
+              "",
+              "The text of a value whose node is not loaded yet. Without it, the value itself is shown."
+            ],
+            [
+              "multiple",
+              "boolean",
+              "false",
+              "Check boxes in the tree, and chips in the field. The tree stays open while someone chooses."
+            ],
+            [
+              "search",
+              "boolean",
+              "false",
+              "A field over the tree. It finds what is loaded."
+            ],
+            [
+              "clearable",
+              "boolean",
+              "false",
+              "A button that takes the value away."
+            ],
+            [
+              "maxChips",
+              "number",
+              "",
+              "How many chips to show. One more tells how many are left."
+            ],
+            [
+              "placeholder",
+              "string",
+              "''",
+              "What stands there while nothing is chosen."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "Turns it off."
+            ],
+            [
+              "showInvalid",
+              "boolean",
+              "false",
+              "Draws the red border."
+            ],
+            [
+              "size",
+              "'sm' | 'lg'",
+              "",
+              "Smaller or larger."
+            ],
+            [
+              "placement",
+              "BsPlacement",
+              "'bottom-start'",
+              "Where the tree opens."
+            ],
+            [
+              "panelClass",
+              "string",
+              "''",
+              "Classes for what opens."
+            ],
+            [
+              "sheetOnMobile",
+              "boolean | 'auto'",
+              "'auto'",
+              "Whether it opens as a sheet at the bottom of a small window."
+            ],
+            [
+              "inputId",
+              "string",
+              "made up",
+              "For the for of a label."
+            ],
+            [
+              "open(), close(), focus()",
+              "void",
+              "",
+              "Do it from code."
+            ]
+          ]
         }
       ],
       "examples": [
@@ -25633,6 +25923,12 @@
           "title": "Loading on demand",
           "text": "The months come when you first open a year. The first try of 2026 fails.",
           "source": "import { Component, signal } from '@angular/core';\nimport { BsTree, BsTreeNode } from '@whiteink/ngxb/tree';\n\n@Component({\n  selector: 'app-lazy-example',\n  imports: [BsTree, BsTreeNode],\n  template: `\n    <bs-tree\n      aria-label=\"Archive\"\n      [nodes]=\"years\"\n      [loadChildren]=\"load\"\n      [hasChildren]=\"isYear\"\n      (loadError)=\"failed.set($event.node)\"\n    >\n      <ng-template [bsTreeNode]=\"years\" let-node let-loading=\"loading\">\n        {{ node }}\n        @if (loading) {\n          <small class=\"fg-3\">loading</small>\n        }\n      </ng-template>\n    </bs-tree>\n    <p class=\"mt-3 mb-0\" role=\"status\">\n      @if (failed()) {\n        {{ failed() }} could not be loaded. Open it to try again.\n      }\n    </p>\n  `,\n})\nexport class LazyExample {\n  protected readonly years = ['2024', '2025', '2026'];\n  protected readonly failed = signal('');\n  private tries = 0;\n\n  protected readonly isYear = (node: string) => node.length === 4;\n\n  protected readonly load = async (year: string) => {\n    this.failed.set('');\n    await new Promise((resolve) => setTimeout(resolve, 800));\n    if (year === '2026' && !this.tries++) throw new Error('No connection');\n    return ['January', 'February', 'March'].map((month) => `${month} ${year}`);\n  };\n}\n"
+        },
+        {
+          "id": "select",
+          "title": "As a field in a form",
+          "text": "bs-tree-select opens the tree below a field, at what is chosen. With multiple it stays open, and shows the choice as chips. With search it finds nodes at any depth, and shows them where they are.",
+          "source": "import { Component, signal } from '@angular/core';\nimport { BsTreeSelect } from '@whiteink/ngxb/tree';\n\ninterface Unit {\n  id: string;\n  name: string;\n  units?: Unit[];\n}\n\n@Component({\n  selector: 'app-select-example',\n  imports: [BsTreeSelect],\n  template: `\n    <div class=\"vstack gap-3\">\n      <div>\n        <label class=\"form-label\" for=\"home-unit\">Unit</label>\n        <bs-tree-select\n          inputId=\"home-unit\"\n          placeholder=\"Where do you work?\"\n          clearable\n          [nodes]=\"units\"\n          [nodeLabel]=\"name\"\n          [nodeValue]=\"id\"\n          [nodeChildren]=\"inside\"\n          [(value)]=\"unit\"\n        />\n      </div>\n      <div>\n        <label class=\"form-label\" for=\"seen-units\">Also show the shifts of</label>\n        <bs-tree-select\n          inputId=\"seen-units\"\n          placeholder=\"No other unit\"\n          multiple\n          search\n          [maxChips]=\"3\"\n          [nodes]=\"units\"\n          [nodeLabel]=\"name\"\n          [nodeValue]=\"id\"\n          [nodeChildren]=\"inside\"\n          [(value)]=\"others\"\n        />\n      </div>\n    </div>\n  `,\n})\nexport class SelectExample {\n  protected readonly units: Unit[] = [\n    {\n      id: 'harbour',\n      name: 'Harbour',\n      units: [\n        {\n          id: 'cranes',\n          name: 'Cranes',\n          units: [\n            { id: 'north', name: 'North quay' },\n            { id: 'south', name: 'South quay' },\n          ],\n        },\n        { id: 'pilots', name: 'Pilots' },\n      ],\n    },\n    {\n      id: 'office',\n      name: 'Office',\n      units: [\n        { id: 'finance', name: 'Finance' },\n        { id: 'customs', name: 'Customs' },\n      ],\n    },\n  ];\n  protected readonly name = (unit: Unit) => unit.name;\n  protected readonly id = (unit: Unit) => unit.id;\n  protected readonly inside = (unit: Unit) => unit.units;\n  protected readonly unit = signal<string | null>('south');\n  protected readonly others = signal<readonly string[]>(['pilots', 'finance']);\n}\n"
         }
       ]
     },
@@ -25965,6 +26261,14 @@
             "Variables"
           ],
           "rows": [
+            [
+              "bs-tree-select",
+              "treeSelect",
+              "panelClass",
+              "bsTreeNode",
+              "",
+              "--bs-combobox-*, --bs-menu-*"
+            ],
             [
               "bs-combobox, bs-select, bs-multiselect, bs-autocomplete, bs-tags-input",
               "combobox",
