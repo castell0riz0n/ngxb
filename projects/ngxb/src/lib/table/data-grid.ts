@@ -643,7 +643,7 @@ export class BsDataGrid<T = unknown> {
       onCleanup(() => observer.disconnect());
     });
     afterRenderEffect((onCleanup) => {
-      if (!this.virtualRows()) return;
+      if (!this.virtualRows() || typeof ResizeObserver === 'undefined') return;
       const view = this.document.defaultView!;
       const follow = () => this.follow();
       // Whatever scrolls: the grid, the page, or something between them.
